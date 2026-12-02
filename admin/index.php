@@ -39,7 +39,7 @@ $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="panel.css?v=1">
+<link rel="stylesheet" href="panel.css?v=2">
 </head>
 <body>
 <?php if (!$usuario): ?>
@@ -106,7 +106,7 @@ $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
           <button type="button" id="exportar" class="boton-sec">Exportar CSV</button>
         </div>
       </div>
-      <div class="tabla-scroll">
+      <div class="tabla-scroll alta">
         <table>
           <thead><tr><th>Correo</th><th>Fecha de alta</th><th>Estado</th></tr></thead>
           <tbody id="t-contactos"></tbody>

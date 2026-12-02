@@ -1,5 +1,5 @@
 /* AI Lab · panel de administrador */
-:root {
+:root { color-scheme: dark;
   --fondo: #000000; --tarjeta: #12050A; --borde: #3D0019; --magenta: #FF005E;
   --vino: #8C0034; --texto: #FFFFFF; --suave: #C8C3B4; --tenue: #8F897C;
   --mono: 'Fragment Mono', Menlo, Consolas, monospace;
@@ -69,6 +69,8 @@ label { font-size: 14px; color: var(--suave); }
 .tabla-cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
 .tabla-acc { display: flex; flex-wrap: wrap; gap: 8px; }
 .tabla-scroll { overflow-x: auto; margin-top: 14px; }
+.tabla-scroll.alta { max-height: 440px; overflow-y: auto; }
+.tabla-scroll.alta th { position: sticky; top: 0; background: var(--tarjeta); }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th { text-align: left; font-weight: 400; color: var(--tenue); font-size: 12px; font-family: var(--mono); padding: 8px 10px; border-bottom: 1px solid var(--borde); white-space: nowrap; }
 td { padding: 10px; border-bottom: 1px solid rgba(61, 0, 25, 0.6); color: var(--suave); }
@@ -93,5 +95,6 @@ table.num td:first-child { word-break: normal; min-width: 200px; }
   .kpi-n { font-size: 28px; }
   .tabla-acc { width: 100%; }
   .tabla-acc input { flex: 1; min-width: 0; }
+  .ejes span { overflow: visible; font-size: 10px; }
   .ejes span:nth-child(odd) { visibility: hidden; }
 }
