@@ -5,7 +5,7 @@ RAIZ=$(pwd); TMP=$(mktemp -d); PRIV="$TMP/privado"; mkdir -p "$PRIV"
 HASH=$(php -r 'echo password_hash("clave-correcta", PASSWORD_BCRYPT);')
 ADMIN_USUARIOS="prueba:$HASH" BREVO_API_KEY="clave-de-prueba" php .github/scripts/config-admin.php "$PRIV/admin-config.php"
 python3 .github/scripts/brevo-simulado.py 8901 & SIM=$!
-AILAB_ORIGEN="http://127.0.0.1:8900" AILAB_PRIVADO_DIR="$PRIV" BREVO_BASE="http://127.0.0.1:8901/v3" php -S 127.0.0.1:8900 -t "$RAIZ" >"$TMP/php.log" 2>&1 & SRV=$!
+AILAB_ORIGEN="http://127.0.0.1:8900" AILAB_PRIVADO_DIR="$PRIV" BREVO_BASE="http://127.0.0.1:8901/v3" php -d opcache.enable=0 -d opcache.enable_cli=0 -S 127.0.0.1:8900 -t "$RAIZ" >"$TMP/php.log" 2>&1 & SRV=$!
 trap 'kill $SIM $SRV 2>/dev/null; cat "$TMP/php.log"' EXIT
 sleep 1
 B=http://127.0.0.1:8900/admin; J="$TMP/cookies"
