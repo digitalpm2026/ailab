@@ -1,0 +1,7 @@
+# AI Lab · panel de administrador
+DirectoryIndex index.php
+<IfModule mod_authz_core.c>
+  <Files "_nucleo.php">
+    Require all denied
+  </Files>
+</IfModule>

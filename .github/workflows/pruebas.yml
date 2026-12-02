@@ -1,0 +1,13 @@
+name: Probar (ramas)
+on:
+  push:
+    branches-ignore: [main]
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Revisar PHP y probar el panel /admin
+        run: |
+          find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+          bash .github/scripts/probar-admin.sh
