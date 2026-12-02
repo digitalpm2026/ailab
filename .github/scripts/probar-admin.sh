@@ -70,6 +70,6 @@ T=$(curl -s -c "$J" -b "$J" "$B/" | csrf)
 curl -s -c "$J" -b "$J" -o /dev/null --data-urlencode "csrf=$T" -d accion=entrar -d usuario=prueba -d clave=clave-correcta "$B/"
 X=$(curl -s -c "$J" -b "$J" "$B/" | grep -o 'data-csrf="[^"]*"' | sed 's/.*="//;s/"//')
 curl -s -b "$J" -H "X-CSRF: $X" "$B/api.php?accion=listas" | grep -q '"brevo_key"' && ok "avisa si la clave de Brevo no sirve"
-ESPERADOS=$(grep -c '&& ok "' "$0")
+ESPERADOS=$(grep -cE '&& ok "[[:alpha:]]' "$0")
 if [ "$N" != "$ESPERADOS" ]; then echo "✗ Pasaron $N de $ESPERADOS pruebas"; exit 1; fi
 echo "Panel OK ($N pruebas)"
