@@ -43,6 +43,11 @@ class H(BaseHTTPRequestHandler):
         if u.path == '/v3/emailCampaigns':
             assert q['statistics'] == ['globalStats'] and q['status'] == ['sent']
             return self.responder(200, {'campaigns': CAMPANAS, 'count': 2})
+        if u.path == '/v3/emailCampaigns/3':
+            assert q['statistics'] == ['linksStats']
+            return self.responder(200, {'id': 3, 'statistics': {'linksStats': {
+                'https://ailab.pra2media.com/encuesta/?ed=01&r=mucho': {'nbClick': 12},
+                'https://ailab.pra2media.com/analisis-x.html': 40}}})
         self.responder(404, {'message': 'not found'})
 
 

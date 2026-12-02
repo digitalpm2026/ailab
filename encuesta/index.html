@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>AI Lab · ¿Le sirvió esta edición?</title>
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23000%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2214%22%20fill%3D%22%23FF005E%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="encuesta.css?v=1">
+</head>
+<body>
+<header class="cab">
+  <a href="/" class="logo" aria-label="AI Lab, inicio"><img src="/img/logo-ai-lab.png" alt="PRA2MEDIA Group | AI Lab" width="150"></a>
+</header>
+
+<main class="caja">
+  <form id="encuesta" novalidate>
+    <p class="eti" id="gracias-voto">● Encuesta de 30 segundos</p>
+    <h1 id="titulo">¿Le sirvió esta edición?</h1>
+    <p class="intro">Tres preguntas rápidas para que AI Lab le sea más útil cada semana. Es anónima.</p>
+
+    <fieldset class="preg">
+      <legend><span class="num">01</span> <span id="p1-texto">¿Qué tan útil le resultó esta edición?</span></legend>
+      <div class="opciones tres">
+        <label class="op"><input type="radio" name="util" value="mucho"><span>Mucho</span></label>
+        <label class="op"><input type="radio" name="util" value="algo"><span>Algo</span></label>
+        <label class="op"><input type="radio" name="util" value="poco"><span>Poco</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="preg">
+      <legend><span class="num">02</span> Del 0 al 10, ¿qué tan probable es que recomiende AI Lab a un colega?</legend>
+      <div class="opciones nps">
+        <label class="op"><input type="radio" name="nps" value="0"><span>0</span></label>
+        <label class="op"><input type="radio" name="nps" value="1"><span>1</span></label>
+        <label class="op"><input type="radio" name="nps" value="2"><span>2</span></label>
+        <label class="op"><input type="radio" name="nps" value="3"><span>3</span></label>
+        <label class="op"><input type="radio" name="nps" value="4"><span>4</span></label>
+        <label class="op"><input type="radio" name="nps" value="5"><span>5</span></label>
+        <label class="op"><input type="radio" name="nps" value="6"><span>6</span></label>
+        <label class="op"><input type="radio" name="nps" value="7"><span>7</span></label>
+        <label class="op"><input type="radio" name="nps" value="8"><span>8</span></label>
+        <label class="op"><input type="radio" name="nps" value="9"><span>9</span></label>
+        <label class="op"><input type="radio" name="nps" value="10"><span>10</span></label>
+      </div>
+      <div class="escala"><span>Nada probable</span><span>Muy probable</span></div>
+    </fieldset>
+
+    <fieldset class="preg">
+      <legend><span class="num">03</span> ¿Qué le gustaría ver más en las próximas ediciones? <span class="sub">Elija hasta dos</span></legend>
+      <div class="opciones lista">
+        <label class="op"><input type="checkbox" name="temas" value="herramientas"><span>Herramientas de IA explicadas paso a paso</span></label>
+        <label class="op"><input type="checkbox" name="temas" value="casos"><span>Casos reales de empresas de la región</span></label>
+        <label class="op"><input type="checkbox" name="temas" value="tendencias"><span>Tendencias y noticias que afectan a su sector</span></label>
+        <label class="op"><input type="checkbox" name="temas" value="plantillas"><span>Plantillas y prompts listos para usar</span></label>
+        <label class="op"><input type="checkbox" name="temas" value="datos"><span>Datos y cifras del mercado</span></label>
+      </div>
+      <label class="comentario">¿Algo más que quiera decirnos? <span class="sub">Opcional</span>
+        <textarea name="com" rows="3" maxlength="600" placeholder="Por ejemplo, un tema que le interesa o algo que mejoraría"></textarea>
+      </label>
+    </fieldset>
+
+    <p class="aviso" id="aviso" role="alert" hidden></p>
+    <button type="submit" class="boton" id="enviar">Enviar respuestas</button>
+  </form>
+
+  <section id="listo" class="listo" hidden tabindex="-1">
+    <p class="eti">● Respuestas recibidas</p>
+    <h1>Gracias por ayudarnos a mejorar.</h1>
+    <p class="intro">Con sus respuestas elegimos los temas de las próximas ediciones.</p>
+    <div class="acciones">
+      <a class="boton" href="/analisis.html">Ver todos los análisis</a>
+      <a class="boton-sec" href="/">Volver a AI Lab</a>
+    </div>
+  </section>
+</main>
+
+<script src="encuesta.js?v=1"></script>
+<script src="/js/m.js" defer></script>
+</body>
+</html>
