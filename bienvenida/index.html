@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>AI Lab · Suscripción confirmada</title>
+<title>AI Lab · Bienvenido</title>
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23000%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2214%22%20fill%3D%22%23FF005E%22%2F%3E%3C%2Fsvg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,16 +12,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/encuesta/encuesta.css?v=1">
 <style>
-  .pasos { margin: 28px 0 0; padding: 6px 22px; border: 1px solid var(--borde); border-radius: 20px; background: var(--tarjeta); list-style: none; }
-  .pasos li { display: flex; gap: 12px; padding: 14px 0; border-top: 1px solid var(--borde); font-size: 16px; line-height: 1.5; }
-  .pasos li:first-child { border-top: 0; }
-  .accesos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 28px; }
-  .acceso { display: block; padding: 18px; border: 1px solid var(--borde); border-radius: 16px; background: #000; color: #fff; text-decoration: none; transition: border-color .15s; }
-  .acceso:hover, .acceso:focus-visible { border-color: var(--magenta); }
-  .acceso .eti { font-size: 12px; }
-  .acceso span:last-child { display: block; margin-top: 6px; font-size: 15px; line-height: 1.45; color: var(--suave); }
-  .nota { margin: 28px 0 0; font-size: 14px; line-height: 1.6; color: var(--tenue); }
-  @media (max-width: 560px) { .accesos { grid-template-columns: 1fr; } .acciones .boton { width: 100%; } }
+  .caja { max-width: 720px; padding-top: 32px; }
+  .edicion { margin-top: 28px; border: 1px solid var(--borde); border-radius: 20px; overflow: hidden; background: #000; }
+  .edicion iframe { display: block; width: 100%; height: 1600px; border: 0; background: #000; }
+  .final { margin-top: 32px; padding: 28px 22px; border: 1px solid var(--borde); border-radius: 20px; background: var(--tarjeta); text-align: center; }
+  .final h2 { margin: 0; font-family: 'Fragment Mono', Menlo, monospace; font-weight: 400; font-size: clamp(22px, 4vw, 28px); line-height: 1.2; }
+  .final .intro { margin-top: 10px; font-size: 16px; }
+  .nota { margin: 24px 0 0; font-size: 14px; line-height: 1.6; color: var(--tenue); text-align: center; }
+  @media (max-width: 560px) { .edicion { margin-left: -16px; margin-right: -16px; border-radius: 0; border-left: 0; border-right: 0; } .final .boton { width: 100%; } }
 </style>
 </head>
 <body>
@@ -31,34 +29,57 @@
 
 <main class="caja">
   <p class="eti">● Suscripción confirmada</p>
-  <h1>Ya es parte de AI&nbsp;Lab.</h1>
-  <p class="intro">Gracias por confirmar. Cada semana le enviaremos lo que cambió en inteligencia artificial y qué puede hacer su empresa con eso: pocos minutos de lectura, sin tecnicismos y con una acción concreta.</p>
+  <h1>Bienvenido a AI&nbsp;Lab.</h1>
+  <p class="intro">Mientras llega la próxima edición, aquí tiene la más reciente. Se lee en 5 minutos.</p>
 
-  <ol class="pasos" aria-label="Qué recibirá cada semana">
-    <li><span class="num">01</span>Un resumen en 30 segundos</li>
-    <li><span class="num">02</span>La señal de la semana y dos tendencias</li>
-    <li><span class="num">03</span>Una herramienta aplicada, paso a paso</li>
-    <li><span class="num">04</span>Un caso real de una empresa de la región</li>
-  </ol>
+  <section class="edicion" aria-label="Última edición de AI Lab Semanal">
+    <iframe id="edicion" src="/mailing/" title="AI Lab Semanal, última edición" loading="eager"></iframe>
+  </section>
 
-  <div class="acciones">
-    <a class="boton" href="/mailing/" data-m="Bienvenida: última edición">Leer la última edición</a>
-    <a class="boton-sec" href="/analisis.html" data-m="Bienvenida: análisis">Ver todos los análisis</a>
-  </div>
-
-  <div class="accesos">
-    <a class="acceso" href="/herramienta-ia.html" data-m="Bienvenida: herramienta IA">
-      <span class="eti">Herramienta IA</span>
-      <span>Compare su embudo de ventas con su sector en 30 segundos.</span>
-    </a>
-    <a class="acceso" href="https://wa.me/593998813569?text=Quiero%20una%20reuni%C3%B3n%20de%2020%20min%20con%20el%20equipo%20de%20AI%20Lab" target="_blank" rel="noopener" data-m="Bienvenida: agendar">
-      <span class="eti">Agendar 20 minutos</span>
-      <span>Revisamos un proceso suyo y le decimos dónde la IA le ahorra tiempo.</span>
-    </a>
-  </div>
+  <section class="final">
+    <h2>Hay más en AI&nbsp;Lab.</h2>
+    <p class="intro">Todos los análisis, la herramienta de IA y los casos de la región.</p>
+    <a class="boton" href="/" data-m="Bienvenida: ir a AI Lab">Ir a AI Lab</a>
+  </section>
 
   <p class="nota">Para que AI Lab no termine en spam o promociones, agregue contacto@pra2media.com a sus contactos.</p>
 </main>
+<script>
+(function () {
+  var f = document.getElementById('edicion');
+  function ajustar() {
+    try {
+      var d = f.contentDocument;
+      if (!d || !d.body) return;
+      f.style.height = Math.max(d.documentElement.scrollHeight, d.body.scrollHeight) + 'px';
+    } catch (e) {}
+  }
+  f.addEventListener('load', function () {
+    try {
+      var d = f.contentDocument;
+      // Los enlaces de la edición se abren en la página completa, no dentro del recuadro
+      d.querySelectorAll('a[href]').forEach(function (a) {
+        var h = a.getAttribute('href');
+        if (h.charAt(0) === '#') return;
+        a.target = /^(https?:)?\/\/(?!ailab\.pra2media\.com)/.test(h) || /^mailto:/.test(h) ? '_blank' : '_top';
+        if (a.target === '_blank') a.rel = 'noopener';
+      });
+      // Quien llega aquí ya se suscribió: ocultar la franja «Suscríbete gratis» de la edición
+      var sus = d.querySelector('a[href*="utm_content=suscripcion"]');
+      var fila = null, e = sus;
+      while (e && e.tagName !== 'BODY') {
+        if (e.tagName === 'TR' && /Recibe las noticias/.test(e.textContent) && !/NEWSLETTER/.test(e.textContent)) fila = e;
+        e = e.parentElement;
+      }
+      if (fila) fila.style.display = 'none';
+      ajustar();
+      if (window.ResizeObserver) new ResizeObserver(ajustar).observe(d.body);
+      d.querySelectorAll('img').forEach(function (i) { i.addEventListener('load', ajustar); });
+    } catch (e) {}
+  });
+  window.addEventListener('resize', ajustar);
+})();
+</script>
 <script src="/js/m.js" defer></script>
 </body>
 </html>
