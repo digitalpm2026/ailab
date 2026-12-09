@@ -47,7 +47,7 @@
   function mostrarError(e) {
     var p = $('error');
     if (!e) { p.hidden = true; return; }
-    p.textContent = ERRORES[e.message] || ('Ocurrió un error al leer los datos (' + e.message + '). ' + (e.detalle || ''));
+    p.textContent = ERRORES[e.message] ? ERRORES[e.message] + (e.message === 'brevo_ip' && e.detalle ? ' Mensaje de Brevo: ' + e.detalle : '') : ('Ocurrió un error al leer los datos (' + e.message + '). ' + (e.detalle || ''));
     p.hidden = false;
   }
 

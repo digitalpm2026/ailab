@@ -235,7 +235,7 @@ $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
     <p class="nota">Medición propia, sin cookies ni Google Analytics: no se guardan IP ni datos personales. Un visitante se cuenta una vez por día.</p>
   </section>
 </main>
-<script src="panel.js?v=2"></script>
+<script src="panel.js?v=3"></script>
 <?php endif; ?>
 </body>
 </html>
