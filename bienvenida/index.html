@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>AI Lab · Suscripción confirmada</title>
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23000%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2214%22%20fill%3D%22%23FF005E%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/encuesta/encuesta.css?v=1">
+<style>
+  .pasos { margin: 28px 0 0; padding: 6px 22px; border: 1px solid var(--borde); border-radius: 20px; background: var(--tarjeta); list-style: none; }
+  .pasos li { display: flex; gap: 12px; padding: 14px 0; border-top: 1px solid var(--borde); font-size: 16px; line-height: 1.5; }
+  .pasos li:first-child { border-top: 0; }
+  .accesos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 28px; }
+  .acceso { display: block; padding: 18px; border: 1px solid var(--borde); border-radius: 16px; background: #000; color: #fff; text-decoration: none; transition: border-color .15s; }
+  .acceso:hover, .acceso:focus-visible { border-color: var(--magenta); }
+  .acceso .eti { font-size: 12px; }
+  .acceso span:last-child { display: block; margin-top: 6px; font-size: 15px; line-height: 1.45; color: var(--suave); }
+  .nota { margin: 28px 0 0; font-size: 14px; line-height: 1.6; color: var(--tenue); }
+  @media (max-width: 560px) { .accesos { grid-template-columns: 1fr; } .acciones .boton { width: 100%; } }
+</style>
+</head>
+<body>
+<header class="cab">
+  <a href="/" class="logo" aria-label="AI Lab, inicio"><img src="/img/logo-ai-lab.png" alt="PRA2MEDIA Group | AI Lab" width="150"></a>
+</header>
+
+<main class="caja">
+  <p class="eti">● Suscripción confirmada</p>
+  <h1>Ya es parte de AI&nbsp;Lab.</h1>
+  <p class="intro">Gracias por confirmar. Cada semana le enviaremos lo que cambió en inteligencia artificial y qué puede hacer su empresa con eso: pocos minutos de lectura, sin tecnicismos y con una acción concreta.</p>
+
+  <ol class="pasos" aria-label="Qué recibirá cada semana">
+    <li><span class="num">01</span>Un resumen en 30 segundos</li>
+    <li><span class="num">02</span>La señal de la semana y dos tendencias</li>
+    <li><span class="num">03</span>Una herramienta aplicada, paso a paso</li>
+    <li><span class="num">04</span>Un caso real de una empresa de la región</li>
+  </ol>
+
+  <div class="acciones">
+    <a class="boton" href="/mailing/" data-m="Bienvenida: última edición">Leer la última edición</a>
+    <a class="boton-sec" href="/analisis.html" data-m="Bienvenida: análisis">Ver todos los análisis</a>
+  </div>
+
+  <div class="accesos">
+    <a class="acceso" href="/herramienta-ia.html" data-m="Bienvenida: herramienta IA">
+      <span class="eti">Herramienta IA</span>
+      <span>Compare su embudo de ventas con su sector en 30 segundos.</span>
+    </a>
+    <a class="acceso" href="https://wa.me/593998813569?text=Quiero%20una%20reuni%C3%B3n%20de%2020%20min%20con%20el%20equipo%20de%20AI%20Lab" target="_blank" rel="noopener" data-m="Bienvenida: agendar">
+      <span class="eti">Agendar 20 minutos</span>
+      <span>Revisamos un proceso suyo y le decimos dónde la IA le ahorra tiempo.</span>
+    </a>
+  </div>
+
+  <p class="nota">Para que AI Lab no termine en spam o promociones, agregue contacto@pra2media.com a sus contactos.</p>
+</main>
+<script src="/js/m.js" defer></script>
+</body>
+</html>
