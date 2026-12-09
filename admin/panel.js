@@ -47,7 +47,7 @@
   function mostrarError(e) {
     var p = $('error');
     if (!e) { p.hidden = true; return; }
-    p.textContent = ERRORES[e.message] ? ERRORES[e.message] + (e.message === 'brevo_ip' && e.detalle ? ' Mensaje de Brevo: ' + e.detalle : '') : ('Ocurrió un error al leer los datos (' + e.message + '). ' + (e.detalle || ''));
+    p.textContent = ERRORES[e.message] ? ERRORES[e.message] + (e.detalle && /^brevo_/.test(e.message) ? ' Mensaje de Brevo: ' + e.detalle : '') : ('Ocurrió un error al leer los datos (' + e.message + '). ' + (e.detalle || ''));
     p.hidden = false;
   }
 
@@ -476,8 +476,14 @@
     if (['sus', 'env', 'enc', 'sitio'].indexOf(guardadaTab) === -1) guardadaTab = 'sus';
     cambiarTab(guardadaTab);
     dibujarEnlacesCorreo();
+    cargarListas();
+  }
 
-    api('listas').then(function (d) {
+  function cargarListas() {
+    trabajando(true);
+    mostrarError(null);
+    return api('listas').then(function (d) {
+      trabajando(false);
       estado.listas = d.listas || [];
       var sel = $('lista');
       sel.textContent = '';
@@ -495,6 +501,7 @@
       sel.disabled = false;
       if (estado.tab === 'sus' || estado.tab === 'env') cargarTab(false);
     }).catch(function (e) {
+      trabajando(false);
       var sel = $('lista'); sel.textContent = ''; sel.appendChild(el('option', null, 'Sin conexión con Brevo'));
       if (estado.tab === 'sus' || estado.tab === 'env') mostrarError(e);
     });
@@ -514,7 +521,11 @@
     cargarTab(true);
   });
   $('f-ed').addEventListener('change', function () { cargarTab(true); });
-  $('actualizar').addEventListener('click', function () { cargarTab(true); });
+  $('actualizar').addEventListener('click', function () {
+    // Sin listas todavía (por ejemplo, Brevo rechazó la conexión): reintenta desde las listas
+    if ((estado.tab === 'sus' || estado.tab === 'env') && !estado.lista) cargarListas();
+    else cargarTab(true);
+  });
   $('buscar').addEventListener('input', function () { estado.mostrados = POR_PAGINA; dibujarTabla(); });
   $('filtro').addEventListener('change', function () { estado.mostrados = POR_PAGINA; dibujarTabla(); });
   $('mas').addEventListener('click', function () { estado.mostrados += POR_PAGINA; dibujarTabla(); });

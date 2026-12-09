@@ -19,7 +19,8 @@ function salir(int $codigo, array $datos): void {
 }
 function fallo_brevo(int $codigo, array $datos): void {
   $msg = (string) ($datos['message'] ?? '');
-  $error = $datos['error'] ?? 'brevo_error';
+  // Errores propios (not_configured, brevo_unreachable) traen 'error'; los de Brevo traen 'code'
+  $error = $datos['error'] ?? ('brevo_' . (preg_replace('/[^a-z_]/', '', strtolower((string) ($datos['code'] ?? ''))) ?: 'error'));
   if ($codigo === 401 && stripos($msg, 'ip') !== false) $error = 'brevo_ip';
   elseif ($codigo === 401) $error = 'brevo_key';
   salir($codigo >= 400 && $codigo < 600 ? $codigo : 502, ['error' => $error, 'detalle' => substr($msg, 0, 200)]);
