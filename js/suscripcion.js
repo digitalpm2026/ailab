@@ -19,7 +19,7 @@
     empty: 'Escriba su correo de trabajo para suscribirse.',
     invalid: 'Revise su correo: parece que falta algo (ejemplo: nombre@empresa.com).',
     sending: 'Enviando…',
-    error: 'No pudimos completar su suscripción. Intente de nuevo en unos minutos o escríbanos a hola@pra2media.com.'
+    error: 'No pudimos completar su suscripción. Intente de nuevo en unos minutos o escríbanos a contacto@pra2media.com.'
   };
 
   // Aviso flotante (fuera del contenido que redibuja el runtime)
