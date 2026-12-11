@@ -2,4 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /demoadm/
+Disallow: /friday/
 Sitemap: https://ailab.pra2media.com/sitemap.xml
