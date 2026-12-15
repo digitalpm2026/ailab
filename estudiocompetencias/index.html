@@ -96,7 +96,7 @@ html{scroll-padding-top:16px}
 .vrep{position:absolute;top:12px;right:12px;z-index:2;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:inherit;font-size:13px;min-height:36px;padding:0 14px;cursor:pointer}
 @media(max-width:480px){.logos{gap:48px;padding-right:48px}.riel.anda{animation-duration:120s}.qbox{min-height:2.6em;line-height:1.3;display:flex;align-items:center}.vrep{top:8px;right:8px;width:36px;padding:0;font-size:17px}.vrep span{display:none}.navcta .dot{display:none!important}.navcta{padding:0 14px!important}header nav{padding:10px 10px 10px 18px!important;gap:8px!important}header nav img{max-width:112px;height:auto!important}.vplay{width:60px!important;height:60px!important}table{table-layout:fixed;width:100%!important}th,td{font-size:12px!important;padding-left:0!important;padding-right:8px!important;overflow-wrap:break-word;hyphens:auto}td *,th *{font-size:12px!important}.h1 .wide,.h1.wide{font-size:36px!important}.big .wide,.big.wide{font-size:36px!important}}
 </style>
-<link rel="stylesheet" href="fx.css?v=1">
+<link rel="stylesheet" href="fx.css?v=2">
 </head>
 <body>
 <div style="background: #000000; color: #FFFFFF; font-family: 'Poppins', system-ui, sans-serif; padding: 20px 0 0">
@@ -313,29 +313,20 @@ html{scroll-padding-top:16px}
 </div>
 </section>
 
-<section id="contraste" class="wrap" data-rev style="margin-top: 112px">
+<section id="contraste" class="wrap" style="margin-top: 112px">
 <div class="card" style="padding: 48px; border-radius: 36px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px">
 <div>
 <p class="tag">/03 El contraste</p>
-<h2 class="mono" style="margin: 14px 0 0; font-size: 40px; line-height: 1.12; font-weight: 400; letter-spacing: -0.03em; max-width: 760px">Lo que Agus encuentra de ti, frente a lo que encuentra de tu competencia</h2>
+<h2 class="mono" style="margin: 14px 0 0; font-size: 38px; line-height: 1.14; font-weight: 400; letter-spacing: -0.03em; max-width: 830px">Lo que Agus encuentra de ti, frente a lo que encuentra de tu competencia</h2>
 </div>
 <span class="mono" style="font-size: 13px; color: #000; background: #FFFDD9; border-radius: 999px; padding: 8px 14px">Ejemplo · cifras ilustrativas</span>
 </div>
-<div style="overflow-x: auto; margin-top: 36px">
-<table style="width: 100%; min-width: 620px; border-collapse: collapse; font-size: 17px">
-<thead><tr>
-<th class="mono" style="text-align: left; font-weight: 400; font-size: 13px; color: #9EA9AE; padding: 0 0 16px">Momento</th>
-<th class="mono" style="text-align: left; font-weight: 400; font-size: 13px; color: #9EA9AE; padding: 0 0 16px">Tu empresa</th>
-<th class="mono" style="text-align: left; font-weight: 400; font-size: 13px; color: #FF005E; padding: 0 0 16px">Tu competencia</th>
-</tr></thead>
-<tbody>
-<tr><td style="padding: 18px 0; border-top: 1px solid #2C2B2A">Reseñas</td><td class="mono" style="padding: 18px 0; border-top: 1px solid #2C2B2A">4 reseñas</td><td class="mono" style="padding: 18px 0; border-top: 1px solid #2C2B2A; color: #E89EBE"><span data-cuenta="120">120</span> reseñas</td></tr>
-<tr><td style="padding: 18px 0; border-top: 1px solid #2C2B2A">Primera respuesta</td><td class="mono" style="padding: 18px 0; border-top: 1px solid #2C2B2A">Al día siguiente</td><td class="mono" style="padding: 18px 0; border-top: 1px solid #2C2B2A; color: #E89EBE">En minutos</td></tr>
-<tr><td style="padding: 18px 0; border-top: 1px solid #2C2B2A">Recomendación de ChatGPT</td><td class="mono" style="padding: 18px 0; border-top: 1px solid #2C2B2A">No aparece</td><td class="mono" style="padding: 18px 0; border-top: 1px solid #2C2B2A; color: #E89EBE">Aparece primero</td></tr>
-<tr><td style="padding: 18px 0; border-top: 1px solid #2C2B2A">Precios y condiciones</td><td class="mono" style="padding: 18px 0; border-top: 1px solid #2C2B2A">No publicados</td><td class="mono" style="padding: 18px 0; border-top: 1px solid #2C2B2A; color: #E89EBE">No publicados: una oportunidad</td></tr>
-</tbody>
-</table>
+<div class="fichas" data-rev="hijos">
+<article class="ficha "><h3>Reseñas</h3><div class="lados"><div class="lado tu"><p class="mono quien">Tu empresa</p><div class="vis" aria-hidden="true"><span class="puntos p4"></span></div><p class="val"><strong>4</strong> reseñas</p></div><div class="lado ellos"><p class="mono quien"><span class="ancho">Tu </span>competencia</p><div class="vis" aria-hidden="true"><span class="puntos p120"></span></div><p class="val"><strong data-cuenta="120">120</strong> reseñas</p></div></div></article>
+<article class="ficha "><h3>Primera respuesta</h3><div class="lados"><div class="lado tu"><p class="mono quien">Tu empresa</p><div class="vis" aria-hidden="true"><span class="msj yo">¿Tienen cita hoy?</span><span class="msj nada"><i></i><i></i><i></i></span></div><p class="val">Al día siguiente</p></div><div class="lado ellos"><p class="mono quien"><span class="ancho">Tu </span>competencia</p><div class="vis" aria-hidden="true"><span class="msj yo">¿Tienen cita hoy?</span><span class="msj resp">¡Hola! Sí, te cuento</span></div><p class="val">En minutos</p></div></div></article>
+<article class="ficha "><h3>Recomendación de ChatGPT</h3><div class="lados"><div class="lado tu"><p class="mono quien">Tu empresa</p><div class="vis" aria-hidden="true"><span class="fila "><b>1</b><i></i></span><span class="fila "><b>2</b><i></i></span><span class="fila "><b>3</b><i></i></span><span class="fila fuera"><i>Tú</i></span></div><p class="val">No aparece</p></div><div class="lado ellos"><p class="mono quien"><span class="ancho">Tu </span>competencia</p><div class="vis" aria-hidden="true"><span class="fila top"><b>1</b><i><span class="ancho">Tu&nbsp;</span>competencia</i></span><span class="fila "><b>2</b><i></i></span><span class="fila "><b>3</b><i></i></span></div><p class="val">Aparece primero</p></div></div></article>
+<article class="ficha libre"><h3>Precios y condiciones</h3><div class="lados"><div class="lado tu"><p class="mono quien">Tu empresa</p><div class="vis" aria-hidden="true"><span class="precio">$<i></i></span></div><p class="val">No publicados</p></div><div class="lado ellos"><p class="mono quien"><span class="ancho">Tu </span>competencia</p><div class="vis" aria-hidden="true"><span class="precio">$<i></i></span></div><p class="val">No publicados</p></div></div><p class="oport"><span class="mono">Oportunidad</span> Nadie responde esto. El primero que lo publique se adelanta.</p></article>
 </div>
 </div>
 </section>
@@ -668,6 +659,6 @@ html{scroll-padding-top:16px}
 })();
 </script>
 <script src="/js/m.js" defer></script>
-<script src="fx.js?v=1" defer></script>
+<script src="fx.js?v=2" defer></script>
 </body>
 </html>
