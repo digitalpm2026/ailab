@@ -44,79 +44,33 @@ a{color:#FF005E;text-decoration:none}a:hover{color:#E89EBE}
 html{scroll-padding-top:16px}
 @media(max-width:860px){.navcta{white-space:nowrap!important;flex:none}.navcta .dot{flex:none}}
 .vplay{flex:none}
-.radar{margin-top:40px;border:1px solid #2C2B2A;border-radius:28px;background:#0B0B0D;overflow:hidden}
-.pasos{list-style:none;margin:0;padding:32px 40px 26px;display:grid;grid-template-columns:repeat(4,1fr) auto;border-bottom:1px solid #2C2B2A}
+.radar{margin-top:36px;border:1px solid #2C2B2A;border-radius:28px;background:#0B0B0D}
+.pasos{list-style:none;margin:0;padding:32px 40px 24px;display:grid;grid-template-columns:repeat(4,1fr) 150px}
 .pasos li{position:relative}
 .pasos li:last-child .via{display:none}
-.pasos button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:0;border:0;background:none;color:#9EA9AE;font:inherit;cursor:pointer;text-align:left}
-.nodo{width:60px;height:60px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;line-height:1;letter-spacing:0;background:#0B0B0D;border:1.5px solid #4A4D50;color:#9EA9AE;transition:background .35s,color .35s,border-color .35s}
-.nom{font-size:15px;transition:color .35s}
+.pasos button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;padding:0;border:0;background:none;color:#9EA9AE;font:inherit;cursor:pointer;text-align:left}
+.nodo{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1;letter-spacing:0;background:#0B0B0D;border:1.5px solid #4A4D50;color:#9EA9AE;transition:background .35s,color .35s,border-color .35s}
+.nom{margin-top:14px;font-size:16px;transition:color .35s}
+.sale{margin-top:4px;font-size:14px;line-height:1.4;color:#C9CFD2;opacity:0;transform:translateY(-4px);transition:opacity .4s,transform .4s,color .4s}
 .pasos .hecho .nodo{border-color:#FF005E;color:#FF005E}
 .pasos .activo .nodo{background:#FF005E;border-color:#FF005E;color:#000}
 .pasos .hecho .nom,.pasos .activo .nom{color:#fff}
-.via{position:absolute;left:60px;right:0;top:29px;height:2px;background:#2C2B2A}
+.pasos .hecho .sale,.pasos .activo .sale{opacity:1;transform:none}
+.via{position:absolute;left:56px;right:0;top:27px;height:2px;background:#2C2B2A}
 .via b{display:block;height:100%;background:#FF005E;transform:scaleX(0);transform-origin:left}
 .pasos .hecho .via b{transform:scaleX(1)}
 .radar button:focus-visible{outline:2px solid #FFFDD9;outline-offset:4px;border-radius:16px}
-.cuerpo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px;padding:40px 40px 0;align-items:center}
-.textos{display:grid}
-.textos article{grid-area:1/1;visibility:hidden;opacity:0;transform:translateX(-14px);transition:opacity .2s,transform .2s,visibility 0s .2s}
-.textos .ver{visibility:visible;opacity:1;transform:none;transition:opacity .45s .18s,transform .45s .18s,visibility 0s .18s}
-.np{margin:0;font-size:14px;color:#FF005E}
-.textos h3{margin:10px 0 0;font-size:40px;line-height:1.1;font-weight:400;letter-spacing:-.03em;color:#fff}
-.que{margin:16px 0 0;font-size:17px;line-height:1.6;color:#C9CFD2;max-width:440px}
-.textos dl{margin:28px 0 0;display:grid;gap:0;max-width:460px}
-.textos dl div{display:grid;grid-template-columns:92px 1fr;gap:16px;padding:14px 0;border-top:1px solid #2C2B2A;align-items:baseline}
-.textos dt{font-size:13px;color:#9EA9AE}
-.textos dd{margin:0;font-size:16px;line-height:1.45;color:#C9CFD2}
-.textos .sale dt{color:#FF005E}.textos .sale dd{color:#fff;font-weight:500}
-.escena{margin:0;min-width:0}
-.escena svg{display:block;width:100%;height:auto;overflow:visible}
-.escena text{font-family:'Fragment Mono',ui-monospace,monospace;font-size:14px;text-anchor:middle;fill:#C9CFD2}
-.escena figcaption{display:grid;margin-top:14px;font-size:14px;line-height:1.5;color:#9EA9AE;text-align:center}
-.escena figcaption span{grid-area:1/1;opacity:0;transition:opacity .3s}
-.escena figcaption .ver{opacity:1}
-.anillos{fill:none;stroke:#34363A;transition:opacity .6s}
-.barrido{transform-origin:260px 200px;transition:opacity .6s;animation:giro 3.6s linear infinite}
-@keyframes giro{to{transform:rotate(360deg)}}
-.emp{transform:var(--a);transition:transform .9s cubic-bezier(.6,0,.2,1)}
-.emp circle{fill:#C9CFD2;transition:fill .5s}
-.emp text,.barras{transition:opacity .35s}
-.t3,.grupos,.libre,.hito,.barras{opacity:0}
-.barras rect{fill:#E89EBE;transform:scaleY(0);transform-origin:0 44px;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-.tu{transform:translate(260px,200px);transition:transform .9s cubic-bezier(.6,0,.2,1)}
-.tu circle{fill:#FF005E}.tu text{fill:#000!important;font-size:16px!important}
-.grupos circle{fill:none;stroke:#55595C}
-.grupos,.libre,.hito{transition:opacity .5s .5s}
-.libre circle{fill:rgba(255,0,94,0);stroke:#FF005E;stroke-width:2;stroke-dasharray:6 6;transition:fill .5s}
-.libre text{fill:#fff!important;transition:opacity .3s}.l5{opacity:0}
-.camino{fill:none;stroke:#FF005E;stroke-width:3;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .2s}
-.hito circle{fill:#0B0B0D;stroke:#FF005E;stroke-width:3}
-[data-paso="1"] .emp{animation:eco .5s var(--d) both}
-@keyframes eco{from{opacity:0}to{opacity:1}}
-[data-paso="2"] .barrido,[data-paso="3"] .barrido{opacity:.3}
-[data-paso="4"] .barrido,[data-paso="5"] .barrido,[data-paso="4"] .anillos,[data-paso="5"] .anillos{opacity:0}
-.radar:not([data-paso="1"]) .t1{opacity:0}
-[data-paso="2"] .barras{opacity:1}[data-paso="2"] .barras rect{transform:none}
-[data-paso="3"] .t3{opacity:1}
-[data-paso="3"] .cal circle,[data-paso="4"] .cal circle,[data-paso="5"] .cal circle{fill:#E89EBE}
-[data-paso="3"] .pre circle,[data-paso="4"] .pre circle,[data-paso="5"] .pre circle{fill:#FFFDD9}
-[data-paso="4"] .emp,[data-paso="5"] .emp{transform:var(--b)}
-[data-paso="4"] .tu,[data-paso="5"] .tu{transform:translate(60px,322px)}
-[data-paso="4"] .grupos,[data-paso="5"] .grupos,[data-paso="4"] .libre,[data-paso="5"] .libre{opacity:1}
-[data-paso="5"] .grupos,[data-paso="5"] .emp{opacity:.35}
-[data-paso="5"] .camino{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset 1.8s .3s ease-in-out}
-[data-paso="5"] .h1{opacity:1;transition-delay:.8s}[data-paso="5"] .h2{opacity:1;transition-delay:1.4s}
-[data-paso="5"] .libre circle{fill:#FF005E;stroke-dasharray:none;transition:fill .5s 2s,stroke-dasharray 0s 2s}
-[data-paso="5"] .l4{opacity:0;transition-delay:1.9s}[data-paso="5"] .l5{opacity:1;fill:#000!important;transition-delay:2.1s}
-.mandos{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 40px 28px}
-.mandos button{min-height:44px;white-space:nowrap;border-radius:999px;cursor:pointer;font-size:15px}
-.pausa{border:0;background:none;color:#9EA9AE;padding:0;font-size:14px!important}.pausa:hover{color:#fff}
-.sigue{font-family:inherit;border:1px solid #9EA9AE;background:none;color:#fff;padding:0 22px}.sigue:hover{border-color:#fff}
-.radar.quieto .barrido,.radar.fuera .barrido{animation-play-state:paused}
-@media(max-width:860px){.cuerpo{grid-template-columns:1fr;gap:24px;padding:24px 20px 0}.escena{order:-1}.pasos{padding:20px 20px 18px}.nodo{width:48px;height:48px;font-size:22px;border-radius:13px}.via{left:48px;top:23px}.mandos{padding:16px 20px 22px}.textos h3{font-size:34px}}
-@media(max-width:560px){.nom{display:none}.pasos{padding:16px 18px}.escena text{font-size:20px}.escena figcaption{font-size:13px;margin-top:8px}.cuerpo{padding:16px 18px 0;gap:16px}.textos h3{font-size:30px;margin-top:6px}.que{font-size:16px;margin-top:10px}.textos dl{margin-top:16px}.textos dl div{padding:11px 0}.textos dd{font-size:15px}.mandos{padding:10px 18px 18px}.sigue{padding:0 18px}.textos dl div{grid-template-columns:78px 1fr;gap:12px}}
-@media(prefers-reduced-motion:reduce){.radar *{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+.pie{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 40px;padding:18px 0 20px;border-top:1px solid #2C2B2A}
+.textos{display:grid;flex:1;min-width:0}
+.textos article{grid-area:1/1;align-self:center;visibility:hidden;opacity:0;transition:opacity .2s,visibility 0s .2s}
+.textos .ver{visibility:visible;opacity:1;transition:opacity .4s .15s,visibility 0s .15s}
+.textos h3,.rec{display:none}
+.textos p{margin:0;font-size:17px;line-height:1.55;color:#C9CFD2}
+.pausa{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid #2C2B2A;background:none;color:#9EA9AE;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.pausa:hover{color:#fff;border-color:#9EA9AE}
+.pausa .p2,.quieto .pausa .p1{display:none}.quieto .pausa .p2{display:block}
+@media(max-width:860px){.pasos{padding:20px 20px 18px;grid-template-columns:repeat(4,1fr) 48px}.nodo{width:48px;height:48px;font-size:22px;border-radius:13px}.via{left:48px;top:23px}.nom,.sale{display:none}.pie{margin:0 20px;padding:18px 0 20px;align-items:flex-end;gap:12px}.textos article{align-self:start}.textos h3{display:block;margin:0 0 6px;font-size:22px;font-weight:400;color:#fff}.textos p{font-size:15px}.textos .rec{display:block;margin-top:10px;color:#fff;font-weight:500}.rec .mono{font-size:13px;font-weight:400;color:#FF005E;margin-right:6px}}
+@media(prefers-reduced-motion:reduce){.radar *{transition:none!important}}
 .respaldo{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px 24px;width:max-content;max-width:100%;margin:0 auto 44px;padding:8px 16px;border-radius:12px;color:#C9CFD2;text-decoration:none;font-size:16px}
 .respaldo img{display:block}
 .respaldo:focus-visible{outline:2px solid #FFFDD9;outline-offset:3px}
@@ -416,45 +370,24 @@ html{scroll-padding-top:16px}
 </div>
 <p style="margin: 0; font-size: 18px; line-height: 1.6; color: #C9CFD2; font-weight: 300">Cinco pasos en orden. Lo que sale de uno es lo que necesita el siguiente, hasta llegar a tu plan.</p>
 </div>
-<div class="radar" data-paso="1">
+<div class="radar">
 <ol class="pasos">
-<li><button type="button" aria-label="Paso 1: Reconocer"><span class="nodo wide">R</span><span class="nom mono">Reconocer</span></button><i class="via" aria-hidden="true"><b></b></i></li>
-<li><button type="button" aria-label="Paso 2: Auditar"><span class="nodo wide">A</span><span class="nom mono">Auditar</span></button><i class="via" aria-hidden="true"><b></b></i></li>
-<li><button type="button" aria-label="Paso 3: Decodificar"><span class="nodo wide">D</span><span class="nom mono">Decodificar</span></button><i class="via" aria-hidden="true"><b></b></i></li>
-<li><button type="button" aria-label="Paso 4: Analizar"><span class="nodo wide">A</span><span class="nom mono">Analizar</span></button><i class="via" aria-hidden="true"><b></b></i></li>
-<li><button type="button" aria-label="Paso 5: Ruta"><span class="nodo wide">R</span><span class="nom mono">Ruta</span></button><i class="via" aria-hidden="true"><b></b></i></li>
+<li><button type="button" aria-label="Paso 1: Reconocer. Recibes: Lista de competidores"><span class="nodo wide">R</span><span class="nom mono">Reconocer</span><span class="sale">Lista de competidores</span></button><i class="via" aria-hidden="true"><b></b></i></li>
+<li><button type="button" aria-label="Paso 2: Auditar. Recibes: Comparación por canal"><span class="nodo wide">A</span><span class="nom mono">Auditar</span><span class="sale">Comparación por canal</span></button><i class="via" aria-hidden="true"><b></b></i></li>
+<li><button type="button" aria-label="Paso 3: Decodificar. Recibes: Mensaje de cada empresa"><span class="nodo wide">D</span><span class="nom mono">Decodificar</span><span class="sale">Mensaje de cada empresa</span></button><i class="via" aria-hidden="true"><b></b></i></li>
+<li><button type="button" aria-label="Paso 4: Analizar. Recibes: Tu espacio libre"><span class="nodo wide">A</span><span class="nom mono">Analizar</span><span class="sale">Tu espacio libre</span></button><i class="via" aria-hidden="true"><b></b></i></li>
+<li><button type="button" aria-label="Paso 5: Ruta. Recibes: Plan a 30 y 90 días"><span class="nodo wide">R</span><span class="nom mono">Ruta</span><span class="sale">Plan a 30 y 90 días</span></button><i class="via" aria-hidden="true"><b></b></i></li>
 </ol>
-<div class="cuerpo">
+<div class="pie">
 <div class="textos">
-<article><p class="mono np">Paso 1 de 5</p><h3 class="mono">Reconocer</h3><p class="que">Identificamos a todas las empresas que Agus está considerando, no solo a las que tú conoces.</p><dl><div><dt class="mono">Parte de</dt><dd>Tu web y tu industria</dd></div><div class="sale"><dt class="mono">Recibes</dt><dd>La lista de empresas con las que Agus te compara</dd></div></dl></article>
-<article><p class="mono np">Paso 2 de 5</p><h3 class="mono">Auditar</h3><p class="que">Medimos lo que Agus encuentra de cada una en buscadores, redes, publicidad, reseñas e IA.</p><dl><div><dt class="mono">Parte de</dt><dd>La lista de empresas</dd></div><div class="sale"><dt class="mono">Recibes</dt><dd>Una comparación canal por canal</dd></div></dl></article>
-<article><p class="mono np">Paso 3 de 5</p><h3 class="mono">Decodificar</h3><p class="que">Analizamos qué le promete cada empresa a Agus y cómo se lo dice.</p><dl><div><dt class="mono">Parte de</dt><dd>La comparación por canal</dd></div><div class="sale"><dt class="mono">Recibes</dt><dd>El mensaje de cada empresa</dd></div></dl></article>
-<article><p class="mono np">Paso 4 de 5</p><h3 class="mono">Analizar</h3><p class="que">Detectamos en qué se parecen, en qué se diferencian y qué información le falta a Agus.</p><dl><div><dt class="mono">Parte de</dt><dd>Los mensajes y los datos</dd></div><div class="sale"><dt class="mono">Recibes</dt><dd>El espacio que nadie ocupa</dd></div></dl></article>
-<article><p class="mono np">Paso 5 de 5</p><h3 class="mono">Ruta</h3><p class="que">Te entregamos las acciones para que Agus te elija, priorizadas a 30 y 90 días.</p><dl><div><dt class="mono">Parte de</dt><dd>El espacio libre</dd></div><div class="sale"><dt class="mono">Recibes</dt><dd>Tu plan de acción a 30 y 90 días</dd></div></dl></article>
+<article><h3 class="mono">1. Reconocer</h3><p>Identificamos a todas las empresas que Agus está considerando, no solo a las que tú conoces.</p><p class="rec"><span class="mono">Recibes</span> Lista de competidores</p></article>
+<article><h3 class="mono">2. Auditar</h3><p>Medimos lo que Agus encuentra de cada una en buscadores, redes, publicidad, reseñas e IA.</p><p class="rec"><span class="mono">Recibes</span> Comparación por canal</p></article>
+<article><h3 class="mono">3. Decodificar</h3><p>Analizamos qué le promete cada empresa a Agus y cómo se lo dice.</p><p class="rec"><span class="mono">Recibes</span> Mensaje de cada empresa</p></article>
+<article><h3 class="mono">4. Analizar</h3><p>Detectamos en qué se parecen, en qué se diferencian y qué información le falta a Agus.</p><p class="rec"><span class="mono">Recibes</span> Tu espacio libre</p></article>
+<article><h3 class="mono">5. Ruta</h3><p>Te entregamos las acciones para que Agus te elija, priorizadas a 30 y 90 días.</p><p class="rec"><span class="mono">Recibes</span> Plan a 30 y 90 días</p></article>
 </div>
-<figure class="escena">
-<svg viewBox="0 0 520 400" aria-hidden="true" focusable="false">
-<defs><linearGradient id="haz" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FF005E" stop-opacity="0"/><stop offset="1" stop-color="#FF005E" stop-opacity=".5"/></linearGradient></defs>
-<g class="anillos"><circle cx="260" cy="200" r="60"/><circle cx="260" cy="200" r="122"/><circle cx="260" cy="200" r="184"/><path d="M60 200H460M260 10V390"/></g>
-<g class="barrido"><path d="M260 200 L260 16 A184 184 0 0 1 390.1 69.9 Z" fill="url(#haz)"/></g>
-<g class="grupos"><circle cx="122" cy="114" r="88"/><circle cx="388" cy="114" r="88"/><text x="122" y="230">“Calidad”</text><text x="388" y="230">“Precio”</text></g>
-<g class="libre"><circle cx="428" cy="322" r="60"/><text class="l4" x="428" y="318">Espacio<tspan x="428" dy="1.25em">libre</tspan></text><text class="l5" x="428" y="318">Agus te<tspan x="428" dy="1.25em">elige</tspan></text></g>
-<path class="camino" pathLength="1" d="M84 330 C160 392 236 268 366 322"/>
-<g class="hito h1"><circle cx="169" cy="338" r="8"/><text x="169" y="372">30 días</text></g>
-<g class="hito h2"><circle cx="277" cy="313" r="8"/><text x="277" y="347">90 días</text></g>
-<g class="emp cal" style="--a:translate(120px,78px);--b:translate(82px,92px);--d:0ms"><circle r="11"/><text class="t1" y="36">Directo</text><g class="barras"><rect x="-29" y="22" width="8" height="22" rx="2" style="transition-delay:0ms"/><rect x="-16.5" y="30" width="8" height="14" rx="2" style="transition-delay:40ms"/><rect x="-4" y="35" width="8" height="9" rx="2" style="transition-delay:80ms"/><rect x="8.5" y="26" width="8" height="18" rx="2" style="transition-delay:120ms"/><rect x="21" y="38" width="8" height="6" rx="2" style="transition-delay:160ms"/></g><text class="t3" y="36">“Calidad”</text></g>
-<g class="emp cal" style="--a:translate(300px,56px);--b:translate(160px,82px);--d:110ms"><circle r="11"/><text class="t1" y="36">Directo</text><g class="barras"><rect x="-29" y="32" width="8" height="12" rx="2" style="transition-delay:70ms"/><rect x="-16.5" y="20" width="8" height="24" rx="2" style="transition-delay:110ms"/><rect x="-4" y="28" width="8" height="16" rx="2" style="transition-delay:150ms"/><rect x="8.5" y="36" width="8" height="8" rx="2" style="transition-delay:190ms"/><rect x="21" y="32" width="8" height="12" rx="2" style="transition-delay:230ms"/></g><text class="t3" y="36">“Calidad”</text></g>
-<g class="emp pre" style="--a:translate(435px,120px);--b:translate(345px,88px);--d:220ms"><circle r="11"/><text class="t1" y="36">Indirecto</text><g class="barras"><rect x="-29" y="36" width="8" height="8" rx="2" style="transition-delay:140ms"/><rect x="-16.5" y="32" width="8" height="12" rx="2" style="transition-delay:180ms"/><rect x="-4" y="20" width="8" height="24" rx="2" style="transition-delay:220ms"/><rect x="8.5" y="30" width="8" height="14" rx="2" style="transition-delay:260ms"/><rect x="21" y="39" width="8" height="5" rx="2" style="transition-delay:300ms"/></g><text class="t3" y="36">“Precio”</text></g>
-<g class="emp cal" style="--a:translate(90px,210px);--b:translate(122px,150px);--d:330ms"><circle r="11"/><text class="t1" y="36">Directo</text><g class="barras"><rect x="-29" y="26" width="8" height="18" rx="2" style="transition-delay:210ms"/><rect x="-16.5" y="35" width="8" height="9" rx="2" style="transition-delay:250ms"/><rect x="-4" y="37" width="8" height="7" rx="2" style="transition-delay:290ms"/><rect x="8.5" y="22" width="8" height="22" rx="2" style="transition-delay:330ms"/><rect x="21" y="34" width="8" height="10" rx="2" style="transition-delay:370ms"/></g><text class="t3" y="36">“Calidad”</text></g>
-<g class="emp pre" style="--a:translate(432px,242px);--b:translate(421px,80px);--d:440ms"><circle r="11"/><text class="t1" y="36">Directo</text><g class="barras"><rect x="-29" y="20" width="8" height="24" rx="2" style="transition-delay:280ms"/><rect x="-16.5" y="24" width="8" height="20" rx="2" style="transition-delay:320ms"/><rect x="-4" y="32" width="8" height="12" rx="2" style="transition-delay:360ms"/><rect x="8.5" y="28" width="8" height="16" rx="2" style="transition-delay:400ms"/><rect x="21" y="24" width="8" height="20" rx="2" style="transition-delay:440ms"/></g><text class="t3" y="36">“Precio”</text></g>
-<g class="emp pre" style="--a:translate(150px,322px);--b:translate(355px,154px);--d:550ms"><circle r="11"/><text class="t1" y="36">Sustituto</text><g class="barras"><rect x="-29" y="38" width="8" height="6" rx="2" style="transition-delay:350ms"/><rect x="-16.5" y="26" width="8" height="18" rx="2" style="transition-delay:390ms"/><rect x="-4" y="22" width="8" height="22" rx="2" style="transition-delay:430ms"/><rect x="8.5" y="35" width="8" height="9" rx="2" style="transition-delay:470ms"/><rect x="21" y="30" width="8" height="14" rx="2" style="transition-delay:510ms"/></g><text class="t3" y="36">“Precio”</text></g>
-<g class="emp pre" style="--a:translate(355px,325px);--b:translate(430px,146px);--d:660ms"><circle r="11"/><text class="t1" y="36">Indirecto</text><g class="barras"><rect x="-29" y="30" width="8" height="14" rx="2" style="transition-delay:420ms"/><rect x="-16.5" y="37" width="8" height="7" rx="2" style="transition-delay:460ms"/><rect x="-4" y="34" width="8" height="10" rx="2" style="transition-delay:500ms"/><rect x="8.5" y="20" width="8" height="24" rx="2" style="transition-delay:540ms"/><rect x="21" y="36" width="8" height="8" rx="2" style="transition-delay:580ms"/></g><text class="t3" y="36">“Precio”</text></g>
-<g class="tu"><circle r="24"/><text y="6">Tú</text></g>
-</svg>
-<figcaption class="mono"><span>Siete empresas en el radar de Agus</span><span>Cada barra es un canal donde Agus busca</span><span>Qué le promete cada una</span><span>Dos mensajes repetidos y un espacio libre</span><span>El camino hasta que Agus te elige</span></figcaption>
-</figure>
+<button type="button" class="pausa" aria-label="Pausar"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path class="p1" d="M3 2h3.5v12H3zM9.500 2H13v12H9.500z"/><path class="p2" d="M4 2l10 6-10 6z"/></svg></button>
 </div>
-<div class="mandos"><button type="button" class="pausa mono">Pausar</button><button type="button" class="sigue">Siguiente paso <span aria-hidden="true">→</span></button></div>
 </div>
 </section>
 
@@ -648,11 +581,10 @@ html{scroll-padding-top:16px}
 
   // Método RADAR: avanza solo mientras se ve; al tocar un paso queda en manos de quien lee.
   (function () {
-    var r = document.querySelector('.radar'), li = r.querySelectorAll('.pasos li'), tx = r.querySelectorAll('.textos article'), ct = r.querySelectorAll('figcaption span');
-    var pausa = r.querySelector('.pausa'), sigue = r.querySelector('.sigue');
-    var DUR = 5000, n = 0, t = 0, antes = 0, visible = false, anda = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var r = document.querySelector('.radar'), li = r.querySelectorAll('.pasos li'), tx = r.querySelectorAll('.textos article');
+    var pausa = r.querySelector('.pausa');
+    var DUR = 4000, n = 0, t = 0, antes = 0, visible = false, anda = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     function pintar() {
-      r.setAttribute('data-paso', n + 1);
       li.forEach(function (e, i) {
         e.className = i < n ? 'hecho' : i === n ? 'activo' : '';
         e.querySelector('b').style.transform = '';
@@ -660,11 +592,9 @@ html{scroll-padding-top:16px}
         if (i === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
       });
       tx.forEach(function (e, i) { e.className = i === n ? 'ver' : ''; });
-      ct.forEach(function (e, i) { e.className = i === n ? 'ver' : ''; });
-      sigue.firstChild.nodeValue = n === 4 ? 'Volver al inicio ' : 'Siguiente paso ';
     }
     function ir(i) { n = i; t = 0; pintar(); }
-    function modo(x) { anda = x; pausa.textContent = x ? 'Pausar' : 'Reproducir'; r.classList.toggle('quieto', !x); }
+    function modo(x) { anda = x; pausa.setAttribute('aria-label', x ? 'Pausar' : 'Reproducir'); r.classList.toggle('quieto', !x); }
     function cuadro(ahora) {
       if (!visible) return;
       var dt = Math.min(ahora - antes, 100); antes = ahora;
@@ -678,11 +608,10 @@ html{scroll-padding-top:16px}
     }
     function ver(x) {
       if (x === visible) return;
-      visible = x; r.classList.toggle('fuera', !x);
+      visible = x;
       if (x) { antes = performance.now(); requestAnimationFrame(cuadro); }
     }
     li.forEach(function (e, i) { e.querySelector('button').addEventListener('click', function () { modo(false); ir(i); }); });
-    sigue.addEventListener('click', function () { modo(false); ir((n + 1) % 5); });
     pausa.addEventListener('click', function () { modo(!anda); });
     modo(anda); pintar();
     if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { ver(e[e.length - 1].isIntersecting); }, { threshold: 0.35 }).observe(r);
