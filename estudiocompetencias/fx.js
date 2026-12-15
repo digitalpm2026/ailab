@@ -32,6 +32,28 @@
     pintaEco();
   }
 
+  /* ---------- Fondo claro u oscuro: se recuerda en este navegador ---------- */
+  var tema = one('.tema');
+  if (tema) {
+    var claro = function () { return raiz.getAttribute('data-tema') === 'claro'; };
+    var rotula = function () { tema.setAttribute('aria-label', claro() ? 'Cambiar a fondo oscuro' : 'Cambiar a fondo claro'); };
+    var pone = function (c) {
+      if (c) raiz.setAttribute('data-tema', 'claro'); else raiz.removeAttribute('data-tema');
+      one('meta[name=theme-color]').content = c ? '#FFFFFF' : '#000000';
+      try { localStorage.setItem('tema', c ? 'claro' : 'oscuro'); } catch (e) {}
+      rotula();
+    };
+    tema.addEventListener('click', function () {
+      var c = !claro();
+      if (!document.startViewTransition || quieto) { pone(c); return; }
+      var b = tema.getBoundingClientRect(), x = b.left + b.width / 2, v = b.top + b.height / 2, r = Math.hypot(Math.max(x, innerWidth - x), Math.max(v, innerHeight - v));
+      document.startViewTransition(function () { pone(c); }).ready.then(function () {
+        raiz.animate({ clipPath: ['circle(0 at ' + x + 'px ' + v + 'px)', 'circle(' + r + 'px at ' + x + 'px ' + v + 'px)'] }, { duration: 650, easing: 'cubic-bezier(.5,0,.2,1)', pseudoElement: '::view-transition-new(root)' });
+      }).catch(function () {});
+    });
+    rotula();
+  }
+
   /* ---------- El contraste: carrusel que avanza solo y se deja llevar ---------- */
   (function () {
     var c = one('.carrusel'); if (!c) return;

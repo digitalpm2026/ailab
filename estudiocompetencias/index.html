@@ -11,71 +11,72 @@
 <meta property="og:url" content="https://ailab.pra2media.com/estudiocompetencias/">
 <link rel="canonical" href="https://ailab.pra2media.com/estudiocompetencias/">
 <meta name="theme-color" content="#000000">
+<script>(function(){var t=null;try{t=/[?&]tema=(claro|oscuro)/.exec(location.search);t=t?t[1]:localStorage.getItem('tema')}catch(e){}if(t==='claro'){document.documentElement.setAttribute('data-tema','claro');document.querySelector('meta[name=theme-color]').content='#FFFFFF'}})()</script>
 <link rel="icon" href="img/ailab-logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,900&family=Fragment+Mono&family=Poppins:wght@300;400;500&display=swap">
 <style>
-.btn:focus-visible,.ghost:focus-visible,.vplay:focus-visible{outline:2px solid #FFFDD9;outline-offset:3px}
+.btn:focus-visible,.ghost:focus-visible,.vplay:focus-visible{outline:2px solid var(--foc);outline-offset:3px}
 .logo-slot img{max-width:80%;max-height:44px;object-fit:contain}
 html{scroll-behavior:smooth}
 @media(max-width:860px){.wrap{padding:0 16px}.gradk{padding:36px 22px!important;border-radius:28px!important}.card{padding:24px!important}.navcta{font-size:13px!important;padding-left:14px!important;white-space:nowrap}.btn{white-space:normal}section{margin-top:72px!important}table{min-width:0!important;font-size:14px!important}html,body{overflow-x:hidden}}
 
-body{margin:0;background:#000}
+body{margin:0;background:var(--pag)}
 *{box-sizing:border-box}
-a{color:#FF005E;text-decoration:none}a:hover{color:#E89EBE}
+a{color:var(--acc);text-decoration:none}a:hover{color:var(--acc3)}
 .wrap{max-width:1280px;margin:0 auto;padding:0 32px}
 .mono{font-family:'Fragment Mono',ui-monospace,monospace}
 .wide{font-family:'Archivo','Arial Black',sans-serif;font-weight:900;font-stretch:125%;letter-spacing:-0.02em}
-.tag{font-family:'Fragment Mono',ui-monospace,monospace;font-size:13px;color:#FF005E;margin:0}
+.tag{font-family:'Fragment Mono',ui-monospace,monospace;font-size:13px;color:var(--acc);margin:0}
 .hl{background:#FF005E;color:#000;padding:0 14px;border-radius:12px}
-.card{background:#111113;border:1px solid #2C2B2A;border-radius:28px}
+.card{background:var(--sup);border:1px solid var(--lin);border-radius:28px}
 .btn{display:inline-flex;align-items:center;gap:14px;min-height:52px;padding:0 8px 0 24px;border-radius:999px;background:#FF005E;color:#000;font-weight:500;font-size:16px}
 .btn:hover{color:#000;background:#E89EBE}
-.ghost{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:999px;border:1px solid #9EA9AE;color:#fff;font-size:16px}
-.ghost:hover{color:#fff;border-color:#fff}
+.ghost{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:999px;border:1px solid var(--txt3);color:var(--txt);font-size:16px}
+.ghost:hover{color:var(--txt);border-color:var(--txt)}
 .dot{width:38px;height:38px;border-radius:50%;background:#000;color:#FF005E;display:inline-flex;align-items:center;justify-content:center}
-.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#9EA9AE}
-.field input{height:52px;border-radius:14px;border:1px solid #2C2B2A;background:#000;color:#fff;padding:0 16px;font:inherit;font-size:16px}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--txt3)}
+.field input{height:52px;border-radius:14px;border:1px solid var(--lin);background:var(--campo);color:var(--txt);padding:0 16px;font:inherit;font-size:16px}
 .grad{background:linear-gradient(to top right,#FF005E 0%,#FF005E 38%,#E89EBE 78%,#FFFDD9 100%)}
-.gradk{background:linear-gradient(to top right,#0B0B0D 0%,#0B0B0D 48%,#6E0030 72%,#FF005E 90%,#FFFDD9 100%)}
+.gradk{background:var(--gradk)}
 @media(max-width:860px){.cols{grid-template-columns:1fr!important}.h1{font-size:42px!important}.big{font-size:48px!important}.navl{display:none!important}.pill{border-radius:28px!important}}
 </style>
 <style>
 html{scroll-padding-top:16px}
 @media(max-width:860px){.navcta{white-space:nowrap!important;flex:none}.navcta .dot{flex:none}}
 .vplay{flex:none}
-.radar{margin-top:36px;border:1px solid #2C2B2A;border-radius:28px;background:#0B0B0D}
+.radar{margin-top:36px;border:1px solid var(--lin);border-radius:28px;background:var(--sup2)}
 .pasos{list-style:none;margin:0;padding:32px 40px 24px;display:grid;grid-template-columns:repeat(4,1fr) 150px}
 .pasos li{position:relative}
 .pasos li:last-child .via{display:none}
-.pasos button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;padding:0;border:0;background:none;color:#9EA9AE;font:inherit;cursor:pointer;text-align:left}
-.nodo{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1;letter-spacing:0;background:#0B0B0D;border:1.5px solid #4A4D50;color:#9EA9AE;transition:background .35s,color .35s,border-color .35s}
+.pasos button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;padding:0;border:0;background:none;color:var(--txt3);font:inherit;cursor:pointer;text-align:left}
+.nodo{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1;letter-spacing:0;background:var(--sup2);border:1.5px solid var(--bor2);color:var(--txt3);transition:background .35s,color .35s,border-color .35s}
 .nom{margin-top:14px;font-size:16px;transition:color .35s}
-.sale{margin-top:4px;font-size:14px;line-height:1.4;color:#C9CFD2;opacity:0;transform:translateY(-4px);transition:opacity .4s,transform .4s,color .4s}
-.pasos .hecho .nodo{border-color:#FF005E;color:#FF005E}
+.sale{margin-top:4px;font-size:14px;line-height:1.4;color:var(--txt2);opacity:0;transform:translateY(-4px);transition:opacity .4s,transform .4s,color .4s}
+.pasos .hecho .nodo{border-color:#FF005E;color:var(--acc)}
 .pasos .activo .nodo{background:#FF005E;border-color:#FF005E;color:#000}
-.pasos .hecho .nom,.pasos .activo .nom{color:#fff}
+.pasos .hecho .nom,.pasos .activo .nom{color:var(--txt)}
 .pasos .hecho .sale,.pasos .activo .sale{opacity:1;transform:none}
-.via{position:absolute;left:56px;right:0;top:27px;height:2px;background:#2C2B2A}
+.via{position:absolute;left:56px;right:0;top:27px;height:2px;background:var(--lin)}
 .via b{display:block;height:100%;background:#FF005E;transform:scaleX(0);transform-origin:left}
 .pasos .hecho .via b{transform:scaleX(1)}
-.radar button:focus-visible{outline:2px solid #FFFDD9;outline-offset:4px;border-radius:16px}
-.pie{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 40px;padding:18px 0 20px;border-top:1px solid #2C2B2A}
+.radar button:focus-visible{outline:2px solid var(--foc);outline-offset:4px;border-radius:16px}
+.pie{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 40px;padding:18px 0 20px;border-top:1px solid var(--lin)}
 .textos{display:grid;flex:1;min-width:0}
 .textos article{grid-area:1/1;align-self:center;visibility:hidden;opacity:0;transition:opacity .2s,visibility 0s .2s}
 .textos .ver{visibility:visible;opacity:1;transition:opacity .4s .15s,visibility 0s .15s}
 .textos h3,.rec{display:none}
-.textos p{margin:0;font-size:17px;line-height:1.55;color:#C9CFD2}
-.pausa{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid #2C2B2A;background:none;color:#9EA9AE;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
-.pausa:hover{color:#fff;border-color:#9EA9AE}
+.textos p{margin:0;font-size:17px;line-height:1.55;color:var(--txt2)}
+.pausa{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--lin);background:none;color:var(--txt3);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.pausa:hover{color:var(--txt);border-color:var(--txt3)}
 .pausa .p2,.quieto .pausa .p1{display:none}.quieto .pausa .p2{display:block}
-@media(max-width:860px){.pasos{padding:20px 20px 18px;grid-template-columns:repeat(4,1fr) 48px}.nodo{width:48px;height:48px;font-size:22px;border-radius:13px}.via{left:48px;top:23px}.nom,.sale{display:none}.pie{margin:0 20px;padding:18px 0 20px;align-items:flex-end;gap:12px}.textos article{align-self:start}.textos h3{display:block;margin:0 0 6px;font-size:22px;font-weight:400;color:#fff}.textos p{font-size:15px}.textos .rec{display:block;margin-top:10px;color:#fff;font-weight:500}.rec .mono{font-size:13px;font-weight:400;color:#FF005E;margin-right:6px}}
+@media(max-width:860px){.pasos{padding:20px 20px 18px;grid-template-columns:repeat(4,1fr) 48px}.nodo{width:48px;height:48px;font-size:22px;border-radius:13px}.via{left:48px;top:23px}.nom,.sale{display:none}.pie{margin:0 20px;padding:18px 0 20px;align-items:flex-end;gap:12px}.textos article{align-self:start}.textos h3{display:block;margin:0 0 6px;font-size:22px;font-weight:400;color:var(--txt)}.textos p{font-size:15px}.textos .rec{display:block;margin-top:10px;color:var(--txt);font-weight:500}.rec .mono{font-size:13px;font-weight:400;color:var(--acc);margin-right:6px}}
 @media(prefers-reduced-motion:reduce){.radar *{transition:none!important}}
-.respaldo{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px 24px;width:max-content;max-width:100%;margin:0 auto 44px;padding:8px 16px;border-radius:12px;color:#C9CFD2;text-decoration:none;font-size:16px}
+.respaldo{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px 24px;width:max-content;max-width:100%;margin:0 auto 44px;padding:8px 16px;border-radius:12px;color:var(--txt2);text-decoration:none;font-size:16px}
 .respaldo img{display:block}
-.respaldo:focus-visible{outline:2px solid #FFFDD9;outline-offset:3px}
+.respaldo:focus-visible{outline:2px solid var(--foc);outline-offset:3px}
 @media(max-width:480px){.respaldo{flex-direction:column}}
-.tira{margin-top:32px;background:#000;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.tira{margin-top:32px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .riel{display:flex;width:max-content}
 .riel.anda{animation:tira 150s linear infinite}
 .tira:hover .riel{animation-play-state:paused}
@@ -96,37 +97,38 @@ html{scroll-padding-top:16px}
 .vrep{position:absolute;top:12px;right:12px;z-index:2;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:inherit;font-size:13px;min-height:36px;padding:0 14px;cursor:pointer}
 @media(max-width:480px){.logos{gap:48px;padding-right:48px}.riel.anda{animation-duration:120s}.qbox{min-height:2.6em;line-height:1.3;display:flex;align-items:center}.vrep{top:8px;right:8px;width:36px;padding:0;font-size:17px}.vrep span{display:none}.navcta .dot{display:none!important}.navcta{padding:0 14px!important}header nav{padding:10px 10px 10px 18px!important;gap:8px!important}header nav img{max-width:112px;height:auto!important}.vplay{width:60px!important;height:60px!important}table{table-layout:fixed;width:100%!important}th,td{font-size:12px!important;padding-left:0!important;padding-right:8px!important;overflow-wrap:break-word;hyphens:auto}td *,th *{font-size:12px!important}.h1 .wide,.h1.wide{font-size:36px!important}.big .wide,.big.wide{font-size:36px!important}}
 </style>
-<link rel="stylesheet" href="fx.css?v=5">
+<link rel="stylesheet" href="fx.css?v=6">
 </head>
 <body>
-<div style="background: #000000; color: #FFFFFF; font-family: 'Poppins', system-ui, sans-serif; padding: 20px 0 0">
+<div style="background: var(--pag); color: var(--txt); font-family: 'Poppins', system-ui, sans-serif; padding: 20px 0 0">
 
 <header class="wrap cabeza">
-<nav style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 12px 12px 28px; border: 1px solid #2C2B2A; border-radius: 999px; background: #0B0B0D">
-<a href="/" aria-label="Ir a la portada de AI Lab" style="display: block; flex: none"><img src="img/ailab-logo.png" alt="Pra2media AI Lab" style="height: 30px; width: auto; display: block"></a>
+<nav style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 12px 12px 28px; border: 1px solid var(--lin); border-radius: 999px; background: var(--sup2)">
+<a href="/" aria-label="Ir a la portada de AI Lab" style="display: block; flex: none"><img class="so" src="img/ailab-logo.png" alt="Pra2media AI Lab" style="height: 30px; width: auto; display: block"><img class="sc" src="img/ailab-logo-claro.png" alt="" style="height: 30px; width: auto"></a>
 <div class="navl mono" style="display: flex; gap: 32px; font-size: 14px">
-<a href="#incluye" style="color: #FFFFFF">El estudio</a>
-<a href="#metodo" style="color: #FFFFFF">Método</a>
-<a href="#entregables" style="color: #FFFFFF">Entregables</a>
-<a href="#preguntas" style="color: #FFFFFF">Preguntas</a>
+<a href="#incluye" style="color: var(--txt)">El estudio</a>
+<a href="#metodo" style="color: var(--txt)">Método</a>
+<a href="#entregables" style="color: var(--txt)">Entregables</a>
+<a href="#preguntas" style="color: var(--txt)">Preguntas</a>
 </div>
-<a class="btn navcta" href="#formulario" style="min-height: 46px; font-size: 15px">Quiero mi estudio <span class="dot" style="width: 32px; height: 32px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+<div class="acciones"><button type="button" class="tema" aria-label="Cambiar a fondo claro"><svg class="sol" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg><svg class="luna" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg></button>
+<a class="btn navcta" href="#formulario" style="min-height: 46px; font-size: 15px">Quiero mi estudio <span class="dot" style="width: 32px; height: 32px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></div>
 </nav>
 </header>
 
 <section id="inicio" class="wrap" style="margin-top: 20px">
-<div class="gradk cols hero" style="border-radius: 40px; padding: 64px 56px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 48px; align-items: start; border: 1px solid #2C2B2A">
+<div class="gradk cols hero" style="border-radius: 40px; padding: 64px 56px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 48px; align-items: start; border: 1px solid var(--lin)">
 <div class="flota" aria-hidden="true"><span class="bq medio" data-z="0.5" style="left:4%;bottom:9%">abogado de confianza</span><span class="bq lejos" data-z="0.2" style="left:24%;bottom:17%">hoteles con desayuno incluido</span><span class="bq lejos" data-z="0.25" style="left:38%;bottom:5%">pediatra recomendado</span><span class="bq medio" data-z="0.45" style="left:28%;bottom:-4%">alineadores invisibles</span><span class="bq lejos" data-z="0.18" style="left:40%;top:4%">autos con financiamiento</span><span class="bq medio" data-z="0.4" style="left:66%;top:2.500%">flores a domicilio hoy</span><span class="bq lejos" data-z="0.22" style="left:86%;top:5%">óptica cerca de mí</span><span class="bq medio" data-z="0.5" style="left:60%;bottom:4%">dentista cerca de mí</span><span class="bq lejos" data-z="0.2" style="left:82%;bottom:8%">cursos de inglés</span></div>
 <div>
 <p class="tag">/00 Estudio digital de la competencia</p>
 <h1 class="mono h1" style="margin: 18px 0 0; font-size: 66px; line-height: 1.02; font-weight: 400; letter-spacing: -0.04em">Agus está buscando</h1>
 <p class="wide big" style="margin: 6px 0 0; font-size: 74px; line-height: 1.02; color: #FF005E"><span class="sr">lo que vendes.</span><span class="rot" aria-hidden="true"><span class="rw">una casa.</span></span></p>
 <p style="margin: 26px 0 0; font-size: 24px; line-height: 1.35; font-weight: 500; max-width: 620px">La pregunta es si va a encontrar a tu empresa o a tu competencia.</p>
-<p style="margin: 14px 0 0; font-size: 17px; line-height: 1.65; color: #C9CFD2; font-weight: 300; max-width: 620px">Analizamos a tu competencia directa e indirecta: qué publica, cómo lo publica, en qué se parece a ti y qué información falta en internet. Recibes un informe comparativo con recomendaciones para los próximos 90 días.</p>
+<p style="margin: 14px 0 0; font-size: 17px; line-height: 1.65; color: var(--txt2); font-weight: 300; max-width: 620px">Analizamos a tu competencia directa e indirecta: qué publica, cómo lo publica, en qué se parece a ti y qué información falta en internet. Recibes un informe comparativo con recomendaciones para los próximos 90 días.</p>
 </div>
 
 <div class="esc" style="display: flex; flex-direction: column; gap: 12px; margin-top: 8px">
-<div class="vbox" style="aspect-ratio: 16 / 9; border-radius: 24px; overflow: hidden; border: 1px solid #2C2B2A; background: radial-gradient(120% 120% at 100% 0%, #FF005E 0%, #6E0030 45%, #0B0B0D 80%); position: relative">
+<div class="vbox" style="aspect-ratio: 16 / 9; border-radius: 24px; overflow: hidden; border: 1px solid var(--lin); background: radial-gradient(120% 120% at 100% 0%, #FF005E 0%, #6E0030 45%, var(--sup2) 80%); position: relative">
 <video id="bienvenida" src="video/bienvenida.mp4?v=2" playsinline preload="metadata" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block"></video>
 <a class="vend" href="#formulario" hidden aria-label="Quiero mi estudio" data-m="Video: Quiero mi estudio"><span>Quiero mi estudio →</span></a>
 <button type="button" class="vrep" hidden aria-label="Ver el video de nuevo">↻<span> Ver de nuevo</span></button>
@@ -140,18 +142,18 @@ html{scroll-padding-top:16px}
 </div>
 </div>
 <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px">
-<p class="mono" style="margin: 0; font-size: 13px; color: #9EA9AE">Lo que hace Agus antes de escribirte</p>
-<span class="mono" style="font-size: 12px; color: #000; background: #FFFDD9; border-radius: 999px; padding: 4px 10px">Ejemplo</span>
+<p class="mono" style="margin: 0; font-size: 13px; color: var(--txt3)">Lo que hace Agus antes de escribirte</p>
+<span class="mono" style="font-size: 12px; color: #000; background: var(--nota); border-radius: 999px; padding: 4px 10px">Ejemplo</span>
 </div>
-<div style="background: #FFFFFF; color: #111; border-radius: 999px; padding: 16px 22px; display: flex; gap: 12px; align-items: center">
+<div class="busca" style="background: #FFFFFF; color: #111; border-radius: 999px; padding: 16px 22px; display: flex; gap: 12px; align-items: center">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
 <span class="mono qbox" style="font-size: 15px"><span data-query>casas en venta cerca de mí</span></span>
 </div>
 <div class="cols" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
 <div class="card" style="padding: 18px; border-radius: 22px">
-<p class="mono" style="margin: 0; font-size: 12px; color: #9EA9AE">Tu empresa</p>
+<p class="mono" style="margin: 0; font-size: 12px; color: var(--txt3)">Tu empresa</p>
 <p class="mono" style="margin: 8px 0 0; font-size: 28px">4</p>
-<p style="margin: 2px 0 0; font-size: 13px; color: #9EA9AE">reseñas</p>
+<p style="margin: 2px 0 0; font-size: 13px; color: var(--txt3)">reseñas</p>
 </div>
 <div class="grad" style="padding: 18px; border-radius: 22px; color: #000">
 <p class="mono" style="margin: 0; font-size: 12px">Tu competencia</p>
@@ -166,15 +168,15 @@ html{scroll-padding-top:16px}
 
 <section class="wrap" style="margin-top: 24px">
 <div class="card cols pill" data-rev style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding: 26px 48px; border-radius: 999px">
-<div><p class="mono" style="margin: 0; font-size: 36px">5–8</p><p style="margin: 4px 0 0; font-size: 13px; color: #9EA9AE">competidores analizados</p></div>
-<div><p class="mono" style="margin: 0; font-size: 36px">12</p><p style="margin: 4px 0 0; font-size: 13px; color: #9EA9AE">áreas evaluadas</p></div>
-<div><p class="mono" style="margin: 0; font-size: 36px">24 h</p><p style="margin: 4px 0 0; font-size: 13px; color: #9EA9AE">hábiles para recibir tu estudio</p></div>
-<div><p class="mono" style="margin: 0; font-size: 36px">60 min</p><p style="margin: 4px 0 0; font-size: 13px; color: #9EA9AE">de sesión de presentación</p></div>
+<div><p class="mono" style="margin: 0; font-size: 36px">5–8</p><p style="margin: 4px 0 0; font-size: 13px; color: var(--txt3)">competidores analizados</p></div>
+<div><p class="mono" style="margin: 0; font-size: 36px">12</p><p style="margin: 4px 0 0; font-size: 13px; color: var(--txt3)">áreas evaluadas</p></div>
+<div><p class="mono" style="margin: 0; font-size: 36px">24 h</p><p style="margin: 4px 0 0; font-size: 13px; color: var(--txt3)">hábiles para recibir tu estudio</p></div>
+<div><p class="mono" style="margin: 0; font-size: 36px">60 min</p><p style="margin: 4px 0 0; font-size: 13px; color: var(--txt3)">de sesión de presentación</p></div>
 </div>
 </section>
 
 <section aria-labelledby="clientes-t" style="margin-top: 88px">
-<p id="clientes-t" class="mono wrap" style="font-size: 15px; color: #9EA9AE; text-align: center">Empresas con las que hemos trabajado</p>
+<p id="clientes-t" class="mono wrap" style="font-size: 15px; color: var(--txt3); text-align: center">Empresas con las que hemos trabajado</p>
 <div class="tira"><div class="riel"><ul class="logos">
 <li><img src="img/clientes/samsung.webp" alt="Samsung" width="176" height="27" loading="lazy" decoding="async"></li>
 <li><img src="img/clientes/place-and-home.webp" alt="Place &amp; Home Constructora" width="154" height="34" loading="lazy" decoding="async"></li>
@@ -230,68 +232,68 @@ html{scroll-padding-top:16px}
 <p class="tag">/01 El estudio</p>
 <h2 class="mono big" style="margin: 14px 0 0; font-size: 56px; line-height: 1.08; font-weight: 400; letter-spacing: -0.03em">Qué incluye el <span class="hl wide">estudio</span></h2>
 </div>
-<p style="margin: 0; font-size: 18px; line-height: 1.6; color: #C9CFD2; font-weight: 300">12 áreas para entender cómo te ve Agus frente a tu competencia. Cada una responde una pregunta concreta.</p>
+<p style="margin: 0; font-size: 18px; line-height: 1.6; color: var(--txt2); font-weight: 300">12 áreas para entender cómo te ve Agus frente a tu competencia. Cada una responde una pregunta concreta.</p>
 </div>
 <div class="cols" data-rev="hijos" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 40px">
 <div class="card luz" style="padding: 24px; border-radius: 24px; min-height: 172px; display: flex; flex-direction: column; gap: 10px">
 <p class="tag">01</p>
 <p style="margin: 0; font-size: 19px; line-height: 1.3; font-weight: 500">Competidores directos e indirectos</p>
-<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #9EA9AE">¿Con quién te compara Agus?</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--txt3)">¿Con quién te compara Agus?</p>
 </div>
 <div class="card luz" style="padding: 24px; border-radius: 24px; min-height: 172px; display: flex; flex-direction: column; gap: 10px">
 <p class="tag">02</p>
 <p style="margin: 0; font-size: 19px; line-height: 1.3; font-weight: 500">Presencia digital comparada</p>
-<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #9EA9AE">¿Dónde te encuentra Agus y dónde no?</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--txt3)">¿Dónde te encuentra Agus y dónde no?</p>
 </div>
 <div class="card luz" style="padding: 24px; border-radius: 24px; min-height: 172px; display: flex; flex-direction: column; gap: 10px">
 <p class="tag">03</p>
 <p style="margin: 0; font-size: 19px; line-height: 1.3; font-weight: 500">Sitio web y experiencia</p>
-<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #9EA9AE">¿Quién convence a Agus cuando llega?</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--txt3)">¿Quién convence a Agus cuando llega?</p>
 </div>
 <div class="card luz" style="padding: 24px; border-radius: 24px; min-height: 172px; display: flex; flex-direction: column; gap: 10px">
 <p class="tag">04</p>
 <p style="margin: 0; font-size: 19px; line-height: 1.3; font-weight: 500">Posicionamiento en buscadores</p>
-<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #9EA9AE">¿Quién aparece primero cuando Agus busca?</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--txt3)">¿Quién aparece primero cuando Agus busca?</p>
 </div>
 <div class="card luz" style="padding: 24px; border-radius: 24px; min-height: 172px; display: flex; flex-direction: column; gap: 10px">
 <p class="tag">05</p>
 <p style="margin: 0; font-size: 19px; line-height: 1.3; font-weight: 500">Redes sociales</p>
-<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #9EA9AE">¿Qué publica cada uno y cómo lo publica?</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--txt3)">¿Qué publica cada uno y cómo lo publica?</p>
 </div>
 <div class="card luz" style="padding: 24px; border-radius: 24px; min-height: 172px; display: flex; flex-direction: column; gap: 10px">
 <p class="tag">06</p>
 <p style="margin: 0; font-size: 19px; line-height: 1.3; font-weight: 500">Publicidad</p>
-<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #9EA9AE">¿Qué le anuncian a Agus y con qué mensaje?</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--txt3)">¿Qué le anuncian a Agus y con qué mensaje?</p>
 </div>
 <div class="card luz" style="padding: 24px; border-radius: 24px; min-height: 172px; display: flex; flex-direction: column; gap: 10px">
 <p class="tag">07</p>
 <p style="margin: 0; font-size: 19px; line-height: 1.3; font-weight: 500">Mensajes y posicionamiento</p>
-<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #9EA9AE">¿Qué le promete cada empresa?</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--txt3)">¿Qué le promete cada empresa?</p>
 </div>
 <div class="card luz" style="padding: 24px; border-radius: 24px; min-height: 172px; display: flex; flex-direction: column; gap: 10px">
 <p class="tag">08</p>
 <p style="margin: 0; font-size: 19px; line-height: 1.3; font-weight: 500">Reputación y reseñas</p>
-<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #9EA9AE">¿Qué le cuentan otros clientes?</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--txt3)">¿Qué le cuentan otros clientes?</p>
 </div>
 <div class="card luz" style="padding: 24px; border-radius: 24px; min-height: 172px; display: flex; flex-direction: column; gap: 10px">
 <p class="tag">09</p>
 <p style="margin: 0; font-size: 19px; line-height: 1.3; font-weight: 500">Visibilidad en IA</p>
-<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #9EA9AE">¿A quién le recomienda ChatGPT?</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--txt3)">¿A quién le recomienda ChatGPT?</p>
 </div>
 <div class="card luz" style="padding: 24px; border-radius: 24px; min-height: 172px; display: flex; flex-direction: column; gap: 10px">
 <p class="tag">10</p>
 <p style="margin: 0; font-size: 19px; line-height: 1.3; font-weight: 500">Lo que hay y lo que falta en internet</p>
-<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #9EA9AE">¿Qué busca Agus y nadie le responde?</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--txt3)">¿Qué busca Agus y nadie le responde?</p>
 </div>
 <div class="card luz" style="padding: 24px; border-radius: 24px; min-height: 172px; display: flex; flex-direction: column; gap: 10px">
 <p class="tag">11</p>
 <p style="margin: 0; font-size: 19px; line-height: 1.3; font-weight: 500">Similitudes y diferencias</p>
-<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #9EA9AE">¿Qué dicen todos y qué solo dice uno?</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--txt3)">¿Qué dicen todos y qué solo dice uno?</p>
 </div>
 <div class="card luz" style="padding: 24px; border-radius: 24px; min-height: 172px; display: flex; flex-direction: column; gap: 10px">
 <p class="tag">12</p>
 <p style="margin: 0; font-size: 19px; line-height: 1.3; font-weight: 500">Recomendaciones y plan de acción</p>
-<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #9EA9AE">¿Qué hacer para que Agus te elija?</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--txt3)">¿Qué hacer para que Agus te elija?</p>
 </div>
 </div>
 </section>
@@ -301,13 +303,13 @@ html{scroll-padding-top:16px}
 <div class="fijo">
 <p class="tag">/02 El recorrido</p>
 <h2 class="mono big" style="margin: 14px 0 0; font-size: 56px; line-height: 1.08; font-weight: 400; letter-spacing: -0.03em">Agus todavía no te conoce</h2>
-<p style="margin: 24px 0 0; font-size: 18px; line-height: 1.65; color: #C9CFD2; font-weight: 300">Antes de escribirte, Agus ya hizo su investigación. En ese recorrido toma su decisión, y la mayoría de las empresas nunca se entera de que estuvo ahí.</p>
+<p style="margin: 24px 0 0; font-size: 18px; line-height: 1.65; color: var(--txt2); font-weight: 300">Antes de escribirte, Agus ya hizo su investigación. En ese recorrido toma su decisión, y la mayoría de las empresas nunca se entera de que estuvo ahí.</p>
 </div>
 <div class="enfoque" style="display: flex; flex-direction: column; gap: 12px">
-<div class="card" style="display: flex; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 999px"><span class="mono" style="color: #FF005E; font-size: 15px">01</span><span style="font-size: 18px">Buscó <span data-plain>una casa</span> en Google.</span></div>
-<div class="card" style="display: flex; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 999px"><span class="mono" style="color: #FF005E; font-size: 15px">02</span><span style="font-size: 18px">Le preguntó a ChatGPT cuál es la mejor opción.</span></div>
-<div class="card" style="display: flex; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 999px"><span class="mono" style="color: #FF005E; font-size: 15px">03</span><span style="font-size: 18px">Leyó reseñas y comparó calificaciones.</span></div>
-<div class="card" style="display: flex; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 999px"><span class="mono" style="color: #FF005E; font-size: 15px">04</span><span style="font-size: 18px">Revisó redes sociales y fotos.</span></div>
+<div class="card" style="display: flex; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 999px"><span class="mono" style="color: var(--acc); font-size: 15px">01</span><span style="font-size: 18px">Buscó <span data-plain>una casa</span> en Google.</span></div>
+<div class="card" style="display: flex; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 999px"><span class="mono" style="color: var(--acc); font-size: 15px">02</span><span style="font-size: 18px">Le preguntó a ChatGPT cuál es la mejor opción.</span></div>
+<div class="card" style="display: flex; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 999px"><span class="mono" style="color: var(--acc); font-size: 15px">03</span><span style="font-size: 18px">Leyó reseñas y comparó calificaciones.</span></div>
+<div class="card" style="display: flex; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 999px"><span class="mono" style="color: var(--acc); font-size: 15px">04</span><span style="font-size: 18px">Revisó redes sociales y fotos.</span></div>
 <div class="grad" style="display: flex; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 999px; color: #000"><span class="mono" style="font-size: 15px">05</span><span style="font-size: 18px; font-weight: 500">Escribió por WhatsApp a tres empresas.</span></div>
 </div>
 </div>
@@ -320,7 +322,7 @@ html{scroll-padding-top:16px}
 <p class="tag">/03 El contraste</p>
 <h2 class="mono" style="margin: 14px 0 0; font-size: 38px; line-height: 1.14; font-weight: 400; letter-spacing: -0.03em; max-width: 830px">Lo que Agus encuentra de ti, frente a lo que encuentra de tu competencia</h2>
 </div>
-<span class="mono" style="font-size: 13px; color: #000; background: #FFFDD9; border-radius: 999px; padding: 8px 14px">Ejemplo · cifras ilustrativas</span>
+<span class="mono" style="font-size: 13px; color: #000; background: var(--nota); border-radius: 999px; padding: 8px 14px">Ejemplo · cifras ilustrativas</span>
 </div>
 <div class="carrusel">
 <div class="fichas" role="region" aria-label="Comparación entre tu empresa y tu competencia" tabindex="0">
@@ -372,7 +374,7 @@ html{scroll-padding-top:16px}
 <p class="tag">/06 Método RADAR</p>
 <h2 class="mono big" style="margin: 14px 0 0; font-size: 56px; line-height: 1.08; font-weight: 400; letter-spacing: -0.03em">Seguimos los pasos de <span class="hl wide">Agus</span></h2>
 </div>
-<p style="margin: 0; font-size: 18px; line-height: 1.6; color: #C9CFD2; font-weight: 300">Cinco pasos en orden. Lo que sale de uno es lo que necesita el siguiente, hasta llegar a tu plan.</p>
+<p style="margin: 0; font-size: 18px; line-height: 1.6; color: var(--txt2); font-weight: 300">Cinco pasos en orden. Lo que sale de uno es lo que necesita el siguiente, hasta llegar a tu plan.</p>
 </div>
 <div class="radar" data-rev>
 <ol class="pasos">
@@ -401,13 +403,13 @@ html{scroll-padding-top:16px}
 <p class="tag">/07 Lo que recibes</p>
 <h2 class="mono" style="margin: 14px 0 28px; font-size: 44px; line-height: 1.1; font-weight: 400; letter-spacing: -0.03em">Tu estudio, listo en 24 horas hábiles</h2>
 <div style="display: flex; flex-direction: column; gap: 12px">
-<div style="display: flex; gap: 16px; align-items: baseline; padding: 16px 0; border-top: 1px solid #2C2B2A"><span class="mono" style="color: #FF005E">01</span><span style="font-size: 18px">Informe completo de las 12 áreas</span></div>
-<div style="display: flex; gap: 16px; align-items: baseline; padding: 16px 0; border-top: 1px solid #2C2B2A"><span class="mono" style="color: #FF005E">02</span><span style="font-size: 18px">Resumen ejecutivo de una página</span></div>
-<div style="display: flex; gap: 16px; align-items: baseline; padding: 16px 0; border-top: 1px solid #2C2B2A"><span class="mono" style="color: #FF005E">03</span><span style="font-size: 18px">Matriz comparativa editable</span></div>
-<div style="display: flex; gap: 16px; align-items: baseline; padding: 16px 0; border-top: 1px solid #2C2B2A; border-bottom: 1px solid #2C2B2A"><span class="mono" style="color: #FF005E">04</span><span style="font-size: 18px">Sesión de presentación de 60 minutos</span></div>
+<div style="display: flex; gap: 16px; align-items: baseline; padding: 16px 0; border-top: 1px solid var(--lin)"><span class="mono" style="color: var(--acc)">01</span><span style="font-size: 18px">Informe completo de las 12 áreas</span></div>
+<div style="display: flex; gap: 16px; align-items: baseline; padding: 16px 0; border-top: 1px solid var(--lin)"><span class="mono" style="color: var(--acc)">02</span><span style="font-size: 18px">Resumen ejecutivo de una página</span></div>
+<div style="display: flex; gap: 16px; align-items: baseline; padding: 16px 0; border-top: 1px solid var(--lin)"><span class="mono" style="color: var(--acc)">03</span><span style="font-size: 18px">Matriz comparativa editable</span></div>
+<div style="display: flex; gap: 16px; align-items: baseline; padding: 16px 0; border-top: 1px solid var(--lin); border-bottom: 1px solid var(--lin)"><span class="mono" style="color: var(--acc)">04</span><span style="font-size: 18px">Sesión de presentación de 60 minutos</span></div>
 </div>
 </div>
-<a href="informe-ejemplo.pdf?v=2" target="_blank" rel="noopener" data-m="Informe de ejemplo" style="display: block; color: #FFFFFF"><span class="hojas"><span style="display: block; border-radius: 28px; overflow: hidden; aspect-ratio: 16 / 9; background: #1A0010; border: 1px solid #2C2B2A"><img src="img/informe-ejemplo.jpg?v=2" alt="Lámina del informe de ejemplo: tres datos que lo resumen" width="1280" height="720" style="width: 100%; height: 100%; object-fit: cover; display: block"></span></span><span style="display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; margin-top: 40px"><span style="background: #FF005E; color: #000; border-radius: 999px; padding: 12px 20px; font-size: 15px; font-weight: 500; white-space: nowrap">Ver un informe de ejemplo</span><span class="mono" style="font-size: 13px; color: #9EA9AE">PDF · 39 páginas · datos ficticios</span></span></a>
+<a href="informe-ejemplo.pdf?v=2" target="_blank" rel="noopener" data-m="Informe de ejemplo" style="display: block; color: var(--txt)"><span class="hojas"><span style="display: block; border-radius: 28px; overflow: hidden; aspect-ratio: 16 / 9; background: #1A0010; border: 1px solid var(--lin)"><img src="img/informe-ejemplo.jpg?v=2" alt="Lámina del informe de ejemplo: tres datos que lo resumen" width="1280" height="720" style="width: 100%; height: 100%; object-fit: cover; display: block"></span></span><span style="display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; margin-top: 40px"><span style="background: #FF005E; color: #000; border-radius: 999px; padding: 12px 20px; font-size: 15px; font-weight: 500; white-space: nowrap">Ver un informe de ejemplo</span><span class="mono" style="font-size: 13px; color: var(--txt3)">PDF · 39 páginas · datos ficticios</span></span></a>
 </div>
 </section>
 
@@ -415,32 +417,32 @@ html{scroll-padding-top:16px}
 <p class="tag">/08 Preguntas</p>
 <h2 class="mono big" style="margin: 14px 0 40px; font-size: 56px; line-height: 1.08; font-weight: 400; letter-spacing: -0.03em">Preguntas <span class="hl wide">frecuentes</span></h2>
 <div class="cols" data-rev="hijos" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
-<div class="card luz" style="padding: 28px; border-radius: 24px"><p style="margin: 0; font-size: 18px; font-weight: 500">Ya sé quiénes son mis competidores.</p><p style="margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: #9EA9AE">Conoces a los directos. El estudio incluye también a los indirectos, los sustitutos y los que te roban atención en redes y en la IA.</p></div>
-<div class="card luz" style="padding: 28px; border-radius: 24px"><p style="margin: 0; font-size: 18px; font-weight: 500">¿No puedo hacerlo yo con herramientas gratis?</p><p style="margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: #9EA9AE">Puedes ver datos sueltos. Nosotros entregamos el cruce: qué significan, qué falta y qué hacer primero.</p></div>
-<div class="card luz" style="padding: 28px; border-radius: 24px"><p style="margin: 0; font-size: 18px; font-weight: 500">¿Es legal analizar a la competencia?</p><p style="margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: #9EA9AE">Sí. Trabajamos solo con información pública: webs, redes, bibliotecas de anuncios, reseñas y buscadores.</p></div>
-<div class="card luz" style="padding: 28px; border-radius: 24px"><p style="margin: 0; font-size: 18px; font-weight: 500">¿Por qué incluyen la inteligencia artificial?</p><p style="margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: #9EA9AE">Cada vez más clientes le preguntan a ChatGPT o a Gemini antes de buscar en Google, y esas respuestas ya nombran marcas.</p></div>
-<div class="card luz" style="padding: 28px; border-radius: 24px"><p style="margin: 0; font-size: 18px; font-weight: 500">¿Es confidencial?</p><p style="margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: #9EA9AE">Sí. Tu competencia nunca sabe que fue analizada y tu informe no se comparte.</p></div>
-<div class="card luz" style="padding: 28px; border-radius: 24px"><p style="margin: 0; font-size: 18px; font-weight: 500">¿Y después qué?</p><p style="margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: #9EA9AE">Te quedas con el plan para ejecutarlo tú, o lo ejecutamos juntos con monitoreo mensual.</p></div>
+<div class="card luz" style="padding: 28px; border-radius: 24px"><p style="margin: 0; font-size: 18px; font-weight: 500">Ya sé quiénes son mis competidores.</p><p style="margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: var(--txt3)">Conoces a los directos. El estudio incluye también a los indirectos, los sustitutos y los que te roban atención en redes y en la IA.</p></div>
+<div class="card luz" style="padding: 28px; border-radius: 24px"><p style="margin: 0; font-size: 18px; font-weight: 500">¿No puedo hacerlo yo con herramientas gratis?</p><p style="margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: var(--txt3)">Puedes ver datos sueltos. Nosotros entregamos el cruce: qué significan, qué falta y qué hacer primero.</p></div>
+<div class="card luz" style="padding: 28px; border-radius: 24px"><p style="margin: 0; font-size: 18px; font-weight: 500">¿Es legal analizar a la competencia?</p><p style="margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: var(--txt3)">Sí. Trabajamos solo con información pública: webs, redes, bibliotecas de anuncios, reseñas y buscadores.</p></div>
+<div class="card luz" style="padding: 28px; border-radius: 24px"><p style="margin: 0; font-size: 18px; font-weight: 500">¿Por qué incluyen la inteligencia artificial?</p><p style="margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: var(--txt3)">Cada vez más clientes le preguntan a ChatGPT o a Gemini antes de buscar en Google, y esas respuestas ya nombran marcas.</p></div>
+<div class="card luz" style="padding: 28px; border-radius: 24px"><p style="margin: 0; font-size: 18px; font-weight: 500">¿Es confidencial?</p><p style="margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: var(--txt3)">Sí. Tu competencia nunca sabe que fue analizada y tu informe no se comparte.</p></div>
+<div class="card luz" style="padding: 28px; border-radius: 24px"><p style="margin: 0; font-size: 18px; font-weight: 500">¿Y después qué?</p><p style="margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: var(--txt3)">Te quedas con el plan para ejecutarlo tú, o lo ejecutamos juntos con monitoreo mensual.</p></div>
 </div>
 </section>
 
 <section id="formulario" class="wrap" style="margin-top: 112px">
-<div class="gradk cols" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; padding: 56px; border-radius: 40px; border: 1px solid #2C2B2A">
+<div class="gradk cols" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; padding: 56px; border-radius: 40px; border: 1px solid var(--lin)">
 <div>
 <p class="tag">/09 Empecemos</p>
 <h2 class="mono big" style="margin: 14px 0 0; font-size: 52px; line-height: 1.08; font-weight: 400; letter-spacing: -0.03em">Agus ya está buscando.</h2>
 <p class="wide" style="margin: 10px 0 0; font-size: 40px; line-height: 1.1; color: #FF005E">Veamos qué encuentra de ti.</p>
-<p style="margin: 24px 0 0; font-size: 17px; line-height: 1.6; color: #C9CFD2; font-weight: 300; max-width: 460px">Déjanos tus datos y en 24 horas hábiles tienes tu estudio digital de la competencia.</p>
+<p style="margin: 24px 0 0; font-size: 17px; line-height: 1.6; color: var(--txt2); font-weight: 300; max-width: 460px">Déjanos tus datos y en 24 horas hábiles tienes tu estudio digital de la competencia.</p>
 <div class="eco" aria-hidden="true"><p class="mono">Lo que Agus escribe ahora</p><div class="mono"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>casas en venta cerca de mí</span></div></div>
 </div>
-<form id="form-estudio" novalidate style="display: flex; flex-direction: column; gap: 14px; background: #0B0B0D; border: 1px solid #2C2B2A; border-radius: 28px; padding: 32px">
+<form id="form-estudio" novalidate style="display: flex; flex-direction: column; gap: 14px; background: var(--sup2); border: 1px solid var(--lin); border-radius: 28px; padding: 32px">
 <label class="field">Nombre<input type="text" name="nombre" placeholder="Tu nombre" required autocomplete="name"></label>
 <label class="field">Correo corporativo<input type="email" name="correo" placeholder="nombre@empresa.com" required autocomplete="email"></label>
 <label class="field">Sitio web o red principal<input type="text" name="sitio" placeholder="www.tuempresa.com" required></label>
 <label class="field">Industria<input type="text" name="industria" placeholder="Qué vende tu empresa" data-industry></label>
 <label class="field">Competidores (opcional)<input type="text" name="competidores" placeholder="Hasta 3 nombres o webs"></label>
 <button type="submit" class="btn" style="border: 0; justify-content: space-between; margin-top: 6px; cursor: pointer; font-family: inherit">Quiero ver lo que Agus encuentra de mí <span class="dot"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
-<p class="fmsg" role="status" aria-live="polite" style="margin: 0; font-size: 13px; color: #9EA9AE; text-align: center">Tus datos se envían por WhatsApp. Respuesta en 24 horas hábiles. <a href="/privacidad.html" style="color: inherit">Aviso de privacidad</a></p>
+<p class="fmsg" role="status" aria-live="polite" style="margin: 0; font-size: 13px; color: var(--txt3); text-align: center">Tus datos se envían por WhatsApp. Respuesta en 24 horas hábiles. <a href="/privacidad.html" style="color: inherit">Aviso de privacidad</a></p>
 </form>
 </div>
 </section>
@@ -473,9 +475,9 @@ html{scroll-padding-top:16px}
 </div>
 </div>
 </div>
-<div style="background: #000; padding: 48px 0 28px">
+<div style="background: var(--pag); padding: 48px 0 28px">
 <a class="respaldo" href="https://pra2media.com" target="_blank" rel="noopener" data-m="Pra2media Group"><span class="mono">AI Lab es una línea de</span><img src="img/pra2media-group.webp" alt="Pra2media Group" width="220" height="45" loading="lazy"></a>
-<p class="mono" style="margin: 0; text-align: center; font-size: 12px; color: #9EA9AE">© 2026 Pra2media Group. Todos los derechos reservados.</p>
+<p class="mono" style="margin: 0; text-align: center; font-size: 12px; color: var(--txt3)">© 2026 Pra2media Group. Todos los derechos reservados.</p>
 </div>
 </footer>
 
@@ -656,19 +658,19 @@ html{scroll-padding-top:16px}
   var form = document.getElementById('form-estudio'), msg = document.querySelector('.fmsg');
   if (form) form.addEventListener('submit', function (e) {
     e.preventDefault();
-    if (!form.checkValidity()) { msg.textContent = form.elements.correo.validity.typeMismatch ? 'Revisa tu correo: debe ser como nombre@empresa.com.' : 'Completa nombre, correo y sitio web.'; msg.style.color = '#FF5A93'; return; }
+    if (!form.checkValidity()) { msg.textContent = form.elements.correo.validity.typeMismatch ? 'Revisa tu correo: debe ser como nombre@empresa.com.' : 'Completa nombre, correo y sitio web.'; msg.style.color = 'var(--acc2)'; return; }
     var v = function (n) { return form.elements[n].value.trim(); };
     var t = ['Hola, quiero mi estudio digital de la competencia.', 'Nombre: ' + v('nombre'), 'Correo: ' + v('correo'), 'Sitio web o red: ' + v('sitio'), 'Industria: ' + v('industria')];
     if (v('competidores')) t.push('Competidores: ' + v('competidores'));
     var url = 'https://wa.me/593998813569?text=' + encodeURIComponent(t.join('\n'));
-    msg.style.color = '#FFFDD9';
-    msg.innerHTML = 'Último paso: envía el mensaje en WhatsApp. <a target="_blank" rel="noopener" style="color:#FFFDD9">Si no se abrió, toca aquí.</a>';
+    msg.style.color = 'var(--txt)';
+    msg.innerHTML = 'Último paso: envía el mensaje en WhatsApp. <a target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Si no se abrió, toca aquí.</a>';
     msg.querySelector('a').href = url;
     window.open(url, '_blank', 'noopener');
   });
 })();
 </script>
 <script src="/js/m.js" defer></script>
-<script src="fx.js?v=5" defer></script>
+<script src="fx.js?v=6" defer></script>
 </body>
 </html>
