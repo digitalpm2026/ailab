@@ -143,11 +143,11 @@
     var centro = yy + alto * 0.52, mejor = null, md = 1e9;
     pasos.forEach(function (p) {
       var d = Math.abs(p.y - centro); if (d < md) { md = d; mejor = p; }
-      var f = clamp((d / alto - 0.1) / 0.42, 0, 1);
+      var f = clamp((d / alto - 0.07) / 0.3, 0, 1) * (p.y < centro ? 0.22 : 1);
       if (f === p.f) return; p.f = f;
       p.el.style.transform = 'scale(' + (1 - f * 0.1).toFixed(3) + ')';
       p.el.style.opacity = (1 - f * 0.62).toFixed(3);
-      p.el.style.filter = f > 0.02 ? 'blur(' + (f * 5).toFixed(1) + 'px)' : 'none';
+      p.el.style.filter = f > 0.02 && p.y > centro ? 'blur(' + (f * 5).toFixed(1) + 'px)' : 'none';
     });
     pasos.forEach(function (p) { p.el.classList.toggle('foco', p === mejor && md < alto * 0.3); });
     if (hojas) {

@@ -209,9 +209,6 @@ body{overflow-x:clip!important}
 .frente{display:none}
 #inicio{margin-top:20px!important}
 .flota .bq[style*='top']{display:none}
-#incluye .luz{display:grid!important;grid-template-columns:34px 1fr;gap:4px 8px!important;min-height:0!important;padding:18px 20px!important;border-radius:20px!important}
-#incluye .luz .tag{grid-row:1/3;padding-top:5px}
-#incluye .cols+.cols{gap:10px!important}
 .medio{font-size:12px;opacity:.34}
 .eco{margin-top:28px}
 .guia{left:16px;bottom:calc(14px + env(safe-area-inset-bottom))}
@@ -227,3 +224,72 @@ body{overflow-x:clip!important}
 @media(min-width:1100px){.puntos{background-size:14px 14px;background-image:radial-gradient(circle,var(--txt) 4.4px,transparent 5px)}.p4{width:56px;height:14px}.p120{width:280px;height:84px;background-image:radial-gradient(circle,#FF005E 4.4px,transparent 5px)}}
 @media(prefers-reduced-motion:reduce){.nada i,.marco{animation:none!important}.ficha,.lista *{transition:none!important}}
 @media(max-width:560px){.acciones{gap:8px}.tema{width:42px;height:42px}.cabeza nav{padding:10px 9px 10px 14px!important;gap:6px!important}.cabeza nav img{max-width:84px!important}.navcta{padding:0 13px!important}}
+
+/* ================= Jerarquía =================
+   1 protagonistas: portada, contraste, formulario
+   2 apoyo: recorrido, lista de Agus, RADAR, entregables
+   3 consulta: cifras, 12 áreas, preguntas, pie */
+.cifras{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:12px 24px;padding:18px 40px;border-radius:999px}
+.cifras p{display:flex;align-items:baseline;gap:10px;margin:0}
+.cifras strong{font-size:22px;font-weight:400;letter-spacing:-.02em;white-space:nowrap}
+.cifras span{font-size:13px;color:var(--txt3)}
+.areas{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px}
+.area{display:grid;grid-template-columns:34px 1fr;gap:2px 0;align-content:start;padding:16px 0 18px;border-top:1px solid var(--lin)}
+.area span{grid-row:1/3;padding-top:3px;font-size:13px;color:var(--acc)}
+.area h3{margin:0;font-size:16px;line-height:1.4;font-weight:500;transition:color .2s}
+.area:hover h3{color:var(--acc2)}
+.area p{margin:0;font-size:14px;line-height:1.5;color:var(--txt3)}
+.faqs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;align-items:start}
+.faq{border-top:1px solid var(--lin)}
+.faq summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;padding:12px 0;font-size:16px;line-height:1.4;font-weight:500;cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:14px;height:14px;background:linear-gradient(var(--acc),var(--acc)) center/14px 2px no-repeat,linear-gradient(var(--acc),var(--acc)) center/2px 14px no-repeat;transition:transform .3s}
+.faq[open] summary::after{transform:rotate(45deg)}
+.faq summary:hover{color:var(--acc2)}
+.faq summary:focus-visible{outline:2px solid var(--foc);outline-offset:3px;border-radius:6px}
+.faq p{margin:0;padding:0 40px 22px 0;font-size:15px;line-height:1.6;color:var(--txt2)}
+.ver2{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:1px solid var(--bor);border-radius:999px;color:var(--txt);font-size:15px;font-weight:500;white-space:nowrap;transition:border-color .2s}
+a:hover>span>.ver2{border-color:#FF005E}
+.piep{padding:36px 40px!important;border-radius:28px}
+.respaldo{margin-bottom:20px}
+.enfoque{gap:14px!important;padding:0}
+.enfoque>*{padding:17px 26px!important}
+.enfoque>* span:last-child{font-size:18px!important}
+.lista{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.revisa,.gana{padding:32px;border-radius:28px}
+.revisa h3{font-size:24px;margin:12px 0 18px}
+.gana h3{font-size:36px;line-height:1.12}
+.revisa table{font-size:16px}
+.revisa th,.revisa td{padding:10px 0}
+.marca{width:30px;height:30px}.marca svg{width:20px;height:20px}
+.elige{padding-top:16px}.elige strong{font-size:16px;padding:7px 16px}
+.gana li{padding:12px 0;font-size:16px}
+@media(min-width:861px){
+#incluye{margin-top:88px!important}#recorrido{margin-top:104px!important}#contraste{margin-top:144px!important}#decision{margin-top:20px!important}#metodo{margin-top:104px!important}#entregables{margin-top:72px!important}#preguntas{margin-top:88px!important}#formulario{margin-top:144px!important}footer{margin-top:88px!important}
+#incluye h2,#preguntas h2{font-size:32px!important}
+#recorrido h2,#metodo h2,#entregables h2{font-size:40px!important;line-height:1.12!important}
+#contraste h2{font-size:46px!important;max-width:1000px!important}
+#formulario h2{font-size:58px!important}#formulario h2+.wide{font-size:44px!important}
+#preguntas h2{margin-bottom:22px!important}
+#recorrido .fijo>p:last-child{margin-top:16px!important;font-size:17px!important}
+.hero{padding-bottom:84px!important}
+#entregables>.card{grid-template-columns:minmax(0,1fr) minmax(0,460px)!important;gap:72px!important;padding:36px 40px!important;border-radius:28px!important}
+#entregables h2{margin:10px 0 18px!important}
+#entregables h2+div{gap:0!important}
+#entregables h2+div>div{padding:11px 0!important}
+#entregables h2+div>div span:last-child{font-size:16px!important}
+#formulario>.gradk{padding:52px 56px!important}
+}
+h2,h3{text-wrap:balance}
+.piep p{color:var(--txt2)}
+.revisa thead th:nth-child(2){width:118px}.revisa thead th:nth-child(3){width:58px}.revisa tr>:first-child{padding-right:10px}
+@media(min-width:861px){#metodo>.cols:first-child{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)!important}#metodo h2{text-wrap:wrap}}
+@media(min-width:561px){#form-estudio{display:grid!important;grid-template-columns:1fr 1fr;gap:16px 14px!important}#form-estudio>:nth-child(n+5){grid-column:1/-1}}
+@media(max-width:860px){
+#incluye h2,#preguntas h2{font-size:30px!important}#recorrido h2,#metodo h2,#entregables h2{font-size:36px!important;line-height:1.12!important}
+.cifras{grid-template-columns:1fr 1fr;padding:20px 22px!important;border-radius:24px}.cifras p{flex-direction:column;gap:2px}
+.areas{grid-template-columns:1fr 1fr;gap:0 24px}.faqs{grid-template-columns:1fr}.lista{grid-template-columns:1fr}.gana h3{font-size:30px}.piep{padding:28px 22px!important}
+#preguntas h2{margin-bottom:18px!important}
+}
+.dot{flex:none}.piep span{color:var(--txt2)}
+@media(max-width:560px){#formulario>.gradk{padding:32px 16px 16px!important;gap:28px!important}#form-estudio{padding:22px 18px!important}#form-estudio .btn{font-size:15px;line-height:1.3;text-align:left;padding-left:20px}.areas{grid-template-columns:1fr}.area{padding:12px 0 13px}.enfoque{gap:12px!important}.enfoque>*{padding:15px 20px!important}.enfoque>* span:last-child{font-size:17px!important}}

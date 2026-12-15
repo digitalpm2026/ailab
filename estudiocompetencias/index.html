@@ -97,7 +97,7 @@ html{scroll-padding-top:16px}
 .vrep{position:absolute;top:12px;right:12px;z-index:2;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:inherit;font-size:13px;min-height:36px;padding:0 14px;cursor:pointer}
 @media(max-width:480px){.logos{gap:48px;padding-right:48px}.riel.anda{animation-duration:120s}.qbox{min-height:2.6em;line-height:1.3;display:flex;align-items:center}.vrep{top:8px;right:8px;width:36px;padding:0;font-size:17px}.vrep span{display:none}.navcta .dot{display:none!important}.navcta{padding:0 14px!important}header nav{padding:10px 10px 10px 18px!important;gap:8px!important}header nav img{max-width:112px;height:auto!important}.vplay{width:60px!important;height:60px!important}table{table-layout:fixed;width:100%!important}th,td{font-size:12px!important;padding-left:0!important;padding-right:8px!important;overflow-wrap:break-word;hyphens:auto}td *,th *{font-size:12px!important}.h1 .wide,.h1.wide{font-size:36px!important}.big .wide,.big.wide{font-size:36px!important}}
 </style>
-<link rel="stylesheet" href="fx.css?v=8">
+<link rel="stylesheet" href="fx.css?v=9">
 </head>
 <body>
 <div style="background: var(--pag); color: var(--txt); font-family: 'Poppins', system-ui, sans-serif; padding: 20px 0 0">
@@ -167,11 +167,11 @@ html{scroll-padding-top:16px}
 </section>
 
 <section class="wrap" style="margin-top: 24px">
-<div class="card cols pill" data-rev style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding: 26px 48px; border-radius: 999px">
-<div><p class="mono" style="margin: 0; font-size: 36px">5–8</p><p style="margin: 4px 0 0; font-size: 13px; color: var(--txt3)">competidores analizados</p></div>
-<div><p class="mono" style="margin: 0; font-size: 36px">12</p><p style="margin: 4px 0 0; font-size: 13px; color: var(--txt3)">áreas evaluadas</p></div>
-<div><p class="mono" style="margin: 0; font-size: 36px">24 h</p><p style="margin: 4px 0 0; font-size: 13px; color: var(--txt3)">hábiles para recibir tu estudio</p></div>
-<div><p class="mono" style="margin: 0; font-size: 36px">60 min</p><p style="margin: 4px 0 0; font-size: 13px; color: var(--txt3)">de sesión de presentación</p></div>
+<div class="card cifras" data-rev>
+<p><strong class="mono">5–8</strong> <span>competidores analizados</span></p>
+<p><strong class="mono">12</strong> <span>áreas evaluadas</span></p>
+<p><strong class="mono">24 h</strong> <span>hábiles para recibir tu estudio</span></p>
+<p><strong class="mono">60 min</strong> <span>de sesión de presentación</span></p>
 </div>
 </section>
 
@@ -230,72 +230,24 @@ html{scroll-padding-top:16px}
 <div class="cols" data-rev="hijos" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: end">
 <div>
 <p class="tag">/01 El estudio</p>
-<h2 class="mono big" style="margin: 14px 0 0; font-size: 56px; line-height: 1.08; font-weight: 400; letter-spacing: -0.03em">Qué incluye el <span class="hl wide">estudio</span></h2>
+<h2 class="mono big" style="margin: 14px 0 0; font-size: 56px; line-height: 1.08; font-weight: 400; letter-spacing: -0.03em">Qué incluye el estudio</h2>
 </div>
 <p style="margin: 0; font-size: 18px; line-height: 1.6; color: var(--txt2); font-weight: 300">12 áreas para entender cómo te ve Agus frente a tu competencia. Cada una responde una pregunta concreta.</p>
 </div>
-<div class="cols" data-rev="hijos" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 40px">
-<div class="card luz" style="padding: 24px; border-radius: 24px; min-height: 172px; display: flex; flex-direction: column; gap: 10px">
-<p class="tag">01</p>
-<p style="margin: 0; font-size: 19px; line-height: 1.3; font-weight: 500">Competidores directos e indirectos</p>
-<p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--txt3)">¿Con quién te compara Agus?</p>
-</div>
-<div class="card luz" style="padding: 24px; border-radius: 24px; min-height: 172px; display: flex; flex-direction: column; gap: 10px">
-<p class="tag">02</p>
-<p style="margin: 0; font-size: 19px; line-height: 1.3; font-weight: 500">Presencia digital comparada</p>
-<p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--txt3)">¿Dónde te encuentra Agus y dónde no?</p>
-</div>
-<div class="card luz" style="padding: 24px; border-radius: 24px; min-height: 172px; display: flex; flex-direction: column; gap: 10px">
-<p class="tag">03</p>
-<p style="margin: 0; font-size: 19px; line-height: 1.3; font-weight: 500">Sitio web y experiencia</p>
-<p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--txt3)">¿Quién convence a Agus cuando llega?</p>
-</div>
-<div class="card luz" style="padding: 24px; border-radius: 24px; min-height: 172px; display: flex; flex-direction: column; gap: 10px">
-<p class="tag">04</p>
-<p style="margin: 0; font-size: 19px; line-height: 1.3; font-weight: 500">Posicionamiento en buscadores</p>
-<p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--txt3)">¿Quién aparece primero cuando Agus busca?</p>
-</div>
-<div class="card luz" style="padding: 24px; border-radius: 24px; min-height: 172px; display: flex; flex-direction: column; gap: 10px">
-<p class="tag">05</p>
-<p style="margin: 0; font-size: 19px; line-height: 1.3; font-weight: 500">Redes sociales</p>
-<p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--txt3)">¿Qué publica cada uno y cómo lo publica?</p>
-</div>
-<div class="card luz" style="padding: 24px; border-radius: 24px; min-height: 172px; display: flex; flex-direction: column; gap: 10px">
-<p class="tag">06</p>
-<p style="margin: 0; font-size: 19px; line-height: 1.3; font-weight: 500">Publicidad</p>
-<p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--txt3)">¿Qué le anuncian a Agus y con qué mensaje?</p>
-</div>
-<div class="card luz" style="padding: 24px; border-radius: 24px; min-height: 172px; display: flex; flex-direction: column; gap: 10px">
-<p class="tag">07</p>
-<p style="margin: 0; font-size: 19px; line-height: 1.3; font-weight: 500">Mensajes y posicionamiento</p>
-<p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--txt3)">¿Qué le promete cada empresa?</p>
-</div>
-<div class="card luz" style="padding: 24px; border-radius: 24px; min-height: 172px; display: flex; flex-direction: column; gap: 10px">
-<p class="tag">08</p>
-<p style="margin: 0; font-size: 19px; line-height: 1.3; font-weight: 500">Reputación y reseñas</p>
-<p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--txt3)">¿Qué le cuentan otros clientes?</p>
-</div>
-<div class="card luz" style="padding: 24px; border-radius: 24px; min-height: 172px; display: flex; flex-direction: column; gap: 10px">
-<p class="tag">09</p>
-<p style="margin: 0; font-size: 19px; line-height: 1.3; font-weight: 500">Visibilidad en IA</p>
-<p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--txt3)">¿A quién le recomienda ChatGPT?</p>
-</div>
-<div class="card luz" style="padding: 24px; border-radius: 24px; min-height: 172px; display: flex; flex-direction: column; gap: 10px">
-<p class="tag">10</p>
-<p style="margin: 0; font-size: 19px; line-height: 1.3; font-weight: 500">Lo que hay y lo que falta en internet</p>
-<p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--txt3)">¿Qué busca Agus y nadie le responde?</p>
-</div>
-<div class="card luz" style="padding: 24px; border-radius: 24px; min-height: 172px; display: flex; flex-direction: column; gap: 10px">
-<p class="tag">11</p>
-<p style="margin: 0; font-size: 19px; line-height: 1.3; font-weight: 500">Similitudes y diferencias</p>
-<p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--txt3)">¿Qué dicen todos y qué solo dice uno?</p>
-</div>
-<div class="card luz" style="padding: 24px; border-radius: 24px; min-height: 172px; display: flex; flex-direction: column; gap: 10px">
-<p class="tag">12</p>
-<p style="margin: 0; font-size: 19px; line-height: 1.3; font-weight: 500">Recomendaciones y plan de acción</p>
-<p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--txt3)">¿Qué hacer para que Agus te elija?</p>
-</div>
-</div>
+<ol class="areas" data-rev="hijos">
+<li class="area"><span class="mono">01</span><h3>Competidores directos e indirectos</h3><p>¿Con quién te compara Agus?</p></li>
+<li class="area"><span class="mono">02</span><h3>Presencia digital comparada</h3><p>¿Dónde te encuentra Agus y dónde no?</p></li>
+<li class="area"><span class="mono">03</span><h3>Sitio web y experiencia</h3><p>¿Quién convence a Agus cuando llega?</p></li>
+<li class="area"><span class="mono">04</span><h3>Posicionamiento en buscadores</h3><p>¿Quién aparece primero cuando Agus busca?</p></li>
+<li class="area"><span class="mono">05</span><h3>Redes sociales</h3><p>¿Qué publica cada uno y cómo lo publica?</p></li>
+<li class="area"><span class="mono">06</span><h3>Publicidad</h3><p>¿Qué le anuncian a Agus y con qué mensaje?</p></li>
+<li class="area"><span class="mono">07</span><h3>Mensajes y posicionamiento</h3><p>¿Qué le promete cada empresa?</p></li>
+<li class="area"><span class="mono">08</span><h3>Reputación y reseñas</h3><p>¿Qué le cuentan otros clientes?</p></li>
+<li class="area"><span class="mono">09</span><h3>Visibilidad en IA</h3><p>¿A quién le recomienda ChatGPT?</p></li>
+<li class="area"><span class="mono">10</span><h3>Lo que hay y lo que falta en internet</h3><p>¿Qué busca Agus y nadie le responde?</p></li>
+<li class="area"><span class="mono">11</span><h3>Similitudes y diferencias</h3><p>¿Qué dicen todos y qué solo dice uno?</p></li>
+<li class="area"><span class="mono">12</span><h3>Recomendaciones y plan de acción</h3><p>¿Qué hacer para que Agus te elija?</p></li>
+</ol>
 </section>
 
 <section id="recorrido" class="wrap" style="margin-top: 112px">
@@ -409,20 +361,20 @@ html{scroll-padding-top:16px}
 <div style="display: flex; gap: 16px; align-items: baseline; padding: 16px 0; border-top: 1px solid var(--lin); border-bottom: 1px solid var(--lin)"><span class="mono" style="color: var(--acc)">04</span><span style="font-size: 18px">Sesión de presentación de 60 minutos</span></div>
 </div>
 </div>
-<a href="informe-ejemplo.pdf?v=2" target="_blank" rel="noopener" data-m="Informe de ejemplo" style="display: block; color: var(--txt)"><span class="hojas"><span style="display: block; border-radius: 28px; overflow: hidden; aspect-ratio: 16 / 9; background: #1A0010; border: 1px solid var(--lin)"><img src="img/informe-ejemplo.jpg?v=2" alt="Lámina del informe de ejemplo: tres datos que lo resumen" width="1280" height="720" style="width: 100%; height: 100%; object-fit: cover; display: block"></span></span><span style="display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; margin-top: 40px"><span style="background: var(--ros); color: var(--sobre); border-radius: 999px; padding: 12px 20px; font-size: 15px; font-weight: 500; white-space: nowrap">Ver un informe de ejemplo</span><span class="mono" style="font-size: 13px; color: var(--txt3)">PDF · 39 páginas · datos ficticios</span></span></a>
+<a href="informe-ejemplo.pdf?v=2" target="_blank" rel="noopener" data-m="Informe de ejemplo" style="display: block; color: var(--txt)"><span class="hojas"><span style="display: block; border-radius: 28px; overflow: hidden; aspect-ratio: 16 / 9; background: #1A0010; border: 1px solid var(--lin)"><img src="img/informe-ejemplo.jpg?v=2" alt="Lámina del informe de ejemplo: tres datos que lo resumen" width="1280" height="720" style="width: 100%; height: 100%; object-fit: cover; display: block"></span></span><span style="display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; margin-top: 40px"><span class="ver2">Ver un informe de ejemplo</span><span class="mono" style="font-size: 13px; color: var(--txt3)">PDF · 39 páginas · datos ficticios</span></span></a>
 </div>
 </section>
 
 <section id="preguntas" class="wrap" style="margin-top: 112px">
 <p class="tag">/08 Preguntas</p>
-<h2 class="mono big" style="margin: 14px 0 40px; font-size: 56px; line-height: 1.08; font-weight: 400; letter-spacing: -0.03em">Preguntas <span class="hl wide">frecuentes</span></h2>
-<div class="cols" data-rev="hijos" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
-<div class="card luz" style="padding: 28px; border-radius: 24px"><p style="margin: 0; font-size: 18px; font-weight: 500">Ya sé quiénes son mis competidores.</p><p style="margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: var(--txt3)">Conoces a los directos. El estudio incluye también a los indirectos, los sustitutos y los que te roban atención en redes y en la IA.</p></div>
-<div class="card luz" style="padding: 28px; border-radius: 24px"><p style="margin: 0; font-size: 18px; font-weight: 500">¿No puedo hacerlo yo con herramientas gratis?</p><p style="margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: var(--txt3)">Puedes ver datos sueltos. Nosotros entregamos el cruce: qué significan, qué falta y qué hacer primero.</p></div>
-<div class="card luz" style="padding: 28px; border-radius: 24px"><p style="margin: 0; font-size: 18px; font-weight: 500">¿Es legal analizar a la competencia?</p><p style="margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: var(--txt3)">Sí. Trabajamos solo con información pública: webs, redes, bibliotecas de anuncios, reseñas y buscadores.</p></div>
-<div class="card luz" style="padding: 28px; border-radius: 24px"><p style="margin: 0; font-size: 18px; font-weight: 500">¿Por qué incluyen la inteligencia artificial?</p><p style="margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: var(--txt3)">Cada vez más clientes le preguntan a ChatGPT o a Gemini antes de buscar en Google, y esas respuestas ya nombran marcas.</p></div>
-<div class="card luz" style="padding: 28px; border-radius: 24px"><p style="margin: 0; font-size: 18px; font-weight: 500">¿Es confidencial?</p><p style="margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: var(--txt3)">Sí. Tu competencia nunca sabe que fue analizada y tu informe no se comparte.</p></div>
-<div class="card luz" style="padding: 28px; border-radius: 24px"><p style="margin: 0; font-size: 18px; font-weight: 500">¿Y después qué?</p><p style="margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: var(--txt3)">Te quedas con el plan para ejecutarlo tú, o lo ejecutamos juntos con monitoreo mensual.</p></div>
+<h2 class="mono big" style="margin: 14px 0 40px; font-size: 56px; line-height: 1.08; font-weight: 400; letter-spacing: -0.03em">Preguntas frecuentes</h2>
+<div class="faqs" data-rev="hijos">
+<details class="faq"><summary>Ya sé quiénes son mis competidores.</summary><p>Conoces a los directos. El estudio incluye también a los indirectos, los sustitutos y los que te roban atención en redes y en la IA.</p></details>
+<details class="faq"><summary>¿No puedo hacerlo yo con herramientas gratis?</summary><p>Puedes ver datos sueltos. Nosotros entregamos el cruce: qué significan, qué falta y qué hacer primero.</p></details>
+<details class="faq"><summary>¿Es legal analizar a la competencia?</summary><p>Sí. Trabajamos solo con información pública: webs, redes, bibliotecas de anuncios, reseñas y buscadores.</p></details>
+<details class="faq"><summary>¿Por qué incluyen la inteligencia artificial?</summary><p>Cada vez más clientes le preguntan a ChatGPT o a Gemini antes de buscar en Google, y esas respuestas ya nombran marcas.</p></details>
+<details class="faq"><summary>¿Es confidencial?</summary><p>Sí. Tu competencia nunca sabe que fue analizada y tu informe no se comparte.</p></details>
+<details class="faq"><summary>¿Y después qué?</summary><p>Te quedas con el plan para ejecutarlo tú, o lo ejecutamos juntos con monitoreo mensual.</p></details>
 </div>
 </section>
 
@@ -449,33 +401,33 @@ html{scroll-padding-top:16px}
 
 <footer style="margin-top: 112px">
 <div class="wrap">
-<div class="grad" style="border-radius: 48px 48px 0 0; padding: 56px 56px 48px; color: #000">
+<div class="card piep">
 <div class="cols" style="display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 32px">
 <div>
-<p class="mono" style="margin: 0; font-size: 26px">Pra2media · AI Lab</p>
-<p style="margin: 14px 0 0; font-size: 15px; line-height: 1.6; max-width: 320px">Estudio digital de la competencia: lo que Agus encuentra de ti y de tu competencia, con un plan para que te elija.</p>
+<p class="mono" style="margin: 0; font-size: 20px">Pra2media · AI Lab</p>
+<p style="margin: 14px 0 0; font-size: 14px; line-height: 1.6; max-width: 320px">Estudio digital de la competencia: lo que Agus encuentra de ti y de tu competencia, con un plan para que te elija.</p>
 </div>
-<div style="display: flex; flex-direction: column; gap: 8px; font-size: 15px">
+<div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px">
 <p class="mono" style="margin: 0 0 6px; font-size: 13px">El estudio</p>
-<a href="#incluye" style="color: #000">Qué incluye</a>
-<a href="#metodo" style="color: #000">Método RADAR</a>
-<a href="#entregables" style="color: #000">Entregables</a>
-<a href="#preguntas" style="color: #000">Preguntas</a>
+<a href="#incluye" style="color: var(--txt2)">Qué incluye</a>
+<a href="#metodo" style="color: var(--txt2)">Método RADAR</a>
+<a href="#entregables" style="color: var(--txt2)">Entregables</a>
+<a href="#preguntas" style="color: var(--txt2)">Preguntas</a>
 </div>
-<div style="display: flex; flex-direction: column; gap: 8px; font-size: 15px">
+<div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px">
 <p class="mono" style="margin: 0 0 6px; font-size: 13px">Pra2media</p>
-<a href="https://ailab.pra2media.com" style="color: #000">ailab.pra2media.com</a>
+<a href="https://ailab.pra2media.com" style="color: var(--txt2)">ailab.pra2media.com</a>
 <span>Pra2media Group</span>
 </div>
-<div style="display: flex; flex-direction: column; gap: 8px; font-size: 15px">
+<div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px">
 <p class="mono" style="margin: 0 0 6px; font-size: 13px">Contacto</p>
-<a href="mailto:contacto@pra2media.com" style="color: #000">contacto@pra2media.com</a>
-<a href="https://wa.me/593998813569" target="_blank" rel="noopener" style="color: #000">+593 99 881 3569</a>
+<a href="mailto:contacto@pra2media.com" style="color: var(--txt2)">contacto@pra2media.com</a>
+<a href="https://wa.me/593998813569" target="_blank" rel="noopener" style="color: var(--txt2)">+593 99 881 3569</a>
 </div>
 </div>
 </div>
 </div>
-<div style="background: var(--pag); padding: 48px 0 28px">
+<div style="background: var(--pag); padding: 32px 0 28px">
 <a class="respaldo" href="https://pra2media.com" target="_blank" rel="noopener" data-m="Pra2media Group"><span class="mono">AI Lab es una línea de</span><img src="img/pra2media-group.webp" alt="Pra2media Group" width="220" height="45" loading="lazy"></a>
 <p class="mono" style="margin: 0; text-align: center; font-size: 12px; color: var(--txt3)">© 2026 Pra2media Group. Todos los derechos reservados.</p>
 </div>
@@ -671,6 +623,6 @@ html{scroll-padding-top:16px}
 })();
 </script>
 <script src="/js/m.js" defer></script>
-<script src="fx.js?v=6" defer></script>
+<script src="fx.js?v=7" defer></script>
 </body>
 </html>
