@@ -15,9 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,900&family=Fragment+Mono&family=Poppins:wght@300;400;500&display=swap">
 <style>
-.chip{min-height:44px;padding:0 16px;border-radius:999px;font-family:inherit;font-size:14px;cursor:pointer;background:transparent;color:#FFFFFF;border:1px solid #55595C}
-.chip.on{background:#FF005E;color:#000;border-color:#FF005E}
-.chip:focus-visible,.btn:focus-visible,.ghost:focus-visible,.vplay:focus-visible{outline:2px solid #FFFDD9;outline-offset:3px}
+.btn:focus-visible,.ghost:focus-visible,.vplay:focus-visible{outline:2px solid #FFFDD9;outline-offset:3px}
 .logo-slot img{max-width:80%;max-height:44px;object-fit:contain}
 html{scroll-behavior:smooth}
 @media(max-width:860px){.wrap{padding:0 16px}.gradk{padding:36px 22px!important;border-radius:28px!important}.card{padding:24px!important}.navcta{font-size:13px!important;padding-left:14px!important;white-space:nowrap}.btn{white-space:normal}section{margin-top:72px!important}table{min-width:0!important;font-size:14px!important}html,body{overflow-x:hidden}.logos{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}}
@@ -51,13 +49,18 @@ a{color:#FF005E;text-decoration:none}a:hover{color:#E89EBE}
 html{scroll-padding-top:16px}
 @media(max-width:860px){.navcta{white-space:nowrap!important;flex:none}.navcta .dot{flex:none}}
 .vplay{flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.rot{display:block;position:relative;overflow:hidden;height:1.26em;line-height:1.26;margin:-.1em 0 -.14em}
+.rw{position:absolute;left:0;top:0;white-space:nowrap;transform-origin:0 50%;transition:transform .75s cubic-bezier(.76,0,.18,1);will-change:transform}
+.rw.abajo{transform:translateY(105%)}.rw.arriba{transform:translateY(-105%)}
+@media(prefers-reduced-motion:reduce){.rw{transition:none}}
 .vend{position:absolute;left:50%;top:69.4%;transform:translate(-50%,-50%);width:27%;height:11%;min-width:110px;min-height:36px;border-radius:999px;z-index:2}
 .vend[hidden],.vrep[hidden]{display:none}
 .vend{display:flex;align-items:center;justify-content:center;color:#000;font-weight:500;font-size:15px;white-space:nowrap;text-decoration:none}
 .vend span{opacity:0}
 .vend.fin{background:#FF005E;min-width:176px;min-height:44px}.vend.fin span{opacity:1}
 .vrep{position:absolute;top:12px;right:12px;z-index:2;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:inherit;font-size:13px;min-height:36px;padding:0 14px;cursor:pointer}
-@media(max-width:480px){.vrep{top:8px;right:8px;width:36px;padding:0;font-size:17px}.vrep span{display:none}.navcta .dot{display:none!important}.navcta{padding:0 14px!important}header nav{padding:10px 10px 10px 18px!important;gap:8px!important}header nav img{max-width:112px;height:auto!important}.vplay{width:60px!important;height:60px!important}table{table-layout:fixed;width:100%!important}th,td{font-size:12px!important;padding-left:0!important;padding-right:8px!important;overflow-wrap:break-word;hyphens:auto}td *,th *{font-size:12px!important}.h1 .wide,.h1.wide{font-size:36px!important}.big .wide,.big.wide{font-size:36px!important}}
+@media(max-width:480px){.qbox{min-height:2.6em;line-height:1.3;display:flex;align-items:center}.vrep{top:8px;right:8px;width:36px;padding:0;font-size:17px}.vrep span{display:none}.navcta .dot{display:none!important}.navcta{padding:0 14px!important}header nav{padding:10px 10px 10px 18px!important;gap:8px!important}header nav img{max-width:112px;height:auto!important}.vplay{width:60px!important;height:60px!important}table{table-layout:fixed;width:100%!important}th,td{font-size:12px!important;padding-left:0!important;padding-right:8px!important;overflow-wrap:break-word;hyphens:auto}td *,th *{font-size:12px!important}.h1 .wide,.h1.wide{font-size:36px!important}.big .wide,.big.wide{font-size:36px!important}}
 </style>
 </head>
 <body>
@@ -81,27 +84,9 @@ html{scroll-padding-top:16px}
 <div>
 <p class="tag">/00 Estudio digital de la competencia</p>
 <h1 class="mono h1" style="margin: 18px 0 0; font-size: 66px; line-height: 1.02; font-weight: 400; letter-spacing: -0.04em">Agus está buscando</h1>
-<p class="wide big" style="margin: 6px 0 0; font-size: 74px; line-height: 1.02; color: #FF005E"><span data-word>una casa.</span></p>
+<p class="wide big" style="margin: 6px 0 0; font-size: 74px; line-height: 1.02; color: #FF005E"><span class="sr">lo que vendes.</span><span class="rot" aria-hidden="true"><span class="rw">una casa.</span></span></p>
 <p style="margin: 26px 0 0; font-size: 24px; line-height: 1.35; font-weight: 500; max-width: 620px">La pregunta es si va a encontrar a tu empresa o a tu competencia.</p>
 <p style="margin: 14px 0 0; font-size: 17px; line-height: 1.65; color: #C9CFD2; font-weight: 300; max-width: 620px">Analizamos a tu competencia directa e indirecta: qué publica, cómo lo publica, en qué se parece a ti y qué información falta en internet. Recibes un informe comparativo con recomendaciones para los próximos 90 días.</p>
-<p class="mono" style="margin: 34px 0 12px; font-size: 14px; color: #FFFFFF">¿Qué vende tu empresa?</p>
-<div style="display: flex; flex-wrap: wrap; gap: 8px; max-width: 680px">
-<button type="button" class="chip on" data-i="0" aria-pressed="true">Inmobiliaria</button>
-<button type="button" class="chip" data-i="1" aria-pressed="false">Construcción y ferretería</button>
-<button type="button" class="chip" data-i="2" aria-pressed="false">Material eléctrico</button>
-<button type="button" class="chip" data-i="3" aria-pressed="false">Clínica estética</button>
-<button type="button" class="chip" data-i="4" aria-pressed="false">Salud y consultorios</button>
-<button type="button" class="chip" data-i="5" aria-pressed="false">Servicios legales</button>
-<button type="button" class="chip" data-i="6" aria-pressed="false">Educación</button>
-<button type="button" class="chip" data-i="7" aria-pressed="false">Automotriz</button>
-<button type="button" class="chip" data-i="8" aria-pressed="false">Restaurantes</button>
-<button type="button" class="chip" data-i="9" aria-pressed="false">Servicios B2B</button>
-<button type="button" class="chip" data-i="10" aria-pressed="false">Otra</button>
-</div>
-<div style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px">
-<a class="btn" href="#formulario">Ver lo que Agus encuentra de mí <span class="dot"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-<a class="ghost" href="#entregables">Ver un informe de ejemplo</a>
-</div>
 </div>
 
 <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 8px">
@@ -124,7 +109,7 @@ html{scroll-padding-top:16px}
 </div>
 <div style="background: #FFFFFF; color: #111; border-radius: 999px; padding: 16px 22px; display: flex; gap: 12px; align-items: center">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-<span class="mono" style="font-size: 15px"><span data-query>casas en venta cerca de mí</span></span>
+<span class="mono qbox" style="font-size: 15px"><span data-query>casas en venta cerca de mí</span></span>
 </div>
 <div class="cols" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
 <div class="card" style="padding: 18px; border-radius: 22px">
@@ -352,7 +337,7 @@ html{scroll-padding-top:16px}
 <label class="field">Nombre<input type="text" name="nombre" placeholder="Tu nombre" required autocomplete="name"></label>
 <label class="field">Correo corporativo<input type="email" name="correo" placeholder="nombre@empresa.com" required autocomplete="email"></label>
 <label class="field">Sitio web o red principal<input type="text" name="sitio" placeholder="www.tuempresa.com" required></label>
-<label class="field">Industria<input type="text" name="industria" value="Inmobiliaria" data-industry></label>
+<label class="field">Industria<input type="text" name="industria" placeholder="Qué vende tu empresa" data-industry></label>
 <label class="field">Competidores (opcional)<input type="text" name="competidores" placeholder="Hasta 3 nombres o webs"></label>
 <button type="submit" class="btn" style="border: 0; justify-content: space-between; margin-top: 6px; cursor: pointer; font-family: inherit">Quiero ver lo que Agus encuentra de mí <span class="dot"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
 <p class="fmsg" role="status" aria-live="polite" style="margin: 0; font-size: 13px; color: #9EA9AE; text-align: center">Tus datos se envían por WhatsApp. Respuesta en 24 horas hábiles. <a href="/privacidad.html" style="color: inherit">Aviso de privacidad</a></p>
@@ -396,20 +381,107 @@ html{scroll-padding-top:16px}
 </div>
 <script>
 (function () {
-  var data = [["Inmobiliaria", "una casa.", "casas en venta cerca de mí"], ["Construcción y ferretería", "materiales para su obra.", "ferretería con entrega a domicilio"], ["Material eléctrico", "cables.", "cables eléctricos precio por metro"], ["Clínica estética", "una cirugía estética.", "cirugía estética opiniones"], ["Salud y consultorios", "un especialista.", "mejor especialista cerca de mí"], ["Servicios legales", "un abogado.", "abogado de confianza"], ["Educación", "un colegio para sus hijos.", "colegios recomendados"], ["Automotriz", "un auto.", "autos nuevos con financiamiento"], ["Restaurantes", "dónde comer hoy.", "restaurantes abiertos ahora"], ["Servicios B2B", "un proveedor confiable.", "proveedor confiable para empresas"], ["Otra", "lo que vendes.", "¿quién es la mejor opción?"]];
-  var chips = document.querySelectorAll('.chip');
-  function pick(i) {
-    var d = data[i];
-    document.querySelectorAll('[data-word]').forEach(function (el) { el.textContent = d[1]; });
-    document.querySelectorAll('[data-plain]').forEach(function (el) { el.textContent = d[1].replace(/\.$/, ''); });
-    document.querySelectorAll('[data-query]').forEach(function (el) { el.textContent = d[2]; });
-    var f = document.querySelector('[data-industry]'); if (f) f.value = d[0];
-    chips.forEach(function (c) { var on = +c.dataset.i === i; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-  }
-  chips.forEach(function (c) { c.addEventListener('click', function () { pick(+c.dataset.i); }); });
-  var p = new URLSearchParams(location.search).get('industria');
+  // Palabra del título: [lo que busca Agus, cómo lo escribe en el buscador]. Al terminar vuelve a empezar.
+  var items = [
+    ["una casa", "casas en venta cerca de mí"],
+    ["un abogado", "abogado de confianza"],
+    ["un auto", "autos nuevos con financiamiento"],
+    ["cables", "cables eléctricos precio por metro"],
+    ["un dentista", "dentista cerca de mí"],
+    ["un colegio", "colegios recomendados"],
+    ["cemento", "ferretería con entrega a domicilio"],
+    ["una cirugía", "cirugía estética opiniones"],
+    ["un hotel", "hoteles con desayuno incluido"],
+    ["dónde comer", "restaurantes abiertos ahora"],
+    ["etiquetas", "etiquetas para empresas"],
+    ["un doctor", "mejor especialista cerca de mí"],
+    ["un gimnasio", "gimnasio cerca de mi casa"],
+    ["una laptop", "mejor laptop para trabajar"],
+    ["un contador", "contador para pymes"],
+    ["zapatos", "zapatos cómodos para oficina"],
+    ["un seguro", "seguro médico familiar precios"],
+    ["un sofá", "sofá cama para departamento"],
+    ["un vuelo", "vuelos baratos en diciembre"],
+    ["pintura", "pintura para exteriores precio"],
+    ["un albañil", "albañil para remodelar casa"],
+    ["un celular", "celulares con buena cámara"],
+    ["una pizza", "pizza a domicilio abierta ahora"],
+    ["flores", "flores a domicilio hoy"],
+    ["terapia", "psicólogo en línea opiniones"],
+    ["llantas", "llantas para camioneta precios"],
+    ["un terreno", "terrenos en venta con escrituras"],
+    ["un pastel", "pasteles personalizados"],
+    ["un mecánico", "mecánico de confianza cerca de mí"],
+    ["lentes", "óptica con examen de la vista"],
+    ["una oficina", "oficinas en alquiler"],
+    ["una cámara", "cámara para principiantes"],
+    ["un software", "software de facturación"],
+    ["un colchón", "mejor colchón para la espalda"],
+    ["una moto", "motos a crédito sin entrada"],
+    ["uniformes", "uniformes para empresas"],
+    ["un pediatra", "pediatra recomendado"],
+    ["una nevera", "refrigeradora de bajo consumo"],
+    ["un curso", "cursos de inglés en línea"],
+    ["joyas", "anillos de compromiso precios"],
+    ["un plomero", "plomero urgente hoy"],
+    ["vitaminas", "vitaminas para la energía"],
+    ["un spa", "spa para parejas"],
+    ["empaques", "empaques para alimentos"],
+    ["un flete", "fletes y mudanzas precio"],
+    ["un perfume", "perfumes originales"],
+    ["pisos", "porcelanato para sala precio"],
+    ["un crédito", "crédito para negocio requisitos"],
+    ["un barbero", "barbería cerca de mí"],
+    ["un tutor", "tutor de matemáticas para niños"],
+    ["un reloj", "relojes para hombre"],
+    ["cortinas", "cortinas a medida"],
+    ["folletos", "imprenta de folletos urgente"],
+    ["un tour", "tours de fin de semana"],
+    ["croquetas", "comida para perros a domicilio"],
+    ["café", "café de especialidad en grano"],
+    ["un vestido", "vestidos de fiesta"],
+    ["una cocina", "muebles de cocina a medida"],
+    ["plantas", "plantas de interior a domicilio"],
+    ["un DJ", "DJ para matrimonio precios"]
+  ];
+  // Enlaces de anuncios: ?industria=… elige la primera palabra y llena el campo Industria.
+  var industrias = [["Inmobiliaria", 0], ["Construcción y ferretería", 6], ["Material eléctrico", 3], ["Clínica estética", 7], ["Salud y consultorios", 11], ["Servicios legales", 1], ["Educación", 5], ["Automotriz", 2], ["Restaurantes", 9], ["Servicios B2B", 10]];
+  var rot = document.querySelector('.rot'), query = document.querySelector('[data-query]'), n = 0;
   var norm = function (x) { return x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); };
-  if (p) { var k = data.findIndex(function (d) { return norm(d[0]).indexOf(norm(p)) === 0; }); if (k >= 0) pick(k); }
+  var p = new URLSearchParams(location.search).get('industria');
+  if (p) industrias.some(function (d) {
+    if (norm(d[0]).indexOf(norm(p)) !== 0) return false;
+    n = d[1];
+    document.querySelector('[data-industry]').value = d[0];
+    document.querySelector('[data-plain]').textContent = items[n][0];
+    return true;
+  });
+  var actual = rot.querySelector('.rw');
+  actual.textContent = items[n][0] + '.';
+  query.textContent = items[n][1];
+  // Un solo tamaño para todas las palabras: el que hace entrar la más larga en una línea.
+  function ajustar() {
+    rot.style.fontSize = '';
+    var m = document.createElement('span'), max = 0;
+    m.className = 'rw'; m.style.visibility = 'hidden'; rot.appendChild(m);
+    items.forEach(function (d) { m.textContent = d[0] + '.'; max = Math.max(max, m.offsetWidth); });
+    rot.removeChild(m);
+    var k = rot.clientWidth / (max + 4);
+    if (k < 1) rot.style.fontSize = (parseFloat(getComputedStyle(rot).fontSize) * k).toFixed(2) + 'px';
+  }
+  ajustar();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustar);
+  window.addEventListener('resize', ajustar);
+  setInterval(function () {
+    if (document.hidden) return;
+    n = (n + 1) % items.length;
+    var sale = actual, entra = document.createElement('span');
+    entra.className = 'rw abajo'; entra.textContent = items[n][0] + '.';
+    rot.appendChild(entra); entra.offsetWidth;
+    sale.classList.add('arriba'); entra.classList.remove('abajo');
+    actual = entra; query.textContent = items[n][1];
+    setTimeout(function () { sale.remove(); }, 800);
+  }, 1900);
 
   var v = document.getElementById('bienvenida'), cover = document.querySelector('.vcover'), play = document.querySelector('.vplay');
   if (v && play) {
