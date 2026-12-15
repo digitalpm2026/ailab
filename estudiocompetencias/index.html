@@ -28,9 +28,9 @@ a{color:var(--acc);text-decoration:none}a:hover{color:var(--acc3)}
 .mono{font-family:'Fragment Mono',ui-monospace,monospace}
 .wide{font-family:'Archivo','Arial Black',sans-serif;font-weight:900;font-stretch:125%;letter-spacing:-0.02em}
 .tag{font-family:'Fragment Mono',ui-monospace,monospace;font-size:13px;color:var(--acc);margin:0}
-.hl{background:#FF005E;color:#000;padding:0 14px;border-radius:12px}
+.hl{background:var(--ros);color:var(--sobre);padding:0 14px;border-radius:12px}
 .card{background:var(--sup);border:1px solid var(--lin);border-radius:28px}
-.btn{display:inline-flex;align-items:center;gap:14px;min-height:52px;padding:0 8px 0 24px;border-radius:999px;background:#FF005E;color:#000;font-weight:500;font-size:16px}
+.btn{display:inline-flex;align-items:center;gap:14px;min-height:52px;padding:0 8px 0 24px;border-radius:999px;background:var(--ros);color:var(--sobre);font-weight:500;font-size:16px}
 .btn:hover{color:#000;background:#E89EBE}
 .ghost{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:999px;border:1px solid var(--txt3);color:var(--txt);font-size:16px}
 .ghost:hover{color:var(--txt);border-color:var(--txt)}
@@ -54,11 +54,11 @@ html{scroll-padding-top:16px}
 .nom{margin-top:14px;font-size:16px;transition:color .35s}
 .sale{margin-top:4px;font-size:14px;line-height:1.4;color:var(--txt2);opacity:0;transform:translateY(-4px);transition:opacity .4s,transform .4s,color .4s}
 .pasos .hecho .nodo{border-color:#FF005E;color:var(--acc)}
-.pasos .activo .nodo{background:#FF005E;border-color:#FF005E;color:#000}
+.pasos .activo .nodo{background:var(--ros);border-color:#FF005E;color:var(--sobre)}
 .pasos .hecho .nom,.pasos .activo .nom{color:var(--txt)}
 .pasos .hecho .sale,.pasos .activo .sale{opacity:1;transform:none}
 .via{position:absolute;left:56px;right:0;top:27px;height:2px;background:var(--lin)}
-.via b{display:block;height:100%;background:#FF005E;transform:scaleX(0);transform-origin:left}
+.via b{display:block;height:100%;background:var(--ros);transform:scaleX(0);transform-origin:left}
 .pasos .hecho .via b{transform:scaleX(1)}
 .radar button:focus-visible{outline:2px solid var(--foc);outline-offset:4px;border-radius:16px}
 .pie{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 40px;padding:18px 0 20px;border-top:1px solid var(--lin)}
@@ -93,11 +93,11 @@ html{scroll-padding-top:16px}
 .vend[hidden],.vrep[hidden]{display:none}
 .vend{display:flex;align-items:center;justify-content:center;color:#000;font-weight:500;font-size:15px;white-space:nowrap;text-decoration:none}
 .vend span{opacity:0}
-.vend.fin{background:#FF005E;min-width:176px;min-height:44px}.vend.fin span{opacity:1}
+.vend.fin{background:var(--ros);min-width:176px;min-height:44px}.vend.fin span{opacity:1}
 .vrep{position:absolute;top:12px;right:12px;z-index:2;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:inherit;font-size:13px;min-height:36px;padding:0 14px;cursor:pointer}
 @media(max-width:480px){.logos{gap:48px;padding-right:48px}.riel.anda{animation-duration:120s}.qbox{min-height:2.6em;line-height:1.3;display:flex;align-items:center}.vrep{top:8px;right:8px;width:36px;padding:0;font-size:17px}.vrep span{display:none}.navcta .dot{display:none!important}.navcta{padding:0 14px!important}header nav{padding:10px 10px 10px 18px!important;gap:8px!important}header nav img{max-width:112px;height:auto!important}.vplay{width:60px!important;height:60px!important}table{table-layout:fixed;width:100%!important}th,td{font-size:12px!important;padding-left:0!important;padding-right:8px!important;overflow-wrap:break-word;hyphens:auto}td *,th *{font-size:12px!important}.h1 .wide,.h1.wide{font-size:36px!important}.big .wide,.big.wide{font-size:36px!important}}
 </style>
-<link rel="stylesheet" href="fx.css?v=7">
+<link rel="stylesheet" href="fx.css?v=8">
 </head>
 <body>
 <div style="background: var(--pag); color: var(--txt); font-family: 'Poppins', system-ui, sans-serif; padding: 20px 0 0">
@@ -122,7 +122,7 @@ html{scroll-padding-top:16px}
 <div>
 <p class="tag">/00 Estudio digital de la competencia</p>
 <h1 class="mono h1" style="margin: 18px 0 0; font-size: 66px; line-height: 1.02; font-weight: 400; letter-spacing: -0.04em">Agus está buscando</h1>
-<p class="wide big" style="margin: 6px 0 0; font-size: 74px; line-height: 1.02; color: #FF005E"><span class="sr">lo que vendes.</span><span class="rot" aria-hidden="true"><span class="rw">una casa.</span></span></p>
+<p class="wide big" style="margin: 6px 0 0; font-size: 74px; line-height: 1.02; color: var(--ros)"><span class="sr">lo que vendes.</span><span class="rot" aria-hidden="true"><span class="rw">una casa.</span></span></p>
 <p style="margin: 26px 0 0; font-size: 24px; line-height: 1.35; font-weight: 500; max-width: 620px">La pregunta es si va a encontrar a tu empresa o a tu competencia.</p>
 <p style="margin: 14px 0 0; font-size: 17px; line-height: 1.65; color: var(--txt2); font-weight: 300; max-width: 620px">Analizamos a tu competencia directa e indirecta: qué publica, cómo lo publica, en qué se parece a ti y qué información falta en internet. Recibes un informe comparativo con recomendaciones para los próximos 90 días.</p>
 </div>
@@ -137,7 +137,7 @@ html{scroll-padding-top:16px}
 <span class="mono" style="font-size: 12px; color: #FFFDD9">Video de bienvenida</span>
 <span class="mono" style="font-size: 12px; color: #000; background: #FFFDD9; border-radius: 999px; padding: 4px 10px">0:34</span>
 </div>
-<button type="button" class="vplay" aria-label="Reproducir video" style="align-self: center; width: 84px; height: 84px; border-radius: 50%; border: 0; background: #FF005E; color: #000; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+<button type="button" class="vplay" aria-label="Reproducir video" style="align-self: center; width: 84px; height: 84px; border-radius: 50%; border: 0; background: var(--ros); color: var(--sobre); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
 <p class="mono" style="margin: 0; font-size: 16px; color: #FFFFFF">Mira en 30 segundos cómo te ve Agus</p>
 </div>
 </div>
@@ -409,7 +409,7 @@ html{scroll-padding-top:16px}
 <div style="display: flex; gap: 16px; align-items: baseline; padding: 16px 0; border-top: 1px solid var(--lin); border-bottom: 1px solid var(--lin)"><span class="mono" style="color: var(--acc)">04</span><span style="font-size: 18px">Sesión de presentación de 60 minutos</span></div>
 </div>
 </div>
-<a href="informe-ejemplo.pdf?v=2" target="_blank" rel="noopener" data-m="Informe de ejemplo" style="display: block; color: var(--txt)"><span class="hojas"><span style="display: block; border-radius: 28px; overflow: hidden; aspect-ratio: 16 / 9; background: #1A0010; border: 1px solid var(--lin)"><img src="img/informe-ejemplo.jpg?v=2" alt="Lámina del informe de ejemplo: tres datos que lo resumen" width="1280" height="720" style="width: 100%; height: 100%; object-fit: cover; display: block"></span></span><span style="display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; margin-top: 40px"><span style="background: #FF005E; color: #000; border-radius: 999px; padding: 12px 20px; font-size: 15px; font-weight: 500; white-space: nowrap">Ver un informe de ejemplo</span><span class="mono" style="font-size: 13px; color: var(--txt3)">PDF · 39 páginas · datos ficticios</span></span></a>
+<a href="informe-ejemplo.pdf?v=2" target="_blank" rel="noopener" data-m="Informe de ejemplo" style="display: block; color: var(--txt)"><span class="hojas"><span style="display: block; border-radius: 28px; overflow: hidden; aspect-ratio: 16 / 9; background: #1A0010; border: 1px solid var(--lin)"><img src="img/informe-ejemplo.jpg?v=2" alt="Lámina del informe de ejemplo: tres datos que lo resumen" width="1280" height="720" style="width: 100%; height: 100%; object-fit: cover; display: block"></span></span><span style="display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; margin-top: 40px"><span style="background: var(--ros); color: var(--sobre); border-radius: 999px; padding: 12px 20px; font-size: 15px; font-weight: 500; white-space: nowrap">Ver un informe de ejemplo</span><span class="mono" style="font-size: 13px; color: var(--txt3)">PDF · 39 páginas · datos ficticios</span></span></a>
 </div>
 </section>
 
@@ -431,7 +431,7 @@ html{scroll-padding-top:16px}
 <div>
 <p class="tag">/09 Empecemos</p>
 <h2 class="mono big" style="margin: 14px 0 0; font-size: 52px; line-height: 1.08; font-weight: 400; letter-spacing: -0.03em">Agus ya está buscando.</h2>
-<p class="wide" style="margin: 10px 0 0; font-size: 40px; line-height: 1.1; color: #FF005E">Veamos qué encuentra de ti.</p>
+<p class="wide" style="margin: 10px 0 0; font-size: 40px; line-height: 1.1; color: var(--ros)">Veamos qué encuentra de ti.</p>
 <p style="margin: 24px 0 0; font-size: 17px; line-height: 1.6; color: var(--txt2); font-weight: 300; max-width: 460px">Déjanos tus datos y en 24 horas hábiles tienes tu estudio digital de la competencia.</p>
 <div class="eco" aria-hidden="true"><p class="mono">Lo que Agus escribe ahora</p><div class="mono"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>casas en venta cerca de mí</span></div></div>
 </div>
