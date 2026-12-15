@@ -135,11 +135,18 @@ body{overflow-x:clip!important}
 .elige{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:auto 0 0;padding-top:20px;border-top:1px solid #2C2B2A}
 .elige span{font-size:14px;color:#9EA9AE}
 .elige strong{padding:9px 18px;border-radius:999px;background:#FF005E;color:#000;font-size:17px;font-weight:500}
-.gana{color:#000}
-.gana p{margin:0;font-size:16px;line-height:1.6}.gana>.mono:first-child{font-size:13px}
+@property --giro{syntax:"<angle>";inherits:true;initial-value:0deg}
+.marco{position:relative;isolation:isolate;display:grid;--luz:radial-gradient(340px circle at var(--mx,85%) var(--my,0%),#fff 0%,#FF8DB8 18%,#FF005E 42%,transparent 72%),conic-gradient(from var(--giro),transparent 0 58%,rgba(255,0,94,.9) 74%,#FFD3E3 80%,rgba(255,0,94,.9) 86%,transparent 100%),linear-gradient(#3A2430,#3A2430)}
+.marco::before{content:"";position:absolute;inset:2px;z-index:-1;border-radius:36px;background:var(--luz);filter:blur(20px);opacity:.5}
+.gana{position:relative;isolation:isolate;background:#0E0D10;color:#fff;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.gana::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:var(--luz);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+.fx .marco{animation:ronda 9s linear infinite}
+@keyframes ronda{to{--giro:360deg}}
+.gana p{margin:0;font-size:16px;line-height:1.6}.gana>.mono:first-child{font-size:13px;color:#FF4D8D}.gana>p:nth-of-type(2){color:#C9CFD2}
 .gana ul{list-style:none;margin:20px 0 0;padding:0}
-.gana li{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid rgba(0,0,0,.25);font-size:17px;line-height:1.4;font-weight:500}
-.caja{flex:none;display:grid;place-items:center;width:30px;height:30px;border:2px solid #000;border-radius:9px}
+.gana li{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid #2C2B2A;font-size:17px;line-height:1.4;font-weight:500}
+.caja{flex:none;display:grid;place-items:center;width:30px;height:30px;border:2px solid #FF005E;border-radius:9px;color:#FF4D8D}
+.gana .elige strong{background:none;box-shadow:inset 0 0 0 2px #FF005E;color:#fff}
 .lista .marca,.lista path,.lista tbody th,.elige strong,.caja{transition:opacity .3s,transform .45s cubic-bezier(.3,1.6,.5,1),stroke-dashoffset .4s ease-out,color .3s}
 .fx .lista:not(.audita) .marca{opacity:0;transform:scale(.4)}
 .fx .lista:not(.audita) path{stroke-dashoffset:1}
@@ -149,6 +156,7 @@ body{overflow-x:clip!important}
 .audita .si,.audita .si path{transition-delay:calc(var(--k)*.9s + .45s)}
 .audita .no,.audita .no path{transition-delay:calc(var(--k)*.9s + .8s)}
 .audita .elige strong{transition-delay:4.3s}
+.audita .gana .elige strong{transition-delay:6.4s}
 .audita .caja path{transition-delay:calc(var(--k)*.35s + 5.1s)}
 
 /* Guía: en qué va Agus */
@@ -193,4 +201,4 @@ body{overflow-x:clip!important}
 .msj{font-size:12.500px;padding:8px 11px}.precio{padding:12px 14px;font-size:22px}.precio{gap:8px}.precio i{width:34px}.fila{gap:5px}.top i{padding:0 7px;font-size:12px}
 }
 @media(min-width:1100px){.puntos{background-size:14px 14px;background-image:radial-gradient(circle,#fff 4.4px,transparent 5px)}.p4{width:56px;height:14px}.p120{width:280px;height:84px;background-image:radial-gradient(circle,#FF005E 4.4px,transparent 5px)}}
-@media(prefers-reduced-motion:reduce){.nada i{animation:none}.ficha,.lista *{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.nada i,.marco{animation:none!important}.ficha,.lista *{transition:none!important}}
