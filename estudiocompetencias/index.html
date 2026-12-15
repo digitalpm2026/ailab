@@ -49,6 +49,10 @@ a{color:#FF005E;text-decoration:none}a:hover{color:#E89EBE}
 html{scroll-padding-top:16px}
 @media(max-width:860px){.navcta{white-space:nowrap!important;flex:none}.navcta .dot{flex:none}}
 .vplay{flex:none}
+.respaldo{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px 24px;width:max-content;max-width:100%;margin:0 auto 44px;padding:8px 16px;border-radius:12px;color:#C9CFD2;text-decoration:none;font-size:16px}
+.respaldo img{display:block}
+.respaldo:focus-visible{outline:2px solid #FFFDD9;outline-offset:3px}
+@media(max-width:480px){.respaldo{flex-direction:column}}
 .tira{margin-top:32px;background:#000;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .riel{display:flex;width:max-content}
 .riel.anda{animation:tira 150s linear infinite}
@@ -430,7 +434,8 @@ html{scroll-padding-top:16px}
 </div>
 </div>
 </div>
-<div style="background: #000; padding: 20px 0 28px">
+<div style="background: #000; padding: 48px 0 28px">
+<a class="respaldo" href="https://pra2media.com" target="_blank" rel="noopener" data-m="Pra2media Group"><span class="mono">AI Lab es una línea de</span><img src="img/pra2media-group.webp" alt="Pra2media Group" width="220" height="45" loading="lazy"></a>
 <p class="mono" style="margin: 0; text-align: center; font-size: 12px; color: #9EA9AE">© 2026 Pra2media Group. Todos los derechos reservados.</p>
 </div>
 </footer>
