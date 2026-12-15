@@ -115,6 +115,42 @@ body{overflow-x:clip!important}
 .libre{border-color:#FF005E}
 .oport{margin:auto 0 0;padding:6px 12px;border-radius:999px;background:#FFFDD9;color:#000;font-size:13px}
 
+/* La lista de Agus: se marca fila por fila */
+.lista{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px}
+.revisa,.gana{display:flex;flex-direction:column;padding:40px;border-radius:36px}
+.rtop{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.ej{padding:5px 11px;border-radius:999px;background:#FFFDD9;color:#000;font-size:12px}
+.lista h3{margin:14px 0 22px;font-size:30px;line-height:1.16;font-weight:400;letter-spacing:-.03em}
+.revisa table{width:100%;border-collapse:collapse;font-size:17px}
+.revisa th,.revisa td{padding:13px 0;border-top:1px solid #2C2B2A;text-align:center;vertical-align:middle}
+.revisa thead th{padding:0 0 12px;border:0;font-size:13px;font-weight:400;color:#9EA9AE}
+.revisa thead th:nth-child(2){width:132px;color:#FF4D8D}.revisa thead th:nth-child(3){width:84px;color:#fff}
+.revisa thead th::first-letter{text-transform:uppercase}
+.revisa tr>:first-child{text-align:left;padding-right:16px}
+.revisa tbody th{hyphens:none;-webkit-hyphens:none;font-weight:400;line-height:1.4;color:#E5E7E8}
+.marca{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;vertical-align:middle}
+.marca svg,.caja svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1}
+.si{background:#FF005E;color:#000}
+.no{border:2px solid #fff;color:#fff}
+.elige{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:auto 0 0;padding-top:20px;border-top:1px solid #2C2B2A}
+.elige span{font-size:14px;color:#9EA9AE}
+.elige strong{padding:9px 18px;border-radius:999px;background:#FF005E;color:#000;font-size:17px;font-weight:500}
+.gana{color:#000}
+.gana p{margin:0;font-size:16px;line-height:1.6}.gana>.mono:first-child{font-size:13px}
+.gana ul{list-style:none;margin:20px 0 0;padding:0}
+.gana li{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid rgba(0,0,0,.25);font-size:17px;line-height:1.4;font-weight:500}
+.caja{flex:none;display:grid;place-items:center;width:30px;height:30px;border:2px solid #000;border-radius:9px}
+.lista .marca,.lista path,.lista tbody th,.elige strong,.caja{transition:opacity .3s,transform .45s cubic-bezier(.3,1.6,.5,1),stroke-dashoffset .4s ease-out,color .3s}
+.fx .lista:not(.audita) .marca{opacity:0;transform:scale(.4)}
+.fx .lista:not(.audita) path{stroke-dashoffset:1}
+.fx .lista:not(.audita) tbody th{color:#5F666A}
+.fx .lista:not(.audita) .elige strong{opacity:0;transform:scale(.8)}
+.audita tbody th{transition-delay:calc(var(--k)*.9s + .3s)}
+.audita .si,.audita .si path{transition-delay:calc(var(--k)*.9s + .45s)}
+.audita .no,.audita .no path{transition-delay:calc(var(--k)*.9s + .8s)}
+.audita .elige strong{transition-delay:4.3s}
+.audita .caja path{transition-delay:calc(var(--k)*.35s + 5.1s)}
+
 /* Guía: en qué va Agus */
 .guia{position:fixed;left:24px;bottom:24px;z-index:39;display:flex;align-items:center;max-width:calc(100vw - 32px);padding:5px;border:1px solid #2C2B2A;border-radius:999px;background:rgba(11,11,13,.95);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font:400 14px/1.3 'Poppins',system-ui,sans-serif;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .35s,transform .35s,visibility 0s .35s,border-color .2s}
 .guia.sale{opacity:1;visibility:visible;transform:none;transition:opacity .35s,transform .35s,border-color .2s}
@@ -131,6 +167,7 @@ body{overflow-x:clip!important}
 .guia em{font-style:normal;color:#9EA9AE}
 
 @media(max-width:860px){
+.lista{grid-template-columns:1fr;gap:16px}.revisa,.gana{padding:28px 22px!important}.lista h3{font-size:26px}
 .carrusel{margin-top:24px}.fichas{gap:12px;margin:0 -24px;padding:0 24px;scroll-padding-left:24px}.ficha{grid-template-columns:1fr;gap:20px;padding:24px;flex-basis:calc(100% - 28px)}.ficha h3{font-size:22px}.cab{gap:8px}.oport{margin:4px 0 0}.pest span{display:none}.pest button{min-height:44px;display:flex;align-items:center}.pest i{flex:1;margin:0}.carrusel .mandos{align-items:center;padding-top:10px}
 .hero{padding-bottom:56px!important}
 .fijo{position:static}
@@ -149,10 +186,11 @@ body{overflow-x:clip!important}
 }
 @media(prefers-reduced-motion:reduce){.vplay::before,.eco span::after{animation:none!important}.guia,.guia.sale{transition:none}}
 @media(max-width:560px){
+.revisa table{font-size:15px!important}.revisa thead th:nth-child(2){width:92px;font-size:12px}.revisa thead th:nth-child(3){width:48px}.marca{width:34px;height:34px}.elige strong{font-size:16px;padding:8px 15px}
 #contraste .card{padding:24px 16px!important}
 #contraste h2{font-size:28px!important}.fichas{margin:0 -16px;padding:0 16px;scroll-padding-left:16px}.ficha{padding:20px 16px}.lados{gap:14px;grid-template-columns:4fr 5fr}.lado+.lado{padding-left:14px}
 .puntos{background-size:10px 10px}.p4{width:40px;height:10px}.p120{width:100px;height:120px}.vis{min-height:136px}.vis:has(.precio){min-height:88px}.ancho{display:none}.top i{text-transform:capitalize}
 .msj{font-size:12.500px;padding:8px 11px}.precio{padding:12px 14px;font-size:22px}.precio{gap:8px}.precio i{width:34px}.fila{gap:5px}.top i{padding:0 7px;font-size:12px}
 }
 @media(min-width:1100px){.puntos{background-size:14px 14px;background-image:radial-gradient(circle,#fff 4.4px,transparent 5px)}.p4{width:56px;height:14px}.p120{width:280px;height:84px;background-image:radial-gradient(circle,#FF005E 4.4px,transparent 5px)}}
-@media(prefers-reduced-motion:reduce){.nada i{animation:none}.ficha{transition:none}}
+@media(prefers-reduced-motion:reduce){.nada i{animation:none}.ficha,.lista *{transition:none!important}}
