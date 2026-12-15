@@ -1,6 +1,6 @@
 /* Dos temas. El oscuro es el de siempre; el claro tiene su propia paleta, no es una inversión. */
 :root{color-scheme:dark;--pag:#000;--sup:#111113;--sup2:#0B0B0D;--campo:#000;--sup3:#0E0D10;--bor2:#4A4D50;--acc3:#E89EBE;--lin:#2C2B2A;--bor:#55595C;--txt:#fff;--txt2:#C9CFD2;--txt3:#9EA9AE;--gris:#7B8488;--pend:#5F666A;--burb:#2C2E31;--hoja:#1A1013;--acc:#FF005E;--acc2:#FF4D8D;--foc:#FFFDD9;--nota:#FFFDD9;--bq:rgba(255,255,255,.28);--vidrio:rgba(11,11,13,.78);--guia:rgba(11,11,13,.95);--sombra:rgba(0,0,0,.5);--ray1:#3A3D41;--ray2:#222427;--gradk:linear-gradient(to top right,#0B0B0D 0%,#0B0B0D 48%,#6E0030 72%,#FF005E 90%,#FFFDD9 100%)}
-[data-tema=claro]{color-scheme:light;--pag:#FFFFFF;--sup:#F6F5F3;--sup2:#FFFFFF;--campo:#FFFFFF;--sup3:#FFFFFF;--bor2:#A39F99;--acc3:#B80044;--lin:#DEDBD6;--bor:#A39F99;--txt:#111113;--txt2:#3D4246;--txt3:#5A6267;--gris:#6B7378;--pend:#A9ADB0;--burb:#E8E5E1;--hoja:#FBE6ED;--acc:#CF004C;--acc2:#B80044;--foc:#111113;--nota:#FFEC9E;--bq:rgba(17,17,19,.22);--vidrio:rgba(255,255,255,.82);--guia:rgba(255,255,255,.97);--sombra:rgba(60,20,35,.14);--ray1:#CFCBC5;--ray2:#E6E3DE;--gradk:linear-gradient(to top right,#FBF9F7 0%,#FBF9F7 46%,#FFDFE9 68%,#FF8FB6 92%,#FFF1BF 100%)}
+[data-tema=claro]{color-scheme:light;--pag:#FFFFFF;--sup:#F6F5F3;--sup2:#FFFFFF;--campo:#FFFFFF;--sup3:#FFFFFF;--bor2:#A39F99;--acc3:#B80044;--lin:#DEDBD6;--bor:#A39F99;--txt:#111113;--txt2:#3D4246;--txt3:#5A6267;--gris:#6B7378;--pend:#A9ADB0;--burb:#E8E5E1;--hoja:#ECE9E9;--acc:#CF004C;--acc2:#B80044;--foc:#111113;--nota:#FFEC9E;--bq:rgba(17,17,19,.22);--vidrio:rgba(255,255,255,.82);--guia:rgba(255,255,255,.97);--sombra:rgba(60,20,35,.14);--ray1:#CFCBC5;--ray2:#E6E3DE;--gradk:linear-gradient(to top right,#F7F6F6 0%,#F5F4F4 45%,#F3F0F1 72%,#F6E9EE 100%)}
 .sc{display:none}
 [data-tema=claro] .so{display:none!important}[data-tema=claro] .sc{display:block}
 .acciones{display:flex;align-items:center;gap:10px;flex:none}
@@ -14,7 +14,9 @@
 [data-tema=claro] .radar,[data-tema=claro] #form-estudio{box-shadow:0 1px 2px rgba(60,20,35,.05),0 16px 40px rgba(60,20,35,.06)}
 [data-tema=claro] .luz{background:#F6F5F3}
 [data-tema=claro] .marco{--luz:radial-gradient(340px circle at var(--mx,85%) var(--my,0%),#FF005E 0%,#FF4D8D 34%,transparent 72%),conic-gradient(from var(--giro),transparent 0 58%,rgba(255,0,94,.85) 74%,#FF9DBF 80%,rgba(255,0,94,.85) 86%,transparent 100%),linear-gradient(#F3CEDB,#F3CEDB)}
-[data-tema=claro] .cerca{background:rgba(255,0,94,.14);color:#B80044}
+[data-tema=claro] .cerca{background:rgba(17,17,19,.07);border-color:rgba(17,17,19,.16);color:#3D4246}
+[data-tema=claro] .grad{background:linear-gradient(to top right,#F1EFEF 0%,#F1EEEF 50%,#F6E8ED 100%)}
+[data-tema=claro] .esc .grad,[data-tema=claro] .enfoque .grad{box-shadow:inset 0 0 0 1.5px #FF005E}
 
 /* Profundidad y guía de la página. Sin JavaScript o con «reducir movimiento», todo se ve quieto y completo. */
 html{scroll-padding-top:104px;overflow-x:clip!important}
