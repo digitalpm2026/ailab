@@ -32,6 +32,53 @@
     pintaEco();
   }
 
+  /* ---------- El contraste: carrusel que avanza solo y se deja llevar ---------- */
+  (function () {
+    var c = one('.carrusel'); if (!c) return;
+    var riel = c.querySelector('.fichas'), f = q('.ficha', c), tab = q('.pest button', c), pausa = c.querySelector('.pausa'), n = -1, auto = false, freno = {}, t;
+    var meta = function (i) { return Math.min(f[i].offsetLeft - f[0].offsetLeft, riel.scrollWidth - riel.clientWidth); };
+    function marca(i) {
+      if (i === n) return; n = i;
+      f.forEach(function (e, k) { e.classList.toggle('viva', k === i); });
+      tab.forEach(function (e, k) { if (k === i) e.setAttribute('aria-current', 'true'); else e.removeAttribute('aria-current'); });
+      if (!quieto) q('[data-cuenta]', f[i]).forEach(contar);
+    }
+    var viaje = 0;
+    function soltar() { viaje++; riel.style.scrollSnapType = ''; }
+    function ir(i) {
+      marca(i); viaje++;
+      if (quieto) { riel.scrollLeft = meta(i); return; }
+      var yo = viaje, a = riel.scrollLeft, b = meta(i), t0 = performance.now();
+      riel.style.scrollSnapType = 'none';
+      requestAnimationFrame(function paso(x) {
+        if (yo !== viaje) return;
+        var k = clamp((x - t0) / 750, 0, 1), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        riel.scrollLeft = a + (b - a) * e;
+        if (k < 1) requestAnimationFrame(paso); else soltar();
+      });
+    }
+    function modo(x) { auto = x; c.classList.toggle('auto', x); c.classList.toggle('quieto', !x); pausa.setAttribute('aria-label', x ? 'Pausar' : 'Reproducir'); }
+    function frenar(k, x) { freno[k] = x; c.classList.toggle('espera', Object.keys(freno).some(function (z) { return freno[z]; })); }
+    c.addEventListener('animationend', function (e) { if (e.animationName === 'avanza' && auto) ir((n + 1) % f.length); });
+    tab.forEach(function (b, i) { b.setAttribute('aria-label', f[i].querySelector('h3').textContent); b.addEventListener('click', function () { modo(false); ir(i); }); });
+    pausa.addEventListener('click', function () { modo(!auto); });
+    riel.addEventListener('scroll', function () {
+      clearTimeout(t); if (riel.style.scrollSnapType) return;
+      t = setTimeout(function () { var m = 0, d = 1e9; f.forEach(function (e, i) { var x = Math.abs(meta(i) - riel.scrollLeft); if (x < d - 1) { d = x; m = i; } }); marca(m); }, 110);
+    }, { passive: true });
+    riel.addEventListener('touchstart', function () { modo(false); soltar(); }, { passive: true });
+    riel.addEventListener('wheel', function (e) { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { modo(false); soltar(); } }, { passive: true });
+    riel.addEventListener('keydown', function (e) { var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); modo(false); ir(clamp(n + d, 0, f.length - 1)); } });
+    riel.addEventListener('mouseenter', function () { frenar('cursor', true); }); riel.addEventListener('mouseleave', function () { frenar('cursor', false); });
+    addEventListener('resize', function () { riel.scrollLeft = meta(n); });
+    modo(!quieto);
+    if ('IntersectionObserver' in window) {
+      frenar('fuera', true);
+      new IntersectionObserver(function (e) { var v = e[e.length - 1].isIntersecting; if (v && n < 0) marca(0); frenar('fuera', !v); }, { threshold: 0.45 }).observe(riel);
+      if (quieto) marca(0);
+    } else marca(0);
+  })();
+
   /* ---------- Medidas: se toman una vez y al cambiar el tamaño ---------- */
   var arriba = function (el) { var y = 0; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; };
   var capas = q('.bq').map(function (el) { return { el: el, z: +el.getAttribute('data-z') }; });
