@@ -1,6 +1,6 @@
 /* Dos temas. El oscuro es el de siempre; el claro tiene su propia paleta, no es una inversión. */
-:root{color-scheme:dark;--ros:#FF005E;--sobre:#000;--pag:#000;--sup:#111113;--sup2:#0B0B0D;--campo:#000;--sup3:#0E0D10;--bor2:#4A4D50;--acc3:#E89EBE;--lin:#2C2B2A;--bor:#55595C;--txt:#fff;--txt2:#C9CFD2;--txt3:#9EA9AE;--gris:#7B8488;--pend:#5F666A;--burb:#2C2E31;--hoja:#1A1013;--acc:#FF005E;--acc2:#FF4D8D;--foc:#FFFDD9;--nota:#FFFDD9;--bq:rgba(255,255,255,.28);--vidrio:rgba(11,11,13,.78);--guia:rgba(11,11,13,.95);--sombra:rgba(0,0,0,.5);--ray1:#3A3D41;--ray2:#222427;--gradk:linear-gradient(to top right,#0B0B0D 0%,#0B0B0D 48%,#6E0030 72%,#FF005E 90%,#FFFDD9 100%)}
-[data-tema=claro]{color-scheme:light;--ros:#E8004F;--sobre:#fff;--pag:#FFFFFF;--sup:#F6F5F3;--sup2:#FFFFFF;--campo:#FFFFFF;--sup3:#FFFFFF;--bor2:#A39F99;--acc3:#B80044;--lin:#DEDBD6;--bor:#A39F99;--txt:#111113;--txt2:#3D4246;--txt3:#5A6267;--gris:#6B7378;--pend:#A9ADB0;--burb:#E8E5E1;--hoja:#ECE9E9;--acc:#CF004C;--acc2:#B80044;--foc:#111113;--nota:#FFEC9E;--bq:rgba(17,17,19,.22);--vidrio:rgba(255,255,255,.82);--guia:rgba(255,255,255,.97);--sombra:rgba(60,20,35,.14);--ray1:#CFCBC5;--ray2:#E6E3DE;--gradk:linear-gradient(to top right,#F7F6F6 0%,#F5F4F4 45%,#F3F0F1 72%,#F6E9EE 100%)}
+:root{color-scheme:dark;--ros:#FF005E;--sobre:#000;--pag:#000;--sup:#111113;--sup2:#0B0B0D;--campo:#000;--sup3:#0E0D10;--bor2:#4A4D50;--acc3:#E89EBE;--lin:#2C2B2A;--bor:#55595C;--txt:#fff;--txt2:#C9CFD2;--txt3:#9EA9AE;--gris:#7B8488;--pend:#5F666A;--burb:#2C2E31;--hoja:#1A1013;--acc:#FF005E;--acc2:#FF4D8D;--foc:#FFFFFF;--bq:rgba(255,255,255,.28);--vidrio:rgba(11,11,13,.78);--guia:rgba(11,11,13,.95);--sombra:rgba(0,0,0,.5);--ray1:#3A3D41;--ray2:#222427;--gradk:linear-gradient(to top right,#0B0B0D 0%,#0B0B0D 48%,#6E0030 72%,#FF005E 92%,#FF5C97 100%)}
+[data-tema=claro]{color-scheme:light;--ros:#E8004F;--sobre:#fff;--pag:#FFFFFF;--sup:#F6F5F3;--sup2:#FFFFFF;--campo:#FFFFFF;--sup3:#FFFFFF;--bor2:#A39F99;--acc3:#B80044;--lin:#DEDBD6;--bor:#A39F99;--txt:#111113;--txt2:#3D4246;--txt3:#5A6267;--gris:#6B7378;--pend:#A9ADB0;--burb:#E8E5E1;--hoja:#ECE9E9;--acc:#CF004C;--acc2:#B80044;--foc:#111113;--bq:rgba(17,17,19,.22);--vidrio:rgba(255,255,255,.82);--guia:rgba(255,255,255,.97);--sombra:rgba(60,20,35,.14);--ray1:#CFCBC5;--ray2:#E6E3DE;--gradk:linear-gradient(to top right,#F7F6F6 0%,#F5F4F4 45%,#F3F0F1 72%,#F6E9EE 100%)}
 .sc{display:none}
 [data-tema=claro] .dot{background:#fff;color:#E8004F}
 [data-tema=claro] .btn:hover{background:#C40043;color:#fff}
@@ -137,13 +137,13 @@ body{overflow-x:clip!important}
 .precio{display:inline-flex;align-self:flex-start;align-items:center;gap:10px;padding:14px 18px;border:1px dashed var(--bor);border-radius:14px;font:400 26px/1 'Fragment Mono',ui-monospace,monospace;color:var(--gris)}
 .precio i{width:72px;height:16px;border-radius:5px;background:repeating-linear-gradient(-45deg,var(--ray1) 0 5px,var(--ray2) 5px 10px)}
 .libre{border-color:#FF005E}
-.oport{margin:auto 0 0;padding:6px 12px;border-radius:999px;background:var(--nota);color:#000;font-size:13px}
+.oport{margin:auto 0 0;padding:6px 12px;border:1px solid #FF005E;border-radius:999px;color:var(--acc2);font-size:13px}
 
 /* La lista de Agus: se marca fila por fila */
 .lista{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px}
 .revisa,.gana{display:flex;flex-direction:column;padding:40px;border-radius:36px}
 .rtop{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.ej{padding:5px 11px;border-radius:999px;background:var(--nota);color:#000;font-size:12px}
+.ej{padding:5px 12px;border:1px solid var(--bor);border-radius:999px;color:var(--txt);font-size:12px;white-space:nowrap}
 .lista h3{margin:14px 0 22px;font-size:30px;line-height:1.16;font-weight:400;letter-spacing:-.03em}
 .revisa table{width:100%;border-collapse:collapse;font-size:17px}
 .revisa th,.revisa td{padding:13px 0;border-top:1px solid var(--lin);text-align:center;vertical-align:middle}
