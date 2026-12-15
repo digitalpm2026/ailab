@@ -252,9 +252,6 @@ body{overflow-x:clip!important}
 a:hover>span>.ver2{border-color:#FF005E}
 .piep{padding:36px 40px!important;border-radius:28px}
 .respaldo{margin-bottom:20px}
-.enfoque{gap:14px!important;padding:0}
-.enfoque>*{padding:17px 26px!important}
-.enfoque>* span:last-child{font-size:18px!important}
 .lista{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .revisa,.gana{padding:32px;border-radius:28px}
 .revisa h3{font-size:24px;margin:12px 0 18px}
@@ -265,13 +262,12 @@ a:hover>span>.ver2{border-color:#FF005E}
 .elige{padding-top:16px}.elige strong{font-size:16px;padding:7px 16px}
 .gana li{padding:12px 0;font-size:16px}
 @media(min-width:861px){
-#incluye{margin-top:88px!important}#recorrido{margin-top:104px!important}#contraste{margin-top:144px!important}#decision{margin-top:20px!important}#metodo{margin-top:104px!important}#entregables{margin-top:72px!important}#preguntas{margin-top:88px!important}#formulario{margin-top:144px!important}footer{margin-top:88px!important}
+#incluye{margin-top:88px!important}#recorrido{margin-top:112px!important}#contraste{margin-top:144px!important}#decision{margin-top:20px!important}#metodo{margin-top:104px!important}#entregables{margin-top:72px!important}#preguntas{margin-top:88px!important}#formulario{margin-top:144px!important}footer{margin-top:88px!important}
 #incluye h2,#preguntas h2{font-size:32px!important}
-#recorrido h2,#metodo h2,#entregables h2{font-size:40px!important;line-height:1.12!important}
+#metodo h2,#entregables h2{font-size:40px!important;line-height:1.12!important}
 #contraste h2{font-size:46px!important;max-width:1000px!important}
 #formulario h2{font-size:58px!important}#formulario h2+.wide{font-size:44px!important}
 #preguntas h2{margin-bottom:22px!important}
-#recorrido .fijo>p:last-child{margin-top:16px!important;font-size:17px!important}
 .hero{padding-bottom:84px!important}
 #entregables>.card{grid-template-columns:minmax(0,1fr) minmax(0,460px)!important;gap:72px!important;padding:36px 40px!important;border-radius:28px!important}
 #entregables h2{margin:10px 0 18px!important}
@@ -280,16 +276,16 @@ a:hover>span>.ver2{border-color:#FF005E}
 #entregables h2+div>div span:last-child{font-size:16px!important}
 #formulario>.gradk{padding:52px 56px!important}
 }
-h2,h3{text-wrap:balance}
+h2,h3{text-wrap:balance}#recorrido h2{text-wrap:wrap}
 .piep p{color:var(--txt2)}
 .revisa thead th:nth-child(2){width:118px}.revisa thead th:nth-child(3){width:58px}.revisa tr>:first-child{padding-right:10px}
 @media(min-width:861px){#metodo>.cols:first-child{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)!important}#metodo h2{text-wrap:wrap}}
 @media(min-width:561px){#form-estudio{display:grid!important;grid-template-columns:1fr 1fr;gap:16px 14px!important}#form-estudio>:nth-child(n+5){grid-column:1/-1}}
 @media(max-width:860px){
-#incluye h2,#preguntas h2{font-size:30px!important}#recorrido h2,#metodo h2,#entregables h2{font-size:36px!important;line-height:1.12!important}
+#incluye h2,#preguntas h2{font-size:30px!important}#metodo h2,#entregables h2{font-size:36px!important;line-height:1.12!important}
 .cifras{grid-template-columns:1fr 1fr;padding:20px 22px!important;border-radius:24px}.cifras p{flex-direction:column;gap:2px}
 .areas{grid-template-columns:1fr 1fr;gap:0 24px}.faqs{grid-template-columns:1fr}.lista{grid-template-columns:1fr}.gana h3{font-size:30px}.piep{padding:28px 22px!important}
 #preguntas h2{margin-bottom:18px!important}
 }
 .dot{flex:none}.piep span{color:var(--txt2)}
-@media(max-width:560px){#formulario>.gradk{padding:32px 16px 16px!important;gap:28px!important}#form-estudio{padding:22px 18px!important}#form-estudio .btn{font-size:15px;line-height:1.3;text-align:left;padding-left:20px}.areas{grid-template-columns:1fr}.area{padding:12px 0 13px}.enfoque{gap:12px!important}.enfoque>*{padding:15px 20px!important}.enfoque>* span:last-child{font-size:17px!important}}
+@media(max-width:560px){#formulario>.gradk{padding:32px 16px 16px!important;gap:28px!important}#form-estudio{padding:22px 18px!important}#form-estudio .btn{font-size:15px;line-height:1.3;text-align:left;padding-left:20px}.areas{grid-template-columns:1fr}.area{padding:12px 0 13px}}
