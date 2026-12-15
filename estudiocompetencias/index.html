@@ -412,7 +412,7 @@ html{scroll-padding-top:16px}
   var form = document.getElementById('form-estudio'), msg = document.querySelector('.fmsg');
   if (form) form.addEventListener('submit', function (e) {
     e.preventDefault();
-    if (!form.checkValidity()) { msg.textContent = 'Completa nombre, correo y sitio web.'; msg.style.color = '#FF5A93'; return; }
+    if (!form.checkValidity()) { msg.textContent = form.elements.correo.validity.typeMismatch ? 'Revisa tu correo: debe ser como nombre@empresa.com.' : 'Completa nombre, correo y sitio web.'; msg.style.color = '#FF5A93'; return; }
     var v = function (n) { return form.elements[n].value.trim(); };
     var t = ['Hola, quiero mi estudio digital de la competencia.', 'Nombre: ' + v('nombre'), 'Correo: ' + v('correo'), 'Sitio web o red: ' + v('sitio'), 'Industria: ' + v('industria')];
     if (v('competidores')) t.push('Competidores: ' + v('competidores'));
