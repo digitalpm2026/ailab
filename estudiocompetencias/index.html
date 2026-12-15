@@ -18,7 +18,7 @@
 .btn:focus-visible,.ghost:focus-visible,.vplay:focus-visible{outline:2px solid #FFFDD9;outline-offset:3px}
 .logo-slot img{max-width:80%;max-height:44px;object-fit:contain}
 html{scroll-behavior:smooth}
-@media(max-width:860px){.wrap{padding:0 16px}.gradk{padding:36px 22px!important;border-radius:28px!important}.card{padding:24px!important}.navcta{font-size:13px!important;padding-left:14px!important;white-space:nowrap}.btn{white-space:normal}section{margin-top:72px!important}table{min-width:0!important;font-size:14px!important}html,body{overflow-x:hidden}.logos{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}}
+@media(max-width:860px){.wrap{padding:0 16px}.gradk{padding:36px 22px!important;border-radius:28px!important}.card{padding:24px!important}.navcta{font-size:13px!important;padding-left:14px!important;white-space:nowrap}.btn{white-space:normal}section{margin-top:72px!important}table{min-width:0!important;font-size:14px!important}html,body{overflow-x:hidden}}
 
 body{margin:0;background:#000}
 *{box-sizing:border-box}
@@ -49,9 +49,14 @@ a{color:#FF005E;text-decoration:none}a:hover{color:#E89EBE}
 html{scroll-padding-top:16px}
 @media(max-width:860px){.navcta{white-space:nowrap!important;flex:none}.navcta .dot{flex:none}}
 .vplay{flex:none}
-.logos{list-style:none;margin:36px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:44px 24px}
-.logos li{flex:0 0 calc((100% - 120px)/6);min-width:176px;display:flex;align-items:center;justify-content:center;height:56px}
-.logos img{display:block;opacity:.82}
+.tira{margin-top:32px;background:#000;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.riel{display:flex;width:max-content}
+.riel.anda{animation:tira 150s linear infinite}
+.tira:hover .riel{animation-play-state:paused}
+.logos{list-style:none;margin:0;padding:0 72px 0 0;display:flex;flex:none;align-items:center;gap:72px;height:84px}
+.logos li,.logos img{display:block;flex:none}
+@keyframes tira{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.riel.anda{animation:none}.tira{overflow-x:auto}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .rot{display:block;position:relative;overflow:hidden;height:1.26em;line-height:1.26;margin:-.1em 0 -.14em}
 .rw{position:absolute;left:0;top:0;white-space:nowrap;transform-origin:0 50%;transition:transform .75s cubic-bezier(.76,0,.18,1);will-change:transform}
@@ -63,7 +68,7 @@ html{scroll-padding-top:16px}
 .vend span{opacity:0}
 .vend.fin{background:#FF005E;min-width:176px;min-height:44px}.vend.fin span{opacity:1}
 .vrep{position:absolute;top:12px;right:12px;z-index:2;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:inherit;font-size:13px;min-height:36px;padding:0 14px;cursor:pointer}
-@media(max-width:480px){.logos{gap:28px 12px}.logos li{flex-basis:calc((100% - 12px)/2);min-width:0}.logos img{max-width:88%;height:auto}.qbox{min-height:2.6em;line-height:1.3;display:flex;align-items:center}.vrep{top:8px;right:8px;width:36px;padding:0;font-size:17px}.vrep span{display:none}.navcta .dot{display:none!important}.navcta{padding:0 14px!important}header nav{padding:10px 10px 10px 18px!important;gap:8px!important}header nav img{max-width:112px;height:auto!important}.vplay{width:60px!important;height:60px!important}table{table-layout:fixed;width:100%!important}th,td{font-size:12px!important;padding-left:0!important;padding-right:8px!important;overflow-wrap:break-word;hyphens:auto}td *,th *{font-size:12px!important}.h1 .wide,.h1.wide{font-size:36px!important}.big .wide,.big.wide{font-size:36px!important}}
+@media(max-width:480px){.logos{gap:48px;padding-right:48px}.riel.anda{animation-duration:120s}.qbox{min-height:2.6em;line-height:1.3;display:flex;align-items:center}.vrep{top:8px;right:8px;width:36px;padding:0;font-size:17px}.vrep span{display:none}.navcta .dot{display:none!important}.navcta{padding:0 14px!important}header nav{padding:10px 10px 10px 18px!important;gap:8px!important}header nav img{max-width:112px;height:auto!important}.vplay{width:60px!important;height:60px!important}table{table-layout:fixed;width:100%!important}th,td{font-size:12px!important;padding-left:0!important;padding-right:8px!important;overflow-wrap:break-word;hyphens:auto}td *,th *{font-size:12px!important}.h1 .wide,.h1.wide{font-size:36px!important}.big .wide,.big.wide{font-size:36px!important}}
 </style>
 </head>
 <body>
@@ -139,21 +144,55 @@ html{scroll-padding-top:16px}
 </div>
 </section>
 
-<section class="wrap" aria-labelledby="clientes-t" style="margin-top: 88px">
-<p id="clientes-t" class="mono" style="margin: 0; font-size: 15px; color: #9EA9AE; text-align: center">Empresas con las que hemos trabajado</p>
-<ul class="logos">
-<li><img src="img/clientes/amazon-prime-video.png" alt="Amazon Prime Video" width="106" height="44" loading="lazy"></li>
-<li><img src="img/clientes/samsung.png" alt="Samsung" width="174" height="27" loading="lazy"></li>
-<li><img src="img/clientes/coca-cola.png" alt="Coca-Cola" width="121" height="39" loading="lazy"></li>
-<li><img src="img/clientes/sony-pictures.png" alt="Sony Pictures" width="118" height="40" loading="lazy"></li>
-<li><img src="img/clientes/jw-marriott.png" alt="JW Marriott" width="116" height="41" loading="lazy"></li>
-<li><img src="img/clientes/enterprise.png" alt="Enterprise" width="149" height="32" loading="lazy"></li>
-<li><img src="img/clientes/fogo-de-chao.png" alt="Fogo de Chão" width="176" height="24" loading="lazy"></li>
-<li><img src="img/clientes/asobanca.png" alt="Asobanca" width="124" height="38" loading="lazy"></li>
-<li><img src="img/clientes/nobis.png" alt="Nobis Holding de Inversiones" width="114" height="41" loading="lazy"></li>
-<li><img src="img/clientes/costasol.png" alt="CostaSol" width="153" height="31" loading="lazy"></li>
-<li><img src="img/clientes/redux.png" alt="Redux Clínica de la Belleza" width="97" height="49" loading="lazy"></li>
-</ul>
+<section aria-labelledby="clientes-t" style="margin-top: 88px">
+<p id="clientes-t" class="mono wrap" style="font-size: 15px; color: #9EA9AE; text-align: center">Empresas con las que hemos trabajado</p>
+<div class="tira"><div class="riel"><ul class="logos">
+<li><img src="img/clientes/samsung.webp" alt="Samsung" width="176" height="27" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/place-and-home.webp" alt="Place &amp; Home Constructora" width="154" height="34" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/qualityseg.webp" alt="Qualityseg" width="131" height="40" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/edex.webp" alt="Edex" width="113" height="46" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/coca-cola.webp" alt="Coca-Cola" width="127" height="41" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/melissa.webp" alt="Melissa" width="118" height="44" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/acimco.webp" alt="Acimco" width="100" height="52" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/siatigroup.webp" alt="Siati Group" width="136" height="38" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/amazon-prime-video.webp" alt="Amazon Prime Video" width="112" height="46" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/centralfile.webp" alt="CentralFile" width="151" height="34" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/lanfor.webp" alt="Lanfor" width="108" height="48" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/comexport.webp" alt="Comexport" width="163" height="32" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/sony-pictures.webp" alt="Sony Pictures" width="124" height="42" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/los-coqueiros.webp" alt="Los Coqueiros" width="132" height="39" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/alem.webp" alt="Alem" width="106" height="49" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/lumenia-racing-team.webp" alt="Lumenia Racing Team" width="165" height="31" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/jw-marriott.webp" alt="JW Marriott" width="122" height="43" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/solufinsa.webp" alt="Solufinsa" width="94" height="55" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/logikard.webp" alt="Logikard" width="121" height="43" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/soluciones-inmobiliarias-360.webp" alt="360 Soluciones Inmobiliarias" width="60" height="60" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/asobanca.webp" alt="Asobanca" width="130" height="40" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/xadis.webp" alt="Xadis" width="125" height="42" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/incable.webp" alt="Incable" width="136" height="38" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/expo-sumat.webp" alt="Expo Sumat" width="97" height="54" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/enterprise.webp" alt="Enterprise" width="156" height="33" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/kreante.webp" alt="Kreante" width="133" height="39" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/ituran.webp" alt="Ituran" width="105" height="50" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/unidad-educativa-lemas.webp" alt="Unidad Educativa Lemas" width="136" height="38" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/fogo-de-chao.webp" alt="Fogo de Chão" width="176" height="24" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/biogreen.webp" alt="Biogreen" width="153" height="34" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/tacatravel.webp" alt="Tacatravel Company" width="68" height="60" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/segurilab.webp" alt="Segurilab" width="156" height="33" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/nobis.webp" alt="Nobis Holding de Inversiones" width="120" height="43" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/ipbf.webp" alt="IPBF" width="102" height="51" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/renova.webp" alt="Renova" width="130" height="40" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/miseguroideal.webp" alt="Mi Seguro Ideal" width="135" height="39" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/costasol.webp" alt="CostaSol" width="161" height="32" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/titania.webp" alt="Titania Tracking Solutions" width="132" height="39" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/logaritmo.webp" alt="Logaritmo" width="115" height="45" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/mascotas-365.webp" alt="Mascotas 365" width="124" height="42" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/redux.webp" alt="Redux Clínica de la Belleza" width="102" height="51" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/plenisalud.webp" alt="Plenisalud" width="155" height="33" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/renova-y-disena.webp" alt="Renova &amp; Diseña" width="98" height="53" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/sportbet.webp" alt="Sportbet" width="176" height="26" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/infinito.webp" alt="" width="88" height="59" loading="lazy" decoding="async"></li>
+</ul></div></div>
 </section>
 
 <section id="incluye" class="wrap" style="margin-top: 112px">
@@ -500,6 +539,16 @@ html{scroll-padding-top:16px}
     actual = entra; query.textContent = items[n][1];
     setTimeout(function () { sale.remove(); }, 800);
   }, 1900);
+
+  // Tira de logos: se duplica la lista para que la vuelta no se note.
+  var lista = document.querySelector('.logos'), copia = lista.cloneNode(true);
+  copia.setAttribute('aria-hidden', 'true');
+  lista.parentNode.appendChild(copia);
+  var cargar = function () { lista.parentNode.querySelectorAll('img').forEach(function (i) { i.loading = 'eager'; }); lista.parentNode.classList.add('anda'); };
+  if ('IntersectionObserver' in window) {
+    var ob = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { ob.disconnect(); cargar(); } }, { rootMargin: '600px' });
+    ob.observe(lista.parentNode.parentNode);
+  } else cargar();
 
   var v = document.getElementById('bienvenida'), cover = document.querySelector('.vcover'), play = document.querySelector('.vplay');
   if (v && play) {
