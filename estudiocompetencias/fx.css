@@ -1,7 +1,7 @@
 /* Dos temas. El oscuro es el de siempre; el claro tiene su propia paleta, no es una inversión. */
 :root{color-scheme:dark;--ros:#FF005E;--sobre:#000;--pag:#000;--sup:#111113;--sup2:#0B0B0D;--campo:#000;--sup3:#0E0D10;--bor2:#4A4D50;--acc3:#E89EBE;--lin:#2C2B2A;--bor:#55595C;--txt:#fff;--txt2:#C9CFD2;--txt3:#9EA9AE;--gris:#7B8488;--pend:#5F666A;--burb:#2C2E31;--hoja:#1A1013;--acc:#FF005E;--acc2:#FF4D8D;--foc:#FFFFFF;--bq:rgba(255,255,255,.28);--vidrio:rgba(11,11,13,.78);--guia:rgba(11,11,13,.95);--sombra:rgba(0,0,0,.5);--ray1:#3A3D41;--ray2:#222427;--gradk:linear-gradient(to top right,#0B0B0D 0%,#0B0B0D 48%,#6E0030 72%,#FF005E 92%,#FF5C97 100%)}
 [data-tema=claro]{color-scheme:light;--ros:#E8004F;--sobre:#fff;--pag:#FFFFFF;--sup:#F6F5F3;--sup2:#FFFFFF;--campo:#FFFFFF;--sup3:#FFFFFF;--bor2:#A39F99;--acc3:#B80044;--lin:#DEDBD6;--bor:#A39F99;--txt:#111113;--txt2:#3D4246;--txt3:#5A6267;--gris:#6B7378;--pend:#A9ADB0;--burb:#E8E5E1;--hoja:#ECE9E9;--acc:#CF004C;--acc2:#B80044;--foc:#111113;--bq:rgba(17,17,19,.22);--vidrio:rgba(255,255,255,.82);--guia:rgba(255,255,255,.97);--sombra:rgba(60,20,35,.14);--ray1:#CFCBC5;--ray2:#E6E3DE;--gradk:linear-gradient(to top right,#F7F6F6 0%,#F5F4F4 45%,#F3F0F1 72%,#F6E9EE 100%)}
-.sc{display:none}
+.sc,.mv{display:none}
 [data-tema=claro] .dot{background:#fff;color:#E8004F}
 [data-tema=claro] .btn:hover{background:#C40043;color:#fff}
 [data-tema=claro] .guia i{color:#fff}
@@ -314,3 +314,4 @@ h2,h3{text-wrap:balance}#recorrido h2{text-wrap:wrap}
 @media(min-width:861px) and (max-width:1200px){.tit{font-size:42px}.tit b{font-size:37px}.lema{font-size:21px}.agus,.agus .rot{font-size:18px}}
 @media(max-width:560px){.tit{font-size:36px}.tit b{font-size:31px}.lema{margin-top:16px;font-size:20px}.agus{display:block;margin-top:10px;font-size:17px}.agus>.mono{display:block}.agus .rot{font-size:25px}
 :root:not([data-tema=claro]) .hero{background:linear-gradient(to top right,#0B0B0D 0%,#0B0B0D 60%,#3D001B 84%,#A8003E 100%)}}
+.field{min-width:0}.field input{width:100%;min-width:0}

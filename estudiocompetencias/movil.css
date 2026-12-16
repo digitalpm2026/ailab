@@ -1,0 +1,142 @@
+/* Versión móvil (se carga solo hasta 860 px). El escritorio no depende de este archivo.
+   Escala: portada 38 · protagonistas 32 · secciones 28 · tarjetas 22 · texto 16 · apoyo 14 */
+html{scroll-padding-top:20px}
+.pc,.guia,.flota,.frente,.eco,.navcta,.busca,.hero .esc>:nth-child(n+2),section:has(>.cifras),footer .card .cols>div:nth-child(-n+3){display:none!important}
+.mv{display:inline}
+.wrap{padding-left:20px!important;padding-right:20px!important}
+section{margin-top:64px!important}
+.tag{font-size:14px}
+h2.mono{font-size:28px!important;line-height:1.16!important;margin-top:10px!important}
+h2+p{font-size:16px!important;line-height:1.55!important;margin-top:12px!important}
+
+/* Cabecera: solo marca y tema; la compra va en la barra de abajo */
+body>div:first-child{padding-top:0!important;background:radial-gradient(120% 460px at 100% 0,rgba(255,0,94,.5),rgba(255,0,94,.12) 50%,transparent 76%) no-repeat var(--pag)!important}
+[data-tema=claro] body>div:first-child{background:radial-gradient(120% 460px at 100% 0,rgba(232,0,79,.1),rgba(232,0,79,.03) 50%,transparent 76%) no-repeat #F8F7F7!important;background-color:var(--pag)!important}
+.cabeza{position:static}
+.cabeza nav,.cabeza.baja nav{padding:14px 0 10px!important;border:0!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.cabeza nav img{max-width:118px!important;height:auto!important}
+.tema{width:44px;height:44px;border-color:var(--bq)}
+
+/* Portada: una promesa, un precio, un botón */
+#inicio{margin-top:18px!important}
+.hero,:root:not([data-tema=claro]) .hero{padding:0!important;border:0!important;border-radius:0!important;background:none!important;gap:36px!important}
+.tit{font-size:27px;line-height:1.18;letter-spacing:-.04em}
+.tit b{margin-top:6px;font-size:min(9.1vw,56px);line-height:1.08;letter-spacing:-.03em;white-space:nowrap}
+.lema{margin-top:20px;font-size:19px;text-wrap:balance}
+.detalle,h2+p,.idea{text-wrap:pretty}
+.vcover>p{font-size:15px!important;text-wrap:balance}
+.agus{display:block;margin-top:6px;font-size:16px}
+.agus .rot{font-size:26px}
+.detalle{margin-top:16px;font-size:16px;line-height:1.55;font-weight:400}
+.hero>div:nth-child(2){display:flex;flex-direction:column}
+.hero .valor{order:1;margin-top:24px;font-size:16px}
+.hero .valor strong{font-size:34px}
+.botones{order:2;margin-top:14px;gap:4px}
+.botones>*{width:100%;justify-content:space-between}
+.botones .btn,.compra .btn,#form-estudio .btn{min-height:58px;font-size:17px;padding:0 10px 0 24px}
+.hero .ghost{min-height:48px;justify-content:center;border:0;font-size:16px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;text-decoration-color:var(--acc)}
+.esc{margin-top:0!important}
+
+/* Clientes */
+section:has(>.tira){margin-top:44px!important}
+#clientes-t{margin:0;font-size:14px!important}
+.tira{margin-top:10px}.logos{height:64px}
+
+/* 12 áreas: cuatro a la vista, el resto al tocar */
+#incluye .cols{gap:0!important}#incluye .cols>p{margin-top:12px!important;font-size:16px!important;line-height:1.55!important}
+.areas{margin-top:18px;grid-template-columns:1fr}
+.area{padding:13px 0}
+.areas:not(.todas) .area:nth-child(n+5){display:none}
+.mas{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0;border:0;border-top:1px solid var(--lin);border-bottom:1px solid var(--lin);background:none;color:var(--acc2);font:500 16px/1.3 'Poppins',system-ui,sans-serif;text-align:left;cursor:pointer}
+.mas[hidden]{display:none}
+.mas:focus-visible{outline:2px solid var(--foc);outline-offset:3px;border-radius:6px}
+
+/* El recorrido: una sola línea de tiempo, más junta */
+#recorrido .cols{gap:22px!important}
+.enfoque{gap:10px!important;padding:0!important}
+.enfoque>*{padding:15px 18px!important;gap:14px!important;border-radius:20px!important}
+.enfoque>* span:last-child{font-size:16px!important;line-height:1.4}
+
+/* El contraste: protagonista, a todo el ancho y sin caja dentro de caja */
+#contraste,#entregables{padding-top:52px!important;padding-bottom:52px!important;background:var(--sup);border-top:1px solid var(--lin);border-bottom:1px solid var(--lin)}
+#contraste .card,#entregables>.card{padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;overflow:visible}
+#contraste .card>div:first-child{gap:14px!important}
+#contraste h2{font-size:32px!important}
+.carrusel{margin-top:22px}
+.fichas{margin:0 -20px;padding:0 20px;scroll-padding-left:20px}
+.ficha{flex-basis:calc(100% - 26px);gap:14px;padding:20px}
+.ficha h3{font-size:22px}.idea{font-size:15px}
+.vis{min-height:120px}.p120{height:100px;width:120px}
+.val{font-size:15px}.msj{font-size:13px}
+
+/* La lista de Agus: se lee sin acercar la pantalla */
+#decision{margin-top:44px!important}
+.revisa,.gana{padding:22px 20px!important;border-radius:24px!important}.marco::before{border-radius:24px}
+.lista h3{font-size:22px!important;line-height:1.2;margin:10px 0 14px!important}
+.gana h3{font-size:28px!important}
+.revisa thead th{font-size:13px!important}
+.revisa tbody th,.revisa tbody th *{font-size:15px!important;line-height:1.35;hyphens:none!important;-webkit-hyphens:none!important}
+.revisa thead th:nth-child(2){width:88px;padding-right:0!important;letter-spacing:-.04em}.revisa td:nth-child(2){padding-right:0!important}.revisa thead th:nth-child(3){width:40px;padding-right:0!important}
+.revisa td:last-child{padding-right:0!important}
+.revisa tr>:first-child{padding-right:4px!important}.gana li{padding:15px 0}
+.elige{padding-top:14px}.gana .elige{margin-top:auto}
+
+.lista{display:flex!important;gap:12px!important;margin:-24px -20px;padding:24px 20px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-left:20px;scrollbar-width:none}
+.lista::-webkit-scrollbar{display:none}
+.lista>*{flex:0 0 calc(100% - 26px);scroll-snap-align:start}
+
+/* Método */
+#metodo h2,#incluye h2,#preguntas h2{font-size:28px!important}
+#recorrido h2{text-wrap:balance}
+#metodo .cols{gap:0!important}#metodo .cols>p{display:none}
+.radar{margin-top:20px;border-radius:24px}
+.textos p{font-size:16px}
+
+/* Lo que recibes: lista, muestra y compra, en ese orden */
+#entregables>.card{display:flex!important;flex-direction:column;align-items:stretch!important;gap:0!important}
+#entregables>.card>div{display:contents!important}
+#entregables h2{margin-bottom:16px!important;font-size:32px!important}
+#entregables h2+div{gap:0!important}
+#entregables h2+div>div{padding:13px 0!important;gap:14px!important}
+#entregables h2+div>div span:last-child{font-size:16px!important;line-height:1.4}
+#entregables>.card>a{order:1;margin-top:26px}
+#entregables>.card>a>span:last-child{margin-top:26px!important}
+.hojas>span{border-radius:18px!important}.hojas::before,.hojas::after{border-radius:18px}
+.hojas::before{transform:translate(12px,14px) scale(.97)}.hojas::after{transform:translate(6px,7px) scale(.985)}
+.compra{order:2;margin-top:30px}.compra .valor{font-size:16px}.compra .valor strong{font-size:34px}
+
+/* Preguntas */
+#preguntas h2{margin-bottom:12px!important}
+.faq summary{min-height:54px}
+.faq p{padding-right:24px;font-size:16px}
+
+/* Formulario: pantalla de cierre */
+#formulario{margin-top:56px!important;padding-top:52px;padding-bottom:52px;background:radial-gradient(120% 420px at 100% 0,rgba(255,0,94,.5),rgba(255,0,94,.1) 55%,transparent 78%) no-repeat var(--sup2)}
+[data-tema=claro] #formulario{background:#F6F5F5}
+#formulario>.gradk{padding:0!important;border:0!important;border-radius:0!important;background:none!important;gap:24px!important}
+#formulario h2{font-size:32px!important}
+#formulario h2+.wide{margin-top:6px!important;font-size:25px!important;line-height:1.18!important}
+#formulario h2+.wide+p{margin-top:16px!important;font-size:16px!important;line-height:1.55!important;font-weight:400!important}
+#form-estudio{padding:20px!important;border-radius:24px!important;gap:14px!important}
+.field{font-size:14px;color:var(--txt2)}
+#form-estudio .btn{padding:8px 10px 8px 22px}
+
+/* Pie */
+footer{margin-top:0!important;border-top:1px solid var(--lin)}
+.piep{padding:26px 0 0!important;border:0!important;background:none!important;text-align:center}
+.piep .cols>div{align-items:center}.piep a{display:inline-flex;align-items:center;min-height:40px;font-size:16px}
+.piep .cols>div>p{display:none}
+footer>div:last-child{padding:18px 0 28px!important}
+.respaldo{margin-bottom:14px}
+
+/* Barra de compra: reemplaza el botón de arriba y la guía flotante */
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom)) 20px;background:var(--guia);border-top:1px solid var(--lin);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transform:translateY(110%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s .35s}
+.barra.arriba-ya{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.barra::before{content:"";position:absolute;left:0;right:0;top:-1px;height:2px;background:var(--ros);transform:scaleX(var(--va,0));transform-origin:left}
+.barra p{margin:0;font-size:13px;line-height:1.25;color:var(--txt2);white-space:nowrap}
+.barra strong{display:block;font:400 21px/1.1 'Fragment Mono',ui-monospace,monospace;letter-spacing:-.04em;color:var(--txt)}
+.barra .btn{min-height:50px;padding:0 22px;font-size:16px;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.barra,.barra.arriba-ya{transition:none}}
+@media(max-width:375px){.p120{width:90px;height:140px;background-size:9px 9px!important;background-position:0 0}.p120{height:108px}}
+@media(max-width:350px){.tit{font-size:24px}#contraste h2,#entregables h2,#formulario h2{font-size:28px!important}.barra{padding-left:16px;padding-right:12px}.barra .btn{padding:0 15px}.ficha{padding:16px}}
+@media(min-width:600px){.tit{font-size:40px}.areas{grid-template-columns:1fr 1fr}.botones .btn,.compra .btn{width:auto;min-width:300px}.hero .ghost{width:auto;padding:0 20px}}

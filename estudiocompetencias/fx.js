@@ -32,6 +32,21 @@
     pintaEco();
   }
 
+  /* ---------- Móvil: las 12 áreas se abren al tocar y la barra de compra sale cuando no hay otro botón a la vista ---------- */
+  var mas = one('.mas'), barra = one('.barra'), aLaVista = [];
+  if (mas) mas.addEventListener('click', function () {
+    one('.areas').classList.add('todas'); mas.setAttribute('aria-expanded', 'true'); mas.hidden = true;
+    var a = q('.area')[4]; a.tabIndex = -1; a.focus({ preventScroll: true });
+  });
+  function pintaBarra() { if (barra) barra.classList.toggle('arriba-ya', y > 300 && !aLaVista.length && !(ETAPAS[etapa] && ETAPAS[etapa].id === 'formulario')); }
+  if (barra && 'IntersectionObserver' in window) {
+    var ib = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { var i = aLaVista.indexOf(e.target); if (e.isIntersecting && i < 0) aLaVista.push(e.target); if (!e.isIntersecting && i >= 0) aLaVista.splice(i, 1); });
+      pintaBarra();
+    });
+    q('.botones .btn,.compra .btn,#formulario').forEach(function (e) { ib.observe(e); });
+  }
+
   /* ---------- Fondo claro u oscuro: se recuerda en este navegador ---------- */
   var tema = one('.tema');
   if (tema) {
@@ -130,6 +145,7 @@
     guia.classList.toggle('sale', y > alto * 0.35 && ETAPAS[n].id !== 'formulario');
     var meta = ETAPAS[ETAPAS.length - 1].y || largo;
     aro.style.strokeDashoffset = 1 - clamp(y / Math.max(1, meta - alto * 0.4), 0, 1);
+    if (barra) { barra.style.setProperty('--va', clamp(y / Math.max(1, meta - alto * 0.4), 0, 1).toFixed(3)); pintaBarra(); }
     if (cabeza) cabeza.classList.toggle('baja', y > 24);
   }
   function dibujar() {
