@@ -108,7 +108,7 @@ html{scroll-padding-top:16px}
 @media(max-width:480px){.logos{gap:48px;padding-right:48px}.riel.anda{animation-duration:120s}.qbox{min-height:2.6em;line-height:1.3;display:flex;align-items:center}.vrep{top:8px;right:8px;width:36px;padding:0;font-size:17px}.vrep span{display:none}.navcta .dot{display:none!important}.navcta{padding:0 14px!important}header nav{padding:10px 10px 10px 18px!important;gap:8px!important}header nav img{max-width:112px;height:auto!important}.vplay{width:60px!important;height:60px!important}table{table-layout:fixed;width:100%!important}th,td{font-size:12px!important;padding-left:0!important;padding-right:8px!important;overflow-wrap:break-word;hyphens:auto}td *,th *{font-size:12px!important}.h1 .wide,.h1.wide{font-size:36px!important}.big .wide,.big.wide{font-size:36px!important}}
 </style>
 <link rel="stylesheet" href="fx.css?v=18">
-<link rel="stylesheet" href="planes.css?v=1">
+<link rel="stylesheet" href="planes.css?v=2">
 <link rel="stylesheet" href="movil.css?v=3" media="(max-width:860px)">
 </head>
 <body>
@@ -358,43 +358,33 @@ html{scroll-padding-top:16px}
 <section id="planes" class="wrap" style="margin-top: 112px">
 <p class="tag">/07 Planes</p>
 <h2 class="mono" style="margin: 14px 0 0; font-size: 46px; line-height: 1.12; font-weight: 400; letter-spacing: -0.03em">Elige un plan o arma tu estudio</h2>
-<p class="pl-sub">Empieza por un plan, o marca solo lo que quieres saber. El precio se activa según lo que elijas.</p>
+<p class="pl-sub">Toca un plan o marca lo que te interesa. El precio se ajusta solo.</p>
+<div class="pl-panel">
 <div class="pl-planes" role="group" aria-label="Planes">
-<button type="button" class="pl-plan" aria-pressed="false" data-m="Plan: Esencial"><span class="pl-nom">Esencial <i>Tu plan</i></span><span class="pl-pre">USD 69,99 <small>+ IVA</small></span><span class="pl-lis"><span><b>4 áreas</b> a tu elección</span><span>Hasta <b>3 competidores</b></span><span>Resumen ejecutivo de una página</span></span></button>
-<button type="button" class="pl-plan" aria-pressed="false" data-m="Plan: Intermedio"><span class="pl-nom">Intermedio <i>Tu plan</i></span><span class="pl-pre">USD 109,99 <small>+ IVA</small></span><span class="pl-lis"><span><b>8 áreas</b> a tu elección</span><span>Hasta <b>5 competidores</b></span><span>Resumen ejecutivo de una página</span><span>Matriz comparativa editable</span></span></button>
-<button type="button" class="pl-plan" aria-pressed="false" data-m="Plan: Completo"><span class="pl-nom">Completo <i>Tu plan</i></span><span class="pl-pre">USD 150 <small>+ IVA</small></span><span class="pl-lis"><span><b>Las 12 áreas</b></span><span>Hasta <b>8 competidores</b></span><span>Resumen ejecutivo de una página</span><span>Matriz comparativa editable</span><span>Sesión de presentación de 60 minutos</span></span></button>
+<i class="pl-luz" aria-hidden="true"></i>
+<button type="button" class="pl-plan" aria-pressed="false" data-m="Plan: Esencial"><span>Esencial</span><b><small>USD </small>69,99</b><em>4 áreas</em></button>
+<button type="button" class="pl-plan" aria-pressed="false" data-m="Plan: Intermedio"><span>Intermedio</span><b><small>USD </small>109,99</b><em>8 áreas</em></button>
+<button type="button" class="pl-plan" aria-pressed="false" data-m="Plan: Completo"><span>Completo</span><b><small>USD </small>150</b><em>12 áreas</em></button>
 </div>
-<div class="pl-caja">
-<div>
-<h3 class="mono">Personaliza tu reporte</h3>
-<p class="pl-ley" id="incluye">Qué quieres saber de tu competencia: <b class="pl-cta">0 de 12</b></p>
-<div class="pl-as" role="group" aria-label="Áreas del reporte">
-<button type="button" class="pl-a" data-a="1" aria-pressed="false"><b>Competidores</b><small>¿Con quién te compara Agus?</small></button>
-<button type="button" class="pl-a" data-a="2" aria-pressed="false"><b>Presencia digital</b><small>¿Dónde te encuentra y dónde no?</small></button>
-<button type="button" class="pl-a" data-a="3" aria-pressed="false"><b>Sitio web</b><small>¿Quién convence a Agus cuando llega?</small></button>
-<button type="button" class="pl-a" data-a="4" aria-pressed="false"><b>Buscadores</b><small>¿Quién aparece primero en Google?</small></button>
-<button type="button" class="pl-a" data-a="5" aria-pressed="false"><b>Redes sociales</b><small>¿Qué publica cada uno y cómo?</small></button>
-<button type="button" class="pl-a" data-a="6" aria-pressed="false"><b>Publicidad</b><small>¿Qué le anuncian a Agus?</small></button>
-<button type="button" class="pl-a" data-a="7" aria-pressed="false"><b>Mensajes</b><small>¿Qué le promete cada empresa?</small></button>
-<button type="button" class="pl-a" data-a="8" aria-pressed="false"><b>Reseñas</b><small>¿Qué le cuentan otros clientes?</small></button>
-<button type="button" class="pl-a" data-a="9" aria-pressed="false"><b>Visibilidad en IA</b><small>¿A quién le recomienda ChatGPT?</small></button>
-<button type="button" class="pl-a" data-a="10" aria-pressed="false"><b>Temas sin respuesta</b><small>¿Qué busca Agus y nadie le responde?</small></button>
-<button type="button" class="pl-a" data-a="11" aria-pressed="false"><b>Diferencias</b><small>¿Qué dicen todos y qué solo uno?</small></button>
-<button type="button" class="pl-a" data-a="12" aria-pressed="false"><b>Plan de acción</b><small>¿Qué hacer para que Agus te elija?</small></button>
-</div>
-<p class="pl-ley">Con cuántos competidores te comparamos</p>
-<div class="pl-n" role="group" aria-label="Número de competidores"><button type="button" data-n="3" aria-pressed="false">Hasta 3</button><button type="button" data-n="5" aria-pressed="false">Hasta 5</button><button type="button" data-n="8" aria-pressed="false">Hasta 8</button></div>
-<p class="pl-ley">Qué más quieres recibir</p>
-<div class="pl-as"><button type="button" class="pl-x" data-x="la matriz editable" data-desde="1" aria-pressed="false"><b>Matriz editable</b><small>Activa el plan Intermedio</small></button><button type="button" class="pl-x" data-x="la sesión de presentación" data-desde="2" aria-pressed="false"><b>Sesión de 60 minutos</b><small>Activa el plan Completo</small></button></div>
+<div class="pl-cab"><h3 class="mono">¿Qué quieres saber?</h3><p class="pl-q">Marca lo que te interesa.</p></div>
+<div class="pl-as" id="incluye" role="group" aria-label="Áreas del reporte">
+<button type="button" class="pl-a" data-a="1" data-q="¿Con quién te compara Agus?" aria-pressed="false">Competidores</button>
+<button type="button" class="pl-a" data-a="2" data-q="¿Dónde te encuentra y dónde no?" aria-pressed="false">Presencia digital</button>
+<button type="button" class="pl-a" data-a="3" data-q="¿Quién convence a Agus cuando llega?" aria-pressed="false">Sitio web</button>
+<button type="button" class="pl-a" data-a="4" data-q="¿Quién aparece primero en Google?" aria-pressed="false">Buscadores</button>
+<button type="button" class="pl-a" data-a="5" data-q="¿Qué publica cada uno y cómo?" aria-pressed="false">Redes sociales</button>
+<button type="button" class="pl-a" data-a="6" data-q="¿Qué le anuncian a Agus?" aria-pressed="false">Publicidad</button>
+<button type="button" class="pl-a" data-a="7" data-q="¿Qué le promete cada empresa?" aria-pressed="false">Mensajes</button>
+<button type="button" class="pl-a" data-a="8" data-q="¿Qué le cuentan otros clientes?" aria-pressed="false">Reseñas</button>
+<button type="button" class="pl-a" data-a="9" data-q="¿A quién le recomienda ChatGPT?" aria-pressed="false">Visibilidad en IA</button>
+<button type="button" class="pl-a" data-a="10" data-q="¿Qué busca Agus y nadie le responde?" aria-pressed="false">Temas sin respuesta</button>
+<button type="button" class="pl-a" data-a="11" data-q="¿Qué dicen todos y qué solo uno?" aria-pressed="false">Diferencias</button>
+<button type="button" class="pl-a" data-a="12" data-q="¿Qué hacer para que Agus te elija?" aria-pressed="false">Plan de acción</button>
 </div>
 <div class="pl-res">
-<div aria-live="polite"><p class="pl-t">Tu precio</p>
-<p class="pl-tot">USD –</p></div>
-<div class="pl-med" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<p class="pl-por">Marca lo que quieres saber de tu competencia y aquí aparece tu precio.</p>
-<ul hidden></ul>
+<p class="pl-tot" aria-live="polite"><small>Desde</small><span>USD <b>69,99</b></span><small>+ IVA</small></p>
+<div class="pl-det"><p class="pl-t">Elige al menos un área</p><p class="pl-por"></p></div>
 <a class="btn" href="#formulario" data-m="Planes: Continuar"><span class="pl-ir">Que me recomienden</span> <span class="dot"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-<p class="pl-pie">Listo en 24 horas hábiles. Todavía no pagas nada: confirmamos por WhatsApp.</p>
 </div>
 </div>
 </section>
@@ -403,7 +393,7 @@ html{scroll-padding-top:16px}
 <p class="tag">/08 Preguntas</p>
 <h2 class="mono big" style="margin: 14px 0 40px; font-size: 56px; line-height: 1.08; font-weight: 400; letter-spacing: -0.03em">Preguntas frecuentes</h2>
 <div class="faqs" data-rev="hijos">
-<details class="faq"><summary>¿Cuánto cuesta?</summary><p>Hay tres planes: Esencial, USD 69,99; Intermedio, USD 109,99; y Completo, USD 150, más IVA. El precio depende de cuántas áreas elijas y de si quieres la matriz editable o la sesión de presentación.</p></details>
+<details class="faq"><summary>¿Cuánto cuesta?</summary><p>Hay tres planes: Esencial, USD 69,99; Intermedio, USD 109,99; y Completo, USD 150, más IVA. El precio depende de cuántas áreas elijas. Desde el Intermedio recibes también la matriz editable, y con el Completo, la sesión de presentación.</p></details>
 <details class="faq"><summary>Ya sé quiénes son mis competidores.</summary><p>Conoces a los directos. El estudio incluye también a los indirectos, los sustitutos y los que te roban atención en redes y en la IA.</p></details>
 <details class="faq"><summary>¿No puedo hacerlo yo con herramientas gratis?</summary><p>Puedes ver datos sueltos. Nosotros entregamos el cruce: qué significan, qué falta y qué hacer primero.</p></details>
 <details class="faq"><summary>¿Es legal analizar a la competencia?</summary><p>Sí. Trabajamos solo con información pública: webs, redes, bibliotecas de anuncios, reseñas y buscadores.</p></details>
@@ -660,7 +650,7 @@ html{scroll-padding-top:16px}
 })();
 </script>
 <script src="/js/m.js" defer></script>
-<script src="planes.js?v=1" defer></script>
+<script src="planes.js?v=2" defer></script>
 <script src="fx.js?v=11" defer></script>
 </body>
 </html>
