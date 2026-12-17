@@ -39,7 +39,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FF005E;outline-offset
 
 <main class="wrap" style="padding-top:24px;padding-bottom:80px">
 <div id="paso-form">
-<p class="mono" id="kicker" style="margin:0 0 14px;font-size:13px;color:#FF005E">Pide tu reporte · $69,99</p>
+<p class="mono" id="kicker" style="margin:0 0 14px;font-size:13px;color:#FF005E">Pide tu reporte · $69,99 + IVA</p>
 <h1 id="titulo">Cuéntanos de tu negocio</h1>
 <p id="bajada" style="margin:18px 0 32px;color:#D7DCDF">Con estos datos armamos tu reporte. Te toma 2 minutos.</p>
 
@@ -80,7 +80,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FF005E;outline-offset
     document.getElementById('titulo').textContent = '¡Gracias por tu compra!';
     document.getElementById('bajada').textContent = 'Último paso: cuéntanos de tu negocio para armar tu reporte. Te toma 2 minutos.';
   } else if (!C.CHECKOUT_URL) {
-    document.getElementById('bajada').textContent = 'Con estos datos armamos tu reporte. Te escribimos para confirmar el pago de $69,99 y empezar.';
+    document.getElementById('bajada').textContent = 'Con estos datos armamos tu reporte. Te escribimos para confirmar el pago de $69,99 + IVA y empezar.';
     document.getElementById('gracias-texto').textContent = 'Te escribiremos a tu correo para confirmar el pago. Tu reporte llega en las 24 horas siguientes.';
   }
 
@@ -107,7 +107,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FF005E;outline-offset
     var data = new FormData(form);
     data.delete('_gotcha');
     data.append('estado_pago', pagado ? 'Pagado' : 'Pendiente');
-    data.append('producto', 'Reporte digital de competencia · $69,99');
+    data.append('producto', 'Reporte digital de competencia · $69,99 + IVA');
 
     if (C.FORM_ENDPOINT) {
       btn.disabled = true;
@@ -119,13 +119,13 @@ input:focus,textarea:focus,select:focus{outline:2px solid #FF005E;outline-offset
     }
     if (C.WHATSAPP) {
       var v = function (k) { return (form[k].value || '').trim(); };
-      var t = ['Hola, quiero mi reporte digital de competencia ($69,99).', 'Nombre: ' + v('nombre'), 'Correo: ' + v('correo'), 'Negocio: ' + v('negocio'), 'Ciudad y país: ' + v('ciudad'), 'Sitio web o redes: ' + v('sitio'), 'A qué se dedica: ' + v('industria')];
+      var t = ['Hola, quiero mi reporte digital de competencia ($69,99 + IVA).', 'Nombre: ' + v('nombre'), 'Correo: ' + v('correo'), 'Negocio: ' + v('negocio'), 'Ciudad y país: ' + v('ciudad'), 'Sitio web o redes: ' + v('sitio'), 'A qué se dedica: ' + v('industria')];
       if (v('competidores')) t.push('Competidores: ' + v('competidores'));
       if (v('comentarios')) t.push('Comentarios: ' + v('comentarios'));
       t.push('Pago: ' + (pagado ? 'ya realizado' : 'pendiente'));
       var url = 'https://wa.me/' + C.WHATSAPP.replace(/\D/g, '') + '?text=' + encodeURIComponent(t.join('\n'));
       document.getElementById('gracias-titulo').textContent = 'Último paso: envía el mensaje';
-      document.getElementById('gracias-texto').innerHTML = 'Abrimos WhatsApp con tus datos listos. Envía el mensaje para que los recibamos' + (pagado ? '.' : ' y te confirmemos el pago de $69,99.') + ' <a target="_blank" rel="noopener" style="text-decoration:underline">Si no se abrió, toca aquí.</a>';
+      document.getElementById('gracias-texto').innerHTML = 'Abrimos WhatsApp con tus datos listos. Envía el mensaje para que los recibamos' + (pagado ? '.' : ' y te confirmemos el pago de $69,99 + IVA.') + ' <a target="_blank" rel="noopener" style="text-decoration:underline">Si no se abrió, toca aquí.</a>';
       document.querySelector('#gracias-texto a').href = url;
       window.open(url, '_blank', 'noopener');
       gracias();
