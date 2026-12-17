@@ -233,12 +233,6 @@ body{overflow-x:clip!important}
 .cifras p{display:flex;align-items:baseline;gap:10px;margin:0}
 .cifras strong{font-size:22px;font-weight:400;letter-spacing:-.02em;white-space:nowrap}
 .cifras span{font-size:13px;color:var(--txt3)}
-.areas{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px}
-.area{display:grid;grid-template-columns:34px 1fr;gap:2px 0;align-content:start;padding:16px 0 18px;border-top:1px solid var(--lin)}
-.area span{grid-row:1/3;padding-top:3px;font-size:13px;color:var(--acc)}
-.area h3{margin:0;font-size:16px;line-height:1.4;font-weight:500;transition:color .2s}
-.area:hover h3{color:var(--acc2)}
-.area p{margin:0;font-size:14px;line-height:1.5;color:var(--txt3)}
 .faqs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;align-items:start}
 .faq{border-top:1px solid var(--lin)}
 .faq summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;padding:12px 0;font-size:16px;line-height:1.4;font-weight:500;cursor:pointer;list-style:none}
@@ -262,8 +256,8 @@ a:hover>span>.ver2{border-color:#FF005E}
 .elige{padding-top:16px}.elige strong{font-size:16px;padding:7px 16px}
 .gana li{padding:12px 0;font-size:16px}
 @media(min-width:861px){
-#incluye{margin-top:88px!important}#recorrido{margin-top:112px!important}#contraste{margin-top:144px!important}#decision{margin-top:20px!important}#metodo{margin-top:104px!important}#entregables{margin-top:72px!important}#preguntas{margin-top:88px!important}#formulario{margin-top:144px!important}footer{margin-top:88px!important}
-#incluye h2,#preguntas h2{font-size:32px!important}
+#recorrido{margin-top:112px!important}#contraste{margin-top:144px!important}#decision{margin-top:20px!important}#metodo{margin-top:104px!important}#entregables{margin-top:72px!important}#preguntas{margin-top:88px!important}#formulario{margin-top:144px!important}footer{margin-top:88px!important}
+#preguntas h2{font-size:32px!important}
 #metodo h2,#entregables h2{font-size:40px!important;line-height:1.12!important}
 #contraste h2{font-size:46px!important;max-width:1000px!important}
 #formulario h2{font-size:58px!important}#formulario h2+.wide{font-size:44px!important}
@@ -273,7 +267,7 @@ a:hover>span>.ver2{border-color:#FF005E}
 #entregables h2{margin:10px 0 18px!important}
 #entregables h2+div{gap:0!important}
 #entregables h2+div>div{padding:11px 0!important}
-#entregables h2+div>div span:last-child{font-size:16px!important}
+#entregables h2+div>div span:nth-child(2){font-size:16px!important}
 #formulario>.gradk{padding:52px 56px!important}
 }
 h2,h3{text-wrap:balance}#recorrido h2{text-wrap:wrap}
@@ -282,13 +276,13 @@ h2,h3{text-wrap:balance}#recorrido h2{text-wrap:wrap}
 @media(min-width:861px){#metodo>.cols:first-child{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)!important}#metodo h2{text-wrap:wrap}}
 @media(min-width:561px){#form-estudio{display:grid!important;grid-template-columns:1fr 1fr;gap:16px 14px!important}#form-estudio>:nth-child(n+5){grid-column:1/-1}}
 @media(max-width:860px){
-#incluye h2,#preguntas h2{font-size:30px!important}#metodo h2,#entregables h2{font-size:36px!important;line-height:1.12!important}
+#preguntas h2{font-size:30px!important}#metodo h2,#entregables h2{font-size:36px!important;line-height:1.12!important}
 .cifras{grid-template-columns:1fr 1fr;padding:20px 22px!important;border-radius:24px}.cifras p{flex-direction:column;gap:2px}
-.areas{grid-template-columns:1fr 1fr;gap:0 24px}.faqs{grid-template-columns:1fr}.lista{grid-template-columns:1fr}.gana h3{font-size:30px}.piep{padding:28px 22px!important}
+.faqs{grid-template-columns:1fr}.lista{grid-template-columns:1fr}.gana h3{font-size:30px}.piep{padding:28px 22px!important}
 #preguntas h2{margin-bottom:18px!important}
 }
 .dot{flex:none}.piep span{color:var(--txt2)}
-@media(max-width:560px){#formulario>.gradk{padding:32px 16px 16px!important;gap:28px!important}#form-estudio{padding:22px 18px!important}#form-estudio .btn{font-size:15px;line-height:1.3;text-align:left;padding-left:20px}.areas{grid-template-columns:1fr}.area{padding:12px 0 13px}}
+@media(max-width:560px){#formulario>.gradk{padding:32px 16px 16px!important;gap:28px!important}#form-estudio{padding:22px 18px!important}#form-estudio .btn{font-size:15px;line-height:1.3;text-align:left;padding-left:20px}}
 
 /* Portada: qué se vende, en los primeros segundos */
 .detalle{margin:14px 0 0;max-width:580px;font-size:17px;line-height:1.6;font-weight:300;color:var(--txt2)}

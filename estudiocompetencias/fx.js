@@ -9,9 +9,9 @@
 
   /* ---------- Guía de Agus, menú y buscador: funcionan siempre ---------- */
   var ETAPAS = [
-    ['inicio', 'Agus empieza a buscar'], ['incluye', 'Agus se fija en 12 cosas'], ['recorrido', 'Agus investiga sin avisarte'],
+    ['inicio', 'Agus empieza a buscar'], ['recorrido', 'Agus investiga sin avisarte'],
     ['contraste', 'Agus te compara'], ['decision', 'Agus está por decidir'], ['metodo', 'Así seguimos sus pasos'],
-    ['entregables', 'Esto es lo que recibes'], ['preguntas', '¿Te queda alguna duda?'], ['formulario', '']
+    ['entregables', 'Esto es lo que recibes'], ['planes', 'Elige qué quieres saber'], ['preguntas', '¿Te queda alguna duda?'], ['formulario', '']
   ].map(function (e) { return { el: document.getElementById(e[0]), id: e[0], txt: e[1] }; }).filter(function (e) { return e.el; });
   var guia = document.createElement('button'), etapa = -1, cierra;
   guia.type = 'button'; guia.className = 'guia';
@@ -32,19 +32,15 @@
     pintaEco();
   }
 
-  /* ---------- Móvil: las 12 áreas se abren al tocar y la barra de compra sale cuando no hay otro botón a la vista ---------- */
-  var mas = one('.mas'), barra = one('.barra'), aLaVista = [];
-  if (mas) mas.addEventListener('click', function () {
-    one('.areas').classList.add('todas'); mas.setAttribute('aria-expanded', 'true'); mas.hidden = true;
-    var a = q('.area')[4]; a.tabIndex = -1; a.focus({ preventScroll: true });
-  });
+  /* ---------- Móvil: la barra de compra sale cuando no hay otro botón a la vista ---------- */
+  var barra = one('.barra'), aLaVista = [];
   function pintaBarra() { if (barra) barra.classList.toggle('arriba-ya', y > 300 && !aLaVista.length && !(ETAPAS[etapa] && ETAPAS[etapa].id === 'formulario')); }
   if (barra && 'IntersectionObserver' in window) {
     var ib = new IntersectionObserver(function (es) {
       es.forEach(function (e) { var i = aLaVista.indexOf(e.target); if (e.isIntersecting && i < 0) aLaVista.push(e.target); if (!e.isIntersecting && i >= 0) aLaVista.splice(i, 1); });
       pintaBarra();
     });
-    q('.botones .btn,.compra .btn,#formulario').forEach(function (e) { ib.observe(e); });
+    q('.botones .btn,.compra .btn,.pl-res .btn,#formulario').forEach(function (e) { ib.observe(e); });
   }
 
   /* ---------- Fondo claro u oscuro: se recuerda en este navegador ---------- */
@@ -142,7 +138,7 @@
       guia.classList.add('abre'); clearTimeout(cierra); cierra = setTimeout(function () { guia.classList.remove('abre'); }, 3600);
       menu.forEach(function (a) { a.classList.toggle('aqui', a.getAttribute('href') === '#' + ETAPAS[n].id); });
     }
-    guia.classList.toggle('sale', y > alto * 0.35 && ETAPAS[n].id !== 'formulario');
+    guia.classList.toggle('sale', y > alto * 0.35 && ETAPAS[n].id !== 'formulario' && ETAPAS[n].id !== 'planes');
     var meta = ETAPAS[ETAPAS.length - 1].y || largo;
     aro.style.strokeDashoffset = 1 - clamp(y / Math.max(1, meta - alto * 0.4), 0, 1);
     if (barra) { barra.style.setProperty('--va', clamp(y / Math.max(1, meta - alto * 0.4), 0, 1).toFixed(3)); pintaBarra(); }

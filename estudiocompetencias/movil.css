@@ -42,15 +42,6 @@ section:has(>.tira){margin-top:44px!important}
 #clientes-t{margin:0;font-size:14px!important}
 .tira{margin-top:10px}.logos{height:64px}
 
-/* 12 áreas: cuatro a la vista, el resto al tocar */
-#incluye .cols{gap:0!important}#incluye .cols>p{margin-top:12px!important;font-size:16px!important;line-height:1.55!important}
-.areas{margin-top:18px;grid-template-columns:1fr}
-.area{padding:13px 0}
-.areas:not(.todas) .area:nth-child(n+5){display:none}
-.mas{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0;border:0;border-top:1px solid var(--lin);border-bottom:1px solid var(--lin);background:none;color:var(--acc2);font:500 16px/1.3 'Poppins',system-ui,sans-serif;text-align:left;cursor:pointer}
-.mas[hidden]{display:none}
-.mas:focus-visible{outline:2px solid var(--foc);outline-offset:3px;border-radius:6px}
-
 /* El recorrido: una sola línea de tiempo, más junta */
 #recorrido .cols{gap:22px!important}
 .enfoque{gap:10px!important;padding:0!important}
@@ -86,7 +77,7 @@ section:has(>.tira){margin-top:44px!important}
 .lista>*{flex:0 0 calc(100% - 26px);scroll-snap-align:start}
 
 /* Método */
-#metodo h2,#incluye h2,#preguntas h2{font-size:28px!important}
+#metodo h2,#preguntas h2{font-size:28px!important}
 #recorrido h2{text-wrap:balance}
 #metodo .cols{gap:0!important}#metodo .cols>p{display:none}
 .radar{margin-top:20px;border-radius:24px}
@@ -98,7 +89,7 @@ section:has(>.tira){margin-top:44px!important}
 #entregables h2{margin-bottom:16px!important;font-size:32px!important}
 #entregables h2+div{gap:0!important}
 #entregables h2+div>div{padding:13px 0!important;gap:14px!important}
-#entregables h2+div>div span:last-child{font-size:16px!important;line-height:1.4}
+#entregables h2+div>div span:nth-child(2){font-size:16px!important;line-height:1.4}
 #entregables>.card>a{order:1;margin-top:26px}
 #entregables>.card>a>span:last-child{margin-top:26px!important}
 .hojas>span{border-radius:18px!important}.hojas::before,.hojas::after{border-radius:18px}
@@ -139,4 +130,4 @@ footer>div:last-child{padding:18px 0 28px!important}
 @media(prefers-reduced-motion:reduce){.barra,.barra.arriba-ya{transition:none}}
 @media(max-width:375px){.p120{width:90px;height:140px;background-size:9px 9px!important;background-position:0 0}.p120{height:108px}}
 @media(max-width:350px){.tit{font-size:24px}#contraste h2,#entregables h2,#formulario h2{font-size:28px!important}.barra{padding-left:16px;padding-right:12px}.barra .btn{padding:0 15px}.ficha{padding:16px}}
-@media(min-width:600px){.tit{font-size:40px}.areas{grid-template-columns:1fr 1fr}.botones .btn,.compra .btn{width:auto;min-width:300px}.hero .ghost{width:auto;padding:0 20px}}
+@media(min-width:600px){.tit{font-size:40px}.botones .btn,.compra .btn{width:auto;min-width:300px}.hero .ghost{width:auto;padding:0 20px}}
