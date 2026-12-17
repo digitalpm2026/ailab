@@ -1,7 +1,7 @@
 /* Versión móvil (se carga solo hasta 860 px). El escritorio no depende de este archivo.
    Escala: portada 38 · protagonistas 32 · secciones 28 · tarjetas 22 · texto 16 · apoyo 14 */
 html{scroll-padding-top:20px}
-.pc,.guia,.flota,.frente,.eco,.navcta,.busca,.hero .esc>:nth-child(n+2),section:has(>.cifras),footer .card .cols>div:nth-child(-n+3){display:none!important}
+.pc,.guia,.flota,.frente,.eco,.navcta,footer .card .cols>div:nth-child(-n+3){display:none!important}
 .mv{display:inline}
 .wrap{padding-left:20px!important;padding-right:20px!important}
 section{margin-top:64px!important}
@@ -131,3 +131,12 @@ footer>div:last-child{padding:18px 0 28px!important}
 @media(max-width:375px){.p120{width:90px;height:140px;background-size:9px 9px!important;background-position:0 0}.p120{height:108px}}
 @media(max-width:350px){.tit{font-size:24px}#contraste h2,#entregables h2,#formulario h2{font-size:28px!important}.barra{padding-left:16px;padding-right:12px}.barra .btn{padding:0 15px}.ficha{padding:16px}}
 @media(min-width:600px){.tit{font-size:40px}.botones .btn,.compra .btn{width:auto;min-width:300px}.hero .ghost{width:auto;padding:0 20px}}
+
+/* Cierre de «El contraste» e informe de ejemplo */
+.cierre{margin-top:26px}
+.cierre .gana{grid-template-columns:1fr;gap:12px}
+.cierre .gana>h3.mono{font-size:24px}
+.cierre .gana li{padding:12px 0;font-size:16px}
+.muestra{grid-template-columns:104px minmax(0,1fr);gap:4px 16px;margin-top:14px;padding:12px 16px 12px 12px;border-radius:24px}
+.muestra img{border-radius:12px}.muestra b{font-size:17px}.muestra small{margin-top:4px;font-size:14px}
+.muestra .ver2{display:none}

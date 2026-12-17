@@ -55,33 +55,9 @@ a{color:var(--acc);text-decoration:none}a:hover{color:var(--acc3)}
 html{scroll-padding-top:16px}
 @media(max-width:860px){.navcta{white-space:nowrap!important;flex:none}.navcta .dot{flex:none}}
 .vplay{flex:none}
-.radar{margin-top:36px;border:1px solid var(--lin);border-radius:28px;background:var(--sup2)}
-.pasos{list-style:none;margin:0;padding:32px 40px 24px;display:grid;grid-template-columns:repeat(4,1fr) 150px}
-.pasos li{position:relative}
-.pasos li:last-child .via{display:none}
-.pasos button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;padding:0;border:0;background:none;color:var(--txt3);font:inherit;cursor:pointer;text-align:left}
-.nodo{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1;letter-spacing:0;background:var(--sup2);border:1.5px solid var(--bor2);color:var(--txt3);transition:background .35s,color .35s,border-color .35s}
-.nom{margin-top:14px;font-size:16px;transition:color .35s}
-.sale{margin-top:4px;font-size:14px;line-height:1.4;color:var(--txt2);opacity:0;transform:translateY(-4px);transition:opacity .4s,transform .4s,color .4s}
-.pasos .hecho .nodo{border-color:#FF005E;color:var(--acc)}
-.pasos .activo .nodo{background:var(--ros);border-color:#FF005E;color:var(--sobre)}
-.pasos .hecho .nom,.pasos .activo .nom{color:var(--txt)}
-.pasos .hecho .sale,.pasos .activo .sale{opacity:1;transform:none}
-.via{position:absolute;left:56px;right:0;top:27px;height:2px;background:var(--lin)}
-.via b{display:block;height:100%;background:var(--ros);transform:scaleX(0);transform-origin:left}
-.pasos .hecho .via b{transform:scaleX(1)}
-.radar button:focus-visible{outline:2px solid var(--foc);outline-offset:4px;border-radius:16px}
-.pie{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 40px;padding:18px 0 20px;border-top:1px solid var(--lin)}
-.textos{display:grid;flex:1;min-width:0}
-.textos article{grid-area:1/1;align-self:center;visibility:hidden;opacity:0;transition:opacity .2s,visibility 0s .2s}
-.textos .ver{visibility:visible;opacity:1;transition:opacity .4s .15s,visibility 0s .15s}
-.textos h3,.rec{display:none}
-.textos p{margin:0;font-size:17px;line-height:1.55;color:var(--txt2)}
 .pausa{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--lin);background:none;color:var(--txt3);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .pausa:hover{color:var(--txt);border-color:var(--txt3)}
 .pausa .p2,.quieto .pausa .p1{display:none}.quieto .pausa .p2{display:block}
-@media(max-width:860px){.pasos{padding:20px 20px 18px;grid-template-columns:repeat(4,1fr) 48px}.nodo{width:48px;height:48px;font-size:22px;border-radius:13px}.via{left:48px;top:23px}.nom,.sale{display:none}.pie{margin:0 20px;padding:18px 0 20px;align-items:flex-end;gap:12px}.textos article{align-self:start}.textos h3{display:block;margin:0 0 6px;font-size:22px;font-weight:400;color:var(--txt)}.textos p{font-size:15px}.textos .rec{display:block;margin-top:10px;color:var(--txt);font-weight:500}.rec .mono{font-size:13px;font-weight:400;color:var(--acc);margin-right:6px}}
-@media(prefers-reduced-motion:reduce){.radar *{transition:none!important}}
 .respaldo{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px 24px;width:max-content;max-width:100%;margin:0 auto 44px;padding:8px 16px;border-radius:12px;color:var(--txt2);text-decoration:none;font-size:16px}
 .respaldo img{display:block}
 .respaldo:focus-visible{outline:2px solid var(--foc);outline-offset:3px}
@@ -107,9 +83,9 @@ html{scroll-padding-top:16px}
 .vrep{position:absolute;top:12px;right:12px;z-index:2;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:inherit;font-size:13px;min-height:36px;padding:0 14px;cursor:pointer}
 @media(max-width:480px){.logos{gap:48px;padding-right:48px}.riel.anda{animation-duration:120s}.qbox{min-height:2.6em;line-height:1.3;display:flex;align-items:center}.vrep{top:8px;right:8px;width:36px;padding:0;font-size:17px}.vrep span{display:none}.navcta .dot{display:none!important}.navcta{padding:0 14px!important}header nav{padding:10px 10px 10px 18px!important;gap:8px!important}header nav img{max-width:112px;height:auto!important}.vplay{width:60px!important;height:60px!important}table{table-layout:fixed;width:100%!important}th,td{font-size:12px!important;padding-left:0!important;padding-right:8px!important;overflow-wrap:break-word;hyphens:auto}td *,th *{font-size:12px!important}.h1 .wide,.h1.wide{font-size:36px!important}.big .wide,.big.wide{font-size:36px!important}}
 </style>
-<link rel="stylesheet" href="fx.css?v=18">
+<link rel="stylesheet" href="fx.css?v=19">
 <link rel="stylesheet" href="planes.css?v=3">
-<link rel="stylesheet" href="movil.css?v=3" media="(max-width:860px)">
+<link rel="stylesheet" href="movil.css?v=4" media="(max-width:860px)">
 </head>
 <body>
 <div style="background: var(--pag); color: var(--txt); font-family: 'Poppins', system-ui, sans-serif; padding: 20px 0 0">
@@ -118,8 +94,8 @@ html{scroll-padding-top:16px}
 <nav style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 12px 12px 28px; border: 1px solid var(--lin); border-radius: 999px; background: var(--sup2)">
 <a href="/" aria-label="Ir a la portada de AI Lab" style="display: block; flex: none"><img class="so" src="img/ailab-logo.png" alt="Pra2media AI Lab" style="height: 30px; width: auto; display: block"><img class="sc" src="img/ailab-logo-claro.png" alt="" style="height: 30px; width: auto"></a>
 <div class="navl mono" style="display: flex; gap: 32px; font-size: 14px">
-<a href="#metodo" style="color: var(--txt)">Método</a>
-<a href="#entregables" style="color: var(--txt)">Entregables</a>
+<a href="#recorrido" style="color: var(--txt)">El recorrido</a>
+<a href="#contraste" style="color: var(--txt)">El contraste</a>
 <a href="#planes" style="color: var(--txt)">Planes</a>
 <a href="#preguntas" style="color: var(--txt)">Preguntas</a>
 </div>
@@ -154,38 +130,9 @@ html{scroll-padding-top:16px}
 <p class="mono" style="margin: 0; font-size: 16px; color: #FFFFFF">Mira en 30 segundos cómo te ve Agus</p>
 </div>
 </div>
-<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px">
-<p class="mono" style="margin: 0; font-size: 13px; color: var(--txt3)">Lo que hace Agus antes de escribirte</p>
-<span class="mono ej">Ejemplo</span>
-</div>
-<div class="busca" style="background: #FFFFFF; color: #111; border-radius: 999px; padding: 16px 22px; display: flex; gap: 12px; align-items: center">
-<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-<span class="mono qbox" style="font-size: 15px"><span data-query>casas en venta cerca de mí</span></span>
-</div>
-<div class="cols" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
-<div class="card" style="padding: 18px; border-radius: 22px">
-<p class="mono" style="margin: 0; font-size: 12px; color: var(--txt3)">Tu empresa</p>
-<p class="mono" style="margin: 8px 0 0; font-size: 28px">4</p>
-<p style="margin: 2px 0 0; font-size: 13px; color: var(--txt3)">reseñas</p>
-</div>
-<div class="grad" style="padding: 18px; border-radius: 22px; color: #000">
-<p class="mono" style="margin: 0; font-size: 12px">Tu competencia</p>
-<p class="mono" style="margin: 8px 0 0; font-size: 28px">120</p>
-<p style="margin: 2px 0 0; font-size: 13px">reseñas</p>
-</div>
-</div>
 </div>
 </div>
 <div class="frente" aria-hidden="true"><span class="bq cerca" data-z="1.1" style="left:-70px;bottom:-34px">cemento a domicilio</span><span class="bq cerca" data-z="1.5" style="right:-120px;bottom:-30px">pizza abierta ahora</span></div>
-</section>
-
-<section class="wrap" style="margin-top: 24px">
-<div class="card cifras" data-rev>
-<p><strong class="mono">3–8</strong> <span>competidores, según el plan</span></p>
-<p><strong class="mono">12</strong> <span>áreas para elegir</span></p>
-<p><strong class="mono">24 h</strong> <span>hábiles para recibir tu estudio</span></p>
-<p><strong class="mono">3</strong> <span>planes, desde USD 69,99</span></p>
-</div>
 </section>
 
 <section aria-labelledby="clientes-t" style="margin-top: 88px">
@@ -275,90 +222,22 @@ html{scroll-padding-top:16px}
 <div class="mandos"><div class="pest"><button type="button"><span>Reseñas</span><i><b></b></i></button><button type="button"><span>Respuesta</span><i><b></b></i></button><button type="button"><span>ChatGPT</span><i><b></b></i></button><button type="button"><span>Precios</span><i><b></b></i></button></div><button type="button" class="pausa" aria-label="Pausar"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path class="p1" d="M3 2h3.500v12H3zM9.500 2H13v12H9.500z"/><path class="p2" d="M4 2l10 6-10 6z"/></svg></button></div>
 </div>
 </div>
-</section>
-
-<section id="decision" class="wrap" style="margin-top: 24px">
-<div class="duo lista" data-rev="hijos">
-<div class="card revisa">
-<div class="rtop"><p class="tag">/03 La lista de Agus</p><span class="mono ej">Ejemplo</span></div>
-<h3 class="mono">Por qué Agus elegiría a tu competencia</h3>
-<table>
-<thead><tr><th scope="col" class="mono">Lo que Agus revisa</th><th scope="col" class="mono"><span class="ancho">Tu </span>competencia</th><th scope="col" class="mono">Tú</th></tr></thead>
-<tbody>
-<tr style="--k:0"><th scope="row">Aparece primero cuando busco</th><td><span class="marca si"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M6 12.500l4.200 4.200L18 8.300"/></svg><span class="sr">Sí</span></span></td><td><span class="marca no"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M7.500 7.500l9 9"/><path pathLength="1" d="M16.500 7.500l-9 9"/></svg><span class="sr">No</span></span></td></tr>
-<tr style="--k:1"><th scope="row">Se ve confiable: reseñas, fotos y casos</th><td><span class="marca si"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M6 12.500l4.200 4.200L18 8.300"/></svg><span class="sr">Sí</span></span></td><td><span class="marca no"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M7.500 7.500l9 9"/><path pathLength="1" d="M16.500 7.500l-9 9"/></svg><span class="sr">No</span></span></td></tr>
-<tr style="--k:2"><th scope="row">Me responde rápido</th><td><span class="marca si"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M6 12.500l4.200 4.200L18 8.300"/></svg><span class="sr">Sí</span></span></td><td><span class="marca no"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M7.500 7.500l9 9"/><path pathLength="1" d="M16.500 7.500l-9 9"/></svg><span class="sr">No</span></span></td></tr>
-<tr style="--k:3"><th scope="row">Me cuenta antes lo que ofrece</th><td><span class="marca si"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M6 12.500l4.200 4.200L18 8.300"/></svg><span class="sr">Sí</span></span></td><td><span class="marca no"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M7.500 7.500l9 9"/><path pathLength="1" d="M16.500 7.500l-9 9"/></svg><span class="sr">No</span></span></td></tr>
-</tbody>
-</table>
-<p class="elige"><span class="mono">Agus elige</span><strong>Tu competencia</strong></p>
-</div>
-<div class="marco">
+<div class="marco cierre" data-rev>
 <div class="gana">
-<p class="mono">/04 Lo que cambia con el estudio</p>
 <h3 class="mono">Por qué Agus te elegiría a ti</h3>
-<p><span class="pc">Toda empresa tiene algo que su competencia no puede copiar. El problema es que Agus no lo ve. </span>El estudio identifica:</p>
-<ul>
-<li style="--k:0"><span class="caja"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5.500 12.500l4.300 4.300L18.500 7.800"/></svg></span>Lo que solo tú ofreces.</li>
-<li style="--k:1"><span class="caja"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5.500 12.500l4.300 4.300L18.500 7.800"/></svg></span>La información que nadie está publicando.</li>
-<li style="--k:2"><span class="caja"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5.500 12.500l4.300 4.300L18.500 7.800"/></svg></span>Los canales donde todavía nadie compite.</li>
+<ul aria-label="El estudio encuentra">
+<li><span class="caja"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5.500 12.500l4.300 4.300L18.500 7.800"/></svg></span>Lo que solo tú ofreces</li>
+<li><span class="caja"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5.500 12.500l4.300 4.300L18.500 7.800"/></svg></span>Lo que nadie está publicando</li>
+<li><span class="caja"><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5.500 12.500l4.300 4.300L18.500 7.800"/></svg></span>Los canales donde nadie compite</li>
 </ul>
-<p class="elige"><span class="mono">Agus podría elegir</span><strong>A ti</strong></p>
 </div>
-</div>
-</div>
-</section>
-
-<section id="metodo" class="wrap" style="margin-top: 112px">
-<div class="cols" data-rev="hijos" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: end">
-<div>
-<p class="tag">/05 Método RADAR</p>
-<h2 class="mono big" style="margin: 14px 0 0; font-size: 56px; line-height: 1.08; font-weight: 400; letter-spacing: -0.03em">Seguimos los pasos de <span class="hl wide">Agus</span></h2>
-</div>
-<p style="margin: 0; font-size: 18px; line-height: 1.6; color: var(--txt2); font-weight: 300">Cinco pasos en orden. Lo que sale de uno es lo que necesita el siguiente, hasta llegar a tu plan.</p>
-</div>
-<div class="radar" data-rev>
-<ol class="pasos">
-<li><button type="button" aria-label="Paso 1: Reconocer. Recibes: Lista de competidores"><span class="nodo wide">R</span><span class="nom mono">Reconocer</span><span class="sale">Lista de competidores</span></button><i class="via" aria-hidden="true"><b></b></i></li>
-<li><button type="button" aria-label="Paso 2: Auditar. Recibes: Comparación por canal"><span class="nodo wide">A</span><span class="nom mono">Auditar</span><span class="sale">Comparación por canal</span></button><i class="via" aria-hidden="true"><b></b></i></li>
-<li><button type="button" aria-label="Paso 3: Decodificar. Recibes: Mensaje de cada empresa"><span class="nodo wide">D</span><span class="nom mono">Decodificar</span><span class="sale">Mensaje de cada empresa</span></button><i class="via" aria-hidden="true"><b></b></i></li>
-<li><button type="button" aria-label="Paso 4: Analizar. Recibes: Tu espacio libre"><span class="nodo wide">A</span><span class="nom mono">Analizar</span><span class="sale">Tu espacio libre</span></button><i class="via" aria-hidden="true"><b></b></i></li>
-<li><button type="button" aria-label="Paso 5: Ruta. Recibes: Plan a 30 y 90 días"><span class="nodo wide">R</span><span class="nom mono">Ruta</span><span class="sale">Plan a 30 y 90 días</span></button><i class="via" aria-hidden="true"><b></b></i></li>
-</ol>
-<div class="pie">
-<div class="textos">
-<article><h3 class="mono">1. Reconocer</h3><p>Identificamos a todas las empresas que Agus está considerando, no solo a las que tú conoces.</p><p class="rec"><span class="mono">Recibes</span> Lista de competidores</p></article>
-<article><h3 class="mono">2. Auditar</h3><p>Medimos lo que Agus encuentra de cada una en buscadores, redes, publicidad, reseñas e IA.</p><p class="rec"><span class="mono">Recibes</span> Comparación por canal</p></article>
-<article><h3 class="mono">3. Decodificar</h3><p>Analizamos qué le promete cada empresa a Agus y cómo se lo dice.</p><p class="rec"><span class="mono">Recibes</span> Mensaje de cada empresa</p></article>
-<article><h3 class="mono">4. Analizar</h3><p>Detectamos en qué se parecen, en qué se diferencian y qué información le falta a Agus.</p><p class="rec"><span class="mono">Recibes</span> Tu espacio libre</p></article>
-<article><h3 class="mono">5. Ruta</h3><p>Si eliges el área Plan de acción, te decimos qué hacer primero para que Agus te elija, a 30 y 90 días.</p><p class="rec"><span class="mono">Recibes</span> Plan a 30 y 90 días</p></article>
-</div>
-<button type="button" class="pausa" aria-label="Pausar"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path class="p1" d="M3 2h3.5v12H3zM9.500 2H13v12H9.500z"/><path class="p2" d="M4 2l10 6-10 6z"/></svg></button>
-</div>
-</div>
-</section>
-
-<section id="entregables" class="wrap" style="margin-top: 112px">
-<div class="card cols" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; padding: 48px; border-radius: 36px; align-items: center">
-<div>
-<p class="tag">/06 Lo que recibes</p>
-<h2 class="mono" style="margin: 14px 0 28px; font-size: 44px; line-height: 1.1; font-weight: 400; letter-spacing: -0.03em">Tu estudio, listo en 24 horas hábiles</h2>
-<div style="display: flex; flex-direction: column; gap: 12px">
-<div style="display: flex; gap: 16px; align-items: baseline; padding: 16px 0; border-top: 1px solid var(--lin)"><span class="mono" style="color: var(--acc)">01</span><span style="font-size: 18px">Informe con las áreas que elijas</span><em class="pl-en" style="font-style: normal">Todos</em></div>
-<div style="display: flex; gap: 16px; align-items: baseline; padding: 16px 0; border-top: 1px solid var(--lin)"><span class="mono" style="color: var(--acc)">02</span><span style="font-size: 18px">Resumen ejecutivo de una página</span><em class="pl-en" style="font-style: normal">Todos</em></div>
-<div style="display: flex; gap: 16px; align-items: baseline; padding: 16px 0; border-top: 1px solid var(--lin)"><span class="mono" style="color: var(--acc)">03</span><span style="font-size: 18px">Matriz comparativa editable</span><em class="pl-en" style="font-style: normal">Desde Intermedio</em></div>
-<div style="display: flex; gap: 16px; align-items: baseline; padding: 16px 0; border-top: 1px solid var(--lin); border-bottom: 1px solid var(--lin)"><span class="mono" style="color: var(--acc)">04</span><span style="font-size: 18px">Sesión de presentación de 60 minutos</span><em class="pl-en" style="font-style: normal">Completo</em></div>
-</div>
-<div class="compra"><p class="valor">Desde <strong>USD 69,99</strong> + IVA</p><a class="btn" href="#planes" data-m="Entregables: Elegir mi plan">Elegir mi plan <span class="dot"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></div>
-</div>
-<a href="informe-ejemplo.pdf?v=2" target="_blank" rel="noopener" data-m="Informe de ejemplo" style="display: block; color: var(--txt)"><span class="hojas"><span style="display: block; border-radius: 28px; overflow: hidden; aspect-ratio: 16 / 9; background: #1A0010; border: 1px solid var(--lin)"><img src="img/informe-ejemplo.jpg?v=2" alt="Lámina del informe de ejemplo: tres datos que lo resumen" width="1280" height="720" style="width: 100%; height: 100%; object-fit: cover; display: block"></span></span><span style="display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; margin-top: 40px"><span class="ver2">Ver un informe de ejemplo</span><span class="mono" style="font-size: 13px; color: var(--txt3)">PDF · 39 páginas · datos ficticios</span></span></a>
 </div>
 </section>
 
 <section id="planes" class="wrap" style="margin-top: 112px">
-<p class="tag">/07 Planes</p>
+<p class="tag">/03 Planes</p>
 <h2 class="mono" style="margin: 14px 0 0; font-size: 46px; line-height: 1.12; font-weight: 400; letter-spacing: -0.03em">Elige un plan o arma tu estudio</h2>
-<p class="pl-sub">Toca un plan o marca lo que te interesa. El precio se ajusta solo.</p>
+<p class="pl-sub">Toca un plan o marca lo que te interesa. Todos llegan en 24 horas hábiles, con un resumen de una página.</p>
 <div class="pl-panel">
 <div class="pl-planes" role="group" aria-label="Planes">
 <i class="pl-luz" aria-hidden="true"></i>
@@ -387,13 +266,19 @@ html{scroll-padding-top:16px}
 <a class="btn" href="#formulario" data-m="Planes: Continuar"><span class="pl-ir">Que me recomienden</span> <span class="dot"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
 </div>
 </div>
+<a class="muestra" id="ejemplo" href="informe-ejemplo.pdf?v=2" target="_blank" rel="noopener" data-m="Informe de ejemplo" data-rev>
+<img src="img/informe-ejemplo.jpg?v=2" alt="" width="1280" height="720" loading="lazy">
+<span><b class="mono">Mira cómo es un informe</b><small>Ejemplo del plan Completo, con datos ficticios. PDF de 39 páginas.</small></span>
+<em class="ver2">Ver el ejemplo</em>
+</a>
 </section>
 
 <section id="preguntas" class="wrap" style="margin-top: 112px">
-<p class="tag">/08 Preguntas</p>
+<p class="tag">/04 Preguntas</p>
 <h2 class="mono big" style="margin: 14px 0 40px; font-size: 56px; line-height: 1.08; font-weight: 400; letter-spacing: -0.03em">Preguntas frecuentes</h2>
 <div class="faqs" data-rev="hijos">
 <details class="faq"><summary>¿Cuánto cuesta?</summary><p>Hay tres planes: Esencial, USD 69,99; Intermedio, USD 109,99; y Completo, USD 150, más IVA. El precio depende de cuántas áreas elijas. Desde el Intermedio recibes también la matriz editable, y con el Completo, la sesión de presentación.</p></details>
+<details class="faq"><summary>¿Cómo lo hacen?</summary><p>Con nuestro método RADAR, en cinco pasos: Reconocer quién compite contigo, Auditar lo que Agus encuentra de cada uno, Decodificar qué le prometen, Analizar qué le falta y trazar la Ruta para que te elija.</p></details>
 <details class="faq"><summary>Ya sé quiénes son mis competidores.</summary><p>Conoces a los directos. El estudio incluye también a los indirectos, los sustitutos y los que te roban atención en redes y en la IA.</p></details>
 <details class="faq"><summary>¿No puedo hacerlo yo con herramientas gratis?</summary><p>Puedes ver datos sueltos. Nosotros entregamos el cruce: qué significan, qué falta y qué hacer primero.</p></details>
 <details class="faq"><summary>¿Es legal analizar a la competencia?</summary><p>Sí. Trabajamos solo con información pública: webs, redes, bibliotecas de anuncios, reseñas y buscadores.</p></details>
@@ -406,11 +291,11 @@ html{scroll-padding-top:16px}
 <section id="formulario" class="wrap" style="margin-top: 112px">
 <div class="gradk cols" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; padding: 56px; border-radius: 40px; border: 1px solid var(--lin)">
 <div>
-<p class="tag">/09 Empecemos</p>
+<p class="tag">/05 Empecemos</p>
 <h2 class="mono big" style="margin: 14px 0 0; font-size: 52px; line-height: 1.08; font-weight: 400; letter-spacing: -0.03em">Agus ya está buscando.</h2>
 <p class="wide" style="margin: 10px 0 0; font-size: 40px; line-height: 1.1; color: var(--ros)">Veamos qué encuentra de ti.</p>
 <p style="margin: 24px 0 0; font-size: 17px; line-height: 1.6; color: var(--txt2); font-weight: 300; max-width: 460px">Déjanos tus datos y te confirmamos los detalles por WhatsApp. Recibes tu estudio en 24 horas hábiles.</p>
-<div class="eco" aria-hidden="true"><p class="mono">Lo que Agus escribe ahora</p><div class="mono"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>casas en venta cerca de mí</span></div></div>
+<span data-query hidden></span><div class="eco" aria-hidden="true"><p class="mono">Lo que Agus escribe ahora</p><div class="mono"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>casas en venta cerca de mí</span></div></div>
 </div>
 <form id="form-estudio" novalidate style="display: flex; flex-direction: column; gap: 14px; background: var(--sup2); border: 1px solid var(--lin); border-radius: 28px; padding: 32px">
 <div class="pl-ele" aria-live="polite"><p><strong>Aún no eliges un plan</strong>Si prefieres, te recomendamos uno.</p><a class="pl-cam" href="#planes">Elegir</a></div>
@@ -436,8 +321,7 @@ html{scroll-padding-top:16px}
 <div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px">
 <p class="mono" style="margin: 0 0 6px; font-size: 13px">El estudio</p>
 <a href="#planes" style="color: var(--txt2)">Planes y precios</a>
-<a href="#metodo" style="color: var(--txt2)">Método RADAR</a>
-<a href="#entregables" style="color: var(--txt2)">Entregables</a>
+<a href="#ejemplo" style="color: var(--txt2)">Informe de ejemplo</a>
 <a href="#preguntas" style="color: var(--txt2)">Preguntas</a>
 </div>
 <div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px">
@@ -565,45 +449,6 @@ html{scroll-padding-top:16px}
     setTimeout(function () { sale.remove(); }, 800);
   }, 1900);
 
-  // Método RADAR: avanza solo mientras se ve; al tocar un paso queda en manos de quien lee.
-  (function () {
-    var r = document.querySelector('.radar'), li = r.querySelectorAll('.pasos li'), tx = r.querySelectorAll('.textos article');
-    var pausa = r.querySelector('.pausa');
-    var DUR = 4000, n = 0, t = 0, antes = 0, visible = false, anda = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function pintar() {
-      li.forEach(function (e, i) {
-        e.className = i < n ? 'hecho' : i === n ? 'activo' : '';
-        e.querySelector('b').style.transform = '';
-        var b = e.querySelector('button');
-        if (i === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
-      });
-      tx.forEach(function (e, i) { e.className = i === n ? 'ver' : ''; });
-    }
-    function ir(i) { n = i; t = 0; pintar(); }
-    function modo(x) { anda = x; pausa.setAttribute('aria-label', x ? 'Pausar' : 'Reproducir'); r.classList.toggle('quieto', !x); }
-    function cuadro(ahora) {
-      if (!visible) return;
-      var dt = Math.min(ahora - antes, 100); antes = ahora;
-      if (anda) {
-        t += dt;
-        var d = n === 4 ? DUR * 1.6 : DUR;
-        if (t >= d) ir((n + 1) % 5);
-        else if (n < 4) li[n].querySelector('b').style.transform = 'scaleX(' + t / d + ')';
-      }
-      requestAnimationFrame(cuadro);
-    }
-    function ver(x) {
-      if (x === visible) return;
-      visible = x;
-      if (x) { antes = performance.now(); requestAnimationFrame(cuadro); }
-    }
-    li.forEach(function (e, i) { e.querySelector('button').addEventListener('click', function () { modo(false); ir(i); }); });
-    pausa.addEventListener('click', function () { modo(!anda); });
-    modo(anda); pintar();
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { ver(e[e.length - 1].isIntersecting); }, { threshold: 0.35 }).observe(r);
-    else ver(true);
-  })();
-
   // Tira de logos: se duplica la lista para que la vuelta no se note.
   var lista = document.querySelector('.logos'), copia = lista.cloneNode(true);
   copia.setAttribute('aria-hidden', 'true');
@@ -650,7 +495,7 @@ html{scroll-padding-top:16px}
 })();
 </script>
 <script src="/js/m.js" defer></script>
-<script src="planes.js?v=2" defer></script>
-<script src="fx.js?v=11" defer></script>
+<script src="planes.js?v=3" defer></script>
+<script src="fx.js?v=12" defer></script>
 </body>
 </html>

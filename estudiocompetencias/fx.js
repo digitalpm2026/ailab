@@ -10,8 +10,8 @@
   /* ---------- Guía de Agus, menú y buscador: funcionan siempre ---------- */
   var ETAPAS = [
     ['inicio', 'Agus empieza a buscar'], ['recorrido', 'Agus investiga sin avisarte'],
-    ['contraste', 'Agus te compara'], ['decision', 'Agus está por decidir'], ['metodo', 'Así seguimos sus pasos'],
-    ['entregables', 'Esto es lo que recibes'], ['planes', 'Elige qué quieres saber'], ['preguntas', '¿Te queda alguna duda?'], ['formulario', '']
+    ['contraste', 'Agus te compara'],
+    ['planes', 'Elige qué quieres saber'], ['preguntas', '¿Te queda alguna duda?'], ['formulario', '']
   ].map(function (e) { return { el: document.getElementById(e[0]), id: e[0], txt: e[1] }; }).filter(function (e) { return e.el; });
   var guia = document.createElement('button'), etapa = -1, cierra;
   guia.type = 'button'; guia.className = 'guia';
@@ -40,7 +40,7 @@
       es.forEach(function (e) { var i = aLaVista.indexOf(e.target); if (e.isIntersecting && i < 0) aLaVista.push(e.target); if (!e.isIntersecting && i >= 0) aLaVista.splice(i, 1); });
       pintaBarra();
     });
-    q('.botones .btn,.compra .btn,.pl-res .btn,#formulario').forEach(function (e) { ib.observe(e); });
+    q('.botones .btn,.pl-res .btn,#formulario').forEach(function (e) { ib.observe(e); });
   }
 
   /* ---------- Fondo claro u oscuro: se recuerda en este navegador ---------- */
@@ -116,13 +116,11 @@
   var arriba = function (el) { var y = 0; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; };
   var capas = q('.bq').map(function (el) { return { el: el, z: +el.getAttribute('data-z') }; });
   var pasos = q('.enfoque > *').map(function (el) { return { el: el }; });
-  var hojas = one('.hojas'), esc = one('.esc'), duo = q('#decision .duo > *'), hero = one('.hero');
+  var esc = one('.esc'), hero = one('.hero');
   function medir() {
     alto = innerHeight; largo = Math.max(1, raiz.scrollHeight - alto);
     ETAPAS.forEach(function (e) { e.y = arriba(e.el); });
     pasos.forEach(function (p) { p.y = arriba(p.el) + p.el.offsetHeight / 2; });
-    if (hojas) hojas._y = arriba(hojas) + hojas.offsetHeight / 2;
-    if (duo[0]) duo._y = arriba(duo[0].parentNode);
     if (hero) hero._h = arriba(hero) + hero.offsetHeight;
   }
 
@@ -138,7 +136,7 @@
       guia.classList.add('abre'); clearTimeout(cierra); cierra = setTimeout(function () { guia.classList.remove('abre'); }, 3600);
       menu.forEach(function (a) { a.classList.toggle('aqui', a.getAttribute('href') === '#' + ETAPAS[n].id); });
     }
-    guia.classList.toggle('sale', y > alto * 0.35 && ETAPAS[n].id !== 'formulario' && ETAPAS[n].id !== 'planes');
+    guia.classList.toggle('sale', y > alto * 0.35 && ETAPAS[n].id !== 'formulario' && !ETAPAS.some(function (e) { return e.id === 'planes' && y + alto > e.y + 200 && y < e.y + e.el.offsetHeight - 80; }));
     var meta = ETAPAS[ETAPAS.length - 1].y || largo;
     aro.style.strokeDashoffset = 1 - clamp(y / Math.max(1, meta - alto * 0.4), 0, 1);
     if (barra) { barra.style.setProperty('--va', clamp(y / Math.max(1, meta - alto * 0.4), 0, 1).toFixed(3)); pintaBarra(); }
@@ -162,15 +160,6 @@
       p.el.style.filter = f > 0.02 ? 'blur(' + (f * 5).toFixed(1) + 'px)' : 'none';
     });
     pasos.forEach(function (p) { p.el.classList.toggle('foco', p === mejor && md < alto * 0.3); });
-    if (hojas) {
-      var h = clamp((hojas._y - (yy + alto * 0.5)) / (alto * 0.6), 0, 1);
-      hojas.style.transform = 'perspective(1400px) rotateX(' + (h * 22).toFixed(2) + 'deg) rotateY(' + (h * -18).toFixed(2) + 'deg) scale(' + (1 - h * 0.1).toFixed(3) + ')';
-    }
-    if (duo[1] && innerWidth > 860) {
-      var k = clamp(1 - (yy + alto * 0.86 - duo._y) / (alto * 0.55), 0, 1);
-      duo[0].style.transform = 'translateY(' + (k * 24).toFixed(1) + 'px)';
-      duo[1].style.transform = 'translateY(' + (k * 110).toFixed(1) + 'px)';
-    } else if (duo[1]) { duo[0].style.transform = duo[1].style.transform = ''; }
   }
   function ciclo() {
     yy += (y - yy) * 0.16; sx += (mx - sx) * 0.07; sy += (my - sy) * 0.07;
@@ -205,12 +194,12 @@
     });
     var gana = one('.gana');
     if (gana) {
-      gana.closest('.lista').addEventListener('pointermove', function (e) {
+      gana.closest('section').addEventListener('pointermove', function (e) {
         var b = gana.parentNode.getBoundingClientRect(), x = e.clientX - b.left, v = e.clientY - b.top;
         gana.parentNode.style.setProperty('--mx', x + 'px'); gana.parentNode.style.setProperty('--my', v + 'px');
         gana.style.transform = x > 0 && x < b.width && v > 0 && v < b.height ? 'perspective(1000px) rotateX(' + ((0.5 - v / b.height) * 9).toFixed(2) + 'deg) rotateY(' + ((x / b.width - 0.5) * 11).toFixed(2) + 'deg)' : '';
       });
-      gana.closest('.lista').addEventListener('pointerleave', function () { gana.style.transform = ''; gana.parentNode.style.removeProperty('--mx'); gana.parentNode.style.removeProperty('--my'); });
+      gana.closest('section').addEventListener('pointerleave', function () { gana.style.transform = ''; gana.parentNode.style.removeProperty('--mx'); gana.parentNode.style.removeProperty('--my'); });
     }
     q('.btn').forEach(function (b) {
       b.addEventListener('pointermove', function (e) { var r = b.getBoundingClientRect(); b.style.transform = 'translate(' + ((e.clientX - r.left - r.width / 2) * 0.08).toFixed(1) + 'px,' + ((e.clientY - r.top - r.height / 2) * 0.16).toFixed(1) + 'px)'; });
@@ -235,13 +224,6 @@
         el.style.setProperty('--i', hijos.length > 8 ? i % 4 : i); el.classList.add('rev'); io.observe(el);
       });
     });
-  }
-  var lista = one('.lista');
-  if (lista) {
-    if ('IntersectionObserver' in window) {
-      var il = new IntersectionObserver(function (e) { var u = e[e.length - 1]; if (u.isIntersecting || u.boundingClientRect.top < 0) { il.disconnect(); lista.classList.add('audita'); } }, { threshold: 0.5 });
-      il.observe(lista.querySelector('table'));
-    } else lista.classList.add('audita');
   }
   function contar(el) {
     var fin = +el.getAttribute('data-cuenta'), t0 = performance.now();

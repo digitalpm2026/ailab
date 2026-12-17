@@ -309,3 +309,20 @@ h2,h3{text-wrap:balance}#recorrido h2{text-wrap:wrap}
 @media(max-width:560px){.tit{font-size:36px}.tit b{font-size:31px}.lema{margin-top:16px;font-size:20px}.agus{display:block;margin-top:10px;font-size:17px}.agus>.mono{display:block}.agus .rot{font-size:25px}
 :root:not([data-tema=claro]) .hero{background:linear-gradient(to top right,#0B0B0D 0%,#0B0B0D 60%,#3D001B 84%,#A8003E 100%)}}
 .field{min-width:0}.field input{width:100%;min-width:0}
+
+/* Cierre de «El contraste» */
+.cierre{margin-top:20px}
+.cierre .gana{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:56px;padding:34px 48px}
+.cierre .gana>h3.mono{margin:0;color:var(--txt);font-size:32px;line-height:1.16;font-weight:400;letter-spacing:-.03em}
+.cierre .gana ul{margin:0}
+.cierre .gana li{padding:13px 0}.cierre .gana li:first-child{border-top:0}
+.cierre .caja svg{width:20px;height:20px}
+/* Informe de ejemplo, junto a los planes */
+.muestra{display:grid;grid-template-columns:200px minmax(0,1fr) auto;align-items:center;gap:32px;margin-top:20px;padding:14px 34px 14px 14px;border:1px solid var(--lin);border-radius:28px;color:var(--txt);transition:border-color .2s}
+.muestra:hover{color:var(--txt);border-color:#FF005E}.muestra:hover .ver2{border-color:#FF005E}
+.muestra:focus-visible{outline:2px solid var(--foc);outline-offset:3px}
+.muestra img{display:block;width:100%;height:auto;border-radius:16px}
+.muestra b{display:block;font-size:22px;line-height:1.25;font-weight:400;letter-spacing:-.03em}
+.muestra small{display:block;margin-top:6px;font-size:15px;line-height:1.45;color:var(--txt3)}
+.muestra em{font-style:normal}
+@media(min-width:861px){.hero{align-items:center!important}.hero .esc{margin-top:0!important}}

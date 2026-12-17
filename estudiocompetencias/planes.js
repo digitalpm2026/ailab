@@ -43,7 +43,7 @@
     uno('.pl-ir').textContent = P ? 'Continuar' : 'Que me recomienden';
     if (ele) {
       ele.classList.toggle('pl-on', !!P);
-      ele.querySelector('p').innerHTML = P ? '<strong>' + P.n + ' · USD ' + P.p + '</strong>+ IVA · ' + plural(n) + ' · hasta ' + P.comp + ' competidores' : '<strong>Aún no eliges un plan</strong>Si prefieres, te recomendamos uno.';
+      ele.querySelector('p').innerHTML = P ? '<strong>Plan ' + P.n + '</strong>USD ' + P.p + ' + IVA · ' + plural(n) : '<strong>Aún no eliges un plan</strong>Si prefieres, te recomendamos uno.';
       ele.querySelector('a').textContent = P ? 'Cambiar' : 'Elegir';
     }
     if (barra) {
