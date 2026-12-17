@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datos para tu reporte · Pra2media AI Lab</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,900&family=Fragment+Mono&family=Poppins:wght@300;400;500;600&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff;font-family:'Poppins',system-ui,sans-serif;font-size:17px;line-height:1.6}
+a{color:#FF005E;text-decoration:none}a:hover{color:#E89EBE}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px}
+.mono{font-family:'Fragment Mono',ui-monospace,monospace}
+.wide{font-family:'Archivo','Arial Black',sans-serif;font-weight:900;font-stretch:125%;letter-spacing:-0.02em}
+h1{margin:0;font-family:'Fragment Mono',monospace;font-weight:400;font-size:44px;line-height:1.1;letter-spacing:-1px}
+.card{background:#111113;border:1px solid #2C2B2A;border-radius:28px;padding:40px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.full{grid-column:1/-1}
+label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:#B5BDC1}
+input,textarea,select{width:100%;min-width:0;font:inherit;font-size:16px;color:#fff;background:#000;border:1px solid #3A3938;border-radius:14px;padding:14px 16px;min-height:52px}
+textarea{min-height:110px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid #FF005E;outline-offset:1px;border-color:#FF005E}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:56px;padding:0 28px;border-radius:999px;background:#FF005E;color:#000;font-weight:600;font-size:17px;border:0;cursor:pointer;font-family:inherit}
+.btn:hover{background:#E89EBE}.btn[disabled]{opacity:.6;cursor:wait}
+.msg{margin:0;font-size:15px}
+[hidden]{display:none!important}
+@media(max-width:640px){h1{font-size:32px}.grid{grid-template-columns:1fr}.card{padding:26px 20px}}
+</style>
+<script src="js/config.js?v=1"></script>
+</head>
+<body>
+<header class="wrap" style="display:flex;align-items:center;justify-content:space-between;padding-top:24px;padding-bottom:24px">
+<a href="index.html"><img src="img/ailab-logo.png" alt="Pra2media AI Lab" style="height:30px;width:auto;display:block"></a>
+<a href="index.html" class="mono" style="font-size:14px;color:#9EA9AE">← Volver</a>
+</header>
+
+<main class="wrap" style="padding-top:24px;padding-bottom:80px">
+<div id="paso-form">
+<p class="mono" id="kicker" style="margin:0 0 14px;font-size:13px;color:#FF005E">Pide tu reporte · $69,99</p>
+<h1 id="titulo">Cuéntanos de tu negocio</h1>
+<p id="bajada" style="margin:18px 0 32px;color:#D7DCDF">Con estos datos armamos tu reporte. Te toma 2 minutos.</p>
+
+<form id="form-pedido" class="card" novalidate>
+<div class="grid">
+<label>Tu nombre<input name="nombre" autocomplete="name" required></label>
+<label>Correo donde recibes el reporte<input name="correo" type="email" autocomplete="email" required></label>
+<label>Nombre de tu negocio<input name="negocio" autocomplete="organization" required></label>
+<label>Ciudad y país<input name="ciudad" required></label>
+<label class="full">Sitio web o redes sociales<input name="sitio" placeholder="www.tunegocio.com o @tunegocio" required></label>
+<label class="full">¿A qué se dedica tu negocio?<input name="industria" placeholder="Ej.: inmobiliaria, clínica estética, venta de material eléctrico" required></label>
+<label class="full">Tus competidores, si los conoces (hasta 5)<textarea name="competidores" placeholder="Nombre o sitio web de cada uno. Si no los conoces, los identificamos nosotros."></textarea></label>
+<label class="full">¿Algo más que debamos saber? (opcional)<textarea name="comentarios"></textarea></label>
+</div>
+<input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin-top:28px">
+<button type="submit" class="btn" id="enviar">Enviar datos <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+<p class="msg" id="error" role="alert" style="color:#FF7AA8"></p>
+</div>
+<p style="margin:22px 0 0;font-size:13px;color:#9EA9AE">Usamos estos datos solo para preparar tu reporte. Revisamos únicamente información pública de tus competidores. <a href="privacidad.html" style="color:#9EA9AE;text-decoration:underline">Privacidad</a></p>
+</form>
+</div>
+
+<div id="paso-gracias" class="card" hidden style="text-align:center;padding:56px 32px">
+<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#FF005E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>
+<h1 id="gracias-titulo" style="margin-top:18px;font-size:36px">Recibimos tus datos</h1>
+<p id="gracias-texto" style="margin:14px auto 0;max-width:520px;color:#D7DCDF">Tu reporte llega a tu correo en las próximas 24 horas.</p>
+<a href="index.html" class="btn" style="margin-top:28px">Volver al inicio</a>
+</div>
+</main>
+
+<script>
+(function () {
+  var C = window.CONFIG || {};
+  var pagado = /[?&]pagado=1/.test(location.search);
+  if (pagado) {
+    document.getElementById('kicker').textContent = 'Pago recibido';
+    document.getElementById('titulo').textContent = '¡Gracias por tu compra!';
+    document.getElementById('bajada').textContent = 'Último paso: cuéntanos de tu negocio para armar tu reporte. Te toma 2 minutos.';
+  } else if (!C.CHECKOUT_URL) {
+    document.getElementById('bajada').textContent = 'Con estos datos armamos tu reporte. Te escribimos para confirmar el pago de $69,99 y empezar.';
+    document.getElementById('gracias-texto').textContent = 'Te escribiremos a tu correo para confirmar el pago. Tu reporte llega en las 24 horas siguientes.';
+  }
+
+  var form = document.getElementById('form-pedido');
+  var err = document.getElementById('error');
+  var btn = document.getElementById('enviar');
+
+  function gracias() {
+    document.getElementById('paso-form').hidden = true;
+    document.getElementById('paso-gracias').hidden = false;
+    window.scrollTo(0, 0);
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    err.textContent = '';
+    if (!form.checkValidity()) {
+      var bad = form.querySelector(':invalid');
+      err.textContent = bad && bad.type === 'email' && bad.value ? 'Revisa tu correo.' : 'Completa los campos obligatorios.';
+      if (bad) bad.focus();
+      return;
+    }
+    if (form._gotcha.value) { gracias(); return; }
+    var data = new FormData(form);
+    data.delete('_gotcha');
+    data.append('estado_pago', pagado ? 'Pagado' : 'Pendiente');
+    data.append('producto', 'Reporte digital de competencia · $69,99');
+
+    if (C.FORM_ENDPOINT) {
+      btn.disabled = true;
+      fetch(C.FORM_ENDPOINT, { method: 'POST', body: data, headers: { 'Accept': 'application/json' } })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); gracias(); })
+        .catch(function () { err.textContent = 'No pudimos enviar tus datos. Intenta de nuevo o escríbenos' + (C.EMAIL ? ' a ' + C.EMAIL : '') + '.'; })
+        .then(function () { btn.disabled = false; });
+      return;
+    }
+    if (C.WHATSAPP) {
+      var v = function (k) { return (form[k].value || '').trim(); };
+      var t = ['Hola, quiero mi reporte digital de competencia ($69,99).', 'Nombre: ' + v('nombre'), 'Correo: ' + v('correo'), 'Negocio: ' + v('negocio'), 'Ciudad y país: ' + v('ciudad'), 'Sitio web o redes: ' + v('sitio'), 'A qué se dedica: ' + v('industria')];
+      if (v('competidores')) t.push('Competidores: ' + v('competidores'));
+      if (v('comentarios')) t.push('Comentarios: ' + v('comentarios'));
+      t.push('Pago: ' + (pagado ? 'ya realizado' : 'pendiente'));
+      var url = 'https://wa.me/' + C.WHATSAPP.replace(/\D/g, '') + '?text=' + encodeURIComponent(t.join('\n'));
+      document.getElementById('gracias-titulo').textContent = 'Último paso: envía el mensaje';
+      document.getElementById('gracias-texto').innerHTML = 'Abrimos WhatsApp con tus datos listos. Envía el mensaje para que los recibamos' + (pagado ? '.' : ' y te confirmemos el pago de $69,99.') + ' <a target="_blank" rel="noopener" style="text-decoration:underline">Si no se abrió, toca aquí.</a>';
+      document.querySelector('#gracias-texto a').href = url;
+      window.open(url, '_blank', 'noopener');
+      gracias();
+      return;
+    }
+    if (C.EMAIL) {
+      var lines = [];
+      data.forEach(function (v, k) { lines.push(k + ': ' + v); });
+      location.href = 'mailto:' + C.EMAIL + '?subject=' + encodeURIComponent('Pedido · Reporte digital de competencia') + '&body=' + encodeURIComponent(lines.join('\n'));
+      setTimeout(gracias, 800);
+      return;
+    }
+    err.textContent = 'Este formulario todavía no está conectado. Configura FORM_ENDPOINT o EMAIL en js/config.js.';
+  });
+})();
+</script>
+<script src="/js/m.js" defer></script>
+</body>
+</html>
