@@ -35,6 +35,35 @@ html{scroll-behavior:smooth}
 [hidden]{display:none!important}
 a:focus-visible,summary:focus-visible{outline:3px solid #F3F2F3;outline-offset:3px}
 @media(max-width:860px){.wrap{padding:0 18px}.t{font-size:14px!important}.pricebox{padding:26px 20px!important}.btn{white-space:nowrap;padding:0 20px}}
+/* Escala en computadora: como ver la página con el navegador al 80 % */
+@media(min-width:861px){body>div:first-child{zoom:.8}}
+/* Tira infinita de clientes */
+#clientes{padding-top:56px}
+#clientes-t{margin:0;font-size:14px;color:#9EA9AE;text-align:center}
+.tira{margin-top:18px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.riel{display:flex;width:max-content}.riel.anda{animation:tira 150s linear infinite}.tira:hover .riel{animation-play-state:paused}
+.logos{list-style:none;margin:0;padding:0 72px 0 0;display:flex;flex:none;align-items:center;gap:72px;height:84px}
+.logos li,.logos img{display:block;flex:none}
+@keyframes tira{to{transform:translateX(-50%)}}
+/* Presentación de ejemplo */
+.ej-top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:20px 56px;align-items:end}
+.ej-txt{margin:0;font-size:18px;color:#D7DCDF}
+.visor{margin-top:36px;padding:14px;border:1px solid #2C2B2A;border-radius:32px;background:#0B0B0D}
+.laminas{display:flex;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:20px}
+.laminas::-webkit-scrollbar{display:none}
+.laminas img{flex:none;width:100%;height:auto;aspect-ratio:16/9;display:block;scroll-snap-align:start;border-radius:20px;background:#111113;box-shadow:inset 0 0 0 1px #2C2B2A}
+.ej-pie{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px 10px 14px 14px}
+.ej-cual{margin:0;display:flex;align-items:baseline;gap:18px;min-width:0;font-size:17px;line-height:1.4}
+.ej-n{flex:none;font-size:14px;color:#9EA9AE}
+.ej-mandos{display:flex;align-items:center;gap:10px;flex:none}
+.ej-b{display:grid;place-items:center;width:50px;height:50px;padding:0;border:1px solid #3A3938;border-radius:50%;background:none;color:#fff;cursor:pointer;transition:border-color .2s,opacity .2s}
+.ej-b:hover{border-color:#FF005E}.ej-b[disabled]{opacity:.3;cursor:default;border-color:#3A3938}
+.ej-pdf{display:inline-flex;align-items:center;min-height:50px;margin-left:6px;padding:0 24px;border:1px solid #3A3938;border-radius:999px;color:#fff;font-size:16px;font-weight:500;white-space:nowrap}
+.ej-pdf:hover{color:#fff;border-color:#FF005E}
+.ej-b:focus-visible,.laminas:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.ej-av{height:2px;margin:0 14px 8px;border-radius:2px;background:#232226;overflow:hidden}.ej-av i{display:block;height:100%;background:#FF005E;transform:scaleX(.0256);transform-origin:left;transition:transform .35s}
+@media(max-width:860px){.ej-top{grid-template-columns:1fr}.ej-txt{font-size:17px}.visor{margin:26px -8px 0;padding:8px;border-radius:24px}.laminas,.laminas img{border-radius:17px}.laminas{gap:8px}.ej-pie{display:block;padding:14px 8px 12px}.ej-cual{display:block;min-height:5em}.ej-n{display:block;margin-bottom:2px}.ej-mandos{margin-top:12px}.ej-pdf{flex:1;justify-content:center;padding:0 12px}.logos{gap:48px;padding-right:48px;height:68px}.riel.anda{animation-duration:120s}#clientes{padding-top:44px}}
+@media(prefers-reduced-motion:reduce){.riel.anda{animation:none}.tira{overflow-x:auto}.ej-av i{transition:none}}
 </style>
 <script src="js/config.js?v=1"></script>
 </head>
@@ -99,17 +128,55 @@ a:focus-visible,summary:focus-visible{outline:3px solid #F3F2F3;outline-offset:3
 </div>
 </section>
 
-<!-- LOGOS DE CLIENTES: cambia cada imagen y borra el atributo hidden (ver LEEME.txt) -->
-<section class="wrap" id="clientes" hidden style="padding-top: 56px">
-<p class="mono" style="margin: 0 0 22px; font-size: 13px; color: #9EA9AE; text-align: center">Marcas que ya trabajan con Pra2media</p>
-<div class="cols" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px">
-<div style="height: 64px; border-radius: 14px; background: #111113; display: flex; align-items: center; justify-content: center; padding: 10px"><img src="img/clientes/cliente-1.png" alt="Cliente 1" style="max-height: 40px; max-width: 100%; width: auto"></div>
-<div style="height: 64px; border-radius: 14px; background: #111113; display: flex; align-items: center; justify-content: center; padding: 10px"><img src="img/clientes/cliente-2.png" alt="Cliente 2" style="max-height: 40px; max-width: 100%; width: auto"></div>
-<div style="height: 64px; border-radius: 14px; background: #111113; display: flex; align-items: center; justify-content: center; padding: 10px"><img src="img/clientes/cliente-3.png" alt="Cliente 3" style="max-height: 40px; max-width: 100%; width: auto"></div>
-<div style="height: 64px; border-radius: 14px; background: #111113; display: flex; align-items: center; justify-content: center; padding: 10px"><img src="img/clientes/cliente-4.png" alt="Cliente 4" style="max-height: 40px; max-width: 100%; width: auto"></div>
-<div style="height: 64px; border-radius: 14px; background: #111113; display: flex; align-items: center; justify-content: center; padding: 10px"><img src="img/clientes/cliente-5.png" alt="Cliente 5" style="max-height: 40px; max-width: 100%; width: auto"></div>
-<div style="height: 64px; border-radius: 14px; background: #111113; display: flex; align-items: center; justify-content: center; padding: 10px"><img src="img/clientes/cliente-6.png" alt="Cliente 6" style="max-height: 40px; max-width: 100%; width: auto"></div>
-</div>
+<section id="clientes" aria-labelledby="clientes-t">
+<p id="clientes-t" class="mono">Empresas con las que hemos trabajado</p>
+<div class="tira"><div class="riel"><ul class="logos">
+<li><img src="img/clientes/samsung.webp" alt="Samsung" width="176" height="27" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/place-and-home.webp" alt="Place &amp; Home Constructora" width="154" height="34" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/qualityseg.webp" alt="Qualityseg" width="131" height="40" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/edex.webp" alt="Edex" width="113" height="46" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/coca-cola.webp" alt="Coca-Cola" width="127" height="41" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/melissa.webp" alt="Melissa" width="118" height="44" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/acimco.webp" alt="Acimco" width="100" height="52" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/siatigroup.webp" alt="Siati Group" width="136" height="38" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/amazon-prime-video.webp" alt="Amazon Prime Video" width="112" height="46" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/centralfile.webp" alt="CentralFile" width="151" height="34" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/lanfor.webp" alt="Lanfor" width="108" height="48" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/comexport.webp" alt="Comexport" width="163" height="32" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/sony-pictures.webp" alt="Sony Pictures" width="124" height="42" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/los-coqueiros.webp" alt="Los Coqueiros" width="132" height="39" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/alem.webp" alt="Alem" width="106" height="49" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/lumenia-racing-team.webp" alt="Lumenia Racing Team" width="165" height="31" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/jw-marriott.webp" alt="JW Marriott" width="122" height="43" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/solufinsa.webp" alt="Solufinsa" width="94" height="55" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/logikard.webp" alt="Logikard" width="121" height="43" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/soluciones-inmobiliarias-360.webp" alt="360 Soluciones Inmobiliarias" width="60" height="60" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/asobanca.webp" alt="Asobanca" width="130" height="40" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/xadis.webp" alt="Xadis" width="125" height="42" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/incable.webp" alt="Incable" width="136" height="38" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/expo-sumat.webp" alt="Expo Sumat" width="97" height="54" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/enterprise.webp" alt="Enterprise" width="156" height="33" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/kreante.webp" alt="Kreante" width="133" height="39" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/ituran.webp" alt="Ituran" width="105" height="50" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/unidad-educativa-lemas.webp" alt="Unidad Educativa Lemas" width="136" height="38" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/fogo-de-chao.webp" alt="Fogo de Chão" width="176" height="24" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/biogreen.webp" alt="Biogreen" width="153" height="34" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/tacatravel.webp" alt="Tacatravel Company" width="68" height="60" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/segurilab.webp" alt="Segurilab" width="156" height="33" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/nobis.webp" alt="Nobis Holding de Inversiones" width="120" height="43" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/ipbf.webp" alt="IPBF" width="102" height="51" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/renova.webp" alt="Renova" width="130" height="40" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/miseguroideal.webp" alt="Mi Seguro Ideal" width="135" height="39" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/costasol.webp" alt="CostaSol" width="161" height="32" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/titania.webp" alt="Titania Tracking Solutions" width="132" height="39" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/logaritmo.webp" alt="Logaritmo" width="115" height="45" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/mascotas-365.webp" alt="Mascotas 365" width="124" height="42" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/redux.webp" alt="Redux Clínica de la Belleza" width="102" height="51" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/plenisalud.webp" alt="Plenisalud" width="155" height="33" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/renova-y-disena.webp" alt="Renova &amp; Diseña" width="98" height="53" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/sportbet.webp" alt="Sportbet" width="176" height="26" loading="lazy" decoding="async"></li>
+<li><img src="img/clientes/infinito.webp" alt="" width="88" height="59" loading="lazy" decoding="async"></li>
+</ul></div></div>
 </section>
 
 <section class="wrap" style="padding-top: 110px">
@@ -166,14 +233,60 @@ a:focus-visible,summary:focus-visible{outline:3px solid #F3F2F3;outline-offset:3
 </section>
 
 <section id="ejemplo" class="wrap" style="padding-top: 110px">
-<div class="cols pad" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; background: #F3F2F3; color: #111111; border-radius: 36px; padding: 56px">
+<div class="ej-top">
 <div>
-<p class="mono" style="margin: 0 0 14px; font-size: 13px; color: #C8004A">/04 Mira un ejemplo</p>
-<h2 class="h2" style="margin: 0; font-family: 'Fragment Mono', monospace; font-weight: 400; font-size: 40px; line-height: 1.12; letter-spacing: -1px">Antes de comprar, mira cómo es un reporte</h2>
-<p style="margin: 18px 0 26px; font-size: 17px; color: #3A3A3A">Una clínica dental ficticia frente a su competencia. Así presentamos los hallazgos, las comparaciones y el plan de acción.</p>
-<a href="../estudiocompetencias/informe-ejemplo.pdf?v=3" download="informe-de-ejemplo.pdf" style="display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 24px; border-radius: 999px; background: #000000; color: #FFFFFF; font-weight: 500">Descargar ejemplo (PDF) <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></a>
+<p class="mono" style="margin: 0 0 14px; font-size: 13px; color: #FF005E">/04 Mira un ejemplo</p>
+<h2 class="h2" style="margin: 0; font-family: 'Fragment Mono', monospace; font-weight: 400; font-size: 46px; line-height: 1.12; letter-spacing: -1px">Antes de comprar, mira cómo es un reporte</h2>
 </div>
-<a href="../estudiocompetencias/informe-ejemplo.pdf?v=3" target="_blank" rel="noopener" aria-label="Abrir el reporte de ejemplo"><img src="img/vista-reporte.jpg?v=2" alt="Páginas del reporte de ejemplo" style="width: 100%; height: auto; display: block; border-radius: 20px"></a>
+<p class="ej-txt">Una clínica dental ficticia frente a su competencia. Pasa las láminas y mira cómo presentamos los hallazgos y el plan de acción.</p>
+</div>
+<div class="visor">
+<div class="laminas" role="region" aria-label="Presentación de ejemplo, 39 láminas" tabindex="0">
+<img src="img/informe/01.webp" alt="Lámina 1: Portada: una clínica dental frente a su competencia" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/02.webp" alt="Lámina 2: Las 12 áreas y dónde encontrarlas" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/03.webp" alt="Lámina 3: Tres datos que lo resumen" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/04.webp" alt="Lámina 4: A quién atendemos: Agus" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/05.webp" alt="Lámina 5: Su camino hasta la cita, paso a paso" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/06.webp" alt="Lámina 6: Con quién nos compara Agus" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/07.webp" alt="Lámina 7: Dónde encuentra Agus a cada clínica" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/08.webp" alt="Lámina 8: Todos decimos lo mismo" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/09.webp" alt="Lámina 9: No hablamos de lo que le preocupa" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/10.webp" alt="Lámina 10: Agus quiere números; le damos sonrisas" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/11.webp" alt="Lámina 11: Somos los únicos con imagen real, y no se nota" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/12.webp" alt="Lámina 12: Hay un lugar que nadie ocupa" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/13.webp" alt="Lámina 13: Cuatro anuncios, cuatro estilos" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/14.webp" alt="Lámina 14: Cada competidor tiene un sistema visual" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/15.webp" alt="Lámina 15: Buena comunidad, poco alcance en video" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/16.webp" alt="Lámina 16: Publicamos seguido, pero sin video corto" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/17.webp" alt="Lámina 17: Quién aparece primero cuando Agus busca" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/18.webp" alt="Lámina 18: Otros pagan por aparecer con nuestro nombre" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/19.webp" alt="Lámina 19: Cuando Agus revisa nuestra reputación" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/20.webp" alt="Lámina 20: Nos valoran justo por lo que no contamos" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/21.webp" alt="Lámina 21: Cuando Agus le pregunta a la IA" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/22.webp" alt="Lámina 22: A quién recomiendan ChatGPT, Gemini y Perplexity" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/23.webp" alt="Lámina 23: Qué web convence a Agus cuando llega" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/24.webp" alt="Lámina 24: Una web linda que las IA no pueden leer" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/25.webp" alt="Lámina 25: Las IA reciben la caja sin armar" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/26.webp" alt="Lámina 26: Mensajes que confunden" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/27.webp" alt="Lámina 27: Lo que Agus busca y nadie le responde" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/28.webp" alt="Lámina 28: Cómo estamos, en una mirada" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/29.webp" alt="Lámina 29: Tenemos lo único que nadie más tiene. Hoy, Agus no lo nota." width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/30.webp" alt="Lámina 30: Tres decisiones" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/31.webp" alt="Lámina 31: Así podría verse un anuncio de Clínica A" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/32.webp" alt="Lámina 32: Qué hacemos y cuándo" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/33.webp" alt="Lámina 33: Tres pruebas antes de escalar" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/34.webp" alt="Lámina 34: Qué mediremos y qué necesitamos" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/35.webp" alt="Lámina 35: Lo que hacemos después de esta reunión" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/36.webp" alt="Lámina 36: Qué revisamos y con qué fuente" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/37.webp" alt="Lámina 37: Clínica A frente a las cuatro más activas" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/38.webp" alt="Lámina 38: Cuatro alertas técnicas para resolver ya" width="1600" height="900" loading="lazy" decoding="async">
+<img src="img/informe/39.webp" alt="Lámina 39: Qué dice cada arte en tres segundos" width="1600" height="900" loading="lazy" decoding="async">
+</div>
+<div class="ej-pie">
+<p class="ej-cual"><span class="mono ej-n">1 / 39</span><span class="ej-t">Portada: una clínica dental frente a su competencia</span></p>
+<div class="ej-mandos"><button type="button" class="ej-b" data-d="-1" aria-label="Lámina anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="ej-b" data-d="1" aria-label="Lámina siguiente"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><a class="ej-pdf" href="../estudiocompetencias/informe-ejemplo.pdf?v=3" target="_blank" rel="noopener" data-m="Presentación: ver en grande">Ver en grande (PDF)</a></div>
+</div>
+<div class="ej-av" aria-hidden="true"><i></i></div>
 </div>
 </section>
 
@@ -267,7 +380,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #F3F2F3;outline-offset:3
 </footer>
 
 </div>
-<script src="js/landing.js?v=1"></script>
+<script src="js/landing.js?v=2"></script>
 <script src="/js/m.js" defer></script>
 </body>
 </html>
