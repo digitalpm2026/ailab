@@ -1,5 +1,1 @@
-# Desde el 17 de diciembre de 2026 se vende un solo reporte: la landing V2.
-# Solo redirige la página; el PDF y las imágenes de esta carpeta siguen disponibles.
-# Para volver a la página de tres planes, borrar estas dos líneas (o dejarlas comentadas con #).
-RedirectMatch 302 ^/estudiocompetencias/?$ /reportecompetenciasV2/
-RedirectMatch 302 ^/estudiocompetencias/index\.html$ /reportecompetenciasV2/
+# Sin redirecciones: esta página y /reportecompetenciasV2 se muestran por separado.
