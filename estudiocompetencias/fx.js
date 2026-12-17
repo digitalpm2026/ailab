@@ -113,15 +113,19 @@
   })();
 
   /* ---------- Medidas: se toman una vez y al cambiar el tamaño ---------- */
-  var arriba = function (el) { var y = 0; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; };
+  // En computadora la página va al 85 % (zoom en fx.css). Se mide sobre la pantalla para que los efectos
+  // no se desfasen; «k» corrige a los navegadores que devuelven las medidas sin el zoom.
+  var hoja = document.body.firstElementChild, k1 = 1;
+  var arriba = function (el) { return el.getBoundingClientRect().top * k1 + scrollY; };
+  var altura = function (el) { return el.getBoundingClientRect().height * k1; };
   var capas = q('.bq').map(function (el) { return { el: el, z: +el.getAttribute('data-z') }; });
   var pasos = q('.enfoque > *').map(function (el) { return { el: el }; });
   var esc = one('.esc'), hero = one('.hero');
   function medir() {
-    alto = innerHeight; largo = Math.max(1, raiz.scrollHeight - alto);
-    ETAPAS.forEach(function (e) { e.y = arriba(e.el); });
-    pasos.forEach(function (p) { p.y = arriba(p.el) + p.el.offsetHeight / 2; });
-    if (hero) hero._h = arriba(hero) + hero.offsetHeight;
+    k1 = raiz.clientWidth / (hoja.getBoundingClientRect().width || raiz.clientWidth); alto = innerHeight; largo = Math.max(1, raiz.scrollHeight - alto);
+    ETAPAS.forEach(function (e) { e.y = arriba(e.el); e.h = altura(e.el); });
+    pasos.forEach(function (p) { p.y = arriba(p.el) + altura(p.el) / 2; });
+    if (hero) hero._h = arriba(hero) + altura(hero);
   }
 
   /* ---------- Movimiento ---------- */
@@ -136,7 +140,7 @@
       guia.classList.add('abre'); clearTimeout(cierra); cierra = setTimeout(function () { guia.classList.remove('abre'); }, 3600);
       menu.forEach(function (a) { a.classList.toggle('aqui', a.getAttribute('href') === '#' + ETAPAS[n].id); });
     }
-    guia.classList.toggle('sale', y > alto * 0.35 && ETAPAS[n].id !== 'formulario' && !ETAPAS.some(function (e) { return e.id === 'planes' && y + alto > e.y + 200 && y < e.y + e.el.offsetHeight - 80; }));
+    guia.classList.toggle('sale', y > alto * 0.35 && ETAPAS[n].id !== 'formulario' && !ETAPAS.some(function (e) { return e.id === 'planes' && y + alto > e.y + 200 && y < e.y + e.h - 80; }));
     var meta = ETAPAS[ETAPAS.length - 1].y || largo;
     aro.style.strokeDashoffset = 1 - clamp(y / Math.max(1, meta - alto * 0.4), 0, 1);
     if (barra) { barra.style.setProperty('--va', clamp(y / Math.max(1, meta - alto * 0.4), 0, 1).toFixed(3)); pintaBarra(); }
@@ -196,7 +200,8 @@
     if (gana) {
       gana.closest('section').addEventListener('pointermove', function (e) {
         var b = gana.parentNode.getBoundingClientRect(), x = e.clientX - b.left, v = e.clientY - b.top;
-        gana.parentNode.style.setProperty('--mx', x + 'px'); gana.parentNode.style.setProperty('--my', v + 'px');
+        var z = gana.parentNode.offsetWidth / b.width;
+        gana.parentNode.style.setProperty('--mx', x * z + 'px'); gana.parentNode.style.setProperty('--my', v * z + 'px');
         gana.style.transform = x > 0 && x < b.width && v > 0 && v < b.height ? 'perspective(1000px) rotateX(' + ((0.5 - v / b.height) * 9).toFixed(2) + 'deg) rotateY(' + ((x / b.width - 0.5) * 11).toFixed(2) + 'deg)' : '';
       });
       gana.closest('section').addEventListener('pointerleave', function () { gana.style.transform = ''; gana.parentNode.style.removeProperty('--mx'); gana.parentNode.style.removeProperty('--my'); });

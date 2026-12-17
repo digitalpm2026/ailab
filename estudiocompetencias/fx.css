@@ -326,3 +326,6 @@ h2,h3{text-wrap:balance}#recorrido h2{text-wrap:wrap}
 .muestra small{display:block;margin-top:6px;font-size:15px;line-height:1.45;color:var(--txt3)}
 .muestra em{font-style:normal}
 @media(min-width:861px){.hero{align-items:center!important}.hero .esc{margin-top:0!important}}
+
+/* Escala general en computadora: como ver la página con el navegador al 85 % */
+@media(min-width:861px){body>div:first-child,.guia{zoom:.85}}
