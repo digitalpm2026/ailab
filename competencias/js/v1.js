@@ -105,15 +105,22 @@
     });
     sec.addEventListener('pointerleave', function () { gana.style.transform = ''; marco.style.removeProperty('--mx'); marco.style.removeProperty('--my'); });
   }
-  // «Cómo te eligen»: el paso que está al centro de la pantalla queda nítido
+  // «Cómo te eligen»: profundidad de campo. El paso que cruza el centro de la pantalla se acerca (crece y queda
+  // nítido); los demás se alejan: se achican, se inclinan como una rueda, se oscurecen y se desenfocan.
   var pasos = q('.v1 .enfoque > *');
   function enfoca() {
     var alto = innerHeight, centro = alto * 0.52;
-    var fs = pasos.map(function (p) { var r = p.getBoundingClientRect(); return clamp((Math.abs((r.top + r.bottom) / 2 - centro) / alto - 0.1) / 0.42, 0, 1); });
+    var ds = pasos.map(function (p) { var r = p.getBoundingClientRect(); return r.bottom < -80 || r.top > alto + 80 ? null : ((r.top + r.bottom) / 2 - centro) / alto; });
     pasos.forEach(function (p, i) {
-      var f = fs[i]; if (p._f === f) return; p._f = f;
-      p.style.transform = 'scale(' + (1 - f * 0.1).toFixed(3) + ')'; p.style.opacity = (1 - f * 0.62).toFixed(3);
-      if (fino) p.style.filter = f > 0.02 ? 'blur(' + (f * 5).toFixed(1) + 'px)' : 'none';
+      var d = ds[i];
+      // Fuera de pantalla no se desenfoca nada: el navegador no dibuja capas borrosas que nadie ve
+      if (d === null) { if (p._f !== 'x') { p._f = 'x'; p.style.filter = 'none'; } return; }
+      var f = Math.round(clamp((Math.abs(d) - 0.04) / 0.3, 0, 1) * 50) / 50, lado = d < 0 ? 1 : -1;
+      if (p._f === f * lado) return; p._f = f * lado;
+      p.style.transform = 'perspective(900px) translateY(' + (lado * f * f * 18).toFixed(1) + 'px) scale(' + (1.05 - f * 0.27).toFixed(3) + ') rotateX(' + (lado * f * 22).toFixed(1) + 'deg)';
+      p.style.opacity = (1 - f * 0.72).toFixed(2);
+      var b = fino ? Math.round(Math.pow(f, 1.3) * 16) / 2 : Math.round(f * 5);
+      p.style.filter = b > 0 ? 'blur(' + b + 'px)' : 'none';
     });
   }
   if (pasos.length && !quieto) { var pend = false; addEventListener('scroll', function () { if (!pend) { pend = true; requestAnimationFrame(function () { pend = false; enfoca(); }); } }, { passive: true }); addEventListener('resize', enfoca); enfoca(); }
