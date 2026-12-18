@@ -194,7 +194,7 @@ html{scroll-padding-top:16px}
 <p style="margin: 24px 0 0; font-size: 18px; line-height: 1.65; color: var(--txt2); font-weight: 300">Antes de contactarte, tus clientes ya buscaron, preguntaron y compararon. <span class="pc">Ahí deciden a quién escribir, y la mayoría de las empresas nunca se entera.</span><span class="mv">Ahí deciden, y casi nadie se entera.</span></p>
 </div>
 <div class="enfoque" style="display: flex; flex-direction: column; gap: 12px">
-<div class="card" style="display: flex; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 999px"><span class="mono" style="color: var(--acc); font-size: 15px">01</span><span style="font-size: 18px">Buscan <span data-plain>una casa</span> en Google.</span></div>
+<div class="card" style="display: flex; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 999px"><span class="mono" style="color: var(--acc); font-size: 15px">01</span><span style="font-size: 18px">Buscan tu negocio en Google.</span></div>
 <div class="card" style="display: flex; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 999px"><span class="mono" style="color: var(--acc); font-size: 15px">02</span><span style="font-size: 18px">Le preguntan a ChatGPT cuál es la mejor opción.</span></div>
 <div class="card" style="display: flex; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 999px"><span class="mono" style="color: var(--acc); font-size: 15px">03</span><span style="font-size: 18px">Leen reseñas y comparan calificaciones.</span></div>
 <div class="card" style="display: flex; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 999px"><span class="mono" style="color: var(--acc); font-size: 15px">04</span><span style="font-size: 18px">Revisan redes sociales y fotos.</span></div>
@@ -419,7 +419,6 @@ html{scroll-padding-top:16px}
     if (norm(d[0]).indexOf(norm(p)) !== 0) return false;
     n = d[1];
     document.querySelector('[data-industry]').value = d[0];
-    document.querySelector('[data-plain]').textContent = items[n][0];
     return true;
   });
   var actual = rot.querySelector('.rw');
