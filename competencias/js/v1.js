@@ -100,7 +100,7 @@
     var sec = gana.closest('section'), marco = gana.parentNode;
     sec.addEventListener('pointermove', function (e) {
       var b = marco.getBoundingClientRect(), x = e.clientX - b.left, v = e.clientY - b.top;
-      marco.style.setProperty('--mx', x + 'px'); marco.style.setProperty('--my', v + 'px');
+      var zz = marco.offsetWidth / b.width; marco.style.setProperty('--mx', x * zz + 'px'); marco.style.setProperty('--my', v * zz + 'px');
       gana.style.transform = x > 0 && x < b.width && v > 0 && v < b.height ? 'perspective(1000px) rotateX(' + ((0.5 - v / b.height) * 9).toFixed(2) + 'deg) rotateY(' + ((x / b.width - 0.5) * 11).toFixed(2) + 'deg)' : '';
     });
     sec.addEventListener('pointerleave', function () { gana.style.transform = ''; marco.style.removeProperty('--mx'); marco.style.removeProperty('--my'); });

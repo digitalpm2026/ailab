@@ -6,6 +6,9 @@
 .p3d .stage,.p3d .sheets{visibility:hidden}
 .p3d .stage .float{animation:none}
 html,body{overflow-x:clip}
+/* En computadora toda la página se ve al 85 %, como con el zoom del navegador; en celular va al 100 % */
+#raiz{position:relative}
+@media(min-width:861px){#raiz{zoom:.85}}
 
 /* El texto queda por encima del informe: al cruzar, el informe pasa por detrás */
 section h1,section h2,section h3,section p,section summary,section label,section .btn,section .pl-a,section .pl-plan,section .ej-mandos{position:relative;z-index:2}

@@ -8,6 +8,9 @@
   var quieto = matchMedia('(prefers-reduced-motion: reduce)');
   if (quieto.matches || !('CSS' in window) || !CSS.supports('transform-style', 'preserve-3d')) return;
   var raiz = document.documentElement, W = 400, H = 225;
+  // En computadora la página va al 85 % (zoom en #raiz). El informe vive dentro de esa hoja y todo se mide
+  // en sus propias unidades: las medidas de la pantalla (alto, scroll) se dividen para el zoom «z».
+  var hojaP = document.getElementById('raiz') || document.body, z = 1;
   var fino = matchMedia('(hover: hover) and (pointer: fine)').matches;
   var clamp = function (x, a, b) { return x < a ? a : x > b ? b : x; };
   var mezcla = function (a, b, t) { return a + (b - a) * t; };
@@ -24,7 +27,7 @@
     '</div>' + hojas.map(function (h) { return '<div class="hoja"><img src="img/' + h + '.webp" alt="" decoding="async"></div>'; }).join('') +
     '</div></div></div>';
   var sombra = document.createElement('div'); sombra.id = 'prod-sombra'; sombra.setAttribute('aria-hidden', 'true'); sombra.innerHTML = '<i></i>';
-  document.body.appendChild(sombra); document.body.appendChild(prod);
+  hojaP.appendChild(sombra); hojaP.appendChild(prod);
   var rebote = prod.querySelector('.rebote'), obj = prod.querySelector('.obj'), caja = prod.querySelector('.caja'), fr = prod.querySelector('.fr');
   var etiqueta = prod.querySelector('.etiqueta');
   var cantos = { d: prod.querySelector('.canto.d'), i: prod.querySelector('.canto.i'), a: prod.querySelector('.canto.a') };
@@ -48,20 +51,21 @@
   var FIN = POSES[POSES.length - 1];
 
   var alto, ancho, maxY, margen;
-  var movil = function () { return ancho < 861; };
+  var movil = function () { return ancho * z < 861; };
+  var pos = function (e) { var x = 0, y = 0; while (e && e !== hojaP) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return { x: x, y: y }; };
   var sep = function () { return movil() ? 105 : 200; };
   function medir() {
-    alto = innerHeight; ancho = raiz.clientWidth; maxY = Math.max(1, raiz.scrollHeight - alto); margen = (ancho - 1200) / 2;
+    z = parseFloat(getComputedStyle(hojaP).zoom) || 1;
+    alto = innerHeight / z; ancho = raiz.clientWidth / z; maxY = Math.max(1, (raiz.scrollHeight - innerHeight) / z); margen = (ancho - 1200) / 2;
     var prev = -1;
     POSES.forEach(function (p, i) {
       // Posición en la página sin contar transformaciones (las que usan las animaciones de entrada)
-      var x = 0, y = 0, e = p.n;
-      while (e) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
-      p.d = { x: x + p.n.offsetWidth / 2, y: y + p.n.offsetHeight / 2, w: p.n.offsetWidth };
+      var o = pos(p.n);
+      p.d = { x: o.x + p.n.offsetWidth / 2, y: o.y + p.n.offsetHeight / 2, w: p.n.offsetWidth };
       if (p.donde !== 'slot') {
         // Espacio libre a cada lado del contenido de esa sección
         var l = ancho, rr = 0;
-        Array.prototype.forEach.call(p.n.children, function (h) { var b = h.getBoundingClientRect(); if (b.width) { l = Math.min(l, b.left); rr = Math.max(rr, b.right); } });
+        Array.prototype.forEach.call(p.n.children, function (h) { var w = h.offsetWidth; if (w) { var bx = pos(h).x; l = Math.min(l, bx); rr = Math.max(rr, bx + w); } });
         p.libreI = l; p.libreD = ancho - rr;
       }
       var k = i === 0 ? 0 : p.d.y - alto / 2;
@@ -85,7 +89,7 @@
   /* ---------- Estado ---------- */
   var cur = null, mx = 0, my = 0, smx = 0, smy = 0, giro = 0, giroT = 0, video = false, llego = false, corre = false;
   function objetivo() {
-    var y = scrollY, yy = clamp(y, 0, maxY), i = 0;
+    var y = scrollY / z, yy = clamp(y, 0, maxY), i = 0;
     while (i < POSES.length - 1 && yy >= POSES[i + 1].k) i++;
     var a = POSES[i], b = POSES[Math.min(i + 1, POSES.length - 1)];
     var u = a === b ? 0 : clamp((yy - a.k) / (b.k - a.k), 0, 1);
@@ -153,7 +157,7 @@
   // Al llegar al formulario: se asienta con un rebote y la tarjeta se ilumina
   var tarjeta = one('.tarjeta-form');
   function llegada() {
-    var y = scrollY, cerca = y >= FIN.k - 60 && Math.abs(cur.ry - FIN.r[1]) < 40;
+    var y = scrollY / z, cerca = y >= FIN.k - 60 && Math.abs(cur.ry - FIN.r[1]) < 40;
     if (cerca && !llego) {
       llego = true;
       rebote.classList.remove('cae'); void rebote.offsetWidth; rebote.classList.add('cae');
