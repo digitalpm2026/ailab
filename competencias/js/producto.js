@@ -15,7 +15,7 @@
   var one = function (s) { return document.querySelector(s); };
 
   /* ---------- El objeto ---------- */
-  var hojas = ['diapo1', 'diapo2', 'diapo3', 'diapo4', 'diapo5', 'diapo6', 'diapo7'];
+  var hojas = ['informe/02', 'informe/03', 'informe/12', 'informe/14', 'informe/22', 'informe/28', 'informe/32'];  // mismas láminas del informe de ejemplo
   var prod = document.createElement('div'); prod.id = 'prod'; prod.setAttribute('aria-hidden', 'true');
   prod.innerHTML = '<div class="rebote"><div class="flota"><div class="obj"><div class="caja">' +
     '<div class="cara fr"><img src="img/informe/01.webp" alt="" decoding="async"><i class="brillo"></i><i class="canto-luz"></i><b class="etiqueta"></b></div>' +
