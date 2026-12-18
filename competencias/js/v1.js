@@ -112,8 +112,13 @@
     pasos.forEach(function (p) {
       var r = p.getBoundingClientRect(), f = clamp((Math.abs(r.top + r.height / 2 - centro) / alto - 0.1) / 0.42, 0, 1);
       p.style.transform = 'scale(' + (1 - f * 0.1).toFixed(3) + ')'; p.style.opacity = (1 - f * 0.62).toFixed(3);
-      p.style.filter = f > 0.02 ? 'blur(' + (f * 5).toFixed(1) + 'px)' : 'none';
+      if (fino) p.style.filter = f > 0.02 ? 'blur(' + (f * 5).toFixed(1) + 'px)' : 'none';
     });
   }
   if (pasos.length && !quieto) { var pend = false; addEventListener('scroll', function () { if (!pend) { pend = true; requestAnimationFrame(function () { pend = false; enfoca(); }); } }, { passive: true }); addEventListener('resize', enfoca); enfoca(); }
+  // Lo que no se ve no se anima: el borde brillante y el carrusel se pausan fuera de pantalla
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('fuera', !e.isIntersecting); }); }, { rootMargin: '120px 0px' });
+    q('.v1 section, .tira, .vbox').forEach(function (s) { io.observe(s); });
+  }
 })();

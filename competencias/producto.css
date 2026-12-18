@@ -4,19 +4,39 @@
 .slot.vacio{background:none;box-shadow:none}
 .p3d .slot{background:none;box-shadow:none}
 .p3d .stage,.p3d .sheets{visibility:hidden}
+.p3d .stage .float{animation:none}
+html,body{overflow-x:clip}
 
-#prod,#prod-sombra{position:fixed;left:0;top:0;pointer-events:none;will-change:transform,opacity}
-#prod{z-index:15;width:400px;height:225px;perspective:1700px;display:none}
-#prod-sombra{z-index:14;width:400px;height:60px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.75),rgba(0,0,0,.35) 55%,transparent);filter:blur(6px);display:none}
+/* El texto queda por encima del informe: al cruzar, el informe pasa por detrás */
+section h1,section h2,section h3,section p,section summary,section label,section .btn,section .pl-a,section .pl-plan,section .ej-mandos{position:relative;z-index:2}
+.paso,.v1 .enfoque>*,.v1 .ficha,section .tira,section[aria-label="Empresas con las que hemos trabajado"]{position:relative;z-index:2}
+
+#prod,#prod-sombra{position:absolute;left:0;top:0;z-index:1;pointer-events:none;will-change:transform,opacity}
+#prod{width:400px;height:225px;perspective:1700px;display:none}
+#prod-sombra{width:400px;height:60px;display:none}
+#prod-sombra i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.75),rgba(0,0,0,.35) 55%,transparent);filter:blur(6px);animation:psombra 5.5s ease-in-out infinite}
 .p3d #prod,.p3d #prod-sombra{display:block}
-#prod .obj,#prod .caja{position:absolute;inset:0;transform-style:preserve-3d}
+#prod .rebote,#prod .flota,#prod .obj,#prod .caja{position:absolute;inset:0;transform-style:preserve-3d}
+/* Flota solo, sin JavaScript: el navegador lo mueve sin gastar en cada cuadro */
+#prod .flota{animation:pflota 5.5s ease-in-out infinite}
+@keyframes pflota{0%,100%{transform:translateY(0) rotateY(-2.5deg)}50%{transform:translateY(-7px) rotateY(2.5deg)}}
+@keyframes psombra{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.92);opacity:.78}}
+/* Al aterrizar en el formulario se asienta con un rebote */
+#prod .rebote.cae{animation:pcae .75s cubic-bezier(.3,1.4,.5,1)}
+@keyframes pcae{0%{transform:translateY(-22px) scale(1.04)}55%{transform:translateY(3px) scale(.99)}100%{transform:none}}
+.tarjeta-form.llego{animation:pbrilla 1.5s ease-out}
+@keyframes pbrilla{0%{box-shadow:0 0 0 0 rgba(255,0,94,0)}25%{box-shadow:0 0 0 1.5px rgba(255,0,94,.75),0 0 70px rgba(255,0,94,.35)}100%{box-shadow:0 0 0 0 rgba(255,0,94,0)}}
+
 #prod .cara,#prod .canto,#prod .hoja{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #prod .cara{inset:0;border-radius:10px;overflow:hidden}
 #prod .cara img,#prod .hoja img{display:block;width:100%;height:100%;object-fit:cover}
-#prod .cara::after,#prod .canto::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--o,0)}
+#prod .cara::after,#prod .canto::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--o,0);pointer-events:none}
 #prod .fr{transform:translateZ(9px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.10)}
 #prod .fr .brillo{position:absolute;inset:0;z-index:1;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.16) 47%,rgba(255,255,255,.04) 53%,transparent 62%);background-size:260% 100%;background-position:var(--bx,50%) 0;mix-blend-mode:screen}
 #prod .fr .canto-luz{position:absolute;inset:0;z-index:1;border-radius:10px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.4)}
+/* Etiqueta del plan elegido, como un sello sobre la portada */
+#prod .etiqueta{position:absolute;z-index:2;right:14px;top:14px;padding:6px 11px;border-radius:999px;background:#FF005E;color:#000;font:600 11px/1 'Poppins',sans-serif;letter-spacing:.01em;box-shadow:0 6px 16px rgba(255,0,94,.45);opacity:0;transform:scale(.6) rotate(-8deg);transition:opacity .35s,transform .5s cubic-bezier(.3,1.6,.5,1)}
+#prod .etiqueta.on{opacity:1;transform:rotate(-4deg)}
 #prod .tr{transform:rotateY(180deg) translateZ(9px);background:radial-gradient(120% 120% at 100% 0%,#3B0019 0%,#14060C 45%,#0B0B0D 75%);display:grid;place-items:center}
 #prod .tr div{text-align:center;color:#fff}
 #prod .tr img{width:120px;height:auto;margin:0 auto 12px}
@@ -29,6 +49,7 @@
 #prod .canto.a,#prod .canto.b{height:18px;width:388px;left:6px;top:103.5px;background:repeating-linear-gradient(0deg,#F2EFEA 0 1px,#D9D4CC 1px 2px)}
 #prod .canto.a{transform:rotateX(90deg) translateZ(108.5px)}
 #prod .canto.b{transform:rotateX(-90deg) translateZ(108.5px)}
+#prod .canto.b::after{opacity:.6}
 /* Hojas por dentro: se abren en abanico en «Qué trae» */
 #prod .hoja{left:0;top:0;width:400px;height:225px;border-radius:12px;overflow:hidden;opacity:0;box-shadow:0 30px 60px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08)}
-@media(prefers-reduced-motion:reduce){.p3d #prod,.p3d #prod-sombra{display:none}}
+@media(prefers-reduced-motion:reduce){.p3d #prod,.p3d #prod-sombra{display:none}.tarjeta-form.llego{animation:none}}

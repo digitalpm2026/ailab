@@ -34,6 +34,7 @@
   }
   function pinta() {
     var n = marcadas.length, i = cual(), P = PLANES[i], libres = P ? P.areas - n : 0, sig = PLANES[i + 1];
+    if (i !== pinta.ultimo) { if (pinta.ultimo !== undefined) document.dispatchEvent(new CustomEvent('plan', { detail: P ? { n: P.n, p: P.p } : null })); pinta.ultimo = i; }
     luz.classList.toggle('pl-hay', !!P); if (P) luz.style.setProperty('--p', i);
     planes.forEach(function (b, k) { on(b, k === i); });
     areas.forEach(function (b) { on(b, marcadas.indexOf(num(b)) >= 0); });
