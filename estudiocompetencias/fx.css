@@ -321,7 +321,7 @@ h2,h3{text-wrap:balance}#recorrido h2{text-wrap:wrap}
 .muestra{display:grid;grid-template-columns:200px minmax(0,1fr) auto;align-items:center;gap:32px;margin-top:20px;padding:14px 34px 14px 14px;border:1px solid var(--lin);border-radius:28px;color:var(--txt);transition:border-color .2s}
 .muestra:hover{color:var(--txt);border-color:#FF005E}.muestra:hover .ver2{border-color:#FF005E}
 .muestra:focus-visible{outline:2px solid var(--foc);outline-offset:3px}
-.muestra img{display:block;width:100%;height:auto;border-radius:16px}
+.muestra img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:16px;background:#111113}
 .muestra b{display:block;font-size:22px;line-height:1.25;font-weight:400;letter-spacing:-.03em}
 .muestra small{display:block;margin-top:6px;font-size:15px;line-height:1.45;color:var(--txt3)}
 .muestra em{font-style:normal}
