@@ -1,0 +1,34 @@
+/* El informe como producto: un objeto 3D que acompaña el recorrido y termina en el formulario.
+   Sin JavaScript o con «reducir movimiento» no aparece, y cada lugar muestra una imagen quieta. */
+.slot{position:relative;aspect-ratio:16/9;border-radius:12px;background:url(img/informe/01.webp) center/cover;box-shadow:0 30px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08)}
+.slot.vacio{background:none;box-shadow:none}
+.p3d .slot{background:none;box-shadow:none}
+.p3d .stage,.p3d .sheets{visibility:hidden}
+
+#prod,#prod-sombra{position:fixed;left:0;top:0;pointer-events:none;will-change:transform,opacity}
+#prod{z-index:15;width:400px;height:225px;perspective:1700px;display:none}
+#prod-sombra{z-index:14;width:400px;height:60px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.75),rgba(0,0,0,.35) 55%,transparent);filter:blur(6px);display:none}
+.p3d #prod,.p3d #prod-sombra{display:block}
+#prod .obj,#prod .caja{position:absolute;inset:0;transform-style:preserve-3d}
+#prod .cara,#prod .canto,#prod .hoja{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#prod .cara{inset:0;border-radius:10px;overflow:hidden}
+#prod .cara img,#prod .hoja img{display:block;width:100%;height:100%;object-fit:cover}
+#prod .cara::after,#prod .canto::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--o,0)}
+#prod .fr{transform:translateZ(9px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.10)}
+#prod .fr .brillo{position:absolute;inset:0;z-index:1;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.16) 47%,rgba(255,255,255,.04) 53%,transparent 62%);background-size:260% 100%;background-position:var(--bx,50%) 0;mix-blend-mode:screen}
+#prod .fr .canto-luz{position:absolute;inset:0;z-index:1;border-radius:10px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.4)}
+#prod .tr{transform:rotateY(180deg) translateZ(9px);background:radial-gradient(120% 120% at 100% 0%,#3B0019 0%,#14060C 45%,#0B0B0D 75%);display:grid;place-items:center}
+#prod .tr div{text-align:center;color:#fff}
+#prod .tr img{width:120px;height:auto;margin:0 auto 12px}
+#prod .tr p{margin:0;font:12px/1.4 'Fragment Mono',monospace;color:#E89EBE;letter-spacing:.02em}
+/* Cantos de papel: líneas finas como un informe impreso */
+#prod .canto{background:repeating-linear-gradient(90deg,#F2EFEA 0 1px,#D9D4CC 1px 2px)}
+#prod .canto.d,#prod .canto.i{width:18px;height:213px;top:6px;left:191px}
+#prod .canto.d{transform:rotateY(90deg) translateZ(196px)}
+#prod .canto.i{transform:rotateY(-90deg) translateZ(196px)}
+#prod .canto.a,#prod .canto.b{height:18px;width:388px;left:6px;top:103.5px;background:repeating-linear-gradient(0deg,#F2EFEA 0 1px,#D9D4CC 1px 2px)}
+#prod .canto.a{transform:rotateX(90deg) translateZ(108.5px)}
+#prod .canto.b{transform:rotateX(-90deg) translateZ(108.5px)}
+/* Hojas por dentro: se abren en abanico en «Qué trae» */
+#prod .hoja{left:0;top:0;width:400px;height:225px;border-radius:12px;overflow:hidden;opacity:0;box-shadow:0 30px 60px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08)}
+@media(prefers-reduced-motion:reduce){.p3d #prod,.p3d #prod-sombra{display:none}}
