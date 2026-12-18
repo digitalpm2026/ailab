@@ -49,7 +49,7 @@
         return;
       }
       if (C.WHATSAPP) {
-        var et = { nombre: 'Nombre', correo: 'Correo', sitio: 'Sitio web', industria: 'Industria', competidores: 'Competidores' }, m = ['Hola, quiero mi estudio digital de competencia.', ''];
+        var et = { nombre: 'Nombre', correo: 'Correo', sitio: 'Sitio web', industria: 'Industria', competidores: 'Competidores' }, m = (window.planElegido ? window.planElegido() : ['Hola, quiero mi estudio digital de competencia.']).concat(['']);
         datos.forEach(function (v, k) { if (v) m.push((et[k] || k) + ': ' + v); });
         window.open('https://wa.me/' + C.WHATSAPP.replace(/\D/g, '') + '?text=' + encodeURIComponent(m.join('\n')), '_blank', 'noopener');
         listo(); return;
