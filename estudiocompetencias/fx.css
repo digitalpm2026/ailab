@@ -329,3 +329,7 @@ h2,h3{text-wrap:balance}#recorrido h2{text-wrap:wrap}
 
 /* Escala general en computadora: como ver la página con el navegador al 85 % */
 @media(min-width:861px){body>div:first-child,.guia{zoom:.85}}
+
+/* Precio en la portada: debajo del título y en negrita */
+.hero .precio-top{margin:16px 0 0;font:600 20px/1.2 'Poppins',system-ui,sans-serif;color:var(--txt)}
+.hero .precio-top strong{margin-right:4px;font:700 34px/1 'Poppins',system-ui,sans-serif;letter-spacing:-.02em;color:var(--txt)}

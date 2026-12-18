@@ -103,7 +103,7 @@
     riel.addEventListener('wheel', function (e) { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { modo(false); soltar(); } }, { passive: true });
     riel.addEventListener('keydown', function (e) { var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); modo(false); ir(clamp(n + d, 0, f.length - 1)); } });
     riel.addEventListener('mouseenter', function () { frenar('cursor', true); }); riel.addEventListener('mouseleave', function () { frenar('cursor', false); });
-    addEventListener('resize', function () { riel.scrollLeft = meta(n); });
+    addEventListener('resize', function () { if (n >= 0) riel.scrollLeft = meta(n); });
     modo(!quieto);
     if ('IntersectionObserver' in window) {
       frenar('fuera', true);

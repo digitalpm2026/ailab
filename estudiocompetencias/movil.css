@@ -29,8 +29,8 @@ body>div:first-child{padding-top:0!important;background:radial-gradient(120% 460
 .agus .rot{font-size:26px}
 .detalle{margin-top:16px;font-size:16px;line-height:1.55;font-weight:400}
 .hero>div:nth-child(2){display:flex;flex-direction:column}
-.hero .valor{order:1;margin-top:24px;font-size:16px}
-.hero .valor strong{font-size:34px}
+.hero .valor{order:0;margin-top:14px;font-size:17px}
+.hero .valor strong{font-size:30px}
 .botones{order:2;margin-top:14px;gap:4px}
 .botones>*{width:100%;justify-content:space-between}
 .botones .btn,.compra .btn,#form-estudio .btn{min-height:58px;font-size:17px;padding:0 10px 0 24px}
