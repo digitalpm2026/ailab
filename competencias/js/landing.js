@@ -20,7 +20,8 @@
   /* ---------- Video ---------- */
   var video = document.getElementById('bienvenida'), caja = document.querySelector('.vbox');
   if (video && caja) {
-    caja.querySelector('.vplay').addEventListener('click', function () { video.controls = true; video.play(); });
+    // Toda la portada reproduce el video, no solo el botón
+    (caja.querySelector('.vcover') || caja.querySelector('.vplay')).addEventListener('click', function () { video.controls = true; video.play(); });
     video.addEventListener('play', function () { caja.classList.add('play'); caja.style.transform = ''; });
     video.addEventListener('pause', function () { if (video.ended || video.currentTime === 0) caja.classList.remove('play'); });
     video.addEventListener('ended', function () { caja.classList.remove('play'); video.controls = false; });
