@@ -80,8 +80,10 @@
     vars.forEach(function (v) { v.k.forEach(function (k) { if (v[k] !== val[k]) { v[k] = val[k]; v.el.style.setProperty('--' + k, val[k]); } }); });
     if (quieto.matches) return;
     var vh = innerHeight || 900, medio = vh * 0.52;
-    pasos.forEach(function (p) {
-      var r = p.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - medio), f = clamp((d / vh - 0.1) / 0.42, 0, 1);
+    // Primero se leen todas las medidas y después se escribe: así el navegador calcula una sola vez por cuadro
+    var fs = pasos.map(function (p) { var r = p.getBoundingClientRect(); return clamp((Math.abs(r.top + r.height / 2 - medio) / vh - 0.1) / 0.42, 0, 1); });
+    pasos.forEach(function (p, i) {
+      var f = fs[i]; if (p._f === f) return; p._f = f;
       p.style.opacity = (1 - f * 0.6).toFixed(3); if (fino) p.style.filter = f > 0.02 ? 'blur(' + (f * 4).toFixed(1) + 'px)' : 'none';
     });
   }

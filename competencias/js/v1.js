@@ -109,8 +109,9 @@
   var pasos = q('.v1 .enfoque > *');
   function enfoca() {
     var alto = innerHeight, centro = alto * 0.52;
-    pasos.forEach(function (p) {
-      var r = p.getBoundingClientRect(), f = clamp((Math.abs(r.top + r.height / 2 - centro) / alto - 0.1) / 0.42, 0, 1);
+    var fs = pasos.map(function (p) { var r = p.getBoundingClientRect(); return clamp((Math.abs((r.top + r.bottom) / 2 - centro) / alto - 0.1) / 0.42, 0, 1); });
+    pasos.forEach(function (p, i) {
+      var f = fs[i]; if (p._f === f) return; p._f = f;
       p.style.transform = 'scale(' + (1 - f * 0.1).toFixed(3) + ')'; p.style.opacity = (1 - f * 0.62).toFixed(3);
       if (fino) p.style.filter = f > 0.02 ? 'blur(' + (f * 5).toFixed(1) + 'px)' : 'none';
     });

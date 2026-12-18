@@ -95,7 +95,6 @@
       abre: mezcla(a.abre || 0, b.abre || 0, t), suelo: mezcla(a.suelo, b.suelo, t)
     };
   }
-  var ultimo = '';
   function pintar() {
     var g = objetivo(), mueve = false;
     if (!cur) cur = JSON.parse(JSON.stringify(g));
@@ -110,16 +109,36 @@
     var dmx = mx - smx, dmy = my - smy;
     if (Math.abs(dmx) + Math.abs(dmy) > 0.002) { smx += dmx * 0.08; smy += dmy * 0.08; mueve = true; }
     var rx = cur.rx - smy * 6, ry = cur.ry + giro + smx * 9, rz = cur.rz;
-    var estado = [cur.x.toFixed(1), cur.y.toFixed(1), cur.s.toFixed(4), cur.o.toFixed(3), rx.toFixed(2), ry.toFixed(2), rz.toFixed(2), cur.abre.toFixed(3), cur.suelo.toFixed(3)].join();
-    if (estado !== ultimo) { ultimo = estado; dibujar(rx, ry, rz); }
+    // Oculto y sin nada que mostrar: no se toca la página
+    if (cur.o < 0.01 && g.o < 0.01 && prod.style.visibility === 'hidden') { llegada(); return mueve; }
+    dibujar(rx, ry, rz);
     llegada();
     return mueve;
   }
+  // Cada parte se redibuja solo si cambió: lugar, giro (con su luz), abanico y sombra
+  var U = {};
+  function cambio(k, v) { if (U[k] === v) return false; U[k] = v; return true; }
   function dibujar(rx, ry, rz) {
-    prod.style.opacity = cur.o.toFixed(3);
-    prod.style.visibility = cur.o < 0.01 ? 'hidden' : '';
-    prod.style.transform = 'translate3d(' + (cur.x - W / 2).toFixed(1) + 'px,' + (cur.y - H / 2).toFixed(1) + 'px,0) scale(' + cur.s.toFixed(4) + ')';
-    obj.style.transform = 'rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) rotateZ(' + rz.toFixed(2) + 'deg)';
+    var ab = clamp(cur.abre, 0, 1), so = clamp(cur.suelo, 0, 1) * cur.o * (1 - ab);
+    var lugarTxt = 'translate3d(' + (cur.x - W / 2).toFixed(1) + 'px,' + (cur.y - H / 2).toFixed(1) + 'px,0) scale(' + cur.s.toFixed(4) + ')';
+    if (cambio('o', cur.o.toFixed(3))) { prod.style.opacity = U.o; prod.style.visibility = cur.o < 0.01 ? 'hidden' : ''; }
+    if (cambio('lugar', lugarTxt)) prod.style.transform = lugarTxt;
+    if (cambio('sombra', lugarTxt + so.toFixed(3))) {
+      sombra.style.opacity = so.toFixed(3);
+      sombra.style.transform = 'translate3d(' + (cur.x - W / 2).toFixed(1) + 'px,' + (cur.y + H * cur.s * 0.56 - 30).toFixed(1) + 'px,0) scale(' + cur.s.toFixed(4) + ')';
+    }
+    if (cambio('ab', ab.toFixed(3))) {
+      caja.style.opacity = (1 - clamp(ab * 1.6, 0, 1)).toFixed(3);
+      hojaEls.forEach(function (h, k) {
+        var n = k - 3;
+        h.style.opacity = clamp(ab * 2, 0, 1).toFixed(3);
+        h.style.visibility = ab < 0.01 ? 'hidden' : '';
+        h.style.transform = 'translate3d(' + (n * ab * 200).toFixed(1) + 'px,' + (Math.abs(n) * ab * 14).toFixed(1) + 'px,' + (ab * (80 - Math.abs(n) * 40) - k * 0.5).toFixed(1) + 'px) rotateY(' + (n * ab * 9).toFixed(2) + 'deg) rotateZ(' + (n * (1 - ab) * 2).toFixed(2) + 'deg)';
+      });
+    }
+    var giroTxt = 'rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) rotateZ(' + rz.toFixed(2) + 'deg)';
+    if (!cambio('giro', giroTxt)) return;
+    obj.style.transform = giroTxt;
     // Luz desde arriba a la izquierda: cada cara se oscurece según cuánto se aleja
     var R = Math.PI / 180, cy = Math.cos(ry * R), sy = Math.sin(ry * R), cx = Math.cos(rx * R);
     var luz = function (n) { return clamp(0.62 - n * 0.62, 0, 0.75).toFixed(3); };
@@ -128,19 +147,6 @@
     cantos.d.style.setProperty('--o', luz(-sy * 0.9 + 0.1));
     cantos.i.style.setProperty('--o', luz(sy * 0.9 + 0.1));
     cantos.a.style.setProperty('--o', luz(0.55 + Math.sin(rx * R) * 0.4));
-    // Abanico de hojas
-    var ab = clamp(cur.abre, 0, 1);
-    caja.style.opacity = (1 - clamp(ab * 1.6, 0, 1)).toFixed(3);
-    hojaEls.forEach(function (h, k) {
-      var n = k - 3;
-      h.style.opacity = clamp(ab * 2, 0, 1).toFixed(3);
-      h.style.visibility = ab < 0.01 ? 'hidden' : '';
-      h.style.transform = 'translate3d(' + (n * ab * 200).toFixed(1) + 'px,' + (Math.abs(n) * ab * 14).toFixed(1) + 'px,' + (ab * (80 - Math.abs(n) * 40) - k * 0.5).toFixed(1) + 'px) rotateY(' + (n * ab * 9).toFixed(2) + 'deg) rotateZ(' + (n * (1 - ab) * 2).toFixed(2) + 'deg)';
-    });
-    // Sombra en el suelo: solo cuando está apoyado
-    var so = clamp(cur.suelo, 0, 1) * cur.o * (1 - ab);
-    sombra.style.opacity = so.toFixed(3);
-    sombra.style.transform = 'translate3d(' + (cur.x - W / 2).toFixed(1) + 'px,' + (cur.y + H * cur.s * 0.56 - 30).toFixed(1) + 'px,0) scale(' + cur.s.toFixed(4) + ')';
   }
   // Al llegar al formulario: se asienta con un rebote y la tarjeta se ilumina
   var tarjeta = one('.tarjeta-form');
@@ -155,7 +161,7 @@
 
   function cuadro() { corre = pintar(); if (corre) requestAnimationFrame(cuadro); }
   function mover() { if (corre) return; corre = true; requestAnimationFrame(cuadro); }
-  function remedir() { medir(); ultimo = ''; mover(); }
+  function remedir() { medir(); mover(); }
 
   medir(); pintar();
   addEventListener('scroll', mover, { passive: true });
