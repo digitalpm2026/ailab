@@ -49,6 +49,7 @@
 
   var alto, ancho, maxY, margen;
   var movil = function () { return ancho < 861; };
+  var sep = function () { return movil() ? 105 : 200; };
   function medir() {
     alto = innerHeight; ancho = raiz.clientWidth; maxY = Math.max(1, raiz.scrollHeight - alto); margen = (ancho - 1200) / 2;
     var prev = -1;
@@ -71,7 +72,8 @@
   // Dónde va, en coordenadas de la página, para la pose p
   function lugar(p, y) {
     if (p.donde === 'slot') {
-      var s = p.abre ? Math.min(1, ancho / (movil() ? 1450 : 1500)) : p.d.w / W;
+      // El abanico siempre cabe entero: en celular las hojas se juntan más para verse más grandes
+      var s = p.abre ? Math.min(1, (ancho - 24) / (6 * sep() + 520)) : p.d.w / W;
       return { x: p.d.x, y: p.d.y, s: s, o: 1 };
     }
     // En pantallas sin margen libre no se queda en el borde: se desvanece para no tapar nada
@@ -127,13 +129,13 @@
       sombra.style.opacity = so.toFixed(3);
       sombra.style.transform = 'translate3d(' + (cur.x - W / 2).toFixed(1) + 'px,' + (cur.y + H * cur.s * 0.56 - 30).toFixed(1) + 'px,0) scale(' + cur.s.toFixed(4) + ')';
     }
-    if (cambio('ab', ab.toFixed(3))) {
+    if (cambio('ab', ab.toFixed(3) + sep())) {
       caja.style.opacity = (1 - clamp(ab * 1.6, 0, 1)).toFixed(3);
       hojaEls.forEach(function (h, k) {
         var n = k - 3;
         h.style.opacity = clamp(ab * 2, 0, 1).toFixed(3);
         h.style.visibility = ab < 0.01 ? 'hidden' : '';
-        h.style.transform = 'translate3d(' + (n * ab * 200).toFixed(1) + 'px,' + (Math.abs(n) * ab * 14).toFixed(1) + 'px,' + (ab * (80 - Math.abs(n) * 40) - k * 0.5).toFixed(1) + 'px) rotateY(' + (n * ab * 9).toFixed(2) + 'deg) rotateZ(' + (n * (1 - ab) * 2).toFixed(2) + 'deg)';
+        h.style.transform = 'translate3d(' + (n * ab * sep()).toFixed(1) + 'px,' + (Math.abs(n) * ab * 14).toFixed(1) + 'px,' + (ab * (80 - Math.abs(n) * 40) - k * 0.5).toFixed(1) + 'px) rotateY(' + (-n * ab * 9).toFixed(2) + 'deg) rotateZ(' + (n * (1 - ab) * 2).toFixed(2) + 'deg)';
       });
     }
     var giroTxt = 'rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) rotateZ(' + rz.toFixed(2) + 'deg)';
