@@ -333,3 +333,9 @@ h2,h3{text-wrap:balance}#recorrido h2{text-wrap:wrap}
 /* Precio en la portada: debajo del título y en negrita */
 .hero .precio-top{margin:16px 0 0;font:600 20px/1.2 'Poppins',system-ui,sans-serif;color:var(--txt)}
 .hero .precio-top strong{margin-right:4px;font:700 34px/1 'Poppins',system-ui,sans-serif;letter-spacing:-.02em;color:var(--txt)}
+
+/* Portada: lo que recibes, en cuatro datos */
+.datos{display:grid;grid-template-columns:repeat(2,max-content);gap:8px;margin:20px 0 0;padding:0;list-style:none}
+.datos li{padding:8px 14px;border:1px solid var(--bor);border-radius:999px;font:400 14px/1.2 'Fragment Mono',ui-monospace,monospace;color:var(--txt);background:rgba(0,0,0,.18)}
+[data-tema=claro] .datos li{background:rgba(255,255,255,.6)}
+@media(max-width:860px){.datos{gap:6px;margin-top:16px}.datos li{font-size:13px;padding:7px 12px}}

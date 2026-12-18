@@ -83,7 +83,7 @@ html{scroll-padding-top:16px}
 .vrep{position:absolute;top:12px;right:12px;z-index:2;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:inherit;font-size:13px;min-height:36px;padding:0 14px;cursor:pointer}
 @media(max-width:480px){.logos{gap:48px;padding-right:48px}.riel.anda{animation-duration:120s}.qbox{min-height:2.6em;line-height:1.3;display:flex;align-items:center}.vrep{top:8px;right:8px;width:36px;padding:0;font-size:17px}.vrep span{display:none}.navcta .dot{display:none!important}.navcta{padding:0 14px!important}header nav{padding:10px 10px 10px 18px!important;gap:8px!important}header nav img{max-width:112px;height:auto!important}.vplay{width:60px!important;height:60px!important}table{table-layout:fixed;width:100%!important}th,td{font-size:12px!important;padding-left:0!important;padding-right:8px!important;overflow-wrap:break-word;hyphens:auto}td *,th *{font-size:12px!important}.h1 .wide,.h1.wide{font-size:36px!important}.big .wide,.big.wide{font-size:36px!important}}
 </style>
-<link rel="stylesheet" href="fx.css?v=23">
+<link rel="stylesheet" href="fx.css?v=24">
 <link rel="stylesheet" href="planes.css?v=4">
 <link rel="stylesheet" href="movil.css?v=6" media="(max-width:860px)">
 </head>
@@ -110,9 +110,8 @@ html{scroll-padding-top:16px}
 <div>
 <h1 class="mono tit">Adquiere el estudio digital de <b class="wide">tu competencia</b></h1>
 <p class="valor precio-top">Desde <strong>USD 69,99</strong> + IVA</p>
-<p class="lema">Descubre por qué tus clientes eligen a otro.</p>
 <p class="agus"><span class="mono"><b class="wide">Tus clientes</b> buscan</span> <span class="sr">lo que vendes.</span><span class="rot wide" aria-hidden="true"><span class="rw">una casa.</span></span></p>
-<p class="detalle"><span class="pc">Comparamos tu empresa con hasta 8 competidores en Google, redes, anuncios, reseñas e inteligencia artificial. Tú eliges qué incluye tu informe y lo recibes en 24 horas hábiles.</span><span class="mv">Te comparamos con hasta 8 competidores. Tú eliges qué incluye tu informe y lo recibes en 24 horas hábiles.</span></p>
+<ul class="datos" aria-label="Qué recibes"><li>Informe en PDF</li><li>Hasta 8 competidores</li><li>Plan de acción</li><li>24 h hábiles</li></ul>
 <div class="botones"><a class="btn" href="#planes" data-m="Portada: Quiero mi estudio">Quiero mi estudio <span class="dot"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a><a class="ghost" href="informe-ejemplo.pdf?v=3" target="_blank" rel="noopener" data-m="Portada: Informe de ejemplo">Ver un informe de ejemplo</a></div>
 </div>
 
@@ -186,7 +185,6 @@ html{scroll-padding-top:16px}
 <div class="fijo">
 <p class="tag">/01 Cómo te eligen</p>
 <h2 class="mono big" style="margin: 14px 0 0; font-size: 56px; line-height: 1.08; font-weight: 400; letter-spacing: -0.03em">Tus clientes deciden antes de escribirte</h2>
-<p style="margin: 24px 0 0; font-size: 18px; line-height: 1.65; color: var(--txt2); font-weight: 300">Antes de contactarte, tus clientes ya buscaron, preguntaron y compararon. <span class="pc">Ahí deciden a quién escribir, y la mayoría de las empresas nunca se entera.</span><span class="mv">Ahí deciden, y casi nadie se entera.</span></p>
 </div>
 <div class="enfoque" style="display: flex; flex-direction: column; gap: 12px">
 <div class="card" style="display: flex; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 999px"><span class="mono" style="color: var(--acc); font-size: 15px">01</span><span style="font-size: 18px">Buscan tu negocio en Google.</span></div>
@@ -232,7 +230,6 @@ html{scroll-padding-top:16px}
 <section id="planes" class="wrap" style="margin-top: 112px">
 <p class="tag">/03 Planes</p>
 <h2 class="mono" style="margin: 14px 0 0; font-size: 46px; line-height: 1.12; font-weight: 400; letter-spacing: -0.03em">Elige un plan o arma tu estudio</h2>
-<p class="pl-sub">Toca un plan o marca lo que te interesa. Todos llegan en 24 horas hábiles, con un resumen de una página.</p>
 <div class="pl-panel">
 <div class="pl-planes" role="group" aria-label="Planes">
 <i class="pl-luz" aria-hidden="true"></i>
@@ -277,9 +274,7 @@ html{scroll-padding-top:16px}
 <details class="faq"><summary>Ya sé quiénes son mis competidores.</summary><p>Conoces a los directos. El estudio incluye también a los indirectos, los sustitutos y los que te roban atención en redes y en la IA.</p></details>
 <details class="faq"><summary>¿No puedo hacerlo yo con herramientas gratis?</summary><p>Puedes ver datos sueltos. Nosotros entregamos el cruce: qué significan, qué falta y qué hacer primero.</p></details>
 <details class="faq"><summary>¿Es legal analizar a la competencia?</summary><p>Sí. Trabajamos solo con información pública: webs, redes, bibliotecas de anuncios, reseñas y buscadores.</p></details>
-<details class="faq"><summary>¿Por qué incluyen la inteligencia artificial?</summary><p>Cada vez más clientes le preguntan a ChatGPT o a Gemini antes de buscar en Google, y esas respuestas ya nombran marcas.</p></details>
 <details class="faq"><summary>¿Es confidencial?</summary><p>Sí. Tu competencia nunca sabe que fue analizada y tu informe no se comparte.</p></details>
-<details class="faq"><summary>¿Y después qué?</summary><p>Te quedas con el estudio para usarlo tú, o lo ejecutamos juntos con monitoreo mensual.</p></details>
 </div>
 </section>
 
@@ -288,9 +283,9 @@ html{scroll-padding-top:16px}
 <div>
 <p class="tag">/05 Empecemos</p>
 <h2 class="mono big" style="margin: 14px 0 0; font-size: 52px; line-height: 1.08; font-weight: 400; letter-spacing: -0.03em">Tus clientes ya están buscando.</h2>
-<p class="wide" style="margin: 10px 0 0; font-size: 40px; line-height: 1.1; color: var(--ros)">Pide tu estudio hoy.</p>
-<p style="margin: 24px 0 0; font-size: 17px; line-height: 1.6; color: var(--txt2); font-weight: 300; max-width: 460px">Déjanos tus datos y te confirmamos los detalles por WhatsApp. Recibes tu estudio en 24 horas hábiles.</p>
-<span data-query hidden></span><div class="eco" aria-hidden="true"><p class="mono">Lo que tus clientes escriben ahora</p><div class="mono"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>casas en venta cerca de mí</span></div></div>
+<p class="wide" style="margin: 10px 0 0; font-size: 40px; line-height: 1.1; color: var(--ros)">Pide tu estudio hoy.</p><span data-query hidden></span>
+<p style="margin: 24px 0 0; font-size: 17px; line-height: 1.6; color: var(--txt2); font-weight: 300; max-width: 460px">Te confirmamos por WhatsApp.</p>
+
 </div>
 <form id="form-estudio" novalidate style="display: flex; flex-direction: column; gap: 14px; background: var(--sup2); border: 1px solid var(--lin); border-radius: 28px; padding: 32px">
 <div class="pl-ele" aria-live="polite"><p><strong>Aún no eliges un plan</strong>Si prefieres, te recomendamos uno.</p><a class="pl-cam" href="#planes">Elegir</a></div>
@@ -311,7 +306,6 @@ html{scroll-padding-top:16px}
 <div class="cols" style="display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 32px">
 <div>
 <p class="mono" style="margin: 0; font-size: 20px">Pra2media · AI Lab</p>
-<p style="margin: 14px 0 0; font-size: 14px; line-height: 1.6; max-width: 320px">Estudio digital de la competencia: cómo te ven tus clientes frente a tu competencia, con un plan para que te elijan.</p>
 </div>
 <div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px">
 <p class="mono" style="margin: 0 0 6px; font-size: 13px">El estudio</p>
