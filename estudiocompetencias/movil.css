@@ -140,3 +140,6 @@ footer>div:last-child{padding:18px 0 28px!important}
 .muestra{grid-template-columns:104px minmax(0,1fr);gap:4px 16px;margin-top:14px;padding:12px 16px 12px 12px;border-radius:24px}
 .muestra img{border-radius:12px}.muestra b{font-size:17px}.muestra small{margin-top:4px;font-size:14px}
 .muestra .ver2{display:none}
+
+/* Portada del video: el botón no tapa la pregunta */
+.vcover .vplay{width:46px!important;height:46px!important}.vcover .vplay svg{width:18px;height:18px}.vcover p{font-size:13px!important}
