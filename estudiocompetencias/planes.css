@@ -33,7 +33,11 @@
 .pl-a::after{content:"";flex:none;width:18px;height:18px;background:currentColor;opacity:.65;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M12 6v12M6 12h12'/%3E%3C/svg%3E");-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;transition:background-color .25s,opacity .25s}
 .pl-a[aria-pressed=true]{color:var(--txt)!important}
 .pl-a[aria-pressed=true]::after{opacity:1;background:var(--acc2);--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.500l4.500 4.500L19 7.500'/%3E%3C/svg%3E")}
-@media(hover:hover){.pl-a:hover{color:var(--txt)!important}.pl-a:hover::after{opacity:1}}
+/* Al pasar el cursor, el área se enciende en rosado suave */
+.pl-a{position:relative;isolation:isolate}
+.pl-a::before{content:"";position:absolute;inset:7px -14px;z-index:-1;border-radius:14px;background:linear-gradient(90deg,rgba(255,0,94,.22),rgba(255,0,94,.08));box-shadow:0 0 30px rgba(255,0,94,.15);opacity:0;transform:scale(.97);transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+[data-tema=claro] .pl-a::before{background:linear-gradient(90deg,rgba(232,0,79,.1),rgba(232,0,79,.03));box-shadow:none}
+@media(hover:hover){.pl-a:hover{color:var(--txt)!important;border-color:transparent}.pl-a:hover::before{opacity:1;transform:none}.pl-a:hover::after{opacity:1;background:var(--acc2)}}
 
 .pl-res{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:40px;padding:28px 20px 22px 34px;border-top:1px solid var(--lin)}
 .pl-res p{margin:0}
