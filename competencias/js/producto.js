@@ -18,32 +18,37 @@
   var one = function (s) { return document.querySelector(s); };
 
   /* ---------- El objeto ---------- */
-  var hojas = ['informe/02', 'informe/03', 'informe/12', 'informe/14', 'informe/22', 'informe/28', 'informe/32'];  // mismas láminas del informe de ejemplo
+  var hojas = ['esencial/03', 'esencial/04', 'esencial/05', 'esencial/06', 'esencial/07', 'esencial/09', 'esencial/11'];  // páginas del informe de ejemplo (plan Esencial)
   var prod = document.createElement('div'); prod.id = 'prod'; prod.setAttribute('aria-hidden', 'true');
+  // Un libro de tapa dura: dos tapas con su filo, guardas, bloque de hojas, lomo con título y cinta
   prod.innerHTML = '<div class="rebote"><div class="flota"><div class="obj"><div class="caja">' +
-    '<div class="cara fr"><img src="img/informe/01.webp" alt="" decoding="async"><i class="brillo"></i><i class="canto-luz"></i><b class="etiqueta"></b></div>' +
-    '<div class="cara tr"><div><img src="img/ailab-logo.png" alt=""><p>Estudio digital<br>de tu competencia</p></div></div>' +
-    '<div class="canto d"></div><div class="canto i"></div><div class="canto a"></div><div class="canto b"></div>' +
+    '<div class="guarda t"></div><div class="guarda f"></div>' +
+    '<div class="canto d"></div><div class="canto a"></div><div class="canto b"></div><div class="cinta"></div>' +
+    '<div class="filo t d"></div><div class="filo t a"></div><div class="filo t b"></div>' +
+    '<div class="filo f d"></div><div class="filo f a"></div><div class="filo f b"></div>' +
+    '<div class="lomo"><span>Tu negocio frente a <b>la competencia</b></span></div>' +
+    '<div class="cara tr"><i class="surco"></i><div><img src="img/ailab-logo.png" alt=""><p>Estudio digital<br>de tu competencia</p></div></div>' +
+    '<div class="cara fr"><img src="img/esencial/01.webp" alt="" decoding="async"><i class="brillo"></i><i class="surco"></i><i class="canto-luz"></i><b class="etiqueta"></b></div>' +
     '</div>' + hojas.map(function (h) { return '<div class="hoja"><img src="img/' + h + '.webp" alt="" decoding="async"></div>'; }).join('') +
     '</div></div></div>';
   var sombra = document.createElement('div'); sombra.id = 'prod-sombra'; sombra.setAttribute('aria-hidden', 'true'); sombra.innerHTML = '<i></i>';
   hojaP.appendChild(sombra); hojaP.appendChild(prod);
   var rebote = prod.querySelector('.rebote'), obj = prod.querySelector('.obj'), caja = prod.querySelector('.caja'), fr = prod.querySelector('.fr');
   var etiqueta = prod.querySelector('.etiqueta');
-  var cantos = { d: prod.querySelector('.canto.d'), i: prod.querySelector('.canto.i'), a: prod.querySelector('.canto.a') };
   var hojaEls = Array.prototype.slice.call(prod.querySelectorAll('.hoja'));
   raiz.classList.add('p3d');
 
-  /* ---------- Las poses: tres momentos con vuelta completa (sale de la portada, se abre, aterriza) ---------- */
+  /* ---------- Las poses: dos vueltas completas (al salir del video y al aterrizar). A los costados se queda
+     en tres cuartos, con la portada mirando al contenido: nunca de canto ---------- */
   var POSES = [
     { el: '[data-slot="hero"]', donde: 'slot', r: [10, -22, 0], suelo: 1 },
-    { el: '#video', donde: 'der', r: [8, -80, -6], suelo: 0 },
+    { el: '#video', donde: 'der', r: [9, -34, 0], suelo: 0 },
     { el: '[data-slot="eligen"]', donde: 'slot', r: [8, -340, 0], suelo: 1 },
-    { el: '#contraste', donde: 'izq', r: [8, -280, 6], suelo: 0 },
+    { el: '#contraste', donde: 'izq', r: [9, -326, 0], suelo: 0 },
     { el: '[data-slot="fan"]', donde: 'slot', r: [6, -360, 0], abre: 1, suelo: 0 },
-    { el: '#ejemplo', donde: 'der', r: [8, -440, -6], suelo: 0 },
+    { el: '#ejemplo', donde: 'der', r: [9, -394, 0], suelo: 0 },
     { el: '[data-slot="como"]', donde: 'slot', r: [8, -340, 0], suelo: 1 },
-    { el: '#planes', donde: 'izq', r: [8, -280, 6], suelo: 0 },
+    { el: '#planes', donde: 'izq', r: [9, -326, 0], suelo: 0 },
     { el: '[data-slot="faq"]', donde: 'slot', r: [8, -340, 0], suelo: 1 },
     { el: '[data-slot="form"]', donde: 'slot', r: [8, -728, 0], suelo: 1, fin: true }
   ].filter(function (p) { p.n = one(p.el); return p.n; });
@@ -80,10 +85,11 @@
       var s = p.abre ? Math.min(1, (ancho - 24) / (6 * sep() + 520)) : p.d.w / W;
       return { x: p.d.x, y: p.d.y, s: s, o: 1 };
     }
-    // En pantallas sin margen libre no se queda en el borde: se desvanece para no tapar nada
-    var der = p.donde === 'der', hueco = der ? p.libreD : p.libreI, libre = !movil() && hueco >= 96;
-    if (!libre) return { x: der ? ancho - 40 : 40, y: y + alto * 0.52, s: 0.45, o: 0 };
-    return { x: der ? ancho - hueco / 2 : hueco / 2, y: y + alto * 0.52, s: 0.62, o: 1 };
+    // A los costados cabe entero en el margen libre: si el margen es angosto, se ve más pequeño.
+    // Sin margen (pantallas chicas y celular) se desvanece para no tapar nada.
+    var der = p.donde === 'der', hueco = der ? p.libreD : p.libreI, libre = !movil() && hueco >= 120;
+    if (!libre) return { x: der ? ancho - 40 : 40, y: y + alto * 0.52, s: 0.3, o: 0 };
+    return { x: der ? ancho - hueco / 2 : hueco / 2, y: y + alto * 0.52, s: clamp((hueco - 30) / 345, 0.26, 0.62), o: 1 };
   }
 
   /* ---------- Estado ---------- */
@@ -148,11 +154,10 @@
     // Luz desde arriba a la izquierda: cada cara se oscurece según cuánto se aleja
     var R = Math.PI / 180, cy = Math.cos(ry * R), sy = Math.sin(ry * R), cx = Math.cos(rx * R);
     var luz = function (n) { return clamp(0.62 - n * 0.62, 0, 0.75).toFixed(3); };
-    fr.style.setProperty('--o', luz(cy * cx));
+    caja.style.setProperty('--of', luz(cy * cx)); caja.style.setProperty('--ot', luz(-cy * cx));
     fr.style.setProperty('--bx', (((ry % 360) + 360) % 360 / 3.6).toFixed(1) + '%');
-    cantos.d.style.setProperty('--o', luz(-sy * 0.9 + 0.1));
-    cantos.i.style.setProperty('--o', luz(sy * 0.9 + 0.1));
-    cantos.a.style.setProperty('--o', luz(0.55 + Math.sin(rx * R) * 0.4));
+    caja.style.setProperty('--od', luz(-sy * 0.9 + 0.1)); caja.style.setProperty('--oi', luz(sy * 0.9 + 0.1));
+    caja.style.setProperty('--oa', luz(0.55 + Math.sin(rx * R) * 0.4));
   }
   // Al llegar al formulario: se asienta con un rebote y la tarjeta se ilumina
   var tarjeta = one('.tarjeta-form');
