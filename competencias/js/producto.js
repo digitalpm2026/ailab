@@ -15,40 +15,41 @@
   var clamp = function (x, a, b) { return x < a ? a : x > b ? b : x; };
   var mezcla = function (a, b, t) { return a + (b - a) * t; };
   var suave = function (t) { return t * t * (3 - 2 * t); };
+  var paso = function (a, b, x) { return suave(clamp((x - a) / (b - a), 0, 1)); };
   var one = function (s) { return document.querySelector(s); };
 
   /* ---------- El objeto ---------- */
   var hojas = ['esencial/03', 'esencial/04', 'esencial/05', 'esencial/06', 'esencial/07', 'esencial/09', 'esencial/11'];  // páginas del informe de ejemplo (plan Esencial)
   var prod = document.createElement('div'); prod.id = 'prod'; prod.setAttribute('aria-hidden', 'true');
-  // Un libro de tapa dura: dos tapas con su filo, guardas, bloque de hojas, lomo con título y cinta
+  // Un folleto: tapa blanda apenas levantada, primera hoja que se asoma, canto de papel y doblez con dos grapas
   prod.innerHTML = '<div class="rebote"><div class="flota"><div class="obj"><div class="caja">' +
-    '<div class="guarda t"></div><div class="guarda f"></div>' +
-    '<div class="canto d"></div><div class="canto a"></div><div class="canto b"></div><div class="cinta"></div>' +
-    '<div class="filo t d"></div><div class="filo t a"></div><div class="filo t b"></div>' +
-    '<div class="filo f d"></div><div class="filo f a"></div><div class="filo f b"></div>' +
-    '<div class="lomo"><span>Tu negocio frente a <b>la competencia</b></span></div>' +
-    '<div class="cara tr"><i class="surco"></i><div><img src="img/ailab-logo.png" alt=""><p>Estudio digital<br>de tu competencia</p></div></div>' +
-    '<div class="cara fr"><img src="img/esencial/01.webp" alt="" decoding="async"><i class="brillo"></i><i class="surco"></i><i class="canto-luz"></i><b class="etiqueta"></b></div>' +
+    '<div class="lomo"><i></i><i></i></div>' +
+    '<div class="canto d"></div><div class="canto a"></div><div class="canto b"></div>' +
+    '<div class="cara tr"><div><img src="img/ailab-logo.png" alt=""><p>Estudio digital<br>de tu competencia</p></div></div>' +
+    '<div class="interior b"></div><div class="interior"><img src="img/esencial/02.webp" alt="" decoding="async"></div>' +
+    '<div class="cara fr"><img src="img/esencial/01.webp" alt="" decoding="async"><i class="brillo"></i><i class="canto-luz"></i></div>' +
     '</div>' + hojas.map(function (h) { return '<div class="hoja"><img src="img/' + h + '.webp" alt="" decoding="async"></div>'; }).join('') +
     '</div></div></div>';
+  // La esfera de luz en la que se recoge cuando va a los costados
+  var orbe = document.createElement('div'); orbe.id = 'prod-orbe'; orbe.setAttribute('aria-hidden', 'true'); orbe.innerHTML = '<b></b><div class="flo"><u></u><i></i></div>';
   var sombra = document.createElement('div'); sombra.id = 'prod-sombra'; sombra.setAttribute('aria-hidden', 'true'); sombra.innerHTML = '<i></i>';
-  hojaP.appendChild(sombra); hojaP.appendChild(prod);
+  hojaP.appendChild(sombra); hojaP.appendChild(orbe); hojaP.appendChild(prod);
   var rebote = prod.querySelector('.rebote'), obj = prod.querySelector('.obj'), caja = prod.querySelector('.caja'), fr = prod.querySelector('.fr');
-  var etiqueta = prod.querySelector('.etiqueta');
+  var destello = orbe.querySelector('b');
   var hojaEls = Array.prototype.slice.call(prod.querySelectorAll('.hoja'));
   raiz.classList.add('p3d');
 
-  /* ---------- Las poses: dos vueltas completas (al salir del video y al aterrizar). A los costados se queda
-     en tres cuartos, con la portada mirando al contenido: nunca de canto ---------- */
+  /* ---------- Las poses: dos vueltas completas (al salir del video y al aterrizar). A los costados se recoge
+     en una esfera de luz (orbe) y vuelve a ser folleto al ir a su siguiente lugar ---------- */
   var POSES = [
     { el: '[data-slot="hero"]', donde: 'slot', r: [10, -22, 0], suelo: 1 },
-    { el: '#video', donde: 'der', r: [9, -34, 0], suelo: 0 },
+    { el: '#video', donde: 'der', r: [9, -34, 0], suelo: 0, orbe: 1 },
     { el: '[data-slot="eligen"]', donde: 'slot', r: [8, -340, 0], suelo: 1 },
-    { el: '#contraste', donde: 'izq', r: [9, -326, 0], suelo: 0 },
+    { el: '#contraste', donde: 'izq', r: [9, -326, 0], suelo: 0, orbe: 1 },
     { el: '[data-slot="fan"]', donde: 'slot', r: [6, -360, 0], abre: 1, suelo: 0 },
-    { el: '#ejemplo', donde: 'der', r: [9, -394, 0], suelo: 0 },
+    { el: '#ejemplo', donde: 'der', r: [9, -394, 0], suelo: 0, orbe: 1 },
     { el: '[data-slot="como"]', donde: 'slot', r: [8, -340, 0], suelo: 1 },
-    { el: '#planes', donde: 'izq', r: [9, -326, 0], suelo: 0 },
+    { el: '#planes', donde: 'izq', r: [9, -326, 0], suelo: 0, orbe: 1 },
     { el: '[data-slot="faq"]', donde: 'slot', r: [8, -340, 0], suelo: 1 },
     { el: '[data-slot="form"]', donde: 'slot', r: [8, -728, 0], suelo: 1, fin: true }
   ].filter(function (p) { p.n = one(p.el); return p.n; });
@@ -85,11 +86,10 @@
       var s = p.abre ? Math.min(1, (ancho - 24) / (6 * sep() + 520)) : p.d.w / W;
       return { x: p.d.x, y: p.d.y, s: s, o: 1 };
     }
-    // A los costados cabe entero en el margen libre: si el margen es angosto, se ve más pequeño.
-    // Sin margen (pantallas chicas y celular) se desvanece para no tapar nada.
-    var der = p.donde === 'der', hueco = der ? p.libreD : p.libreI, libre = !movil() && hueco >= 120;
-    if (!libre) return { x: der ? ancho - 40 : 40, y: y + alto * 0.52, s: 0.3, o: 0 };
-    return { x: der ? ancho - hueco / 2 : hueco / 2, y: y + alto * 0.52, s: clamp((hueco - 30) / 345, 0.26, 0.62), o: 1 };
+    // A los costados es una esfera de luz: va en el margen libre, cerca del contenido; sin margen
+    // (pantallas chicas y celular) se asoma por el borde. El folleto se encoge hasta perderse en ella.
+    var der = p.donde === 'der', hueco = der ? p.libreD : p.libreI, d = !movil() && hueco >= 90 ? Math.min(hueco / 2, 130) : -hueco + 15;
+    return { x: der ? ancho - hueco + d : hueco - d, y: y + alto * 0.52, s: 0.1, o: 1 };
   }
 
   /* ---------- Estado ---------- */
@@ -104,14 +104,14 @@
     return {
       x: mezcla(A.x, B.x, t), y: mezcla(A.y, B.y, t), s: mezcla(A.s, B.s, t), o: mezcla(A.o, B.o, t) * (video ? 0 : 1),
       rx: mezcla(a.r[0], b.r[0], t), ry: mezcla(a.r[1], b.r[1], t), rz: mezcla(a.r[2], b.r[2], t),
-      abre: mezcla(a.abre || 0, b.abre || 0, t), suelo: mezcla(a.suelo, b.suelo, t)
+      abre: mezcla(a.abre || 0, b.abre || 0, t), suelo: mezcla(a.suelo, b.suelo, t), orbe: mezcla(a.orbe || 0, b.orbe || 0, t)
     };
   }
   function pintar() {
     var g = objetivo(), mueve = false;
     if (!cur) cur = JSON.parse(JSON.stringify(g));
     // Lugar y tamaño siguen al scroll sin retraso; el giro tiene inercia y un tope de velocidad
-    cur.x = g.x; cur.y = g.y; cur.s = g.s;
+    cur.x = g.x; cur.y = g.y; cur.s = g.s; cur.orbe = g.orbe;
     ['o', 'rx', 'ry', 'rz', 'abre', 'suelo'].forEach(function (k) {
       var d = g[k] - cur[k], tope = k === 'ry' || k === 'rx' || k === 'rz' ? 6 : 1;
       if (Math.abs(d) < (tope > 1 ? 0.05 : 0.002)) { cur[k] = g[k]; return; }
@@ -131,9 +131,16 @@
   var U = {};
   function cambio(k, v) { if (U[k] === v) return false; U[k] = v; return true; }
   function dibujar(rx, ry, rz) {
-    var ab = clamp(cur.abre, 0, 1), so = clamp(cur.suelo, 0, 1) * cur.o * (1 - ab);
+    var ab = clamp(cur.abre, 0, 1), e = clamp(cur.orbe, 0, 1), so = clamp(cur.suelo, 0, 1) * cur.o * (1 - ab) * (1 - e);
+    // De folleto a esfera: el folleto se apaga mientras se encoge y la esfera se enciende en su lugar
+    var of = cur.o * (1 - paso(0.4, 0.78, e)), oo = cur.o * paso(0.28, 0.66, e);
     var lugarTxt = 'translate3d(' + (cur.x - W / 2).toFixed(1) + 'px,' + (cur.y - H / 2).toFixed(1) + 'px,0) scale(' + cur.s.toFixed(4) + ')';
-    if (cambio('o', cur.o.toFixed(3))) { prod.style.opacity = U.o; prod.style.visibility = cur.o < 0.01 ? 'hidden' : ''; }
+    if (cambio('o', of.toFixed(3))) { prod.style.opacity = U.o; prod.style.visibility = of < 0.01 ? 'hidden' : ''; }
+    if (cambio('orbe', oo.toFixed(3) + '|' + e.toFixed(3) + '|' + cur.x.toFixed(1) + '|' + cur.y.toFixed(1))) {
+      orbe.style.opacity = oo.toFixed(3); orbe.style.visibility = oo < 0.01 ? 'hidden' : '';
+      orbe.style.transform = 'translate3d(' + cur.x.toFixed(1) + 'px,' + cur.y.toFixed(1) + 'px,0) scale(' + (mezcla(0.3, 1, paso(0.28, 0.9, e)) * (movil() ? 0.72 : 1)).toFixed(3) + ')';
+      destello.style.opacity = (Math.sin(Math.PI * e) * 0.9).toFixed(3);
+    }
     if (cambio('lugar', lugarTxt)) prod.style.transform = lugarTxt;
     if (cambio('sombra', lugarTxt + so.toFixed(3))) {
       sombra.style.opacity = so.toFixed(3);
@@ -148,6 +155,7 @@
         h.style.transform = 'translate3d(' + (n * ab * sep()).toFixed(1) + 'px,' + (Math.abs(n) * ab * 14).toFixed(1) + 'px,' + (ab * (80 - Math.abs(n) * 40) - k * 0.5).toFixed(1) + 'px) rotateY(' + (-n * ab * 9).toFixed(2) + 'deg) rotateZ(' + (n * (1 - ab) * 2).toFixed(2) + 'deg)';
       });
     }
+    if (of < 0.01) return;   // hecho esfera: no hace falta girar ni iluminar el folleto
     var giroTxt = 'rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) rotateZ(' + rz.toFixed(2) + 'deg)';
     if (!cambio('giro', giroTxt)) return;
     obj.style.transform = giroTxt;
@@ -187,14 +195,13 @@
     v.addEventListener('play', function () { video = true; mover(); });
     ['pause', 'ended'].forEach(function (e) { v.addEventListener(e, function () { video = false; mover(); }); });
   }
-  // Al elegir un plan: una vuelta y la etiqueta con el nombre del plan
+  // Al elegir un plan: la esfera late (o el folleto da una vuelta, si está a la vista)
   document.addEventListener('plan', function (e) {
-    var P = e.detail;
-    etiqueta.textContent = P ? 'Plan ' + P.n : '';
-    etiqueta.classList.toggle('on', !!P);
-    if (P) { giroT += 360; mover(); }
+    if (!e.detail) return;
+    orbe.classList.remove('pulso'); void orbe.offsetWidth; orbe.classList.add('pulso');
+    giroT += 360; mover();
   });
   // Al enviar: una vuelta de celebración
   document.addEventListener('enviado', function () { giroT -= 360; mover(); });
-  quieto.addEventListener('change', function () { if (quieto.matches) { raiz.classList.remove('p3d'); prod.remove(); sombra.remove(); } });
+  quieto.addEventListener('change', function () { if (quieto.matches) { raiz.classList.remove('p3d'); prod.remove(); sombra.remove(); orbe.remove(); } });
 })();

@@ -30,68 +30,59 @@ section h1,section h2,section h3,section p,section summary,section label,section
 .tarjeta-form.llego{animation:pbrilla 1.5s ease-out}
 @keyframes pbrilla{0%{box-shadow:0 0 0 0 rgba(255,0,94,0)}25%{box-shadow:0 0 0 1.5px rgba(255,0,94,.75),0 0 70px rgba(255,0,94,.35)}100%{box-shadow:0 0 0 0 rgba(255,0,94,0)}}
 
-/* ---------- El informe como libro de tapa dura ----------
-   Medidas (px): tapa 400 × 225, grosor 26. Cada tapa es un cartón de 3 que sobresale 4 del bloque de hojas
-   por arriba, abajo y el frente; el lomo cubre todo el costado izquierdo. */
-#prod .cara,#prod .canto,#prod .hoja,#prod .filo,#prod .lomo,#prod .guarda{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-#prod .cara{inset:0;border-radius:3px 5px 5px 3px;overflow:hidden}
-#prod .cara img,#prod .hoja img{display:block;width:100%;height:100%;object-fit:cover}
-/* Luz: cada cara se oscurece según hacia dónde mira (--of frente, --ot atrás, --od derecha, --oi lomo, --oa arriba) */
-#prod .cara::after,#prod .canto::after,#prod .filo::after,#prod .lomo::after,#prod .guarda::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--o,0);pointer-events:none}
-#prod .fr{--o:var(--of,0);transform:translateZ(13px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.10)}
+/* ---------- El informe como folleto: pocas hojas, tapa blanda brillante y doblez grapado ----------
+   Medidas (px): 400 × 225 y 7 de grosor. La tapa queda apenas levantada, como papel que no cierra del todo. */
+#prod .cara,#prod .canto,#prod .hoja,#prod .lomo,#prod .interior{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#prod .cara,#prod .interior{inset:0;border-radius:1.5px 3px 3px 1.5px;overflow:hidden}
+#prod .cara img,#prod .hoja img,#prod .interior img{display:block;width:100%;height:100%;object-fit:cover}
+/* Luz: cada cara se oscurece según hacia dónde mira (--of frente, --ot atrás, --od derecha, --oi doblez, --oa arriba) */
+#prod .cara::after,#prod .canto::after,#prod .lomo::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--o,0);pointer-events:none}
+#prod .fr{--o:var(--of,0);transform-origin:0 50%;transform:translateZ(3.5px) rotateY(-1.5deg);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
 #prod .tr{--o:var(--ot,0)}
-#prod .canto.d,#prod .filo.d{--o:var(--od,0)}
+#prod .canto.d{--o:var(--od,0)}
 #prod .lomo{--o:var(--oi,0)}
-#prod .canto.a,#prod .filo.a{--o:var(--oa,0)}
-#prod .canto.b,#prod .filo.b{--o:.62}
-/* Brillo: reflejo real de luces de estudio, que se desplaza con el giro */
-#prod .fr .brillo,#prod .tr::before{position:absolute;inset:0;z-index:1;background:url(img/reflejo.webp?v=1) var(--bx,50%) 45%/230% 170% no-repeat;mix-blend-mode:screen;opacity:.27;pointer-events:none}
-#prod .tr::before{content:"";opacity:.36;background-position:60% 40%}
-#prod .fr .canto-luz{position:absolute;inset:0;z-index:1;border-radius:3px 5px 5px 3px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.26),inset -1px 0 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.45)}
-/* Surco de la bisagra: la línea hundida junto al lomo que tiene toda tapa dura */
-#prod .surco{position:absolute;z-index:1;left:13px;top:0;bottom:0;width:9px;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.5) 38%,rgba(0,0,0,.28) 55%,rgba(255,255,255,.16) 78%,rgba(255,255,255,0))}
-#prod .tr .surco{left:auto;right:13px;transform:scaleX(-1)}
-/* Etiqueta del plan elegido, como un sello sobre la portada */
-#prod .etiqueta{position:absolute;z-index:2;right:14px;top:14px;padding:6px 11px;border-radius:999px;background:#FF005E;color:#000;font:600 11px/1 'Poppins',sans-serif;letter-spacing:.01em;box-shadow:0 6px 16px rgba(255,0,94,.45);opacity:0;transform:scale(.6) rotate(-8deg);transition:opacity .35s,transform .5s cubic-bezier(.3,1.6,.5,1)}
-#prod .etiqueta.on{opacity:1;transform:rotate(-4deg)}
-#prod .tr{transform:rotateY(180deg) translateZ(13px);background:radial-gradient(120% 120% at 100% 0%,#3B0019 0%,#14060C 45%,#0B0B0D 75%);display:grid;place-items:center}
+#prod .canto.a{--o:var(--oa,0)}
+#prod .canto.b{--o:.62}
+/* Brillo del papel satinado: reflejo de luces de estudio que se desplaza con el giro */
+#prod .fr .brillo,#prod .tr::before{position:absolute;inset:0;z-index:1;background:url(img/reflejo.webp?v=1) var(--bx,50%) 45%/230% 170% no-repeat;mix-blend-mode:screen;opacity:.3;pointer-events:none}
+#prod .tr::before{content:"";opacity:.34;background-position:60% 40%}
+#prod .fr .canto-luz{position:absolute;inset:0;z-index:1;border-radius:1.5px 3px 3px 1.5px;background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(0,0,0,0) 3.2%,rgba(255,255,255,.05) 5%,rgba(255,255,255,0) 9%);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset -1px 0 0 rgba(255,255,255,.1),inset 0 -1px 0 rgba(0,0,0,.4)}
+#prod .tr{transform:rotateY(180deg) translateZ(3.5px);background:radial-gradient(120% 120% at 100% 0%,#3B0019 0%,#14060C 45%,#0B0B0D 75%);display:grid;place-items:center}
 #prod .tr div{text-align:center;color:#fff}
 #prod .tr img{width:120px;height:auto;margin:0 auto 12px}
 #prod .tr p{margin:0;font:12px/1.4 'Fragment Mono',monospace;color:#E89EBE;letter-spacing:.02em}
-/* Guardas: la cara interior de cada tapa; se ve como una repisa alrededor de las hojas */
-#prod .guarda{inset:0;border-radius:3px 5px 5px 3px;background:linear-gradient(90deg,#3a0a1e,#5c0f2e)}
-#prod .guarda.f{transform:rotateY(180deg) translateZ(-10px)}
-#prod .guarda.t{transform:translateZ(-10px)}
-/* Bloque de hojas: papel real en el frente, arriba y abajo, hundido 4 px respecto a las tapas */
+/* Primera hoja de adentro: se asoma por la abertura de la tapa */
+#prod .interior{background:#0d0d10;transform-origin:0 50%;transform:translateZ(3.3px) rotateY(-.7deg)}
+#prod .interior.b{transform:translateZ(3.2px)}
+#prod .interior::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.82),rgba(0,0,0,.5) 55%,rgba(0,0,0,.22))}
+/* Canto de las hojas: papel real, al ras de la tapa */
 #prod .canto{background:#E9E6E1 url(img/canto-v.webp?v=1) center/100% 100% no-repeat}
-#prod .canto.d{width:20px;height:217px;left:190px;top:4px;transform:rotateY(90deg) translateZ(196px)}
-#prod .canto.a,#prod .canto.b{height:20px;width:394px;left:2px;top:102.5px;background:#E9E6E1 url(img/canto-h.webp?v=1) center/100% 100% no-repeat}
-#prod .canto.a{transform:rotateX(90deg) translateZ(108.5px)}
-#prod .canto.b{transform:rotateX(-90deg) translateZ(108.5px)}
-/* Sombra que las tapas echan sobre el papel */
-#prod .canto.d{box-shadow:inset 3px 0 3px -1px rgba(0,0,0,.45),inset -3px 0 3px -1px rgba(0,0,0,.45)}
-#prod .canto.a,#prod .canto.b{box-shadow:inset 0 3px 3px -1px rgba(0,0,0,.45),inset 0 -3px 3px -1px rgba(0,0,0,.45)}
-/* Filo de cada cartón */
-#prod .filo{background:linear-gradient(#232327,#141416)}
-#prod .filo.d{width:3px;height:225px;left:198.5px;top:0;border-radius:1px}
-#prod .filo.a,#prod .filo.b{height:3px;width:400px;left:0;top:111px;border-radius:1px}
-#prod .filo.f.d{transform:translateZ(11.5px) rotateY(90deg) translateZ(200px)}
-#prod .filo.f.a{transform:translateZ(11.5px) rotateX(90deg) translateZ(112.5px)}
-#prod .filo.f.b{transform:translateZ(11.5px) rotateX(-90deg) translateZ(112.5px)}
-#prod .filo.t.d{transform:translateZ(-11.5px) rotateY(90deg) translateZ(200px)}
-#prod .filo.t.a{transform:translateZ(-11.5px) rotateX(90deg) translateZ(112.5px)}
-#prod .filo.t.b{transform:translateZ(-11.5px) rotateX(-90deg) translateZ(112.5px)}
-#prod .filo.f.d{background:linear-gradient(#c40049,#3a0a1e 45%,#141416)}
-/* Lomo: redondeado por la luz, con el título y dos nervios rosados */
-#prod .lomo{width:26px;height:225px;left:187px;top:0;transform:rotateY(-90deg) translateZ(200px);border-radius:2px;overflow:hidden;background:linear-gradient(90deg,#050506 0%,#17171a 22%,#232327 50%,#141416 78%,#050506 100%);display:flex;align-items:center;justify-content:center}
-#prod .lomo::before{content:"";position:absolute;left:0;right:0;top:14px;bottom:14px;border-top:2px solid #FF005E;border-bottom:2px solid #FF005E;opacity:.9}
-#prod .lomo span{writing-mode:vertical-rl;transform:rotate(180deg);font:500 7.5px/1 'Fragment Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#F5F6F7;white-space:nowrap}
-#prod .lomo span b{color:#FF4D8D;font-weight:500}
-/* Cinta marcapáginas */
-#prod .cinta{position:absolute;left:286px;top:216px;width:7px;height:34px;background:linear-gradient(#8a0033,#FF005E 40%,#ff3d84);clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);transform:translateZ(2px) rotateX(-7deg);transform-origin:50% 0;box-shadow:inset -2px 0 2px rgba(0,0,0,.25)}
+#prod .canto.d{width:7px;height:225px;left:196.5px;top:0;transform:rotateY(90deg) translateZ(200px)}
+#prod .canto.a,#prod .canto.b{height:7px;width:400px;left:0;top:109px;background:#E9E6E1 url(img/canto-h.webp?v=1) center/100% 100% no-repeat}
+#prod .canto.a{transform:rotateX(90deg) translateZ(112.5px)}
+#prod .canto.b{transform:rotateX(-90deg) translateZ(112.5px)}
+/* Doblez: la tapa da la vuelta y lleva dos grapas */
+#prod .lomo{width:7px;height:225px;left:196.5px;top:0;transform:rotateY(-90deg) translateZ(200px);border-radius:3.5px;background:linear-gradient(90deg,#050506,#1d1d21 50%,#050506)}
+#prod .lomo i{position:absolute;left:2.6px;width:1.8px;height:17px;border-radius:1px;background:linear-gradient(#f4f4f6,#9a9aa2 60%,#d9d9de)}
+#prod .lomo i:nth-child(1){top:46px}
+#prod .lomo i:nth-child(2){bottom:46px}
+
+/* ---------- Esfera de luz: a los costados el folleto se recoge en un punto de luz y, al ir a su
+   siguiente lugar, vuelve a abrirse como folleto ---------- */
+#prod-orbe{position:absolute;left:0;top:0;width:0;height:0;z-index:1;pointer-events:none;will-change:transform,opacity;display:none}
+.p3d #prod-orbe{display:block}
+#prod-orbe .flo{position:absolute;left:0;top:0;animation:oflota 4.8s ease-in-out infinite}
+#prod-orbe i,#prod-orbe b,#prod-orbe u{position:absolute;border-radius:50%}
+#prod-orbe u{left:-95px;top:-95px;width:190px;height:190px;background:radial-gradient(closest-side,rgba(255,0,94,.36),rgba(255,0,94,.13) 42%,rgba(255,0,94,0) 72%);animation:olate 3.4s ease-in-out infinite}
+#prod-orbe i{left:-15px;top:-15px;width:30px;height:30px;background:radial-gradient(circle at 36% 31%,#fff 0%,#ffe6ef 13%,#ff86b0 36%,#ff005e 66%,#b00042 100%);box-shadow:0 0 12px 2px rgba(255,0,94,.9),0 0 34px 8px rgba(255,0,94,.45),inset -3px -4px 8px rgba(120,0,40,.5)}
+#prod-orbe b{left:-140px;top:-140px;width:280px;height:280px;background:radial-gradient(closest-side,rgba(255,255,255,.5),rgba(255,60,130,.36) 26%,rgba(255,0,94,0) 70%);opacity:0}
+#prod-orbe.pulso .flo{animation:oflota 4.8s ease-in-out infinite,opulso .9s cubic-bezier(.3,1.5,.5,1)}
+@keyframes oflota{0%,100%{transform:translateY(-5px)}50%{transform:translateY(5px)}}
+@keyframes olate{0%,100%{transform:scale(.88);opacity:.8}50%{transform:scale(1.1);opacity:1}}
+@keyframes opulso{0%{scale:1}35%{scale:1.9}100%{scale:1}}
 /* Hojas por dentro: se abren en abanico en «Qué trae» */
 #prod .hoja{left:0;top:0;width:400px;height:225px;border-radius:8px;overflow:hidden;opacity:0;box-shadow:0 30px 60px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.1)}
 /* Las láminas son oscuras: un filo de luz las separa del fondo negro y entre sí */
 #prod .hoja::after{content:"";position:absolute;inset:0;border-radius:8px;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.17),inset 0 1px 0 rgba(255,255,255,.3)}
 #prod .hoja img{filter:brightness(1.14) contrast(1.04)}
-@media(prefers-reduced-motion:reduce){.p3d #prod,.p3d #prod-sombra{display:none}.tarjeta-form.llego{animation:none}}
+@media(prefers-reduced-motion:reduce){.p3d #prod,.p3d #prod-sombra,.p3d #prod-orbe{display:none}.tarjeta-form.llego{animation:none}}
