@@ -7,15 +7,15 @@
   var clamp = function (x, a, b) { return x < a ? a : x > b ? b : x; };
   var raiz = document.documentElement;
 
-  /* ---------- Guía de Agus, menú y buscador: funcionan siempre ---------- */
+  /* ---------- Guía de lectura, menú y buscador: funcionan siempre ---------- */
   var ETAPAS = [
-    ['inicio', 'Agus empieza a buscar'], ['recorrido', 'Agus investiga sin avisarte'],
-    ['contraste', 'Agus te compara'],
+    ['inicio', 'Tus clientes buscan'], ['recorrido', 'Así te eligen'],
+    ['contraste', 'Así te comparan'],
     ['planes', 'Elige qué quieres saber'], ['preguntas', '¿Te queda alguna duda?'], ['formulario', '']
   ].map(function (e) { return { el: document.getElementById(e[0]), id: e[0], txt: e[1] }; }).filter(function (e) { return e.el; });
   var guia = document.createElement('button'), etapa = -1, cierra;
   guia.type = 'button'; guia.className = 'guia';
-  guia.innerHTML = '<i aria-hidden="true"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20.5"/><circle cx="22" cy="22" r="20.5" pathLength="1"/></svg><b>A</b></i><u><span></span><em aria-hidden="true">↓</em></u>';
+  guia.innerHTML = '<i aria-hidden="true"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20.5"/><circle cx="22" cy="22" r="20.5" pathLength="1"/></svg><b>AI</b></i><u><span></span><em aria-hidden="true">↓</em></u>';
   document.body.appendChild(guia);
   var guiaTxt = guia.querySelector('span'), aro = guia.querySelectorAll('circle')[1];
   guia.addEventListener('click', function () {

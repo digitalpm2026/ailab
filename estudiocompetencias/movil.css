@@ -60,7 +60,7 @@ section:has(>.tira){margin-top:44px!important}
 .vis{min-height:120px}.p120{height:100px;width:120px}
 .val{font-size:15px}.msj{font-size:13px}
 
-/* La lista de Agus: se lee sin acercar la pantalla */
+/* La lista: se lee sin acercar la pantalla */
 #decision{margin-top:44px!important}
 .revisa,.gana{padding:22px 20px!important;border-radius:24px!important}.marco::before{border-radius:24px}
 .lista h3{font-size:22px!important;line-height:1.2;margin:10px 0 14px!important}
