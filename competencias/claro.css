@@ -1,43 +1,68 @@
-/* Versión en blanco de /competencias. Se activa con ?tema=claro (o ?tema=blanco) en la dirección.
-   No es una inversión del oscuro: fondo blanco, grises neutros, el rosado de marca solo para lo que
-   se toca o se elige, y el folleto y el video como piezas oscuras que resaltan sobre el blanco. */
-html.claro{color-scheme:light;--fondo:#fff;--f-rgb:255,255,255;--t-rgb:11,11,13;--t1:#0B0B0D;--t2:#474D53;--t3:#6A7177;--rosa-t:#E6004F;--rosa-h:#B80044;--raya:#E1E1E6;--raya-f:#C8C8CF;--raya-s:#ECECF0;--sup:#F5F5F7;--tarjeta:#fff;--campo:#fff;--vidrio:rgba(255,255,255,.8);--chip-b:rgba(11,11,13,.13);--chip-b2:rgba(11,11,13,.09);--inv:#0B0B0D;--inv-t:#fff;--error:#C40043;--foco:#0B0B0D;--barra:rgba(255,255,255,.97)}
+/* Versión en blanco de /competencias. Se activa con el botón del encabezado o con ?tema=claro en la dirección.
+   No es una inversión del oscuro. Reparto de color 60-30-10: blanco, grises neutros fríos (grafito #111114,
+   #3C3C43, #6E6E73, superficies #F5F5F7) y el rosado de marca solo en lo que importa: la frase clave de los
+   dos titulares, los botones de compra, la marca de lo elegido y el plan sugerido. Sin lavados rosa pastel:
+   sobre blanco se ven infantiles y le quitan fuerza al botón. El folleto y el video siguen oscuros. */
+html.claro{color-scheme:light;--fondo:#fff;--f-rgb:255,255,255;--t-rgb:17,17,20;--t1:#111114;--t2:#3C3C43;--t3:#6E6E73;--rosa-t:#E6004F;--rosa-h:#B80044;--raya:#E3E3E8;--raya-f:#D2D2D7;--raya-s:#ECECF0;--sup:#F5F5F7;--tarjeta:#fff;--campo:#fff;--vidrio:rgba(255,255,255,.82);--chip-b:rgba(17,17,20,.12);--chip-b2:rgba(17,17,20,.08);--inv:#111114;--inv-t:#fff;--error:#C40043;--foco:#111114;--barra:rgba(255,255,255,.97)}
 
-/* Secciones traídas de la versión 1: su propia paleta, en grises neutros */
-html.claro .v1{color-scheme:light;--ros:#FF005E;--sobre:#fff;--pag:#fff;--sup:#F5F5F7;--sup2:#fff;--campo:#fff;--sup3:#fff;--bor2:#A0A0A8;--acc3:#B80044;--lin:#E1E1E6;--bor:#A0A0A8;--txt:#0B0B0D;--txt2:#3D4246;--txt3:#5A6267;--gris:#6B7378;--pend:#A9ADB0;--burb:#E9E9EE;--hoja:#EDEDF0;--acc:#E6004F;--acc2:#B80044;--foc:#0B0B0D;--bq:rgba(11,11,13,.22);--vidrio:rgba(255,255,255,.82);--guia:rgba(255,255,255,.97);--sombra:rgba(40,10,25,.12);--ray1:#CDCDD3;--ray2:#E6E6EA}
-html.claro .v1 #planes{--raya:rgba(11,11,13,.16);--alza:rgba(11,11,13,.035);--fino:rgba(230,0,79,.6)}
-html.claro .v1 .pl-panel{box-shadow:0 1px 2px rgba(40,10,25,.04),0 30px 70px rgba(40,10,25,.08)}
-html.claro .v1 .pl-a::before{background:linear-gradient(90deg,rgba(255,0,94,.1),rgba(255,0,94,.03));box-shadow:none}
-html.claro .v1 .enfoque .card{box-shadow:0 1px 2px rgba(40,10,25,.04),0 10px 30px rgba(40,10,25,.06)}
+/* Secciones traídas de la versión 1: su propia paleta, en los mismos grises */
+html.claro .v1{color-scheme:light;--ros:#FF005E;--sobre:#000;--pag:#fff;--sup:#F5F5F7;--sup2:#fff;--campo:#fff;--sup3:#fff;--bor2:#A1A1A6;--acc3:#111114;--lin:#E3E3E8;--bor:#A1A1A6;--txt:#111114;--txt2:#3C3C43;--txt3:#6E6E73;--gris:#86868B;--pend:#AEAEB2;--burb:#E8E8ED;--hoja:#EDEDF0;--acc:#6E6E73;--acc2:#111114;--foc:#111114;--bq:rgba(17,17,20,.22);--vidrio:rgba(255,255,255,.82);--guia:rgba(255,255,255,.97);--sombra:rgba(17,17,20,.1);--ray1:#D2D2D7;--ray2:#E8E8ED}
 
-/* Portada: sin escenario oscuro; el folleto flota sobre un resplandor rosado muy suave */
-html.claro .escenario{display:none}
-html.claro #raiz>section:first-of-type{background:radial-gradient(min(760px,95vw) 300px at 50% calc(100% - 150px),rgba(255,0,94,.2),rgba(255,0,94,.07) 46%,rgba(255,0,94,0) 72%)}
-@media(min-width:861px){html.claro #raiz>section:first-of-type{background:radial-gradient(620px 280px at calc(50% + 12px + min(1136px,100% - 64px) / 4) calc(100% - 170px),rgba(255,0,94,.2),rgba(255,0,94,.07) 46%,rgba(255,0,94,0) 72%)}}
-@media(max-width:860px){html.claro #raiz>section:first-of-type{background:radial-gradient(120vw 240px at 50% calc(100% - 130px),rgba(255,0,94,.17),rgba(255,0,94,.05) 50%,rgba(255,0,94,0) 74%)}}
-html.claro #raiz>section:first-of-type span.mono.hide-m{box-shadow:0 8px 24px rgba(40,10,25,.08)}
-html.claro .logos img{filter:brightness(0);opacity:.55}
+/* Rótulos pequeños sobre los títulos y numerales: gris, no rosado */
+html.claro p.mono[style*="--rosa-t"],html.claro .lg-c h3{color:var(--t3)!important}
+html.claro .paso>span.mono{color:#86868B!important}
+
+/* Portada: sin escenario oscuro ni haz de luz; el folleto se apoya en un halo gris muy suave */
+html.claro .escenario,html.claro .pt-haz{display:none}
+html.claro #raiz>section:first-of-type{background:radial-gradient(min(760px,95vw) 300px at 50% calc(100% - 150px),#EFEFF3,#F7F7F9 46%,rgba(255,255,255,0) 72%)}
+@media(min-width:861px){html.claro #raiz>section:first-of-type{background:radial-gradient(640px 290px at calc(50% + 12px + min(1136px,100% - 64px) / 4) calc(100% - 170px),#EEEEF2,#F6F6F8 46%,rgba(255,255,255,0) 72%)}}
+@media(max-width:860px){html.claro #raiz>section:first-of-type{background:radial-gradient(120vw 240px at 50% calc(100% - 130px),#EFEFF3,#F7F7F9 50%,rgba(255,255,255,0) 74%)}}
+html.claro #raiz>section:first-of-type span.mono.hide-m{box-shadow:0 8px 24px rgba(17,17,20,.08)}
+html.claro .logos img{filter:brightness(0);opacity:.5}
 
 /* Piezas oscuras sobre blanco: sombra real en vez de borde */
-html.claro .vbox{border-color:transparent!important;box-shadow:0 2px 6px rgba(20,8,14,.1),0 40px 90px rgba(20,8,14,.22)}
-html.claro #prod-sombra i{background:radial-gradient(closest-side,rgba(20,8,14,.42),rgba(20,8,14,.16) 55%,transparent)}
-html.claro #prod-orbe u{background:radial-gradient(closest-side,rgba(255,0,94,.3),rgba(255,0,94,.1) 46%,rgba(255,0,94,0) 72%)}
+html.claro .vbox{border-color:transparent!important;box-shadow:0 2px 6px rgba(17,17,20,.1),0 40px 90px rgba(17,17,20,.2)}
+html.claro #prod-sombra i{background:radial-gradient(closest-side,rgba(17,17,20,.4),rgba(17,17,20,.15) 55%,transparent)}
+/* La esfera de luz: un punto rosado nítido, sin la mancha rosada alrededor */
+html.claro #prod-orbe u{background:radial-gradient(closest-side,rgba(255,0,94,.13),rgba(255,0,94,.04) 46%,rgba(255,0,94,0) 70%)}
+html.claro #prod-orbe i{box-shadow:0 0 8px 1px rgba(255,0,94,.45),0 6px 14px rgba(17,17,20,.16),inset -3px -4px 8px rgba(120,0,40,.5)}
 
-/* Tarjetas */
-html.claro .lg-c{box-shadow:0 1px 2px rgba(40,10,25,.04),0 18px 44px rgba(40,10,25,.07)}
-html.claro .lg-r{border-color:rgba(255,0,94,.32);background:linear-gradient(150deg,#fff 38%,#FFE8F0)}
-html.claro .pl-ele.pl-on{border-color:rgba(255,0,94,.45);background:linear-gradient(90deg,rgba(255,0,94,.08),rgba(255,0,94,.01))}
+/* «Lo que recibes / lo que lograrás»: una tarjeta blanca y otra gris; el rosado queda solo en los vistos de lo que lograrás */
+html.claro .lg-c{box-shadow:0 1px 2px rgba(17,17,20,.04),0 18px 44px rgba(17,17,20,.06)}
+html.claro .lg-c li::before{border-color:#111114}
+html.claro .lg-r{border-color:transparent;background:#F5F5F7;box-shadow:none}
+html.claro .lg-r li::before{border-color:#E6004F}
 
-/* Formulario: tarjeta clara con el rosado entrando por la esquina, y el formulario en blanco */
-html.claro .tarjeta-form{background:radial-gradient(105% 85% at 0% 100%,#FFC9DC 0%,#FFE9F1 40%,#F5F5F7 76%)!important;border-color:transparent!important}
-html.claro #form-estudio,html.claro #gracias{background:#fff!important;border-color:transparent!important;box-shadow:0 1px 2px rgba(40,10,25,.05),0 24px 60px rgba(40,10,25,.1)}
-html.claro input::placeholder,html.claro textarea::placeholder{color:#9A9AA2}
+/* «Cómo te eligen»: tarjetas grises y el último paso en grafito, en lugar del degradado rosa */
+html.claro .v1 .enfoque .card{box-shadow:0 1px 2px rgba(17,17,20,.04),0 10px 30px rgba(17,17,20,.05)}
+html.claro .v1 .grad{background:#111114;color:#fff!important}
+html.claro .v1 .grad span.mono{color:#FF4D8D}
+
+/* Planes: lo elegido se marca con filo grafito y fondo gris; el punto y el visto son rosados */
+html.claro .v1 #planes{--raya:#E3E3E8;--alza:#F5F5F7;--fino:#111114}
+html.claro .v1 .pl-panel{box-shadow:0 1px 2px rgba(17,17,20,.04),0 30px 70px rgba(17,17,20,.07)}
+html.claro .v1 .pl-a::before{background:rgba(17,17,20,.045);box-shadow:none}
+html.claro .v1 .pl-a[aria-pressed=true]::after{background:#E6004F}
+html.claro .v1 .pl-plan.pl-sug::after{border-width:1.5px;box-shadow:0 8px 26px rgba(255,0,94,.16)}
+html.claro .v1 #planes .pl-plan.pl-sug[aria-pressed=false]{border-color:rgba(255,0,94,.5)}
+html.claro .v1 #planes .pl-planes:has(.pl-plan[aria-pressed=true]) .pl-sug[aria-pressed=false]{border-color:var(--raya)}
+
+/* Formulario: tarjeta gris con el formulario en blanco; el plan elegido y su enlace, en grafito */
+html.claro .tarjeta-form{background:linear-gradient(160deg,#F7F7F9,#EEEEF2)!important;border-color:transparent!important}
+html.claro #form-estudio,html.claro #gracias{background:#fff!important;border-color:transparent!important;box-shadow:0 1px 2px rgba(17,17,20,.05),0 24px 60px rgba(17,17,20,.09)}
+html.claro .pl-ele.pl-on{border-color:#D2D2D7;background:#F5F5F7}
+html.claro .pl-ele a{color:#111114;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+html.claro .pl-ele a:hover{color:#E6004F}
+html.claro .tarjeta-form.llego{animation-name:pbrilla-c}
+@keyframes pbrilla-c{0%{box-shadow:0 0 0 0 rgba(255,0,94,0)}25%{box-shadow:0 0 0 1.5px rgba(255,0,94,.45),0 0 44px rgba(255,0,94,.14)}100%{box-shadow:0 0 0 0 rgba(255,0,94,0)}}
+html.claro input::placeholder,html.claro textarea::placeholder{color:#A1A1A6}
 
 /* Barra de compra en celular y encabezado */
-html.claro .barra{box-shadow:0 -10px 30px rgba(40,10,25,.08)}
+html.claro .barra{box-shadow:0 -10px 30px rgba(17,17,20,.08)}
 html.claro .luz::after{display:none}
 html.claro .vbox.luz::after{display:block}
 html.claro img[src*="ailab-logo"]{filter:brightness(0)}
+html.claro .tema-b:hover{border-color:#111114}
 
 /* Botón claro/oscuro del encabezado (vale para los dos temas) */
 .cab-der{display:flex;align-items:center;gap:10px}
@@ -48,9 +73,9 @@ html.cambia,html.cambia *{transition:background-color .4s,color .4s,border-color
 @media(max-width:860px){.cab-der{gap:8px}.tema-b{width:40px;height:40px}header .wrap{gap:10px!important}header .btn{min-height:40px!important;padding:0 15px!important;font-size:13px!important}}
 @media(max-width:360px){.cab-der{gap:6px}.tema-b{width:36px;height:36px}header img{height:21px!important}header .btn{padding:0 11px!important;font-size:12px!important}}
 @media(prefers-reduced-motion:reduce){html.cambia,html.cambia *{transition:none!important}}
-html.claro .btn.cta{box-shadow:0 2px 14px rgba(255,0,94,.42),0 8px 36px rgba(255,0,94,.2)}
-html.claro .btn.cta:hover,html.claro .btn.cta:focus-visible,html.claro .btn.cta:active{box-shadow:0 2px 20px rgba(255,0,94,.62),0 10px 50px rgba(255,0,94,.32)}
-html.claro .btn.cta.cta-b{--b0:rgba(255,0,94,.42);box-shadow:0 2px 14px rgba(255,0,94,.4)}
-html.claro .btn.cta.cta-b:hover,html.claro .btn.cta.cta-b:focus-visible{--b0:#FF005E;box-shadow:0 2px 22px rgba(255,0,94,.62)}
-html.claro .v1 .pl-plan.pl-sug::after{box-shadow:0 0 22px rgba(255,0,94,.34),0 0 54px rgba(255,0,94,.14),inset 0 0 20px rgba(255,0,94,.08)}
-html.claro #prod-luz i{background:radial-gradient(closest-side,rgba(255,60,130,.55),rgba(255,0,94,.3) 34%,rgba(255,0,94,.08) 62%,rgba(255,0,94,0) 78%)}
+/* Botones de compra en blanco: profundidad con sombra gris y solo un resplandor rosado corto, sin mancha */
+html.claro .btn.cta{box-shadow:0 1px 2px rgba(17,17,20,.14),0 6px 16px rgba(255,0,94,.26),0 14px 32px rgba(17,17,20,.09)}
+html.claro .btn.cta:hover,html.claro .btn.cta:focus-visible,html.claro .btn.cta:active{box-shadow:0 1px 2px rgba(17,17,20,.16),0 8px 22px rgba(255,0,94,.42),0 18px 40px rgba(17,17,20,.11)}
+html.claro .btn.cta.cta-b{--b0:rgba(255,255,255,.16);box-shadow:0 1px 2px rgba(17,17,20,.2),0 8px 20px rgba(17,17,20,.16)}
+html.claro .btn.cta.cta-b:hover,html.claro .btn.cta.cta-b:focus-visible{--b0:#FF005E;box-shadow:0 1px 2px rgba(17,17,20,.2),0 8px 22px rgba(255,0,94,.34)}
+html.claro #prod-luz i{background:radial-gradient(closest-side,rgba(255,60,130,.5),rgba(255,0,94,.26) 34%,rgba(255,0,94,.07) 62%,rgba(255,0,94,0) 78%)}
