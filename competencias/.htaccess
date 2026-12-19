@@ -14,4 +14,7 @@
   ExpiresByType image/png "access plus 7 days"
   ExpiresByType image/jpeg "access plus 7 days"
   ExpiresByType application/pdf "access plus 1 day"
+  ExpiresByType font/woff2 "access plus 1 year"
 </IfModule>
+# Tipografías: se sirven con su tipo correcto para que el navegador las guarde un año
+AddType font/woff2 .woff2
