@@ -139,20 +139,21 @@ footer{padding-bottom:74px}
 .pt-c3{left:8px!important;top:436px!important}
 }
 
-/* Botones de compra: una luz rosada alrededor, de la paleta de la página, que respira despacio.
-   El botón no es plano: degradado suave de rosado y un filo fino más claro. Sin blanco.
-   La luz vive en ::before y solo cambia de opacidad, así que no repinta. */
-.btn.cta{position:relative;isolation:isolate;box-shadow:inset 0 1px 0 rgba(255,150,188,.5),inset 0 0 0 1px rgba(255,92,150,.4),0 4px 18px rgba(255,0,94,.22);transition:transform .25s,box-shadow .3s}
-.btn.cta:not(.cta-b){background:linear-gradient(180deg,#FF2F79 0%,#FF005E 56%,#EC0057 100%)!important}
-.btn.cta::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;box-shadow:0 0 20px rgba(255,0,94,.6),0 0 56px rgba(255,0,94,.34);opacity:.3;animation:ctaluz 2.6s ease-in-out infinite alternate;will-change:opacity;transition:opacity .3s;pointer-events:none}
-.btn.cta:hover::before,.btn.cta:focus-visible::before{opacity:1;animation:none}
-.btn.cta:not(.cta-b):hover{background:linear-gradient(180deg,#FF4588 0%,#FF1269 56%,#F5005B 100%)!important}
+/* Botones de compra: una luz LED rosada da vueltas por el borde y el botón queda encendido con un halo rosado.
+   Todo en la paleta de la página, sin blanco. El borde es un riel rosado oscuro (--b0) por donde corren
+   dos luces (--b3 → --b1); el relleno (--rel) va en ::after. La luz es un cuadrado que solo gira (transform):
+   no repinta el botón en cada cuadro. Al pasar el cursor se enciende el borde entero y el rosado se aclara. */
+.btn.cta{position:relative;isolation:isolate;overflow:hidden;--b0:#A3003C;--b3:#FF4D8D;--b1:#FF94BF;--rel:linear-gradient(180deg,#FF2F79 0%,#FF005E 56%,#EC0057 100%);box-shadow:0 0 16px rgba(255,0,94,.48),0 0 46px rgba(255,0,94,.24);transition:transform .25s,box-shadow .3s}
+.btn.cta:not(.cta-b){background:var(--b0)!important}
+.btn.cta::before{content:"";position:absolute;z-index:-2;left:-20%;top:50%;width:140%;aspect-ratio:1;margin-top:-70%;background:conic-gradient(var(--b0) 0deg 22deg,var(--b3) 66deg,var(--b1) 86deg,var(--b0) 90deg 202deg,var(--b3) 246deg,var(--b1) 266deg,var(--b0) 270deg 360deg);animation:ctagira 3.4s linear infinite;will-change:transform;pointer-events:none}
+.btn.cta::after{content:"";position:absolute;z-index:-1;inset:2px;border-radius:inherit;background:var(--rel);pointer-events:none}
+.btn.cta:hover,.btn.cta:focus-visible,.btn.cta:active{--b0:#FF7FB2;--b3:#FF9CC4;--b1:#FFB8D4;--rel:linear-gradient(180deg,#FF6BA1 0%,#FF3D82 56%,#FF1F70 100%);box-shadow:0 0 22px rgba(255,0,94,.75),0 0 64px rgba(255,0,94,.4)}
 .v1 .btn.cta:hover{color:var(--sobre)}
-.btn.cta.cta-b{box-shadow:inset 0 0 0 1.5px rgba(255,0,94,.3)}
-.btn.cta.cta-b::before{box-shadow:0 0 16px rgba(255,0,94,.55),0 0 36px rgba(255,0,94,.25);opacity:.5;animation:none}
+.btn.cta.cta-b{--b0:rgba(255,0,94,.3);--b3:#FF005E;--b1:#FF005E;--rel:var(--inv);box-shadow:0 0 14px rgba(255,0,94,.42)}
+.btn.cta.cta-b:hover,.btn.cta.cta-b:focus-visible{--b0:#FF005E;--b3:#FF8AB8;--b1:#FF8AB8;--rel:var(--inv);box-shadow:0 0 22px rgba(255,0,94,.7)}
 .v1.fx .btn.cta{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
-@keyframes ctaluz{to{opacity:.85}}
-@media(prefers-reduced-motion:reduce){.btn.cta::before{animation:none;opacity:.6}}
+@keyframes ctagira{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.btn.cta::before{animation:none}}
 
 /* Plan sugerido (Intermedio): mientras nadie ha elegido plan, su borde se enciende y respira en rosado.
    Solo cambia la opacidad, así que no repinta. Al elegir cualquier plan se apaga para no competir con la selección. */
