@@ -65,6 +65,16 @@
     });
   }
 
+  /* ---------- Celular: barra de compra, solo cuando no hay otro botón de compra a la vista ---------- */
+  var barra = document.querySelector('.barra');
+  if (barra && 'IntersectionObserver' in window) {
+    var aLaVista = [], ojo = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { var k = aLaVista.indexOf(e.target); if (e.isIntersecting && k < 0) aLaVista.push(e.target); else if (!e.isIntersecting && k >= 0) aLaVista.splice(k, 1); });
+      barra.classList.toggle('ve', !aLaVista.length);
+    });
+    q('#raiz > section:first-of-type, #planes .pl-panel, #formulario').forEach(function (e) { ojo.observe(e); });
+  }
+
   /* ---------- Movimiento ---------- */
   var t = { mx: 0, my: 0, sy: 0, sp: 0.7 }, c = { mx: 0, my: 0, sy: 0, sp: 0.7 }, raf = 0, pasos = q('.paso'), vars = null;
   // Las posiciones se miden una vez (y al cambiar el tamaño de la página); en cada cuadro solo se usa el scroll.

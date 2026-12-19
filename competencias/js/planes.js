@@ -48,7 +48,7 @@
       ele.querySelector('a').textContent = P ? 'Cambiar' : 'Elegir';
     }
     if (barra) {
-      barra.querySelector('p').innerHTML = P ? '<strong>USD ' + P.p + '</strong> + IVA · ' + P.n : '<strong>USD 69,99</strong> Desde, + IVA';
+      barra.querySelector('p').innerHTML = P ? '<strong>USD ' + P.p + '</strong>+ IVA · Plan ' + P.n : '<strong>Desde USD 69,99</strong>+ IVA · 24 h hábiles';
       var a = barra.querySelector('a'); a.textContent = P ? 'Continuar' : 'Elegir mi plan'; a.setAttribute('href', P ? '#formulario' : '#planes');
     }
   }
