@@ -1,8 +1,8 @@
-/* El informe como producto 3D: acompaña el recorrido, se abre en «Qué trae» y aterriza en el formulario.
+/* El informe como producto 3D: acompaña el recorrido y aterriza en el formulario.
    Vive dentro de la página (no fijo a la pantalla): cuando está apoyado en un lugar se desplaza junto con
    el contenido, sin desfase. Solo trabaja mientras algo cambia; quieto, no gasta nada.
-   Cada pose dice dónde está (un .slot de la página o un borde de la pantalla), cómo está girado,
-   cuánto se abre y si proyecta sombra. */
+   Cada pose dice dónde está (un .slot de la página o un borde de la pantalla), cómo está girado
+   y si proyecta sombra. */
 (function () {
   'use strict';
   var quieto = matchMedia('(prefers-reduced-motion: reduce)');
@@ -19,7 +19,6 @@
   var one = function (s) { return document.querySelector(s); };
 
   /* ---------- El objeto ---------- */
-  var hojas = [];  // páginas para un abanico (pose con «abre»); hoy ninguna sección lo usa
   // Cada imagen viene en dos tamaños: el navegador baja el que hace falta para esa pantalla (menos memoria en celular)
   var img = function (n, tam) { return '<img src="img/' + n + '-960.webp" srcset="img/' + n + '-960.webp 960w, img/' + n + '.webp 1600w" sizes="' + tam + '" alt="" decoding="async">'; };
   var prod = document.createElement('div'); prod.id = 'prod'; prod.setAttribute('aria-hidden', 'true');
@@ -30,7 +29,7 @@
     '<div class="cara tr"><div><img src="img/ailab-logo.png" alt=""><p>Estudio digital<br>de tu competencia</p></div></div>' +
     '<div class="interior b"></div><div class="interior"><img src="img/esencial/02-960.webp" alt="" decoding="async"></div>' +
     '<div class="cara fr">' + img('esencial/01', '(max-width: 860px) 80vw, 560px') + '<i class="brillo"></i><i class="canto-luz"></i></div>' +
-    '</div>' + hojas.map(function (h) { return '<div class="hoja">' + img(h, '(max-width: 860px) 50vw, 480px') + '</div>'; }).join('') +
+    '</div>' +
     '</div></div></div>';
   // La esfera de luz en la que se recoge cuando va a los costados
   var orbe = document.createElement('div'); orbe.id = 'prod-orbe'; orbe.setAttribute('aria-hidden', 'true'); orbe.innerHTML = '<b></b><div class="flo"><u></u><i></i></div>';
@@ -38,7 +37,6 @@
   hojaP.appendChild(sombra); hojaP.appendChild(orbe); hojaP.appendChild(prod);
   var rebote = prod.querySelector('.rebote'), obj = prod.querySelector('.obj'), caja = prod.querySelector('.caja'), fr = prod.querySelector('.fr');
   var destello = orbe.querySelector('b');
-  var hojaEls = Array.prototype.slice.call(prod.querySelectorAll('.hoja'));
   raiz.classList.add('p3d');
 
   /* ---------- Las poses: dos vueltas completas (al salir del video y al aterrizar). A los costados se recoge
@@ -59,7 +57,6 @@
   var alto, ancho, maxY, margen, SY = 0, VW = 1, VH = 1;   // SY, VW, VH: scroll y pantalla, leídos fuera del cuadro de dibujo
   var movil = function () { return ancho * z < 861; };
   var pos = function (e) { var x = 0, y = 0; while (e && e !== hojaP) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return { x: x, y: y }; };
-  var sep = function () { return movil() ? 105 : 200; };
   function medir() {
     z = parseFloat(getComputedStyle(hojaP).zoom) || 1; SY = scrollY; VW = innerWidth; VH = innerHeight;
     alto = innerHeight / z; ancho = raiz.clientWidth / z; maxY = Math.max(1, (raiz.scrollHeight - innerHeight) / z); margen = (ancho - 1200) / 2;
@@ -82,9 +79,7 @@
   // Dónde va, en coordenadas de la página, para la pose p
   function lugar(p, y) {
     if (p.donde === 'slot') {
-      // El abanico siempre cabe entero: en celular las hojas se juntan más para verse más grandes
-      var s = p.abre ? Math.min(1, (ancho - 24) / (6 * sep() + 520)) : p.d.w / W;
-      return { x: p.d.x, y: p.d.y, s: s, o: 1 };
+      return { x: p.d.x, y: p.d.y, s: p.d.w / W, o: 1 };
     }
     // A los costados es una esfera de luz: va en el margen libre, cerca del contenido; sin margen
     // (pantallas chicas y celular) se asoma por el borde. El folleto se encoge hasta perderse en ella.
@@ -104,7 +99,7 @@
     return {
       x: mezcla(A.x, B.x, t), y: mezcla(A.y, B.y, t), s: mezcla(A.s, B.s, t), o: mezcla(A.o, B.o, t) * (video ? 0 : 1),
       rx: mezcla(a.r[0], b.r[0], t), ry: mezcla(a.r[1], b.r[1], t), rz: mezcla(a.r[2], b.r[2], t),
-      abre: mezcla(a.abre || 0, b.abre || 0, t), suelo: mezcla(a.suelo, b.suelo, t), orbe: mezcla(a.orbe || 0, b.orbe || 0, t)
+      suelo: mezcla(a.suelo, b.suelo, t), orbe: mezcla(a.orbe || 0, b.orbe || 0, t)
     };
   }
   function pintar() {
@@ -112,7 +107,7 @@
     if (!cur) cur = JSON.parse(JSON.stringify(g));
     // Lugar y tamaño siguen al scroll sin retraso; el giro tiene inercia y un tope de velocidad
     cur.x = g.x; cur.y = g.y; cur.s = g.s; cur.orbe = g.orbe;
-    ['o', 'rx', 'ry', 'rz', 'abre', 'suelo'].forEach(function (k) {
+    ['o', 'rx', 'ry', 'rz', 'suelo'].forEach(function (k) {
       var d = g[k] - cur[k], tope = k === 'ry' || k === 'rx' || k === 'rz' ? 6 : 1;
       if (Math.abs(d) < (tope > 1 ? 0.05 : 0.002)) { cur[k] = g[k]; return; }
       cur[k] += clamp(d * 0.18, -tope, tope); mueve = true;
@@ -127,11 +122,11 @@
     llegada();
     return mueve;
   }
-  // Cada parte se redibuja solo si cambió: lugar, giro (con su luz), abanico y sombra
+  // Cada parte se redibuja solo si cambió: lugar, giro (con su luz) y sombra
   var U = {};
   function cambio(k, v) { if (U[k] === v) return false; U[k] = v; return true; }
   function dibujar(rx, ry, rz) {
-    var ab = clamp(cur.abre, 0, 1), e = clamp(cur.orbe, 0, 1), so = clamp(cur.suelo, 0, 1) * cur.o * (1 - ab) * (1 - e);
+    var e = clamp(cur.orbe, 0, 1), so = clamp(cur.suelo, 0, 1) * cur.o * (1 - e);
     // De folleto a esfera: el folleto se apaga mientras se encoge y la esfera se enciende en su lugar
     var of = cur.o * (1 - paso(0.4, 0.78, e)), oo = cur.o * paso(0.28, 0.66, e);
     var lugarTxt = 'translate3d(' + (cur.x - W / 2).toFixed(1) + 'px,' + (cur.y - H / 2).toFixed(1) + 'px,0) scale(' + cur.s.toFixed(4) + ')';
@@ -145,15 +140,6 @@
     if (cambio('sombra', lugarTxt + so.toFixed(3))) {
       sombra.style.opacity = so.toFixed(3);
       sombra.style.transform = 'translate3d(' + (cur.x - W / 2).toFixed(1) + 'px,' + (cur.y + H * cur.s * 0.56 - 30).toFixed(1) + 'px,0) scale(' + cur.s.toFixed(4) + ')';
-    }
-    if (cambio('ab', ab.toFixed(3) + sep())) {
-      caja.style.opacity = (1 - clamp(ab * 1.6, 0, 1)).toFixed(3);
-      hojaEls.forEach(function (h, k) {
-        var n = k - 3;
-        h.style.opacity = clamp(ab * 2, 0, 1).toFixed(3);
-        h.style.visibility = ab < 0.01 ? 'hidden' : '';
-        h.style.transform = 'translate3d(' + (n * ab * sep()).toFixed(1) + 'px,' + (Math.abs(n) * ab * 14).toFixed(1) + 'px,' + (ab * (80 - Math.abs(n) * 40) - k * 0.5).toFixed(1) + 'px) rotateY(' + (-n * ab * 9).toFixed(2) + 'deg) rotateZ(' + (n * (1 - ab) * 2).toFixed(2) + 'deg)';
-      });
     }
     if (of < 0.01) return;   // hecho esfera: no hace falta girar ni iluminar el folleto
     var giroTxt = 'rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) rotateZ(' + rz.toFixed(2) + 'deg)';

@@ -3,16 +3,15 @@
 .slot{position:relative;aspect-ratio:16/9;border-radius:12px;background:url(img/esencial/01-960.webp) center/cover;box-shadow:0 30px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08)}
 .slot.vacio{background:none;box-shadow:none}
 .p3d .slot{background:none;box-shadow:none}
-.p3d .stage,.p3d .sheets{visibility:hidden}
+.p3d .stage{visibility:hidden}
 .p3d .stage .float{animation:none}
 html,body{overflow-x:clip}
 /* En computadora toda la página se ve al 85 %, como con el zoom del navegador; en celular va al 100 % */
 #raiz{position:relative}
 @media(min-width:861px){#raiz{zoom:.85}}
 
-/* El texto queda por encima del informe: al cruzar, el informe pasa por detrás */
-section h1,section h2,section h3,section p,section summary,section label,section .btn,section .pl-a,section .pl-plan,section .ej-mandos{position:relative;z-index:2}
-.paso,.v1 .enfoque>*,.v1 .ficha,section .tira,section[aria-label="Empresas con las que hemos trabajado"]{position:relative;z-index:2}
+section h1,section h2,section h3,section p,section summary,section label,section .btn,section .pl-a,section .pl-plan{position:relative;z-index:2}
+.paso,.v1 .enfoque>*,section .tira,section[aria-label="Empresas con las que hemos trabajado"]{position:relative;z-index:2}
 
 #prod,#prod-sombra{position:absolute;left:0;top:0;z-index:1;pointer-events:none;will-change:transform,opacity}
 #prod{width:400px;height:225px;perspective:1700px;display:none}
@@ -30,11 +29,9 @@ section h1,section h2,section h3,section p,section summary,section label,section
 .tarjeta-form.llego{animation:pbrilla 1.5s ease-out}
 @keyframes pbrilla{0%{box-shadow:0 0 0 0 rgba(255,0,94,0)}25%{box-shadow:0 0 0 1.5px rgba(255,0,94,.75),0 0 70px rgba(255,0,94,.35)}100%{box-shadow:0 0 0 0 rgba(255,0,94,0)}}
 
-/* ---------- El informe como folleto: pocas hojas, tapa blanda brillante y doblez grapado ----------
-   Medidas (px): 400 × 225 y 7 de grosor. La tapa queda apenas levantada, como papel que no cierra del todo. */
-#prod .cara,#prod .canto,#prod .hoja,#prod .lomo,#prod .interior{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#prod .cara,#prod .canto,#prod .lomo,#prod .interior{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #prod .cara,#prod .interior{inset:0;border-radius:1.5px 3px 3px 1.5px;overflow:hidden}
-#prod .cara img,#prod .hoja img,#prod .interior img{display:block;width:100%;height:100%;object-fit:cover}
+#prod .cara img,#prod .interior img{display:block;width:100%;height:100%;object-fit:cover}
 /* Luz: cada cara se oscurece según hacia dónde mira (--of frente, --ot atrás, --od derecha, --oi doblez, --oa arriba) */
 #prod .cara::after,#prod .canto::after,#prod .lomo::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--o,0);pointer-events:none}
 #prod .fr{--o:var(--of,0);transform-origin:0 50%;transform:translateZ(3.5px) rotateY(-1.5deg);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
@@ -80,11 +77,6 @@ section h1,section h2,section h3,section p,section summary,section label,section
 @keyframes oflota{0%,100%{transform:translateY(-5px)}50%{transform:translateY(5px)}}
 @keyframes olate{0%,100%{transform:scale(.88);opacity:.8}50%{transform:scale(1.1);opacity:1}}
 @keyframes opulso{0%{scale:1}35%{scale:1.9}100%{scale:1}}
-/* Hojas por dentro: se abren en abanico en «Qué trae» */
-#prod .hoja{left:0;top:0;width:400px;height:225px;border-radius:8px;overflow:hidden;opacity:0;box-shadow:0 30px 60px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.1)}
-/* Las láminas son oscuras: un filo de luz las separa del fondo negro y entre sí */
-#prod .hoja::after{content:"";position:absolute;inset:0;border-radius:8px;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.17),inset 0 1px 0 rgba(255,255,255,.3)}
-#prod .hoja img{filter:brightness(1.14) contrast(1.04)}
 @media(prefers-reduced-motion:reduce){.p3d #prod,.p3d #prod-sombra,.p3d #prod-orbe{display:none}.tarjeta-form.llego{animation:none}}
 
 /* Planes: lo que trae cada uno, a la vista */
