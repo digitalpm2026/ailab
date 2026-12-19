@@ -40,35 +40,6 @@ html{scroll-behavior:smooth}
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #FFFDD9;outline-offset:3px}
 @media(max-width:860px){.wrap{padding:0 18px}.stage{width:min(92vw,455px)!important;left:50%!important;margin-left:calc(min(92vw,455px) / -2)!important}}
 .v1{background:transparent!important;color:#fff;font-family:'Poppins',system-ui,sans-serif}
-.ej-top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:20px 56px;align-items:end}
-.visor{margin-top:36px;padding:14px;border:1px solid #2C2B2A;border-radius:32px;background:#0B0B0D}
-.visor{container-type:inline-size}
-.libro{position:relative;z-index:3;aspect-ratio:16/9;border-radius:5px 12px 12px 5px;perspective:3400px;perspective:250cqw;clip-path:inset(-26% -9% -26% 0);cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-.libro.lb-arr{cursor:grabbing}
-.libro img{-webkit-user-drag:none}
-.libro::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:3px 2px 0 -1px #26262a,6px 4px 0 -2px #1a1a1d,9px 6px 0 -3px #131315;pointer-events:none}
-.lb-p{position:absolute;inset:0;width:100%;height:100%;display:none;border-radius:inherit;background:#111113}
-.lb-p.on{display:block}
-.libro::after{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.2) 1.5%,rgba(255,255,255,.06) 2.5%,rgba(0,0,0,0) 6%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
-.lb-sombra{position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(0,0,0,.8),rgba(0,0,0,.4) 45%,rgba(0,0,0,0) 88%);transform-origin:0 50%}
-.lb-hoja{position:absolute;inset:0;z-index:3;transform-style:preserve-3d;pointer-events:none}
-.lb-t{position:absolute;top:0;left:100%;width:100%;height:100%;transform-origin:0 50%;transform-style:preserve-3d}
-.lb-hoja>.lb-t{left:0}
-.lb-t>i{position:absolute;top:0;left:0;width:calc(100% + .8px);height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;background-repeat:no-repeat}
-.lb-t>.lb-d{transform:rotateY(180deg);background:linear-gradient(90deg,#2a2a2f,#45454c 55%,#2c2c31)}
-.lb-f>b{position:absolute;inset:0;background:#000;opacity:0}
-.ej-son .son-no{display:none}.ej-son[aria-pressed=false]{color:#9EA9AE}.ej-son[aria-pressed=false] .son-si{display:none}.ej-son[aria-pressed=false] .son-no{display:inline}
-.ej-pie{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px 10px 14px 14px}
-.ej-cual{margin:0;display:flex;align-items:baseline;gap:18px;min-width:0;font-size:17px;line-height:1.4}
-.ej-n{flex:none;font-size:14px;color:#9EA9AE}
-.ej-mandos{display:flex;align-items:center;gap:10px;flex:none}
-.ej-b{display:grid;place-items:center;width:50px;height:50px;padding:0;border:1px solid #3A3938;border-radius:50%;background:none;color:#fff;cursor:pointer;transition:border-color .2s,opacity .2s}
-.ej-b:hover{border-color:#FF005E}.ej-b[disabled]{opacity:.3;cursor:default;border-color:#3A3938}
-.ej-pdf{display:inline-flex;align-items:center;min-height:50px;margin-left:6px;padding:0 24px;border:1px solid #3A3938;border-radius:999px;color:#fff;font-size:16px;font-weight:500;white-space:nowrap}
-.ej-pdf:hover{color:#fff;border-color:#FF005E}
-.ej-b:focus-visible,.libro:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.ej-av{height:2px;margin:0 14px 8px;border-radius:2px;background:#232226;overflow:hidden}.ej-av i{display:block;height:100%;background:#FF005E;transform:scaleX(.0833);transform-origin:left;transition:transform .35s}
-@media(max-width:860px){.ej-top{grid-template-columns:1fr}.ej-txt{font-size:17px}.visor{margin:26px -8px 0;padding:8px;border-radius:24px}.libro{border-radius:4px 9px 9px 4px}.ej-pie{display:block;padding:14px 8px 12px}.ej-cual{display:block;min-height:5em}.ej-n{display:block;margin-bottom:2px}.ej-mandos{margin-top:12px}.ej-pdf{flex:1;justify-content:center;padding:0 12px}}
 .escenario{position:absolute;z-index:0;--ew:min(1500px,210vw);--hz:318px;left:50%;top:calc(var(--hz) - .45 * var(--ew));width:var(--ew);height:auto;margin-left:calc(var(--ew) / -2);max-width:none;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
 .tarjeta-form{background:linear-gradient(180deg,rgba(8,8,10,.5),rgba(8,8,10,.12)),url(img/superficie.webp?v=1) left bottom/cover no-repeat,#0B0B0D!important}
 @media(hover:none){.escenario{transform:none!important;-webkit-mask-image:none;mask-image:none}}
@@ -91,8 +62,8 @@ body section h2,body .v1 section#contraste h2,body .v1 section#planes h2,body .v
 @media(prefers-reduced-motion:reduce){#gracias .visto circle,#gracias .visto path{animation:none;stroke-dashoffset:0}}
 @media(max-width:860px){.tarjeta-form{padding:28px 16px!important;border-radius:28px!important;gap:28px!important}}
 </style>
-<link rel="stylesheet" href="v1.css?v=3">
-<link rel="stylesheet" href="producto.css?v=12">
+<link rel="stylesheet" href="v1.css?v=4">
+<link rel="stylesheet" href="producto.css?v=13">
 <script src="js/config.js"></script>
 </head>
 <body>
@@ -107,7 +78,7 @@ body section h2,body .v1 section#contraste h2,body .v1 section#planes h2,body .v
 <a href="#planes">Planes</a>
 <a href="#formulario">Empecemos</a>
 </nav>
-<a class="btn" href="#planes" style="min-height: 44px; font-size: 14px; background: #FFFFFF; color: #000000">Quiero mi estudio</a>
+<a class="btn" href="#planes" style="min-height: 44px; font-size: 14px; background: #FFFFFF; color: #000000">Adquirir el estudio</a>
 </div>
 </header>
 
@@ -119,7 +90,7 @@ body section h2,body .v1 section#contraste h2,body .v1 section#planes h2,body .v
 <p class="precio-p" style="margin: 16px 0 0; font-size: 18px; color: #B5BDC1">Desde <b style="margin: 0 4px; font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: -1px; color: #FFFFFF; vertical-align: -4px">$69,99</b> + IVA</p>
 <p style="margin: 8px 0 0; font-size: 16px; color: #9EA9AE">Listo en 24 horas hábiles</p>
 <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 26px">
-<a class="btn" href="#planes" style="background: #FF005E; color: #000000">Quiero mi estudio <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+<a class="btn" href="#planes" style="background: #FF005E; color: #000000">Adquirir el estudio <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 <a class="btn" href="#video" data-m="Portada: ver el video" style="border: 1px solid #3A3938; color: #FFFFFF"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Ver el video</a>
 </div>
 </div>
@@ -161,6 +132,8 @@ body section h2,body .v1 section#contraste h2,body .v1 section#planes h2,body .v
 </div>
 </section>
 
+<div class="wrap cta-fila" data-rev=""><a class="btn" href="#planes" data-m="CTA tras video" style="background: #FF005E; color: #000000">Adquirir el estudio <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><p>Desde <b>$69,99</b> + IVA · Listo en 24 horas hábiles</p></div>
+
 <section id="logras" class="wrap" style="padding-top: 110px">
 <div class="cols" style="display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 64px; align-items: center">
 <div>
@@ -168,7 +141,6 @@ body section h2,body .v1 section#contraste h2,body .v1 section#planes h2,body .v
 <p class="mono" style="margin: 0 0 14px; font-size: 13px; color: #FF005E">Qué incluye</p>
 <h2 class="h2" style="margin: 0; font-family: 'Fragment Mono', monospace; font-weight: 400; font-size: 44px; line-height: 1.12; letter-spacing: -1px">Lo que recibes y lo que lograrás</h2>
 </div>
-<div class="slot" data-slot="logras" role="img" aria-label="El informe del estudio digital de tu competencia" style="margin-top: 40px; width: min(100%, 440px)"></div>
 </div>
 <div class="logras" data-rev="">
 <div class="lg-c"><h3 class="mono">Recibes</h3><ul><li>Informe en PDF, claro y visual</li><li>Tu negocio frente a 3, 5 u 8 competidores</li><li>Google, redes, publicidad, reseñas, IA y más</li><li>Listo en 24 horas hábiles</li></ul></div>
@@ -177,42 +149,44 @@ body section h2,body .v1 section#contraste h2,body .v1 section#planes h2,body .v
 </div>
 </section>
 
-<section id="ejemplo" class="wrap" style="padding-top: 80px">
-<div class="ej-top">
-<div>
+<section id="ejemplo" class="wrap" style="padding-top: 110px">
+<div class="cols ej-cols" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: center">
+<div class="ej-info" data-rev="">
 <p class="mono" style="margin: 0 0 14px; font-size: 13px; color: #FF005E">Mira un ejemplo</p>
-<h2 class="h2" style="margin: 0; font-family: 'Fragment Mono', monospace; font-weight: 400; font-size: 46px; line-height: 1.12; letter-spacing: -1px">Así se ve un informe por dentro</h2>
+<h2 class="h2" style="margin: 0; font-family: 'Fragment Mono', monospace; font-weight: 400; font-size: 44px; line-height: 1.12; letter-spacing: -1px">Así es el estudio que vas a recibir</h2>
+<ul class="ej-datos"><li><b>12</b>páginas</li><li><b>4</b>áreas</li><li><b>3</b>competidores</li></ul>
+<p class="ej-nota">Ejemplo del plan Esencial, con una clínica dental ficticia.</p>
+<a class="btn" href="informe-esencial.pdf" download="Ejemplo-estudio-de-competencia.pdf" data-m="Descargar ejemplo" style="border: 1px solid #3A3938; color: #FFFFFF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Descargar el ejemplo de $69,99</a>
 </div>
-<p class="ej-txt">Plan Esencial · 12 páginas · clínica dental ficticia.</p>
-</div>
-<div class="visor">
-<div class="libro" role="region" aria-roledescription="libro" aria-label="Informe de ejemplo, 12 páginas. Usa las flechas para pasar de página." tabindex="0">
-<img class="lb-p on" src="img/esencial/01.webp" srcset="img/esencial/01-960.webp 960w, img/esencial/01.webp 1600w" sizes="(max-width: 860px) 80vw, 900px" alt="Página 1: Portada: tu negocio frente a la competencia" width="1600" height="900" loading="eager" decoding="async" draggable="false">
-<img class="lb-p" src="img/esencial/02.webp" srcset="img/esencial/02-960.webp 960w, img/esencial/02.webp 1600w" sizes="(max-width: 860px) 80vw, 900px" alt="Página 2: Qué incluye: 4 áreas, 3 competidores y un resumen" width="1600" height="900" loading="lazy" decoding="async" draggable="false">
-<img class="lb-p" src="img/esencial/03.webp" srcset="img/esencial/03-960.webp 960w, img/esencial/03.webp 1600w" sizes="(max-width: 860px) 80vw, 900px" alt="Página 3: Resumen ejecutivo: tres datos que lo resumen" width="1600" height="900" loading="lazy" decoding="async" draggable="false">
-<img class="lb-p" src="img/esencial/04.webp" srcset="img/esencial/04-960.webp 960w, img/esencial/04.webp 1600w" sizes="(max-width: 860px) 80vw, 900px" alt="Página 4: Con quién te comparan tus clientes" width="1600" height="900" loading="lazy" decoding="async" draggable="false">
-<img class="lb-p" src="img/esencial/05.webp" srcset="img/esencial/05-960.webp 960w, img/esencial/05.webp 1600w" sizes="(max-width: 860px) 80vw, 900px" alt="Página 5: Quién aparece primero cuando te buscan" width="1600" height="900" loading="lazy" decoding="async" draggable="false">
-<img class="lb-p" src="img/esencial/06.webp" srcset="img/esencial/06-960.webp 960w, img/esencial/06.webp 1600w" sizes="(max-width: 860px) 80vw, 900px" alt="Página 6: Otros pagan por aparecer con tu nombre" width="1600" height="900" loading="lazy" decoding="async" draggable="false">
-<img class="lb-p" src="img/esencial/07.webp" srcset="img/esencial/07-960.webp 960w, img/esencial/07.webp 1600w" sizes="(max-width: 860px) 80vw, 900px" alt="Página 7: Buena comunidad, poco alcance en video" width="1600" height="900" loading="lazy" decoding="async" draggable="false">
-<img class="lb-p" src="img/esencial/08.webp" srcset="img/esencial/08-960.webp 960w, img/esencial/08.webp 1600w" sizes="(max-width: 860px) 80vw, 900px" alt="Página 8: Publicas seguido, pero sin video corto" width="1600" height="900" loading="lazy" decoding="async" draggable="false">
-<img class="lb-p" src="img/esencial/09.webp" srcset="img/esencial/09-960.webp 960w, img/esencial/09.webp 1600w" sizes="(max-width: 860px) 80vw, 900px" alt="Página 9: Lo que ven al revisar tu reputación" width="1600" height="900" loading="lazy" decoding="async" draggable="false">
-<img class="lb-p" src="img/esencial/10.webp" srcset="img/esencial/10-960.webp 960w, img/esencial/10.webp 1600w" sizes="(max-width: 860px) 80vw, 900px" alt="Página 10: Te valoran justo por lo que no cuentas" width="1600" height="900" loading="lazy" decoding="async" draggable="false">
-<img class="lb-p" src="img/esencial/11.webp" srcset="img/esencial/11-960.webp 960w, img/esencial/11.webp 1600w" sizes="(max-width: 860px) 80vw, 900px" alt="Página 11: Cómo está tu negocio, en una mirada" width="1600" height="900" loading="lazy" decoding="async" draggable="false">
-<img class="lb-p" src="img/esencial/12.webp" srcset="img/esencial/12-960.webp 960w, img/esencial/12.webp 1600w" sizes="(max-width: 860px) 80vw, 900px" alt="Página 12: Qué sigue: cómo ampliar el estudio" width="1600" height="900" loading="lazy" decoding="async" draggable="false">
-<div class="lb-sombra" aria-hidden="true"></div>
-</div>
-<div class="ej-pie">
-<p class="ej-cual" aria-live="polite"><span class="mono ej-n">1 / 12</span><span class="ej-t">Portada: tu negocio frente a la competencia</span></p>
-<div class="ej-mandos"><button type="button" class="ej-b" data-d="-1" aria-label="Página anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="ej-b" data-d="1" aria-label="Página siguiente"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="ej-b ej-son" aria-pressed="true" aria-label="Sonido al pasar la página" title="Sonido al pasar la página"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4.5-3.5v12L7 14.5H4z"/><path class="son-si" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="son-no" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><a class="ej-pdf" href="informe-esencial.pdf?v=1" target="_blank" rel="noopener" data-m="Informe de ejemplo: ver PDF">Ver en grande (PDF)</a></div>
-</div>
-<div class="ej-av" aria-hidden="true"><i></i></div>
+<div class="slot" data-slot="ejemplo" role="img" aria-label="Portada del informe de ejemplo: tu negocio frente a la competencia" style="width: min(100%, 520px); justify-self: center"></div>
 </div>
 </section>
+
+<div class="wrap cta-fila" data-rev=""><a class="btn" href="#planes" data-m="CTA tras ejemplo" style="background: #FF005E; color: #000000">Adquirir mi estudio <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><p>Desde <b>$69,99</b> + IVA · Listo en 24 horas hábiles</p></div>
+
+<div class="v1">
+<section id="recorrido" class="wrap" style="margin-top: 110px">
+<div class="cols" style="display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 56px; align-items: start">
+<div class="fijo">
+<p class="tag">Cómo te eligen</p>
+<h2 class="mono big" style="margin: 14px 0 0; font-size: 56px; line-height: 1.08; font-weight: 400; letter-spacing: -0.03em">Tus clientes deciden antes de escribirte</h2>
+<div class="slot" data-slot="eligen" role="img" aria-label="El informe del estudio digital de tu competencia" style="margin-top: 48px; width: min(100%, 420px)"></div>
+</div>
+<div class="enfoque" style="display: flex; flex-direction: column; gap: 12px">
+<div class="card" style="display: flex; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 999px"><span class="mono" style="color: var(--acc); font-size: 15px">01</span><span style="font-size: 18px">Buscan tu negocio en Google.</span></div>
+<div class="card" style="display: flex; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 999px"><span class="mono" style="color: var(--acc); font-size: 15px">02</span><span style="font-size: 18px">Le preguntan a ChatGPT cuál es la mejor opción.</span></div>
+<div class="card" style="display: flex; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 999px"><span class="mono" style="color: var(--acc); font-size: 15px">03</span><span style="font-size: 18px">Leen reseñas y comparan calificaciones.</span></div>
+<div class="card" style="display: flex; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 999px"><span class="mono" style="color: var(--acc); font-size: 15px">04</span><span style="font-size: 18px">Revisan redes sociales y fotos.</span></div>
+<div class="grad" style="display: flex; gap: 20px; align-items: center; padding: 20px 24px; border-radius: 999px; color: #000"><span class="mono" style="font-size: 15px">05</span><span style="font-size: 18px; font-weight: 500">Escriben por WhatsApp a tres empresas.</span></div>
+</div>
+</div>
+</section>
+</div>
 
 <div class="v1">
 <section id="planes" class="wrap" style="margin-top: 100px">
 <p class="tag">Planes</p>
-<h2 class="mono" style="margin: 14px 0 0; font-size: 46px; line-height: 1.12; font-weight: 400; letter-spacing: -0.03em">Elige un plan o arma tu estudio</h2>
+<h2 class="mono" style="margin: 14px 0 0; font-size: 46px; line-height: 1.12; font-weight: 400; letter-spacing: -0.03em">Elige tu plan personalizado</h2>
 <div class="pl-panel">
 <div class="pl-planes" role="group" aria-label="Planes">
 <i class="pl-luz" aria-hidden="true"></i>
@@ -287,7 +261,7 @@ body section h2,body .v1 section#contraste h2,body .v1 section#planes h2,body .v
 <div style="grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 6px">
 <p style="margin: 0; font-size: 13px; color: #9EA9AE; max-width: 320px">Usamos tus datos solo para preparar tu estudio.</p>
 <p id="form-error" role="alert" style="margin: 0; width: 100%; font-size: 14px; color: #FF7AA8"></p>
-<button class="btn" type="submit" style="background: #FF005E; color: #000000">Quiero mi estudio <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+<button class="btn" type="submit" style="background: #FF005E; color: #000000">Adquirir el estudio <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </div>
 <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position: absolute; left: -9999px; width: 1px; height: 1px">
 </form>
@@ -320,11 +294,10 @@ body section h2,body .v1 section#contraste h2,body .v1 section#planes h2,body .v
 </div>
 </footer>
 </div>
-<div class="barra" aria-hidden="true"><p><strong>Desde USD 69,99</strong>+ IVA · 24 h hábiles</p><a class="btn" href="#planes" tabindex="-1" data-m="Barra móvil">Elegir mi plan</a></div>
-<script src="js/landing.js?v=8"></script>
+<div class="barra" aria-hidden="true"><p><strong>Desde USD 69,99</strong>+ IVA · 24 h hábiles</p><a class="btn" href="#planes" tabindex="-1" data-m="Barra móvil">Adquirir el estudio</a></div>
+<script src="js/landing.js?v=9"></script>
 <script src="js/v1.js?v=8"></script>
-<script src="js/planes.js?v=3"></script>
-<script src="js/producto.js?v=13"></script>
-<script src="js/libro.js?v=2"></script>
+<script src="js/planes.js?v=4"></script>
+<script src="js/producto.js?v=14"></script>
 </body>
 </html>

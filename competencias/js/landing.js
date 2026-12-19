@@ -58,7 +58,7 @@
       }
       if (C.EMAIL) {
         var l = []; datos.forEach(function (v, k) { l.push(k + ': ' + v); });
-        location.href = 'mailto:' + C.EMAIL + '?subject=' + encodeURIComponent('Quiero mi estudio digital de competencia') + '&body=' + encodeURIComponent(l.join('\n'));
+        location.href = 'mailto:' + C.EMAIL + '?subject=' + encodeURIComponent('Quiero adquirir el estudio digital de competencia') + '&body=' + encodeURIComponent(l.join('\n'));
         setTimeout(listo, 800); return;
       }
       err.textContent = 'El formulario todavía no está conectado: configura FORM_ENDPOINT o EMAIL en js/config.js.';
@@ -72,7 +72,7 @@
       es.forEach(function (e) { var k = aLaVista.indexOf(e.target); if (e.isIntersecting && k < 0) aLaVista.push(e.target); else if (!e.isIntersecting && k >= 0) aLaVista.splice(k, 1); });
       barra.classList.toggle('ve', !aLaVista.length);
     });
-    q('#raiz > section:first-of-type, #planes .pl-panel, #formulario').forEach(function (e) { ojo.observe(e); });
+    q('#raiz > section:first-of-type, .cta-fila, #planes .pl-panel, #formulario').forEach(function (e) { ojo.observe(e); });
   }
 
   /* ---------- Movimiento ---------- */

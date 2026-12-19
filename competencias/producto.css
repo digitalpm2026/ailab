@@ -112,3 +112,22 @@ footer{padding-bottom:74px}
 .lg-c li{position:relative;padding-left:28px;font-size:17px;line-height:1.35;color:#F1F2F3}
 .lg-c li::before{content:"";position:absolute;left:2px;top:.3em;width:13px;height:7px;border-left:2px solid #FF005E;border-bottom:2px solid #FF005E;transform:rotate(-45deg)}
 @media(max-width:860px){.logras{grid-template-columns:1fr;gap:12px}.lg-c{padding:22px 20px}.lg-c li{font-size:16px}.precio-p b{font-size:40px!important}}
+
+/* Botón de compra entre secciones */
+.cta-fila{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:56px;text-align:center}
+.cta-fila p{margin:0;font-size:14px;color:#9EA9AE}
+.cta-fila p b{color:#fff;font-weight:600}
+
+/* «Mira un ejemplo»: datos del informe y descarga, con el folleto al lado */
+.ej-info{position:relative;z-index:2}
+.ej-datos{display:flex;gap:36px;margin:30px 0 0;padding:0;list-style:none}
+.ej-datos li{font-size:15px;color:#B5BDC1}
+.ej-datos b{display:block;font:400 46px/1 'Fragment Mono',monospace;letter-spacing:-2px;color:#fff;margin-bottom:6px}
+.ej-nota{margin:22px 0 28px;font-size:16px;color:#9EA9AE}
+@media(max-width:860px){.cta-fila{padding-top:40px}.ej-datos{gap:26px;margin-top:24px}.ej-datos b{font-size:38px}.ej-nota{margin:18px 0 22px}.ej-info .btn{width:100%;justify-content:center}}
+
+/* Las secciones traídas de la versión 1 se alinean con el resto y usan el mismo tamaño de título */
+#raiz .v1 .wrap{max-width:1200px}
+@media(min-width:861px){#raiz .v1 .wrap{padding-left:32px!important;padding-right:32px!important}}
+@media(max-width:860px){#raiz .v1 .wrap{padding-left:18px!important;padding-right:18px!important}#raiz .v1 #recorrido h2,#raiz .v1 #planes h2{font-size:30px!important;line-height:1.14!important}}
+@media(max-width:360px){header .btn{padding:0 13px!important;font-size:13px!important}}

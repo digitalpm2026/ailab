@@ -14,14 +14,14 @@
 .v1 .mono{font-family:'Fragment Mono',ui-monospace,monospace}
 .v1 .wide{font-family:'Archivo','Arial Black',sans-serif;font-weight:900;font-stretch:125%;letter-spacing:-0.02em}
 .v1 .tag{font-family:'Fragment Mono',ui-monospace,monospace;font-size:13px;color:var(--acc);margin:0}
-.v1 .hl{background:var(--ros);color:var(--sobre);padding:0 14px;border-radius:12px}
 .v1 .card{background:var(--sup);border:1px solid var(--lin);border-radius:28px}
 .v1 .btn{display:inline-flex;align-items:center;gap:14px;min-height:52px;padding:0 8px 0 24px;border-radius:999px;background:var(--ros);color:var(--sobre);font-weight:500;font-size:16px}
 .v1 .btn:hover{color:#000;background:#E89EBE}
 .v1 .dot{width:38px;height:38px;border-radius:50%;background:#000;color:#FF005E;display:inline-flex;align-items:center;justify-content:center}
 .v1 .grad{background:linear-gradient(to top right,#FF005E 0%,#FF005E 38%,#E89EBE 78%,#F3BDD3 100%)}
 @media(max-width:860px){.v1 .cols{grid-template-columns:1fr!important}
-.v1 .h1{font-size:42px!important}}
+.v1 .h1{font-size:42px!important}
+.v1 .big{font-size:48px!important}}
 .v1{scroll-padding-top:16px}
 .v1 .vplay{flex:none}
 .v1 .pausa{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--lin);background:none;color:var(--txt3);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
@@ -54,7 +54,8 @@
 .v1 table{table-layout:fixed;width:100%!important}
 .v1 th,.v1 td{font-size:12px!important;padding-left:0!important;padding-right:8px!important;overflow-wrap:break-word;hyphens:auto}
 .v1 td *,.v1 th *{font-size:12px!important}
-.v1 .h1 .wide,.v1 .h1.wide{font-size:36px!important}}
+.v1 .h1 .wide,.v1 .h1.wide{font-size:36px!important}
+.v1 .big .wide,.v1 .big.wide{font-size:36px!important}}
 .v1{color-scheme:dark;--ros:#FF005E;--sobre:#000;--pag:#000;--sup:#111113;--sup2:#0B0B0D;--campo:#000;--sup3:#0E0D10;--bor2:#4A4D50;--acc3:#E89EBE;--lin:#2C2B2A;--bor:#55595C;--txt:#fff;--txt2:#C9CFD2;--txt3:#9EA9AE;--gris:#7B8488;--pend:#5F666A;--burb:#2C2E31;--hoja:#1A1013;--acc:#FF005E;--acc2:#FF4D8D;--foc:#FFFFFF;--bq:rgba(255,255,255,.28);--vidrio:rgba(11,11,13,.78);--guia:rgba(11,11,13,.95);--sombra:rgba(0,0,0,.5);--ray1:#3A3D41;--ray2:#222427;--gradk:linear-gradient(to top right,#0B0B0D 0%,#0B0B0D 48%,#6E0030 72%,#FF005E 92%,#FF5C97 100%)}
 .v1 .sc{display:none}
 .v1{scroll-padding-top:104px;overflow-x:clip!important}
@@ -72,8 +73,6 @@
 .v1 .fijo{position:sticky;top:132px}
 .v1.fx .rev{opacity:0;translate:0 44px;filter:blur(8px)}
 .v1.fx .rev.ya{opacity:1;translate:none;filter:none;transition:opacity .7s ease-out,translate .9s cubic-bezier(.2,.8,.2,1),filter .7s ease-out;transition-delay:calc(var(--i,0)*70ms)}
-.v1.fx .hl{background:linear-gradient(var(--ros),var(--ros)) 0 0/100% 100% no-repeat;transition:background-size .8s .25s cubic-bezier(.6,0,.2,1),color .2s .6s}
-.v1.fx .rev:not(.ya) .hl{background-size:0 100%;color:var(--acc)}
 @media(hover:hover) and (pointer:fine){.v1.fx .luz{background:radial-gradient(380px circle at var(--mx,50%) var(--my,50%),rgba(255,0,94,.2),transparent 65%) var(--sup);transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .3s}
 .v1.fx .luz:not(:hover){background:var(--sup)}
 .v1.fx .luz:hover{border-color:rgba(255,0,94,.55)}
@@ -105,7 +104,6 @@
 .v1 .cab{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
 .v1 .ficha h3{margin:0;font-size:28px;line-height:1.2;font-weight:500;letter-spacing:-.01em}
 .v1 .idea{margin:0;font-size:16px;line-height:1.5;color:var(--txt2)}
-.v1 .carrusel .mandos{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:24px 0 0}
 .v1 .pest{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;flex:1;max-width:680px}
 .v1 .pest button{min-height:44px;padding:0;border:0;background:none;color:var(--txt3);font:inherit;font-size:14px;text-align:left;cursor:pointer;border-radius:4px}
 .v1 .pest button:hover,.v1 .pest [aria-current]{color:var(--txt)}
@@ -130,17 +128,20 @@
 .v1 .nada i+i{animation-delay:.2s}
 .v1 .nada i+i+i{animation-delay:.4s}
 @keyframes v1espera{0%,60%,100%{opacity:.3}30%{opacity:1}}
+.v1 .fila{display:flex;align-items:center;gap:10px;height:24px;font-size:13px;line-height:1}
 .v1 .tu .vis:has(.fuera){gap:5px}
+.v1 .fila b{width:12px;font:400 13px/1 'Fragment Mono',ui-monospace,monospace;color:var(--gris)}
+.v1 .fila i{flex:1;max-width:150px;height:8px;border-radius:4px;background:var(--burb)}
+.v1 .fila:nth-child(2) i{max-width:120px}
 .v1 .top i{display:flex;align-items:center;height:30px;max-width:none;padding:0 12px;border-radius:10px;background:var(--ros);color:var(--sobre);font-style:normal;font-weight:500;white-space:nowrap}
 .v1 .top b{color:var(--acc2)}
 .v1 .fuera i{display:grid;place-items:center;flex:none;width:56px;height:24px;margin-left:22px;border:1px dashed var(--gris);border-radius:8px;background:none;color:var(--txt3);font-style:normal}
 .v1 .precio{display:inline-flex;align-self:flex-start;align-items:center;gap:10px;padding:14px 18px;border:1px dashed var(--bor);border-radius:14px;font:400 26px/1 'Fragment Mono',ui-monospace,monospace;color:var(--gris)}
 .v1 .precio i{width:72px;height:16px;border-radius:5px;background:repeating-linear-gradient(-45deg,var(--ray1) 0 5px,var(--ray2) 5px 10px)}
 .v1 .libre{border-color:#FF005E}
-.v1 .lista{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px}
+.v1 .oport{margin:auto 0 0;padding:6px 12px;border:1px solid #FF005E;border-radius:999px;color:var(--acc2);font-size:13px}
 .v1 .revisa,.v1 .gana{display:flex;flex-direction:column;padding:40px;border-radius:36px}
 .v1 .ej{padding:5px 12px;border:1px solid var(--bor);border-radius:999px;color:var(--txt);font-size:12px;white-space:nowrap}
-.v1 .lista h3{margin:14px 0 22px;font-size:30px;line-height:1.16;font-weight:400;letter-spacing:-.03em}
 .v1 .revisa table{width:100%;border-collapse:collapse;font-size:17px}
 .v1 .revisa th,.v1 .revisa td{padding:13px 0;border-top:1px solid var(--lin);text-align:center;vertical-align:middle}
 .v1 .revisa thead th{padding:0 0 12px;border:0;font-size:13px;font-weight:400;color:var(--txt3)}
@@ -170,23 +171,18 @@
 .v1 .gana li{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--lin);font-size:17px;line-height:1.4;font-weight:500}
 .v1 .caja{flex:none;display:grid;place-items:center;width:30px;height:30px;border:2px solid #FF005E;border-radius:9px;color:var(--acc2)}
 .v1 .gana .elige strong{background:none;box-shadow:inset 0 0 0 2px #FF005E;color:var(--txt)}
-.v1 .lista .marca,.v1 .lista path,.v1 .lista tbody th,.v1 .elige strong,.v1 .caja{transition:opacity .3s,transform .45s cubic-bezier(.3,1.6,.5,1),stroke-dashoffset .4s ease-out,color .3s}
-.v1.fx .lista:not(.audita) .marca{opacity:0;transform:scale(.4)}
-.v1.fx .lista:not(.audita) path{stroke-dashoffset:1}
-.v1.fx .lista:not(.audita) tbody th{color:var(--pend)}
-.v1.fx .lista:not(.audita) .elige strong{opacity:0;transform:scale(.8)}
-@media(max-width:860px){.v1 .lista{grid-template-columns:1fr;gap:16px}
+.v1 .elige strong,.v1 .caja{transition:opacity .3s,transform .45s cubic-bezier(.3,1.6,.5,1),stroke-dashoffset .4s ease-out,color .3s}
+@media(max-width:860px){
 .v1 .revisa,.v1 .gana{padding:28px 22px!important}
-.v1 .lista h3{font-size:26px}
 .v1 .carrusel{margin-top:24px}
 .v1 .fichas{gap:12px;margin:0 -24px;padding:0 24px;scroll-padding-left:24px}
 .v1 .ficha{grid-template-columns:1fr;gap:20px;padding:24px;flex-basis:calc(100% - 28px)}
 .v1 .ficha h3{font-size:22px}
 .v1 .cab{gap:8px}
+.v1 .oport{margin:4px 0 0}
 .v1 .pest span{display:none}
 .v1 .pest button{min-height:44px;display:flex;align-items:center}
 .v1 .pest i{flex:1;margin:0}
-.v1 .carrusel .mandos{align-items:center;padding-top:10px}
 .v1 .hero{padding-bottom:56px!important}
 .v1 .fijo{position:static}
 .v1 .enfoque{gap:26px!important;padding:12px 0 24px}
@@ -214,11 +210,12 @@
 .v1 .precio{padding:12px 14px;font-size:22px}
 .v1 .precio{gap:8px}
 .v1 .precio i{width:34px}
+.v1 .fila{gap:5px}
 .v1 .top i{padding:0 7px;font-size:12px}}
 @media(min-width:1100px){
 .v1 .p4{width:56px;height:14px}}
 @media(prefers-reduced-motion:reduce){.v1 .nada i,.v1 .marco{animation:none!important}
-.v1 .ficha,.v1 .lista *{transition:none!important}}
+.v1 .ficha{transition:none!important}}
 .v1 .faq{border-top:1px solid var(--lin)}
 .v1 .faq summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;padding:12px 0;font-size:16px;line-height:1.4;font-weight:500;cursor:pointer;list-style:none}
 .v1 .faq summary::-webkit-details-marker{display:none}
@@ -227,7 +224,6 @@
 .v1 .faq summary:hover{color:var(--acc2)}
 .v1 .faq summary:focus-visible{outline:2px solid var(--foc);outline-offset:3px;border-radius:6px}
 .v1 .faq p{margin:0;padding:0 40px 22px 0;font-size:15px;line-height:1.6;color:var(--txt2)}
-.v1 .lista{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .v1 .revisa,.v1 .gana{padding:32px;border-radius:28px}
 .v1 .revisa h3{font-size:24px;margin:12px 0 18px}
 .v1 .gana h3{font-size:36px;line-height:1.12}
@@ -254,7 +250,6 @@
 @media(min-width:561px){.v1 #form-estudio{display:grid!important;grid-template-columns:1fr 1fr;gap:16px 14px!important}
 .v1 #form-estudio>:nth-child(n+5){grid-column:1/-1}}
 @media(max-width:860px){
-.v1 .lista{grid-template-columns:1fr}
 .v1 .gana h3{font-size:30px}}
 .v1 .dot{flex:none}
 @media(max-width:560px){
@@ -334,7 +329,6 @@
 .v1 .val{font-size:15px}
 .v1 .revisa,.v1 .gana{padding:22px 20px!important;border-radius:24px!important}
 .v1 .marco::before{border-radius:24px}
-.v1 .lista h3{font-size:22px!important;line-height:1.2;margin:10px 0 14px!important}
 .v1 .gana h3{font-size:28px!important}
 .v1 .revisa thead th{font-size:13px!important}
 .v1 .revisa tbody th,.v1 .revisa tbody th *{font-size:15px!important;line-height:1.35;hyphens:none!important;-webkit-hyphens:none!important}
@@ -346,9 +340,6 @@
 .v1 .gana li{padding:15px 0}
 .v1 .elige{padding-top:14px}
 .v1 .gana .elige{margin-top:auto}
-.v1 .lista{display:flex!important;gap:12px!important;margin:-24px -20px;padding:24px 20px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-left:20px;scrollbar-width:none}
-.v1 .lista::-webkit-scrollbar{display:none}
-.v1 .lista>*{flex:0 0 calc(100% - 26px);scroll-snap-align:start}
 .v1 #recorrido h2{text-wrap:balance}
 .v1 .hojas>span{border-radius:18px!important}
 .v1 .hojas::before,.v1 .hojas::after{border-radius:18px}

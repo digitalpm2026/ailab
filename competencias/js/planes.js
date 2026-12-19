@@ -49,7 +49,7 @@
     }
     if (barra) {
       barra.querySelector('p').innerHTML = P ? '<strong>USD ' + P.p + '</strong>+ IVA · Plan ' + P.n : '<strong>Desde USD 69,99</strong>+ IVA · 24 h hábiles';
-      var a = barra.querySelector('a'); a.textContent = P ? 'Continuar' : 'Elegir mi plan'; a.setAttribute('href', P ? '#formulario' : '#planes');
+      var a = barra.querySelector('a'); a.textContent = P ? 'Continuar' : 'Adquirir el estudio'; a.setAttribute('href', P ? '#formulario' : '#planes');
     }
   }
   planes.forEach(function (b, k) { b.addEventListener('click', function () { marcadas = BASE[k].slice(); pinta(); }); });
