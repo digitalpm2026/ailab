@@ -102,3 +102,13 @@ section h1,section h2,section h3,section p,section summary,section label,section
 footer{padding-bottom:74px}
 }
 @media(prefers-reduced-motion:reduce){.barra{transition:none}}
+
+/* «Qué incluye»: lo que recibes y lo que lograrás, en dos tarjetas */
+.logras{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.lg-c{position:relative;z-index:2;padding:28px 26px;border:1px solid #2C2B2A;border-radius:24px;background:#0d0d10}
+.lg-r{border-color:rgba(255,0,94,.42);background:radial-gradient(130% 110% at 100% 0%,rgba(110,0,48,.6),#0d0d10 62%)}
+.lg-c h3{margin:0 0 16px;font-size:13px;font-weight:400;color:#FF005E}
+.lg-c ul{margin:0;padding:0;list-style:none;display:grid;gap:13px}
+.lg-c li{position:relative;padding-left:28px;font-size:17px;line-height:1.35;color:#F1F2F3}
+.lg-c li::before{content:"";position:absolute;left:2px;top:.3em;width:13px;height:7px;border-left:2px solid #FF005E;border-bottom:2px solid #FF005E;transform:rotate(-45deg)}
+@media(max-width:860px){.logras{grid-template-columns:1fr;gap:12px}.lg-c{padding:22px 20px}.lg-c li{font-size:16px}.precio-p b{font-size:40px!important}}

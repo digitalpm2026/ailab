@@ -92,7 +92,7 @@ body section h2,body .v1 section#contraste h2,body .v1 section#planes h2,body .v
 @media(max-width:860px){.tarjeta-form{padding:28px 16px!important;border-radius:28px!important;gap:28px!important}}
 </style>
 <link rel="stylesheet" href="v1.css?v=3">
-<link rel="stylesheet" href="producto.css?v=11">
+<link rel="stylesheet" href="producto.css?v=12">
 <script src="js/config.js"></script>
 </head>
 <body>
@@ -102,9 +102,9 @@ body section h2,body .v1 section#contraste h2,body .v1 section#planes h2,body .v
 <div class="wrap" style="display: flex; align-items: center; justify-content: space-between; gap: 16px">
 <img src="img/ailab-logo.png" alt="Pra2media AI Lab" style="height: 28px; width: auto; display: block">
 <nav class="hide-m" aria-label="Secciones" style="display: flex; gap: 6px; padding: 6px; border: 1px solid #2C2B2A; border-radius: 999px; background: rgba(17, 17, 19, 0.7); font-size: 14px">
-<a href="#ejemplo">Ejemplo</a>
+<a href="#video">Video</a>
+<a href="#logras">Qué incluye</a>
 <a href="#planes">Planes</a>
-<a href="#faq">Preguntas</a>
 <a href="#formulario">Empecemos</a>
 </nav>
 <a class="btn" href="#planes" style="min-height: 44px; font-size: 14px; background: #FFFFFF; color: #000000">Quiero mi estudio</a>
@@ -116,10 +116,11 @@ body section h2,body .v1 section#contraste h2,body .v1 section#planes h2,body .v
 
 <div class="wrap" style="position: relative; z-index: 4; text-align: center; transform: translateY(calc(var(--sy) * 0.22px)); opacity: calc(1 - var(--sy) / 900)">
 <h1 class="h1" style="margin: 0 auto; max-width: 900px; font-family: 'Fragment Mono', monospace; font-weight: 400; font-size: 54px; line-height: 1.08; letter-spacing: -2px">El estudio digital de tu competencia, <span style="color: #FF005E">en un solo informe.</span></h1>
-<p style="margin: 18px 0 0; font-size: 18px; color: #B5BDC1">Listo en 24 horas hábiles · desde <b style="color: #FFFFFF; font-weight: 600">USD 69,99</b> + IVA</p>
+<p class="precio-p" style="margin: 16px 0 0; font-size: 18px; color: #B5BDC1">Desde <b style="margin: 0 4px; font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: -1px; color: #FFFFFF; vertical-align: -4px">$69,99</b> + IVA</p>
+<p style="margin: 8px 0 0; font-size: 16px; color: #9EA9AE">Listo en 24 horas hábiles</p>
 <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 26px">
 <a class="btn" href="#planes" style="background: #FF005E; color: #000000">Quiero mi estudio <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-<a class="btn" href="#ejemplo" data-m="Portada: ver un ejemplo" style="border: 1px solid #3A3938; color: #FFFFFF">Ver un ejemplo</a>
+<a class="btn" href="#video" data-m="Portada: ver el video" style="border: 1px solid #3A3938; color: #FFFFFF"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Ver el video</a>
 </div>
 </div>
 
@@ -148,11 +149,39 @@ body section h2,body .v1 section#contraste h2,body .v1 section#planes h2,body .v
 </div>
 </section>
 
-<section id="ejemplo" class="wrap" style="padding-top: 90px">
+<section id="video" class="wrap" style="padding-top: 100px">
+<div style="text-align: center" data-rev="">
+<h2 class="h2" style="margin: 0 auto; max-width: 780px; font-family: 'Fragment Mono', monospace; font-weight: 400; font-size: 44px; line-height: 1.12; letter-spacing: -1px">Mira en 36 segundos qué vas a descubrir</h2>
+</div>
+<div class="luz vbox" data-rev="" style="margin: 44px auto 0; max-width: 1040px; aspect-ratio: 16 / 9; border-radius: 32px; overflow: hidden; border: 1px solid #2C2B2A; background: radial-gradient(120% 120% at 100% 100%, #6E0030 0%, #1A0710 40%, #0B0B0D 70%)">
+<video id="bienvenida" src="/estudiocompetencias/video/bienvenida.mp4?v=4" poster="img/portada-estudio.jpg?v=1" playsinline preload="none" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block"></video>
+<div class="vcover" style="position: absolute; inset: 0; background: url(img/portada-estudio.webp?v=1) center / cover no-repeat, #050506; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px 18px 26px 6.2%; cursor: pointer">
+<div style="display: flex; align-items: center; gap: 14px"><button type="button" class="vplay" aria-label="Reproducir el video: ¿Por qué tus clientes eligen a tu competencia?" style="width: 64px; height: 64px; flex: none; border-radius: 50%; border: 0; background: #FF005E; color: #000000; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 10px 34px rgba(255,0,94,.45)"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><p class="mono" style="margin: 0; font-size: 15px; line-height: 1.3; color: #FFFFFF">Ver el video</p></div>
+</div>
+</div>
+</section>
+
+<section id="logras" class="wrap" style="padding-top: 110px">
+<div class="cols" style="display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 64px; align-items: center">
+<div>
+<div data-rev="">
+<p class="mono" style="margin: 0 0 14px; font-size: 13px; color: #FF005E">Qué incluye</p>
+<h2 class="h2" style="margin: 0; font-family: 'Fragment Mono', monospace; font-weight: 400; font-size: 44px; line-height: 1.12; letter-spacing: -1px">Lo que recibes y lo que lograrás</h2>
+</div>
+<div class="slot" data-slot="logras" role="img" aria-label="El informe del estudio digital de tu competencia" style="margin-top: 40px; width: min(100%, 440px)"></div>
+</div>
+<div class="logras" data-rev="">
+<div class="lg-c"><h3 class="mono">Recibes</h3><ul><li>Informe en PDF, claro y visual</li><li>Tu negocio frente a 3, 5 u 8 competidores</li><li>Google, redes, publicidad, reseñas, IA y más</li><li>Listo en 24 horas hábiles</li></ul></div>
+<div class="lg-c lg-r"><h3 class="mono">Lograrás</h3><ul><li>Saber por qué eligen a tu competencia</li><li>Ver en qué te ganan y en qué ganas tú</li><li>Encontrar oportunidades que nadie aprovecha</li><li>Decidir qué atender primero</li></ul></div>
+</div>
+</div>
+</section>
+
+<section id="ejemplo" class="wrap" style="padding-top: 80px">
 <div class="ej-top">
 <div>
 <p class="mono" style="margin: 0 0 14px; font-size: 13px; color: #FF005E">Mira un ejemplo</p>
-<h2 class="h2" style="margin: 0; font-family: 'Fragment Mono', monospace; font-weight: 400; font-size: 46px; line-height: 1.12; letter-spacing: -1px">Antes de comprar, mira cómo es un reporte</h2>
+<h2 class="h2" style="margin: 0; font-family: 'Fragment Mono', monospace; font-weight: 400; font-size: 46px; line-height: 1.12; letter-spacing: -1px">Así se ve un informe por dentro</h2>
 </div>
 <p class="ej-txt">Plan Esencial · 12 páginas · clínica dental ficticia.</p>
 </div>
@@ -232,36 +261,7 @@ body section h2,body .v1 section#contraste h2,body .v1 section#planes h2,body .v
 </div>
 </section>
 
-<section id="video" class="wrap" style="padding-top: 110px">
-<div style="text-align: center" data-rev="">
-<h2 class="h2" style="margin: 0 auto; max-width: 780px; font-family: 'Fragment Mono', monospace; font-weight: 400; font-size: 44px; line-height: 1.12; letter-spacing: -1px">Mira en 36 segundos qué vas a descubrir</h2>
-</div>
-<div class="luz vbox" data-rev="" style="margin: 44px auto 0; max-width: 1040px; aspect-ratio: 16 / 9; border-radius: 32px; overflow: hidden; border: 1px solid #2C2B2A; background: radial-gradient(120% 120% at 100% 100%, #6E0030 0%, #1A0710 40%, #0B0B0D 70%)">
-<video id="bienvenida" src="/estudiocompetencias/video/bienvenida.mp4?v=4" poster="img/portada-estudio.jpg?v=1" playsinline preload="none" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block"></video>
-<div class="vcover" style="position: absolute; inset: 0; background: url(img/portada-estudio.webp?v=1) center / cover no-repeat, #050506; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px 18px 26px 6.2%; cursor: pointer">
-<div style="display: flex; align-items: center; gap: 14px"><button type="button" class="vplay" aria-label="Reproducir el video: ¿Por qué tus clientes eligen a tu competencia?" style="width: 64px; height: 64px; flex: none; border-radius: 50%; border: 0; background: #FF005E; color: #000000; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 10px 34px rgba(255,0,94,.45)"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><p class="mono" style="margin: 0; font-size: 15px; line-height: 1.3; color: #FFFFFF">Ver el video</p></div>
-</div>
-</div>
-</section>
-
-<section id="faq" class="wrap" style="padding-top: 120px">
-<div class="cols" style="display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: 56px; align-items: start">
-<div data-rev="">
-<p class="mono" style="margin: 0 0 14px; font-size: 13px; color: #FF005E">Preguntas</p>
-<h2 class="h2" style="margin: 0; font-family: 'Fragment Mono', monospace; font-weight: 400; font-size: 44px; line-height: 1.12; letter-spacing: -1px">Antes de empezar</h2>
-<div class="slot" data-slot="faq" role="img" aria-label="El informe del estudio digital de tu competencia" style="margin-top: 44px; width: min(100%, 360px)"></div>
-</div>
-<div style="border-top: 1px solid #2C2B2A" data-rev="">
-<details open style="border-bottom: 1px solid #2C2B2A; padding: 22px 0"><summary style="font-size: 19px; font-weight: 500">¿Cómo pago?</summary><p style="margin: 10px 0 0; color: #B5BDC1">Envías tus datos y te escribimos por WhatsApp para confirmar el plan y la forma de pago.</p></details>
-<details style="border-bottom: 1px solid #2C2B2A; padding: 22px 0"><summary style="font-size: 19px; font-weight: 500">¿Qué necesito darles?</summary><p style="margin: 10px 0 0; color: #B5BDC1">Tu sitio web o red principal, tu industria y, si los conoces, tus competidores. Si no, los identificamos nosotros.</p></details>
-<details style="border-bottom: 1px solid #2C2B2A; padding: 22px 0"><summary style="font-size: 19px; font-weight: 500">¿Sirve para mi tipo de negocio?</summary><p style="margin: 10px 0 0; color: #B5BDC1">Sí, si tus clientes te buscan o te comparan en internet: comercios, servicios, clínicas, inmobiliarias y más.</p></details>
-<details style="border-bottom: 1px solid #2C2B2A; padding: 22px 0"><summary style="font-size: 19px; font-weight: 500">¿Es legal analizar a mi competencia?</summary><p style="margin: 10px 0 0; color: #B5BDC1">Sí. Solo revisamos información pública que cualquier cliente puede ver.</p></details>
-<details style="border-bottom: 1px solid #2C2B2A; padding: 22px 0"><summary style="font-size: 19px; font-weight: 500">¿Mis competidores se enteran?</summary><p style="margin: 10px 0 0; color: #B5BDC1">No. El estudio es confidencial y no contactamos a nadie.</p></details>
-</div>
-</div>
-</section>
-
-<section id="formulario" class="wrap" style="padding-top: 130px; padding-bottom: 110px">
+<section id="formulario" class="wrap" style="padding-top: 120px; padding-bottom: 100px">
 <div class="tarjeta-form cols" style="display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 56px; align-items: start; padding: 56px; border-radius: 40px; border: 1px solid #2C2B2A; background: radial-gradient(110% 90% at 0% 100%, rgba(110, 0, 48, 0.85) 0%, rgba(26, 7, 16, 0.9) 45%, #0B0B0D 78%)">
 <div data-rev="">
 <p class="mono" style="margin: 0 0 14px; font-size: 13px; color: #FF005E">Empecemos</p>
@@ -296,6 +296,22 @@ body section h2,body .v1 section#contraste h2,body .v1 section#planes h2,body .v
 </div>
 </section>
 
+<section id="faq" class="wrap" style="padding-top: 0; padding-bottom: 110px">
+<div class="cols" style="display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: 56px; align-items: start">
+<div data-rev="">
+<p class="mono" style="margin: 0 0 14px; font-size: 13px; color: #FF005E">Preguntas</p>
+<h2 class="h2" style="margin: 0; font-family: 'Fragment Mono', monospace; font-weight: 400; font-size: 44px; line-height: 1.12; letter-spacing: -1px">Antes de empezar</h2>
+</div>
+<div style="border-top: 1px solid #2C2B2A" data-rev="">
+<details open style="border-bottom: 1px solid #2C2B2A; padding: 22px 0"><summary style="font-size: 19px; font-weight: 500">¿Cómo pago?</summary><p style="margin: 10px 0 0; color: #B5BDC1">Envías tus datos y te escribimos por WhatsApp para confirmar el plan y la forma de pago.</p></details>
+<details style="border-bottom: 1px solid #2C2B2A; padding: 22px 0"><summary style="font-size: 19px; font-weight: 500">¿Qué necesito darles?</summary><p style="margin: 10px 0 0; color: #B5BDC1">Tu sitio web o red principal, tu industria y, si los conoces, tus competidores. Si no, los identificamos nosotros.</p></details>
+<details style="border-bottom: 1px solid #2C2B2A; padding: 22px 0"><summary style="font-size: 19px; font-weight: 500">¿Sirve para mi tipo de negocio?</summary><p style="margin: 10px 0 0; color: #B5BDC1">Sí, si tus clientes te buscan o te comparan en internet: comercios, servicios, clínicas, inmobiliarias y más.</p></details>
+<details style="border-bottom: 1px solid #2C2B2A; padding: 22px 0"><summary style="font-size: 19px; font-weight: 500">¿Es legal analizar a mi competencia?</summary><p style="margin: 10px 0 0; color: #B5BDC1">Sí. Solo revisamos información pública que cualquier cliente puede ver.</p></details>
+<details style="border-bottom: 1px solid #2C2B2A; padding: 22px 0"><summary style="font-size: 19px; font-weight: 500">¿Mis competidores se enteran?</summary><p style="margin: 10px 0 0; color: #B5BDC1">No. El estudio es confidencial y no contactamos a nadie.</p></details>
+</div>
+</div>
+</section>
+
 <footer style="border-top: 1px solid #1E1E20">
 <div class="wrap" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-top: 26px; padding-bottom: 26px; font-size: 13px; color: #9EA9AE">
 <img src="img/ailab-logo.png" alt="Pra2media AI Lab" style="height: 22px; width: auto; display: block">
@@ -308,7 +324,7 @@ body section h2,body .v1 section#contraste h2,body .v1 section#planes h2,body .v
 <script src="js/landing.js?v=8"></script>
 <script src="js/v1.js?v=8"></script>
 <script src="js/planes.js?v=3"></script>
-<script src="js/producto.js?v=12"></script>
+<script src="js/producto.js?v=13"></script>
 <script src="js/libro.js?v=2"></script>
 </body>
 </html>

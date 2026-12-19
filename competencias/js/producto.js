@@ -45,11 +45,11 @@
      en una esfera de luz (orbe) y vuelve a ser folleto al ir a su siguiente lugar ---------- */
   var POSES = [
     { el: '[data-slot="hero"]', donde: 'slot', r: [10, -22, 0], suelo: 1 },
-    { el: '#ejemplo', donde: 'der', r: [9, -120, 0], suelo: 0, orbe: 1 },
-    { el: '#planes', donde: 'izq', r: [9, -260, 0], suelo: 0, orbe: 1 },
+    { el: '#video', donde: 'der', r: [9, -200, 0], suelo: 0, orbe: 1 },
+    { el: '[data-slot="logras"]', donde: 'slot', r: [8, -340, 0], suelo: 1 },
+    { el: '#ejemplo', donde: 'der', r: [9, -380, 0], suelo: 0, orbe: 1 },
+    { el: '#planes', donde: 'izq', r: [9, -330, 0], suelo: 0, orbe: 1 },
     { el: '[data-slot="como"]', donde: 'slot', r: [8, -340, 0], suelo: 1 },
-    { el: '#video', donde: 'der', r: [9, -380, 0], suelo: 0, orbe: 1 },
-    { el: '[data-slot="faq"]', donde: 'slot', r: [8, -340, 0], suelo: 1 },
     { el: '[data-slot="form"]', donde: 'slot', r: [8, -728, 0], suelo: 1, fin: true }
   ].filter(function (p) { p.n = one(p.el); return p.n; });
   if (POSES.length < 2) return;
