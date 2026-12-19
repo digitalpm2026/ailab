@@ -123,3 +123,18 @@ footer{padding-bottom:74px}
 @media(min-width:861px){#raiz .v1 .wrap{padding-left:32px!important;padding-right:32px!important}}
 @media(max-width:860px){#raiz .v1 .wrap{padding-left:18px!important;padding-right:18px!important}#raiz .v1 #recorrido h2,#raiz .v1 #planes h2{font-size:30px!important;line-height:1.14!important}}
 @media(max-width:360px){header .btn{padding:0 13px!important;font-size:13px!important}}
+
+/* Portada en computadora: texto y botones a la izquierda, folleto a la derecha (en celular va uno debajo del otro) */
+@media(min-width:861px){
+.pt-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+.pt-txt{text-align:left!important}
+.pt-txt h1{margin:0!important;max-width:none!important}
+.pt-bot{justify-content:flex-start!important}
+.pt-esc{margin-top:0!important}
+.pt-esc [data-slot=hero]{width:min(560px,100%)!important;margin-left:calc(min(560px,100%) / -2)!important}
+.pt-haz{left:calc(50% + 12px + min(1136px,100% - 64px) / 4)!important}
+.pt-esc .escenario{-webkit-mask-image:linear-gradient(90deg,transparent 21%,#000 40%,#000 80%,transparent);mask-image:linear-gradient(90deg,transparent 21%,#000 40%,#000 80%,transparent)}
+.pt-c1{left:auto!important;right:6px;top:8px!important}
+.pt-c2{left:auto!important;right:-22px;top:376px!important}
+.pt-c3{left:8px!important;top:436px!important}
+}

@@ -13,6 +13,7 @@ html.claro .v1 .enfoque .card{box-shadow:0 1px 2px rgba(40,10,25,.04),0 10px 30p
 /* Portada: sin escenario oscuro; el folleto flota sobre un resplandor rosado muy suave */
 html.claro .escenario{display:none}
 html.claro #raiz>section:first-of-type{background:radial-gradient(min(760px,95vw) 300px at 50% calc(100% - 150px),rgba(255,0,94,.2),rgba(255,0,94,.07) 46%,rgba(255,0,94,0) 72%)}
+@media(min-width:861px){html.claro #raiz>section:first-of-type{background:radial-gradient(620px 280px at calc(50% + 12px + min(1136px,100% - 64px) / 4) calc(100% - 170px),rgba(255,0,94,.2),rgba(255,0,94,.07) 46%,rgba(255,0,94,0) 72%)}}
 @media(max-width:860px){html.claro #raiz>section:first-of-type{background:radial-gradient(120vw 240px at 50% calc(100% - 130px),rgba(255,0,94,.17),rgba(255,0,94,.05) 50%,rgba(255,0,94,0) 74%)}}
 html.claro #raiz>section:first-of-type span.mono.hide-m{box-shadow:0 8px 24px rgba(40,10,25,.08)}
 html.claro .logos img{filter:brightness(0);opacity:.55}
