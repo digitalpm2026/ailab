@@ -78,4 +78,9 @@ html.claro .btn.cta{box-shadow:0 1px 2px rgba(17,17,20,.14),0 6px 16px rgba(255,
 html.claro .btn.cta:hover,html.claro .btn.cta:focus-visible,html.claro .btn.cta:active{box-shadow:0 1px 2px rgba(17,17,20,.16),0 8px 22px rgba(255,0,94,.42),0 18px 40px rgba(17,17,20,.11)}
 html.claro .btn.cta.cta-b{--b0:rgba(255,255,255,.16);box-shadow:0 1px 2px rgba(17,17,20,.2),0 8px 20px rgba(17,17,20,.16)}
 html.claro .btn.cta.cta-b:hover,html.claro .btn.cta.cta-b:focus-visible{--b0:#FF005E;box-shadow:0 1px 2px rgba(17,17,20,.2),0 8px 22px rgba(255,0,94,.34)}
+/* Texto blanco sobre el rosado. Para que se lea bien, el rosado del botón es un punto más profundo que en la versión oscura,
+   y al pasar el cursor se oscurece (en vez de aclararse) con el borde encendido. */
+html.claro .btn.cta:not(.cta-b){color:#fff!important;--b0:#B00042;--rel:linear-gradient(180deg,#FF1267 0%,#EE0056 56%,#DC004F 100%)}
+html.claro .btn.cta:not(.cta-b):hover,html.claro .btn.cta:not(.cta-b):focus-visible,html.claro .btn.cta:not(.cta-b):active{color:#fff!important;--b0:#FF5C97;--b3:#FF8AB8;--b1:#FFA6C9;--rel:linear-gradient(180deg,#EA0055 0%,#D4004C 56%,#C00045 100%)}
+html.claro .btn.cta:not(.cta-b) .dot{background:#fff;color:#E6004F}
 html.claro #prod-luz i{background:radial-gradient(closest-side,rgba(255,60,130,.5),rgba(255,0,94,.26) 34%,rgba(255,0,94,.07) 62%,rgba(255,0,94,0) 78%)}
