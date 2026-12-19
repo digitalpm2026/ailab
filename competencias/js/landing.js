@@ -12,8 +12,8 @@
   var pie = document.getElementById('contacto');
   if (pie) {
     var partes = [];
-    if (C.EMAIL) partes.push('<a href="mailto:' + C.EMAIL + '" style="color:#9EA9AE">' + C.EMAIL + '</a>');
-    if (C.WHATSAPP) partes.push('<a href="https://wa.me/' + C.WHATSAPP.replace(/\D/g, '') + '" target="_blank" rel="noopener" style="color:#9EA9AE">WhatsApp</a>');
+    if (C.EMAIL) partes.push('<a href="mailto:' + C.EMAIL + '" style="color:var(--t3)">' + C.EMAIL + '</a>');
+    if (C.WHATSAPP) partes.push('<a href="https://wa.me/' + C.WHATSAPP.replace(/\D/g, '') + '" target="_blank" rel="noopener" style="color:var(--t3)">WhatsApp</a>');
     if (partes.length) pie.innerHTML = partes.join(' · '); else pie.hidden = true;
   }
 

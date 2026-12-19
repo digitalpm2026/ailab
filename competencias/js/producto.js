@@ -46,7 +46,7 @@
   var POSES = [
     { el: '[data-slot="hero"]', donde: 'slot', r: [10, -22, 0], suelo: 1 },
     { el: '#video', donde: 'der', r: [9, -200, 0], suelo: 0, orbe: 1 },
-    { el: '#logras', donde: 'izq', r: [9, -300, 0], suelo: 0, orbe: 1 },
+    { el: '#logras', donde: 'der', r: [9, -300, 0], suelo: 0, orbe: 1 },
     { el: '[data-slot="ejemplo"]', donde: 'slot', r: [8, -382, 0], suelo: 1 },
     { el: '[data-slot="eligen"]', donde: 'slot', r: [8, -340, 0], suelo: 1 },
     { el: '#planes', donde: 'izq', r: [9, -326, 0], suelo: 0, orbe: 1 },

@@ -94,10 +94,10 @@ section h1,section h2,section h3,section p,section summary,section label,section
 /* Celular: barra de compra fija */
 .barra{display:none}
 @media(max-width:860px){
-.barra{position:fixed;left:0;right:0;bottom:0;z-index:40;font-family:'Poppins',system-ui,sans-serif;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom)) 18px;background:rgba(11,11,13,.96);border-top:1px solid #2C2B2A;transform:translateY(110%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s .35s}
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:40;font-family:'Poppins',system-ui,sans-serif;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom)) 18px;background:var(--barra);border-top:1px solid var(--raya);transform:translateY(110%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s .35s}
 .barra.ve{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-.barra p{margin:0;font-size:13px;line-height:1.3;color:#B5BDC1;white-space:nowrap}
-.barra strong{display:block;font:400 19px/1.15 'Fragment Mono',monospace;letter-spacing:-.04em;color:#fff}
+.barra p{margin:0;font-size:13px;line-height:1.3;color:var(--t2);white-space:nowrap}
+.barra strong{display:block;font:400 19px/1.15 'Fragment Mono',monospace;letter-spacing:-.04em;color:var(--t1)}
 .barra .btn{min-height:48px;padding:0 18px;font:500 15px/1 'Poppins',system-ui,sans-serif;white-space:nowrap;background:#FF005E;color:#000}
 footer{padding-bottom:74px}
 }
@@ -105,25 +105,25 @@ footer{padding-bottom:74px}
 
 /* «Qué incluye»: lo que recibes y lo que lograrás, en dos tarjetas */
 .logras{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.lg-c{position:relative;z-index:2;padding:28px 26px;border:1px solid #2C2B2A;border-radius:24px;background:#0d0d10}
+.lg-c{position:relative;z-index:2;padding:28px 26px;border:1px solid var(--raya);border-radius:24px;background:var(--tarjeta)}
 .lg-r{border-color:rgba(255,0,94,.42);background:radial-gradient(130% 110% at 100% 0%,rgba(110,0,48,.6),#0d0d10 62%)}
-.lg-c h3{margin:0 0 16px;font-size:13px;font-weight:400;color:#FF005E}
+.lg-c h3{margin:0 0 16px;font-size:13px;font-weight:400;color:var(--rosa-t)}
 .lg-c ul{margin:0;padding:0;list-style:none;display:grid;gap:13px}
-.lg-c li{position:relative;padding-left:28px;font-size:17px;line-height:1.35;color:#F1F2F3}
+.lg-c li{position:relative;padding-left:28px;font-size:17px;line-height:1.35;color:var(--t1)}
 .lg-c li::before{content:"";position:absolute;left:2px;top:.3em;width:13px;height:7px;border-left:2px solid #FF005E;border-bottom:2px solid #FF005E;transform:rotate(-45deg)}
 @media(max-width:860px){.logras{grid-template-columns:1fr;gap:12px}.lg-c{padding:22px 20px}.lg-c li{font-size:16px}.precio-p b{font-size:40px!important}}
 
 /* Botón de compra entre secciones */
 .cta-fila{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:56px;text-align:center}
-.cta-fila p{margin:0;font-size:14px;color:#9EA9AE}
-.cta-fila p b{color:#fff;font-weight:600}
+.cta-fila p{margin:0;font-size:14px;color:var(--t3)}
+.cta-fila p b{color:var(--t1);font-weight:600}
 
 /* «Mira un ejemplo»: datos del informe y descarga, con el folleto al lado */
 .ej-info{position:relative;z-index:2}
 .ej-datos{display:flex;gap:36px;margin:30px 0 0;padding:0;list-style:none}
-.ej-datos li{font-size:15px;color:#B5BDC1}
-.ej-datos b{display:block;font:400 46px/1 'Fragment Mono',monospace;letter-spacing:-2px;color:#fff;margin-bottom:6px}
-.ej-nota{margin:22px 0 28px;font-size:16px;color:#9EA9AE}
+.ej-datos li{font-size:15px;color:var(--t2)}
+.ej-datos b{display:block;font:400 46px/1 'Fragment Mono',monospace;letter-spacing:-2px;color:var(--t1);margin-bottom:6px}
+.ej-nota{margin:22px 0 28px;font-size:16px;color:var(--t3)}
 @media(max-width:860px){.cta-fila{padding-top:40px}.ej-datos{gap:26px;margin-top:24px}.ej-datos b{font-size:38px}.ej-nota{margin:18px 0 22px}.ej-info .btn{width:100%;justify-content:center}}
 
 /* Las secciones traídas de la versión 1 se alinean con el resto y usan el mismo tamaño de título */

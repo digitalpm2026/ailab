@@ -1,0 +1,39 @@
+/* Versión en blanco de /competencias. Se activa con ?tema=claro (o ?tema=blanco) en la dirección.
+   No es una inversión del oscuro: fondo blanco, grises neutros, el rosado de marca solo para lo que
+   se toca o se elige, y el folleto y el video como piezas oscuras que resaltan sobre el blanco. */
+html.claro{color-scheme:light;--fondo:#fff;--f-rgb:255,255,255;--t-rgb:11,11,13;--t1:#0B0B0D;--t2:#474D53;--t3:#6A7177;--rosa-t:#E6004F;--rosa-h:#B80044;--raya:#E1E1E6;--raya-f:#C8C8CF;--raya-s:#ECECF0;--sup:#F5F5F7;--tarjeta:#fff;--campo:#fff;--vidrio:rgba(255,255,255,.8);--chip-b:rgba(11,11,13,.13);--chip-b2:rgba(11,11,13,.09);--inv:#0B0B0D;--inv-t:#fff;--error:#C40043;--foco:#0B0B0D;--barra:rgba(255,255,255,.97)}
+
+/* Secciones traídas de la versión 1: su propia paleta, en grises neutros */
+html.claro .v1{color-scheme:light;--ros:#FF005E;--sobre:#fff;--pag:#fff;--sup:#F5F5F7;--sup2:#fff;--campo:#fff;--sup3:#fff;--bor2:#A0A0A8;--acc3:#B80044;--lin:#E1E1E6;--bor:#A0A0A8;--txt:#0B0B0D;--txt2:#3D4246;--txt3:#5A6267;--gris:#6B7378;--pend:#A9ADB0;--burb:#E9E9EE;--hoja:#EDEDF0;--acc:#E6004F;--acc2:#B80044;--foc:#0B0B0D;--bq:rgba(11,11,13,.22);--vidrio:rgba(255,255,255,.82);--guia:rgba(255,255,255,.97);--sombra:rgba(40,10,25,.12);--ray1:#CDCDD3;--ray2:#E6E6EA}
+html.claro .v1 #planes{--raya:rgba(11,11,13,.16);--alza:rgba(11,11,13,.035);--fino:rgba(230,0,79,.6)}
+html.claro .v1 .pl-panel{box-shadow:0 1px 2px rgba(40,10,25,.04),0 30px 70px rgba(40,10,25,.08)}
+html.claro .v1 .pl-a::before{background:linear-gradient(90deg,rgba(255,0,94,.1),rgba(255,0,94,.03));box-shadow:none}
+html.claro .v1 .enfoque .card{box-shadow:0 1px 2px rgba(40,10,25,.04),0 10px 30px rgba(40,10,25,.06)}
+
+/* Portada: sin escenario oscuro; el folleto flota sobre un resplandor rosado muy suave */
+html.claro .escenario{display:none}
+html.claro #raiz>section:first-of-type{background:radial-gradient(min(760px,95vw) 300px at 50% calc(100% - 150px),rgba(255,0,94,.2),rgba(255,0,94,.07) 46%,rgba(255,0,94,0) 72%)}
+@media(max-width:860px){html.claro #raiz>section:first-of-type{background:radial-gradient(120vw 240px at 50% calc(100% - 130px),rgba(255,0,94,.17),rgba(255,0,94,.05) 50%,rgba(255,0,94,0) 74%)}}
+html.claro #raiz>section:first-of-type span.mono.hide-m{box-shadow:0 8px 24px rgba(40,10,25,.08)}
+html.claro .logos img{filter:brightness(0);opacity:.55}
+
+/* Piezas oscuras sobre blanco: sombra real en vez de borde */
+html.claro .vbox{border-color:transparent!important;box-shadow:0 2px 6px rgba(20,8,14,.1),0 40px 90px rgba(20,8,14,.22)}
+html.claro #prod-sombra i{background:radial-gradient(closest-side,rgba(20,8,14,.42),rgba(20,8,14,.16) 55%,transparent)}
+html.claro #prod-orbe u{background:radial-gradient(closest-side,rgba(255,0,94,.3),rgba(255,0,94,.1) 46%,rgba(255,0,94,0) 72%)}
+
+/* Tarjetas */
+html.claro .lg-c{box-shadow:0 1px 2px rgba(40,10,25,.04),0 18px 44px rgba(40,10,25,.07)}
+html.claro .lg-r{border-color:rgba(255,0,94,.32);background:linear-gradient(150deg,#fff 38%,#FFE8F0)}
+html.claro .pl-ele.pl-on{border-color:rgba(255,0,94,.45);background:linear-gradient(90deg,rgba(255,0,94,.08),rgba(255,0,94,.01))}
+
+/* Formulario: tarjeta clara con el rosado entrando por la esquina, y el formulario en blanco */
+html.claro .tarjeta-form{background:radial-gradient(105% 85% at 0% 100%,#FFC9DC 0%,#FFE9F1 40%,#F5F5F7 76%)!important;border-color:transparent!important}
+html.claro #form-estudio,html.claro #gracias{background:#fff!important;border-color:transparent!important;box-shadow:0 1px 2px rgba(40,10,25,.05),0 24px 60px rgba(40,10,25,.1)}
+html.claro input::placeholder,html.claro textarea::placeholder{color:#9A9AA2}
+
+/* Barra de compra en celular y encabezado */
+html.claro .barra{box-shadow:0 -10px 30px rgba(40,10,25,.08)}
+html.claro .luz::after{display:none}
+html.claro .vbox.luz::after{display:block}
+html.claro img[src*="ailab-logo"]{filter:brightness(0)}
