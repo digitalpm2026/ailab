@@ -8,7 +8,7 @@
   var quieto = matchMedia('(prefers-reduced-motion: reduce)');
   if (quieto.matches || !('CSS' in window) || !CSS.supports('transform-style', 'preserve-3d')) return;
   var raiz = document.documentElement, W = 400, H = 225;
-  // En computadora la página va al 85 % (zoom en #raiz). El informe vive dentro de esa hoja y todo se mide
+  // En computadora la página va al 80 % (zoom en #raiz). El informe vive dentro de esa hoja y todo se mide
   // en sus propias unidades: las medidas de la pantalla (alto, scroll) se dividen para el zoom «z».
   var hojaP = document.getElementById('raiz') || document.body, z = 1;
   var fino = matchMedia('(hover: hover) and (pointer: fine)').matches;
