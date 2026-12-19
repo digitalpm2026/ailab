@@ -164,3 +164,27 @@ footer{padding-bottom:74px}
 @keyframes plsug{to{opacity:1}}
 @media(max-width:860px){.v1 .pl-plan.pl-sug::after{box-shadow:0 0 14px rgba(255,0,94,.5),inset 0 0 12px rgba(255,0,94,.16)}}
 @media(prefers-reduced-motion:reduce){.v1 .pl-plan.pl-sug::after{animation:none;opacity:.85}}
+
+/* Entrada del folleto al abrir la página: llega desde abajo y atrás, se pasa un poco y se asienta (el giro lo
+   pone producto.js). Al asentarse suelta un destello rosado detrás y una luz rosada le cruza la portada.
+   Todo es transform y opacidad. */
+#prod.espera,#prod-sombra.espera{visibility:hidden!important}
+#prod.entra .rebote{animation:pentra 1.2s cubic-bezier(.22,.9,.3,1) both}
+@keyframes pentra{0%{transform:translate3d(0,110px,-320px) scale(.5)}58%{transform:translate3d(0,-16px,0) scale(1.07)}80%{transform:translate3d(0,4px,0) scale(.985)}100%{transform:none}}
+#prod-luz{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+#prod-luz i,#prod-luz b{position:absolute;left:0;top:0;border-radius:50%;opacity:0}
+#prod-luz i{width:820px;height:560px;margin:-280px 0 0 -410px;background:radial-gradient(closest-side,rgba(255,110,165,.8),rgba(255,0,94,.5) 32%,rgba(255,0,94,.14) 62%,rgba(255,0,94,0) 78%);animation:pdest 1.3s ease-out .8s both}
+#prod-luz b{width:520px;height:330px;margin:-165px 0 0 -260px;border:2px solid rgba(255,77,141,.9);box-shadow:0 0 26px rgba(255,0,94,.7),inset 0 0 26px rgba(255,0,94,.4);animation:ponda 1.2s cubic-bezier(.2,.7,.3,1) .86s both}
+@keyframes pdest{0%{opacity:0;transform:scale(.3)}20%{opacity:1}100%{opacity:0;transform:scale(1.35)}}
+@keyframes ponda{0%{opacity:0;transform:scale(.55)}18%{opacity:.9}100%{opacity:0;transform:scale(1.75)}}
+#prod .fr .rayo{position:absolute;inset:0;z-index:2;overflow:hidden;border-radius:1.5px 3px 3px 1.5px;pointer-events:none}
+#prod .fr .rayo::before{content:"";position:absolute;top:-25%;bottom:-25%;left:0;width:42%;background:linear-gradient(100deg,rgba(255,120,175,0),rgba(255,120,175,.5) 40%,rgba(255,185,212,.78) 50%,rgba(255,120,175,.5) 60%,rgba(255,120,175,0));transform:translateX(-140%) skewX(-14deg);opacity:0}
+#prod.entra .fr .rayo::before{animation:prayo .95s cubic-bezier(.3,.6,.3,1) 1s both}
+@keyframes prayo{0%{opacity:0;transform:translateX(-140%) skewX(-14deg)}18%{opacity:1}100%{opacity:0;transform:translateX(360%) skewX(-14deg)}}
+@media(max-width:860px){#prod-luz i{width:520px;height:380px;margin:-190px 0 0 -260px}#prod-luz b{width:330px;height:210px;margin:-105px 0 0 -165px}}
+/* En computadora el texto de la portada entra justo después del destello, para que la mirada pase del folleto al texto */
+@media(min-width:861px) and (prefers-reduced-motion:no-preference){
+.pt-txt>*{animation:ptxt .75s cubic-bezier(.2,.8,.2,1) backwards}
+.pt-txt>:nth-child(1){animation-delay:.55s}.pt-txt>:nth-child(2){animation-delay:.72s}.pt-txt>:nth-child(3){animation-delay:.82s}.pt-txt>:nth-child(4){animation-delay:.94s}
+}
+@keyframes ptxt{from{opacity:0;transform:translateY(16px)}}

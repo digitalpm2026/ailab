@@ -28,7 +28,7 @@
     '<div class="canto d"></div><div class="canto a"></div><div class="canto b"></div>' +
     '<div class="cara tr"><div><img src="img/ailab-logo.png" alt=""><p>Estudio digital<br>de tu competencia</p></div></div>' +
     '<div class="interior b"></div><div class="interior"><img src="img/esencial/02-960.webp" alt="" decoding="async"></div>' +
-    '<div class="cara fr">' + img('esencial/01', '(max-width: 860px) 80vw, 560px') + '<i class="brillo"></i><i class="canto-luz"></i></div>' +
+    '<div class="cara fr">' + img('esencial/01', '(max-width: 860px) 80vw, 560px') + '<i class="brillo"></i><i class="canto-luz"></i><i class="rayo"></i></div>' +
     '</div>' +
     '</div></div></div>';
   // La esfera de luz en la que se recoge cuando va a los costados
@@ -169,6 +169,26 @@
   function remedir() { medir(); mover(); }
 
   medir(); pintar();
+
+  /* ---------- Entrada: al abrir la página el folleto llega girando, se asienta con un rebote, suelta un
+     destello rosado y una luz le cruza la portada. Solo si la página abre arriba; espera a que cargue la portada. ---------- */
+  (function () {
+    var hero = POSES[0], tapa = fr.querySelector('img'), hecho = false;
+    if (hero.donde !== 'slot' || SY > 80) return;
+    var luzE = document.createElement('div'); luzE.id = 'prod-luz'; luzE.setAttribute('aria-hidden', 'true'); luzE.innerHTML = '<i></i><b></b>';
+    prod.classList.add('espera'); sombra.classList.add('espera');
+    var ir = function () {
+      if (hecho) return; hecho = true;
+      prod.classList.remove('espera'); sombra.classList.remove('espera');
+      if (SY > 80) return;
+      hero.n.appendChild(luzE);
+      cur.o = 0; U.o = null; giro = -340;
+      prod.classList.add('entra'); mover();
+      setTimeout(function () { prod.classList.remove('entra'); luzE.remove(); }, 2800);
+    };
+    if (tapa && !tapa.complete) { tapa.addEventListener('load', ir); tapa.addEventListener('error', ir); setTimeout(ir, 1200); }
+    else ir();
+  })();
   addEventListener('scroll', function () { SY = scrollY; mover(); }, { passive: true });
   addEventListener('resize', remedir); addEventListener('load', remedir);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(remedir);
