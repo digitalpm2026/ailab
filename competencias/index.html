@@ -28,8 +28,8 @@ a{color:var(--rosa-t);text-decoration:none}a:hover{color:var(--rosa-h)}
 .tira{display:flex;width:max-content;animation:tira 60s linear infinite}@keyframes tira{to{transform:translateX(-50%)}}
 .luz{position:relative;transition:transform .35s}.luz::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(420px circle at var(--lx,50%) var(--ly,50%),rgba(255,255,255,.10),transparent 60%)}
 .rev{opacity:0;transform:translateY(28px);filter:blur(6px)}.rev.ya{opacity:1;transform:none;filter:none;transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1),filter .9s;transition-delay:calc(var(--i,0) * 90ms)}
-input,textarea{width:100%;min-width:0;font:inherit;font-size:16px;color:var(--t1);background:var(--campo);border:1px solid var(--raya-f);border-radius:14px;padding:14px 16px;min-height:52px}
-input:focus,textarea:focus{outline:2px solid #FF005E;outline-offset:1px}
+input{width:100%;min-width:0;font:inherit;font-size:16px;color:var(--t1);background:var(--campo);border:1px solid var(--raya-f);border-radius:14px;padding:14px 16px;min-height:52px}
+input:focus{outline:2px solid #FF005E;outline-offset:1px}
 details summary{cursor:pointer;list-style:none}details summary::-webkit-details-marker{display:none}
 @media(prefers-reduced-motion:reduce){.float,.tira{animation:none}.rev{opacity:1;transform:none;filter:none}}
 @media(max-width:860px){.cols{grid-template-columns:1fr!important}.hide-m{display:none!important}.h1{font-size:36px!important}.h2{font-size:30px!important}.stage{width:100%!important;left:0!important;margin-left:0!important}}
@@ -58,14 +58,14 @@ body section h2,body .v1 section#planes h2,body .v1 section#recorrido h2,body .v
 @keyframes pdibuja{to{stroke-dashoffset:0}}
 .v1 .fijo{position:static!important}
 @media(hover:none){header{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(var(--f-rgb),calc(min(var(--sy) / 120, 1) * 0.94))!important}}
-.fuera,.fuera *,.fuera::before,.fuera::after,.fuera *::before,.fuera *::after{animation-play-state:paused!important}
+.nover,.nover::before,.nover::after{animation-play-state:paused!important}
 @media(max-width:860px){body section h2,body .v1 section h2.mono{font-size:30px!important}}
 @media(prefers-reduced-motion:reduce){#gracias .visto circle,#gracias .visto path{animation:none;stroke-dashoffset:0}}
 @media(max-width:860px){.tarjeta-form{padding:28px 16px!important;border-radius:28px!important;gap:28px!important}}
 </style>
-<link rel="stylesheet" href="v1.css?v=5">
-<link rel="stylesheet" href="producto.css?v=23">
-<link rel="stylesheet" href="claro.css?v=11">
+<link rel="stylesheet" href="v1.css?v=6">
+<link rel="stylesheet" href="producto.css?v=24">
+<link rel="stylesheet" href="claro.css?v=12">
 <script src="js/config.js?v=1"></script>
 </head>
 <body>
@@ -307,9 +307,9 @@ function pinta(){var c=h.classList.contains('claro');b.setAttribute('aria-label'
 b.addEventListener('click',function(){var c=!h.classList.contains('claro');h.classList.add('cambia');h.classList.toggle('claro',c);try{localStorage.setItem('tema',c?'claro':'oscuro')}catch(e){}
 if(/[?&]tema=/.test(location.search)&&history.replaceState)history.replaceState(null,'',location.pathname+location.search.replace(/([?&]tema=)[a-z]+/,'$1'+(c?'claro':'oscuro'))+location.hash);
 pinta();setTimeout(function(){h.classList.remove('cambia')},450)});pinta()})();</script>
-<script src="js/landing.js?v=11"></script>
-<script src="js/v1.js?v=9"></script>
+<script src="js/landing.js?v=12"></script>
+<script src="js/v1.js?v=10"></script>
 <script src="js/planes.js?v=4"></script>
-<script src="js/producto.js?v=18"></script>
+<script src="js/producto.js?v=19"></script>
 </body>
 </html>

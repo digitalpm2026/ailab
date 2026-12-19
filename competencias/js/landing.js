@@ -87,14 +87,29 @@
     SY = scrollY || 0;
     t.sy = Math.min(SY, 1600);
   }
+  // Corta un estilo en línea en sus declaraciones, sin partir lo que va entre paréntesis
+  function declaraciones(txt) {
+    var out = [], d = 0, ini = 0, i, ch;
+    for (i = 0; i <= txt.length; i++) { ch = txt.charAt(i); if (ch === '(') d++; else if (ch === ')') d--; else if ((ch === ';' && !d) || i === txt.length) { out.push(txt.slice(ini, i)); ini = i + 1; } }
+    return out;
+  }
+  var RE_VAR = /var\(--(mx|my|sy)\)/g;
   function pintar() {
-    // Las variables se ponen solo en los elementos que las usan, no en toda la página:
-    // así el navegador recalcula unos pocos elementos por cuadro y no los 700.
+    // Paralaje de la portada. Cada elemento guarda su estilo como plantilla y en cada cuadro recibe el valor ya
+    // resuelto: así el navegador recalcula ese elemento y nada más. (Con una variable CSS heredada recalculaba
+    // también a todos sus hijos.) El encabezado sí usa la variable, porque su regla para celular la necesita,
+    // pero solo cambia en los primeros 120 px de scroll.
     if (!vars) vars = q('[style*="var(--"]').filter(function (el) { return el !== raiz && !(document.documentElement.classList.contains('p3d') && el.closest('.stage')); })
-      .map(function (el) { var st = el.getAttribute('style'); return { el: el, k: ['mx', 'my', 'sy'].filter(function (k) { return st.indexOf('var(--' + k + ')') >= 0; }) }; })
-      .filter(function (v) { return v.k.length; });
-    var val = { mx: c.mx.toFixed(4), my: c.my.toFixed(4), sy: c.sy.toFixed(1) };
-    vars.forEach(function (v) { v.k.forEach(function (k) { if (v[k] !== val[k]) { v[k] = val[k]; v.el.style.setProperty('--' + k, val[k]); } }); });
+      .map(function (el) {
+        var cab = el.tagName === 'HEADER', decl = [];
+        if (!cab) declaraciones(el.getAttribute('style') || '').forEach(function (d) { var i = d.indexOf(':'); if (i > 0 && d.search(RE_VAR) >= 0) decl.push({ p: d.slice(0, i).trim(), t: d.slice(i + 1).trim(), u: '' }); });
+        return { el: el, cab: cab, decl: decl, u: '' };
+      }).filter(function (v) { return v.cab || v.decl.length; });
+    var val = { mx: c.mx.toFixed(4), my: c.my.toFixed(4), sy: c.sy.toFixed(1) }, tope = Math.min(c.sy, 120).toFixed(1);
+    vars.forEach(function (v) {
+      if (v.cab) { if (v.u !== tope) { v.u = tope; v.el.style.setProperty('--sy', tope); } return; }
+      v.decl.forEach(function (d) { var txt = d.t.replace(RE_VAR, function (m, k) { return val[k]; }); if (d.u !== txt) { d.u = txt; v.el.style.setProperty(d.p, txt); } });
+    });
     if (quieto.matches) return;
     var vh = VH, medio = vh * 0.52;
     var fs = pasos.map(function (p) { return clamp((Math.abs(p._c - SY - medio) / vh - 0.1) / 0.42, 0, 1); });

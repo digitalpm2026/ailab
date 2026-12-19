@@ -55,7 +55,7 @@ html.claro .pl-ele a{color:#111114;text-decoration:underline;text-underline-offs
 html.claro .pl-ele a:hover{color:#E6004F}
 html.claro .tarjeta-form.llego{animation-name:pbrilla-c}
 @keyframes pbrilla-c{0%{box-shadow:0 0 0 0 rgba(255,0,94,0)}25%{box-shadow:0 0 0 1.5px rgba(255,0,94,.45),0 0 44px rgba(255,0,94,.14)}100%{box-shadow:0 0 0 0 rgba(255,0,94,0)}}
-html.claro input::placeholder,html.claro textarea::placeholder{color:#A1A1A6}
+html.claro input::placeholder{color:#A1A1A6}
 
 /* Barra de compra en celular y encabezado */
 html.claro .barra{box-shadow:0 -10px 30px rgba(17,17,20,.08)}

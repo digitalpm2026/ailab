@@ -40,9 +40,10 @@
     if ('ResizeObserver' in window) new ResizeObserver(tam).observe(document.body);
     tam();
   }
-  // Lo que no se ve no se anima: las animaciones se pausan fuera de pantalla
+  // Lo que no se ve no se anima: cada pieza con animación continua se pausa sola al salir de pantalla.
+  // Se marca la pieza y no su sección: así el navegador no recalcula la sección entera al entrar o salir.
   if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('fuera', !e.isIntersecting); }); }, { rootMargin: '120px 0px' });
-    q('.v1 section, .tira, .vbox').forEach(function (s) { io.observe(s); });
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('nover', !e.isIntersecting); }); }, { rootMargin: '120px 0px' });
+    q('.tira, .vplay, .btn.cta, .pl-sug, .float').forEach(function (s) { io.observe(s); });
   }
 })();

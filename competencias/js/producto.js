@@ -24,11 +24,11 @@
   var prod = document.createElement('div'); prod.id = 'prod'; prod.setAttribute('aria-hidden', 'true');
   // Un folleto: tapa blanda apenas levantada, primera hoja que se asoma, canto de papel y doblez con dos grapas
   prod.innerHTML = '<div class="rebote"><div class="flota"><div class="obj"><div class="caja">' +
-    '<div class="lomo"><i></i><i></i></div>' +
-    '<div class="canto d"></div><div class="canto a"></div><div class="canto b"></div>' +
-    '<div class="cara tr"><div><img src="img/ailab-logo.png" alt=""><p>Estudio digital<br>de tu competencia</p></div></div>' +
+    '<div class="lomo"><i></i><i></i><span class="som"></span></div>' +
+    '<div class="canto d"><span class="som"></span></div><div class="canto a"><span class="som"></span></div><div class="canto b"><span class="som"></span></div>' +
+    '<div class="cara tr"><div><img src="img/ailab-logo.png" alt=""><p>Estudio digital<br>de tu competencia</p></div><span class="som"></span></div>' +
     '<div class="interior b"></div><div class="interior"><img src="img/esencial/02-960.webp" alt="" decoding="async"></div>' +
-    '<div class="cara fr">' + img('esencial/01', '(max-width: 860px) 80vw, 560px') + '<i class="brillo"></i><i class="canto-luz"></i><i class="rayo"></i></div>' +
+    '<div class="cara fr">' + img('esencial/01', '(max-width: 860px) 80vw, 560px') + '<i class="brillo"></i><i class="canto-luz"></i><i class="rayo"></i><span class="som"></span></div>' +
     '</div>' +
     '</div></div></div>';
   // La esfera de luz en la que se recoge cuando va a los costados
@@ -36,7 +36,9 @@
   var sombra = document.createElement('div'); sombra.id = 'prod-sombra'; sombra.setAttribute('aria-hidden', 'true'); sombra.innerHTML = '<i></i>';
   hojaP.appendChild(sombra); hojaP.appendChild(orbe); hojaP.appendChild(prod);
   var rebote = prod.querySelector('.rebote'), obj = prod.querySelector('.obj'), caja = prod.querySelector('.caja'), fr = prod.querySelector('.fr');
-  var destello = orbe.querySelector('b');
+  var destello = orbe.querySelector('b'), brillo = fr.querySelector('.brillo');
+  // Las sombras de cada cara: frente, atrás, canto derecho, doblez y canto de arriba
+  var som = { f: fr.querySelector('.som'), t: prod.querySelector('.tr .som'), d: prod.querySelector('.canto.d .som'), i: prod.querySelector('.lomo .som'), a: prod.querySelector('.canto.a .som') };
   raiz.classList.add('p3d');
 
   /* ---------- Las poses: dos vueltas completas (al salir del video y al aterrizar). A los costados se recoge
@@ -130,15 +132,15 @@
     // De folleto a esfera: el folleto se apaga mientras se encoge y la esfera se enciende en su lugar
     var of = cur.o * (1 - paso(0.4, 0.78, e)), oo = cur.o * paso(0.28, 0.66, e);
     var lugarTxt = 'translate3d(' + (cur.x - W / 2).toFixed(1) + 'px,' + (cur.y - H / 2).toFixed(1) + 'px,0) scale(' + cur.s.toFixed(4) + ')';
-    if (cambio('o', of.toFixed(3))) { prod.style.opacity = U.o; prod.style.visibility = of < 0.01 ? 'hidden' : ''; }
+    if (cambio('o', of.toFixed(3))) { prod.style.opacity = U.o; prod.style.visibility = of < 0.01 ? 'hidden' : ''; if (cambio('pq', of < 0.01)) prod.classList.toggle('quieto', U.pq); }
     if (cambio('orbe', oo.toFixed(3) + '|' + e.toFixed(3) + '|' + cur.x.toFixed(1) + '|' + cur.y.toFixed(1))) {
-      orbe.style.opacity = oo.toFixed(3); orbe.style.visibility = oo < 0.01 ? 'hidden' : '';
+      orbe.style.opacity = oo.toFixed(3); orbe.style.visibility = oo < 0.01 ? 'hidden' : ''; if (cambio('oq', oo < 0.01)) orbe.classList.toggle('quieto', U.oq);
       orbe.style.transform = 'translate3d(' + cur.x.toFixed(1) + 'px,' + cur.y.toFixed(1) + 'px,0) scale(' + (mezcla(0.3, 1, paso(0.28, 0.9, e)) * (movil() ? 0.72 : 1)).toFixed(3) + ')';
       destello.style.opacity = (Math.sin(Math.PI * e) * 0.9).toFixed(3);
     }
     if (cambio('lugar', lugarTxt)) prod.style.transform = lugarTxt;
     if (cambio('sombra', lugarTxt + so.toFixed(3))) {
-      sombra.style.opacity = so.toFixed(3);
+      sombra.style.opacity = so.toFixed(3); if (cambio('sq', so < 0.01)) sombra.classList.toggle('quieto', U.sq);
       sombra.style.transform = 'translate3d(' + (cur.x - W / 2).toFixed(1) + 'px,' + (cur.y + H * cur.s * 0.56 - 30).toFixed(1) + 'px,0) scale(' + cur.s.toFixed(4) + ')';
     }
     if (of < 0.01) return;   // hecho esfera: no hace falta girar ni iluminar el folleto
@@ -148,11 +150,13 @@
     // Luz desde arriba a la izquierda: cada cara se oscurece según cuánto se aleja
     var R = Math.PI / 180, cy = Math.cos(ry * R), sy = Math.sin(ry * R), cx = Math.cos(rx * R);
     var luz = function (n) { return clamp(0.62 - n * 0.62, 0, 0.75).toFixed(3); };
-    caja.style.setProperty('--of', luz(cy * cx)); caja.style.setProperty('--ot', luz(-cy * cx));
-    fr.style.setProperty('--bx', (((ry % 360) + 360) % 360 / 3.6).toFixed(1) + '%');
-    caja.style.setProperty('--od', luz(-sy * 0.9 + 0.1)); caja.style.setProperty('--oi', luz(sy * 0.9 + 0.1));
-    caja.style.setProperty('--oa', luz(0.55 + Math.sin(rx * R) * 0.4));
+    sombrea('f', luz(cy * cx)); sombrea('t', luz(-cy * cx));
+    sombrea('d', luz(-sy * 0.9 + 0.1)); sombrea('i', luz(sy * 0.9 + 0.1));
+    sombrea('a', luz(0.55 + Math.sin(rx * R) * 0.4));
+    // El reflejo del papel se desplaza con el giro
+    if (cambio('bx', (((ry % 360) + 360) % 360 / 3.6).toFixed(1))) brillo.style.backgroundPosition = U.bx + '% 45%';
   }
+  function sombrea(k, v) { if (cambio('s' + k, v)) som[k].style.opacity = v; }
   // Al llegar al formulario: se asienta con un rebote y la tarjeta se ilumina
   var tarjeta = one('.tarjeta-form');
   function llegada() {
