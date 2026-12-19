@@ -151,3 +151,13 @@ footer{padding-bottom:74px}
 .v1.fx .btn.cta{transition:transform .25s cubic-bezier(.2,.8,.2,1),background .2s,box-shadow .3s}
 @keyframes ctagira{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){.btn.cta::before{animation:none}}
+
+/* Plan sugerido (Intermedio): mientras nadie ha elegido plan, su borde se enciende y respira en rosado.
+   Solo cambia la opacidad, así que no repinta. Al elegir cualquier plan se apaga para no competir con la selección. */
+.v1 .pl-plan.pl-sug::after{content:"";position:absolute;inset:-1px;border-radius:inherit;border:1.5px solid #FF005E;box-shadow:0 0 26px rgba(255,0,94,.5),0 0 70px rgba(255,0,94,.2),inset 0 0 22px rgba(255,0,94,.16);pointer-events:none;opacity:.4;animation:plsug 1.9s ease-in-out infinite alternate;will-change:opacity}
+.v1 .pl-planes:has(.pl-plan[aria-pressed=true]) .pl-sug::after{display:none}
+.v1 #planes .pl-plan.pl-sug[aria-pressed=false]{border-color:rgba(255,0,94,.45)}
+.v1 #planes .pl-planes:has(.pl-plan[aria-pressed=true]) .pl-sug[aria-pressed=false]{border-color:var(--raya)}
+@keyframes plsug{to{opacity:1}}
+@media(max-width:860px){.v1 .pl-plan.pl-sug::after{box-shadow:0 0 14px rgba(255,0,94,.5),inset 0 0 12px rgba(255,0,94,.16)}}
+@media(prefers-reduced-motion:reduce){.v1 .pl-plan.pl-sug::after{animation:none;opacity:.85}}
