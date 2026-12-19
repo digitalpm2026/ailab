@@ -138,3 +138,16 @@ footer{padding-bottom:74px}
 .pt-c2{left:auto!important;right:-22px;top:376px!important}
 .pt-c3{left:8px!important;top:436px!important}
 }
+
+/* Botones de compra: resplandor rosado y un filo de luz que recorre el borde.
+   La luz es un cuadrado que solo gira (transform): no repinta el botón en cada cuadro. */
+.btn.cta{position:relative;isolation:isolate;overflow:hidden;--b0:rgba(255,255,255,.3);--b1:#fff;--b2:rgba(255,255,255,.8);box-shadow:0 0 0 1px rgba(255,0,94,.4),0 0 22px rgba(255,0,94,.55),0 6px 46px rgba(255,0,94,.34);transition:transform .25s,box-shadow .3s}
+.btn.cta::before{content:"";position:absolute;z-index:-2;left:-20%;top:50%;width:140%;aspect-ratio:1;margin-top:-70%;background:conic-gradient(var(--b0) 0deg 40deg,var(--b2) 82deg,var(--b0) 112deg 220deg,var(--b1) 262deg,var(--b0) 294deg 360deg);animation:ctagira 4.2s linear infinite;will-change:transform;pointer-events:none}
+.btn.cta::after{content:"";position:absolute;z-index:-1;inset:1.5px;border-radius:inherit;background:inherit;pointer-events:none}
+.btn.cta:hover{box-shadow:0 0 0 1px rgba(255,0,94,.6),0 0 30px rgba(255,0,94,.8),0 8px 64px rgba(255,0,94,.5)}
+.btn.cta.cta-b{--b0:rgba(255,0,94,.22);--b1:#FF005E;--b2:rgba(255,0,94,.7);box-shadow:0 0 18px rgba(255,0,94,.5)}
+.btn.cta.cta-b::after{inset:2px}
+.btn.cta.cta-b:hover{box-shadow:0 0 26px rgba(255,0,94,.75)}
+.v1.fx .btn.cta{transition:transform .25s cubic-bezier(.2,.8,.2,1),background .2s,box-shadow .3s}
+@keyframes ctagira{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.btn.cta::before{animation:none}}
