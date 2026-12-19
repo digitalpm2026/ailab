@@ -37,3 +37,13 @@ html.claro .barra{box-shadow:0 -10px 30px rgba(40,10,25,.08)}
 html.claro .luz::after{display:none}
 html.claro .vbox.luz::after{display:block}
 html.claro img[src*="ailab-logo"]{filter:brightness(0)}
+
+/* Botón claro/oscuro del encabezado (vale para los dos temas) */
+.cab-der{display:flex;align-items:center;gap:10px}
+.tema-b{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:1px solid var(--raya-f);border-radius:50%;background:var(--vidrio);color:var(--t1);cursor:pointer;transition:border-color .25s,transform .25s}
+.tema-b:hover{border-color:#FF005E}.tema-b:active{transform:scale(.94)}
+.tema-b .luna,html.claro .tema-b .sol{display:none}html.claro .tema-b .luna{display:block}
+html.cambia,html.cambia *{transition:background-color .4s,color .4s,border-color .4s,box-shadow .4s!important}
+@media(max-width:860px){.cab-der{gap:8px}.tema-b{width:40px;height:40px}header .wrap{gap:10px!important}header .btn{min-height:40px!important;padding:0 15px!important;font-size:13px!important}}
+@media(max-width:360px){.cab-der{gap:6px}.tema-b{width:36px;height:36px}header img{height:21px!important}header .btn{padding:0 11px!important;font-size:12px!important}}
+@media(prefers-reduced-motion:reduce){html.cambia,html.cambia *{transition:none!important}}
