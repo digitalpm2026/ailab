@@ -1,6 +1,6 @@
 /* El informe como producto: un objeto 3D que acompaña el recorrido y termina en el formulario.
    Sin JavaScript o con «reducir movimiento» no aparece, y cada lugar muestra una imagen quieta. */
-.slot{position:relative;aspect-ratio:16/9;border-radius:12px;background:url(img/esencial/01.webp) center/cover;box-shadow:0 30px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08)}
+.slot{position:relative;aspect-ratio:16/9;border-radius:12px;background:url(img/esencial/01-960.webp) center/cover;box-shadow:0 30px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08)}
 .slot.vacio{background:none;box-shadow:none}
 .p3d .slot{background:none;box-shadow:none}
 .p3d .stage,.p3d .sheets{visibility:hidden}

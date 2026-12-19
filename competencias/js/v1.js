@@ -71,9 +71,17 @@
   // «Cómo te eligen»: profundidad de campo. El paso que cruza el centro de la pantalla se acerca (crece y queda
   // nítido); los demás se alejan: se achican, se inclinan como una rueda, se oscurecen y se desenfocan.
   var pasos = q('.v1 .enfoque > *');
+  // Las posiciones se miden una vez, sin el giro propio de cada paso; en cada cuadro solo se usa el scroll
+  var SY = 0, VH = 900;
+  function ubica() {
+    SY = scrollY; VH = innerHeight;
+    var ts = pasos.map(function (p) { var t = p.style.transform; p.style.transform = 'none'; return t; });
+    pasos.forEach(function (p) { var r = p.getBoundingClientRect(); p._a = r.top + SY; p._b = r.bottom + SY; });
+    pasos.forEach(function (p, i) { p.style.transform = ts[i]; });
+  }
   function enfoca() {
-    var alto = innerHeight, centro = alto * 0.52;
-    var ds = pasos.map(function (p) { var r = p.getBoundingClientRect(); return r.bottom < -80 || r.top > alto + 80 ? null : ((r.top + r.bottom) / 2 - centro) / alto; });
+    var alto = VH, centro = alto * 0.52;
+    var ds = pasos.map(function (p) { var a = p._a - SY, b = p._b - SY; return b < -80 || a > alto + 80 ? null : ((a + b) / 2 - centro) / alto; });
     pasos.forEach(function (p, i) {
       var d = ds[i];
       // Fuera de pantalla no se desenfoca nada: el navegador no dibuja capas borrosas que nadie ve
@@ -86,7 +94,14 @@
       p.style.filter = b > 0 ? 'blur(' + b + 'px)' : 'none';
     });
   }
-  if (pasos.length && !quieto) { var pend = false; addEventListener('scroll', function () { if (!pend) { pend = true; requestAnimationFrame(function () { pend = false; enfoca(); }); } }, { passive: true }); addEventListener('resize', enfoca); enfoca(); }
+  if (pasos.length && !quieto) {
+    var pend = false, tam = function () { ubica(); enfoca(); };
+    addEventListener('scroll', function () { SY = scrollY; if (!pend) { pend = true; requestAnimationFrame(function () { pend = false; enfoca(); }); } }, { passive: true });
+    addEventListener('resize', tam); addEventListener('load', tam);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(tam);
+    if ('ResizeObserver' in window) new ResizeObserver(tam).observe(document.body);
+    tam();
+  }
   // Lo que no se ve no se anima: el borde brillante y el carrusel se pausan fuera de pantalla
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('fuera', !e.isIntersecting); }); }, { rootMargin: '120px 0px' });

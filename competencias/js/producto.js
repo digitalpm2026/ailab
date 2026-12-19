@@ -20,15 +20,17 @@
 
   /* ---------- El objeto ---------- */
   var hojas = ['esencial/03', 'esencial/04', 'esencial/05', 'esencial/06', 'esencial/07', 'esencial/09', 'esencial/11'];  // páginas del informe de ejemplo (plan Esencial)
+  // Cada imagen viene en dos tamaños: el navegador baja el que hace falta para esa pantalla (menos memoria en celular)
+  var img = function (n, tam) { return '<img src="img/' + n + '-960.webp" srcset="img/' + n + '-960.webp 960w, img/' + n + '.webp 1600w" sizes="' + tam + '" alt="" decoding="async">'; };
   var prod = document.createElement('div'); prod.id = 'prod'; prod.setAttribute('aria-hidden', 'true');
   // Un folleto: tapa blanda apenas levantada, primera hoja que se asoma, canto de papel y doblez con dos grapas
   prod.innerHTML = '<div class="rebote"><div class="flota"><div class="obj"><div class="caja">' +
     '<div class="lomo"><i></i><i></i></div>' +
     '<div class="canto d"></div><div class="canto a"></div><div class="canto b"></div>' +
     '<div class="cara tr"><div><img src="img/ailab-logo.png" alt=""><p>Estudio digital<br>de tu competencia</p></div></div>' +
-    '<div class="interior b"></div><div class="interior"><img src="img/esencial/02.webp" alt="" decoding="async"></div>' +
-    '<div class="cara fr"><img src="img/esencial/01.webp" alt="" decoding="async"><i class="brillo"></i><i class="canto-luz"></i></div>' +
-    '</div>' + hojas.map(function (h) { return '<div class="hoja"><img src="img/' + h + '.webp" alt="" decoding="async"></div>'; }).join('') +
+    '<div class="interior b"></div><div class="interior"><img src="img/esencial/02-960.webp" alt="" decoding="async"></div>' +
+    '<div class="cara fr">' + img('esencial/01', '(max-width: 860px) 80vw, 560px') + '<i class="brillo"></i><i class="canto-luz"></i></div>' +
+    '</div>' + hojas.map(function (h) { return '<div class="hoja">' + img(h, '(max-width: 860px) 50vw, 480px') + '</div>'; }).join('') +
     '</div></div></div>';
   // La esfera de luz en la que se recoge cuando va a los costados
   var orbe = document.createElement('div'); orbe.id = 'prod-orbe'; orbe.setAttribute('aria-hidden', 'true'); orbe.innerHTML = '<b></b><div class="flo"><u></u><i></i></div>';
@@ -56,12 +58,12 @@
   if (POSES.length < 2) return;
   var FIN = POSES[POSES.length - 1];
 
-  var alto, ancho, maxY, margen;
+  var alto, ancho, maxY, margen, SY = 0, VW = 1, VH = 1;   // SY, VW, VH: scroll y pantalla, leídos fuera del cuadro de dibujo
   var movil = function () { return ancho * z < 861; };
   var pos = function (e) { var x = 0, y = 0; while (e && e !== hojaP) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return { x: x, y: y }; };
   var sep = function () { return movil() ? 105 : 200; };
   function medir() {
-    z = parseFloat(getComputedStyle(hojaP).zoom) || 1;
+    z = parseFloat(getComputedStyle(hojaP).zoom) || 1; SY = scrollY; VW = innerWidth; VH = innerHeight;
     alto = innerHeight / z; ancho = raiz.clientWidth / z; maxY = Math.max(1, (raiz.scrollHeight - innerHeight) / z); margen = (ancho - 1200) / 2;
     var prev = -1;
     POSES.forEach(function (p, i) {
@@ -95,7 +97,7 @@
   /* ---------- Estado ---------- */
   var cur = null, mx = 0, my = 0, smx = 0, smy = 0, giro = 0, giroT = 0, video = false, llego = false, corre = false;
   function objetivo() {
-    var y = scrollY / z, yy = clamp(y, 0, maxY), i = 0;
+    var y = SY / z, yy = clamp(y, 0, maxY), i = 0;
     while (i < POSES.length - 1 && yy >= POSES[i + 1].k) i++;
     var a = POSES[i], b = POSES[Math.min(i + 1, POSES.length - 1)];
     var u = a === b ? 0 : clamp((yy - a.k) / (b.k - a.k), 0, 1);
@@ -170,7 +172,7 @@
   // Al llegar al formulario: se asienta con un rebote y la tarjeta se ilumina
   var tarjeta = one('.tarjeta-form');
   function llegada() {
-    var y = scrollY / z, cerca = y >= FIN.k - 60 && Math.abs(cur.ry - FIN.r[1]) < 40;
+    var y = SY / z, cerca = y >= FIN.k - 60 && Math.abs(cur.ry - FIN.r[1]) < 40;
     if (cerca && !llego) {
       llego = true;
       rebote.classList.remove('cae'); void rebote.offsetWidth; rebote.classList.add('cae');
@@ -183,11 +185,11 @@
   function remedir() { medir(); mover(); }
 
   medir(); pintar();
-  addEventListener('scroll', mover, { passive: true });
+  addEventListener('scroll', function () { SY = scrollY; mover(); }, { passive: true });
   addEventListener('resize', remedir); addEventListener('load', remedir);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(remedir);
   if ('ResizeObserver' in window) new ResizeObserver(remedir).observe(document.body);
-  if (fino) addEventListener('pointermove', function (e) { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; mover(); }, { passive: true });
+  if (fino) addEventListener('pointermove', function (e) { mx = e.clientX / VW * 2 - 1; my = e.clientY / VH * 2 - 1; mover(); }, { passive: true });
 
   // Mientras se reproduce el video, el informe se aparta
   var v = document.getElementById('bienvenida');

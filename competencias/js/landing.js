@@ -67,9 +67,18 @@
 
   /* ---------- Movimiento ---------- */
   var t = { mx: 0, my: 0, sy: 0, sp: 0.7 }, c = { mx: 0, my: 0, sy: 0, sp: 0.7 }, raf = 0, pasos = q('.paso'), vars = null;
+  // Las posiciones se miden una vez (y al cambiar el tamaño de la página); en cada cuadro solo se usa el scroll.
+  // Así el navegador calcula estilos una vez por cuadro, no una por cada lectura.
+  var SY = 0, VH = 900, abreY = 0;
+  function ubicar() {
+    SY = scrollY || 0; VH = innerHeight || 900;
+    if (abre) abreY = abre.getBoundingClientRect().top + SY;
+    pasos.forEach(function (p) { var r = p.getBoundingClientRect(); p._c = r.top + r.height / 2 + SY; });
+  }
   function medir() {
-    t.sy = Math.min(scrollY || 0, 1600);
-    if (abre) { var r = abre.getBoundingClientRect(), vh = innerHeight || 900; t.sp = clamp((vh * 0.9 - r.top) / (vh * 0.7), 0, 1); }
+    SY = scrollY || 0;
+    t.sy = Math.min(SY, 1600);
+    if (abre) t.sp = clamp((VH * 0.9 - (abreY - SY)) / (VH * 0.7), 0, 1);
   }
   function pintar() {
     // Las variables se ponen solo en los elementos que las usan, no en toda la página:
@@ -80,9 +89,8 @@
     var val = { mx: c.mx.toFixed(4), my: c.my.toFixed(4), sy: c.sy.toFixed(1), sp: c.sp.toFixed(4) };
     vars.forEach(function (v) { v.k.forEach(function (k) { if (v[k] !== val[k]) { v[k] = val[k]; v.el.style.setProperty('--' + k, val[k]); } }); });
     if (quieto.matches) return;
-    var vh = innerHeight || 900, medio = vh * 0.52;
-    // Primero se leen todas las medidas y después se escribe: así el navegador calcula una sola vez por cuadro
-    var fs = pasos.map(function (p) { var r = p.getBoundingClientRect(); return clamp((Math.abs(r.top + r.height / 2 - medio) / vh - 0.1) / 0.42, 0, 1); });
+    var vh = VH, medio = vh * 0.52;
+    var fs = pasos.map(function (p) { return clamp((Math.abs(p._c - SY - medio) / vh - 0.1) / 0.42, 0, 1); });
     pasos.forEach(function (p, i) {
       var f = fs[i]; if (p._f === f) return; p._f = f;
       p.style.opacity = (1 - f * 0.6).toFixed(3); if (fino) p.style.filter = f > 0.02 ? 'blur(' + (f * 4).toFixed(1) + 'px)' : 'none';
@@ -96,6 +104,7 @@
   function mover() { if (!raf) raf = requestAnimationFrame(paso); }
   var onMove = function (e) { t.mx = e.clientX / innerWidth * 2 - 1; t.my = e.clientY / innerHeight * 2 - 1; mover(); };
   var onScroll = function () { medir(); mover(); };
+  var onTam = function () { ubicar(); onScroll(); };
 
   function encender() {
     if (quieto.matches) {
@@ -103,8 +112,10 @@
       c = { mx: 0, my: 0, sy: 0, sp: 1 }; pintar(); pasos.forEach(function (p) { p.style.opacity = ''; p.style.filter = ''; }); return;
     }
     if (fino) addEventListener('pointermove', onMove, { passive: true });
-    addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll, { passive: true });
-    medir(); mover();
+    addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onTam, { passive: true }); addEventListener('load', onTam);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(onTam);
+    if ('ResizeObserver' in window && !encender.ro) { encender.ro = new ResizeObserver(onTam); encender.ro.observe(document.body); }
+    ubicar(); medir(); mover();
   }
   quieto.addEventListener('change', encender);
   encender();
