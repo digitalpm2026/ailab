@@ -176,7 +176,8 @@
   };
 
   /* ---------- pantalla de ingreso ---------- */
-  const css = '#fsv{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:24px;overflow:auto;background:var(--bg,#000);color:var(--ink,#f4efe9);font:15px/1.5 Outfit,system-ui,sans-serif}'
+  const css = '#fsv{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none;padding:24px;overflow:auto;background:var(--bg,#000);color:var(--ink,#f4efe9);font:15px/1.5 Outfit,system-ui,sans-serif}'
+    + '#fsv[open]{display:grid;place-items:center}#fsv::backdrop{background:var(--bg,#000)}'
     + '#fsv::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(60% 50% at 50% 0%,rgba(246,25,25,.16),transparent 70%)}'
     + '#fsv .fsc{position:relative;width:100%;max-width:380px;text-align:left}'
     + '#fsv .fse{font:12px/1 var(--mono,ui-monospace,monospace);letter-spacing:.14em;text-transform:uppercase;color:var(--soft,#9ea9ae);margin:0 0 18px}'
@@ -192,18 +193,26 @@
     + '#fsv .fsl button[disabled]{opacity:.5;text-decoration:none;cursor:default}'
     + '#fsv .fsx{min-height:22px;margin:12px 0 0;font-size:14px;color:#ff8a7a}'
     + '#fsv .fsn{margin:18px 0 0;font-size:13px}';
-  let capa = null, ocultos = [];
+  let capa = null, vigia = null;
+  /* La pantalla de ingreso es un <dialog> modal: queda encima de cualquier ventana de Friday que esté abierta
+     (no se cierran, para no perder lo que la persona estaba escribiendo) y bloquea lo demás. */
+  const alFrente = () => { if (!capa) return; try { if (capa.open) capa.close(); capa.showModal(); } catch (e) {} };
   const abrirCapa = () => {
     if (capa) return capa;
     if (!document.getElementById('fsvCss')) { const st = document.createElement('style'); st.id = 'fsvCss'; st.textContent = css; document.head.appendChild(st); }
-    capa = document.createElement('div');
-    capa.id = 'fsv'; capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-modal', 'true'); capa.setAttribute('aria-label', 'Entrar a Pra2media Friday');
-    ocultos = [...document.body.children].filter(e => !e.inert && e.tagName !== 'SCRIPT' && e.tagName !== 'STYLE');
-    ocultos.forEach(e => { e.inert = true; });
-    document.body.appendChild(capa);
+    const c = document.createElement('dialog');
+    c.id = 'fsv'; c.setAttribute('aria-label', 'Entrar a Pra2media Friday');
+    c.addEventListener('cancel', e => e.preventDefault());
+    c.addEventListener('close', () => { if (capa === c && !c.dataset.mueve) setTimeout(alFrente, 0); });
+    document.body.appendChild(c);
+    capa = c;
+    c.showModal();
+    // Si Friday abre otra ventana mientras tanto (el video de bienvenida, por ejemplo), esta vuelve al frente
+    vigia = new MutationObserver(l => { if (l.some(m => m.target !== c && m.target.nodeName === 'DIALOG' && m.target.open)) { c.dataset.mueve = '1'; alFrente(); delete c.dataset.mueve; } });
+    vigia.observe(document.body, { attributes: true, attributeFilter: ['open'], subtree: true });
     return capa;
   };
-  const cerrarCapa = () => { if (!capa) return; capa.remove(); capa = null; ocultos.forEach(e => { e.inert = false; }); ocultos = []; };
+  const cerrarCapa = () => { if (!capa) return; const c = capa; capa = null; if (vigia) { vigia.disconnect(); vigia = null; } try { c.close(); } catch (e) {} c.remove(); };
   const el = (t, a, hijos) => { const e = document.createElement(t); Object.keys(a || {}).forEach(k => { if (k === 'text') e.textContent = a[k]; else if (k in e && k !== 'list') e[k] = a[k]; else e.setAttribute(k, a[k]); }); (hijos || []).forEach(h => e.append(h)); return e; };
   const pintar = hijos => { const c = abrirCapa(); c.replaceChildren(el('div', { className: 'fsc' }, [el('p', { className: 'fse', text: 'Pra2media Friday' })].concat(hijos))); };
   const error = r => r.s === 429 ? 'Demasiados intentos. Espera unos minutos y vuelve a probar.' : r.s === 0 ? 'Sin conexión. Revisa tu internet y vuelve a probar.' : r.s === 401 ? 'El código no es correcto o ya venció.' : 'No se pudo completar. Vuelve a probar.';
@@ -265,8 +274,8 @@
     pintar([el('h1', { text: 'Falta un paso' }), p, b]);
     const mirar = async () => {
       const r = await pedir('yo');
-      if (r.s === 200 && r.d.acceso) { listo(r.d); return; }
-      if (r.s === 401) { location.reload(); return; }
+      if (r.s === 200 && r.d.cuenta && r.d.acceso) { listo(r.d); return; }
+      if (r.s === 200 && !r.d.cuenta) { location.reload(); return; }
       setTimeout(mirar, 15000);
     };
     setTimeout(mirar, 15000);
@@ -285,8 +294,8 @@
   const sinRed = () => pintar([el('h1', { text: 'Conectando…' }), el('p', { text: 'No hay respuesta del servidor. Se vuelve a intentar solo.' })]);
   const listo = (async () => {
     let r;
-    for (let n = 0; ; n++) { r = await pedir('yo'); if (r.s === 200 || r.s === 401) break; sinRed(); await espera(Math.min(15000, 1500 * Math.pow(2, Math.min(n, 4)))); }
-    let info = r.s === 200 ? r.d : await ingresar();
+    for (let n = 0; ; n++) { r = await pedir('yo'); if (r.s === 200) break; sinRed(); await espera(Math.min(15000, 1500 * Math.pow(2, Math.min(n, 4)))); }
+    let info = r.d.cuenta ? r.d : await ingresar();
     while (!info.acceso) info = await sinAcceso(info);
     cuenta = info.cuenta;
     for (let n = 0; ; n++) {

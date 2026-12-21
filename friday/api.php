@@ -9,11 +9,11 @@ $a = (string) ($_GET['a'] ?? '');
 try {
   switch ($a) {
 
-    /* Quién soy. 401 si no hay sesión. */
+    /* Quién soy. Sin sesión responde cuenta nula (no un error: es lo normal en la primera visita). */
     case 'yo': {
       f_solo_friday(false);
       $c = f_sesion();
-      if (!$c) f_json(401, ['error' => 'sin_sesion']);
+      if (!$c) f_json(200, ['cuenta' => null, 'acceso' => false]);
       f_json(200, ['cuenta' => f_publica($c), 'acceso' => f_acceso($c)]);
     }
 

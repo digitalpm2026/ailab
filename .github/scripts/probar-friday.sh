@@ -23,7 +23,7 @@ entrar() { postc "$1" codigo "{\"correo\":\"$2\"}" >/dev/null; post "$1" entrar 
 JA="$TMP/admin.txt"; JB="$TMP/ana.txt"; JC="$TMP/sin.txt"; JP="$TMP/panel.txt"; NADA="$TMP/nada.txt"
 
 # --- sin sesión, nada sale ---
-test "$(getc "$NADA" yo)" = 401 && ok "sin sesión no dice quién eres"
+get "$NADA" yo | py 'assert d=={"cuenta":None,"acceso":False}, d' && ok "sin sesión no dice quién eres"
 test "$(getc "$NADA" 'sync&v=0')" = 401 && ok "sin sesión no entrega datos"
 test "$(curl -s -o /dev/null -w '%{http_code}' "$F?a=yo")" = 403 && ok "rechaza llamadas que no vienen de Friday"
 test "$(curl -s -o /dev/null -w '%{http_code}' -H "$XF" -H "Origin: https://otro.com" -H "$CT" -d '{"correo":"a@b.co"}' "$F?a=codigo")" = 403 && ok "rechaza otros sitios"
@@ -103,10 +103,10 @@ test "$(postc "$TMP/y.txt" entrar "{\"correo\":\"ana@example.com\",\"codigo\":\"
 test "$(postc "$TMP/y.txt" entrar "{\"correo\":\"ana@example.com\",\"codigo\":\"$C\"}")" = 401 && ok "cada código sirve una sola vez"
 
 # --- salir y eliminar ---
-test "$(postc "$TMP/y.txt" salir '{}')" = 200 && test "$(getc "$TMP/y.txt" yo)" = 401 && ok "cierra sesión"
+test "$(postc "$TMP/y.txt" salir '{}')" = 200 && get "$TMP/y.txt" yo | py 'assert d["cuenta"] is None, d' && test "$(getc "$TMP/y.txt" 'sync&v=0')" = 401 && ok "cierra sesión"
 panel -d accion=admin -d valor=0 --data-urlencode "id=$UA" | tiene 'Debe quedar al menos un administrador' && ok "no deja a Friday sin administrador"
 panel -d accion=eliminar --data-urlencode "id=$UB" | tiene 'Se eliminó la cuenta'
-test "$(getc "$JB" yo)" = 401 && ok "eliminar una cuenta cierra sus sesiones"
+get "$JB" yo | py 'assert d["cuenta"] is None, d' && test "$(getc "$JB" 'sync&v=0')" = 401 && ok "eliminar una cuenta cierra sus sesiones"
 get "$JA" 'sync&v=5' | py 'assert [x[1] for x in d["docs"]]==["m5"] and "uid" not in d["docs"][0][2], d' && ok "y la desvincula del equipo"
 ANTES=$(correos)
 test "$(postc "$TMP/z.txt" codigo '{"correo":"ana@example.com"}')" = 200 && test "$(correos)" = "$ANTES" && ok "una cuenta eliminada ya no recibe códigos"
