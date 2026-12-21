@@ -16,6 +16,7 @@ getc()  { curl -s -o /dev/null -w '%{http_code}' -b "$1" -c "$1" -H "$XF" "$F?a=
 post()  { curl -s -b "$1" -c "$1" -H "$XF" -H "$O" -H "$CT" -d "$3" "$F?a=$2"; }
 postc() { curl -s -o /dev/null -w '%{http_code}' -b "$1" -c "$1" -H "$XF" -H "$O" -H "$CT" -d "$3" "$F?a=$2"; }
 codigo_de() { python3 -c 'import json,sys,re; l=[json.loads(x) for x in open(sys.argv[1]) if x.strip()]; l=[x for x in l if x["para"]==sys.argv[2]]; print(re.search(r"(\d{6})$", l[-1]["asunto"]).group(1))' "$CORREOS" "$1"; }
+tiene() { grep -c -- "$1" >/dev/null; }   # lee toda la respuesta (grep -q corta la conexión de curl)
 correos() { grep -c . "$CORREOS" || true; }
 py() { python3 -c "import json,sys; d=json.load(sys.stdin); $1"; }
 entrar() { postc "$1" codigo "{\"correo\":\"$2\"}" >/dev/null; post "$1" entrar "{\"correo\":\"$2\",\"codigo\":\"$(codigo_de "$2")\"}"; }
@@ -38,9 +39,9 @@ T=$(curl -s -c "$JP" -b "$JP" "$A/" | csrf)
 curl -s -c "$JP" -b "$JP" -o /dev/null --data-urlencode "csrf=$T" -d accion=entrar -d usuario=prueba -d clave=clave-correcta "$A/"
 T=$(curl -s -c "$JP" -b "$JP" "$A/friday.php" | csrf)
 panel() { curl -s -L -c "$JP" -b "$JP" --data-urlencode "csrf=$T" "$@" "$A/friday.php"; }
-panel -d accion=crear -d nombre=Jefa --data-urlencode "correo=Jefa@Example.com" -d admin=on | grep -q 'Cuenta creada' && ok "el panel crea la cuenta administradora"
-panel -d accion=crear -d nombre=Otra --data-urlencode "correo=jefa@example.com" | grep -q 'Ya existe una cuenta' && ok "no duplica cuentas"
-test "$(curl -s -o /dev/null -w '%{http_code}' -c "$JP" -b "$JP" -d csrf=malo -d accion=crear -d nombre=X -d correo=x@example.com "$A/friday.php")" = 303 && ! curl -s -b "$JP" "$A/friday.php" | grep -q 'x@example.com' && ok "el panel exige token CSRF"
+panel -d accion=crear -d nombre=Jefa --data-urlencode "correo=Jefa@Example.com" -d admin=on | tiene 'Cuenta creada' && ok "el panel crea la cuenta administradora"
+panel -d accion=crear -d nombre=Otra --data-urlencode "correo=jefa@example.com" | tiene 'Ya existe una cuenta' && ok "no duplica cuentas"
+test "$(curl -s -o /dev/null -w '%{http_code}' -c "$JP" -b "$JP" -d csrf=malo -d accion=crear -d nombre=X -d correo=x@example.com "$A/friday.php")" = 303 && ! curl -s -b "$JP" "$A/friday.php" | tiene 'x@example.com' && ok "el panel exige token CSRF"
 
 # --- ingreso con código ---
 test "$(postc "$JA" codigo '{"correo":"jefa@example.com"}')" = 200 && test "$(correos)" = 1 && ok "envía el código por correo"
@@ -55,7 +56,7 @@ get "$JA" 'sync&v=0' | py 'assert d["completo"] is True and d["docs"]==[] and d[
 # --- guardar ---
 R=$(post "$JA" escribir '{"v":0,"ops":[{"c":"team","i":"m1","o":"set","d":{"id":"m1","name":"Jefa","area":"Digital","role":"jefe","uid":"'"$UA"'"}},{"c":"team","i":"m2","o":"set","d":{"name":"Ana Ñandú","area":"Creativos","role":"miembro","uid":"inv:ana@example.com"}},{"c":"cards","i":"t1","o":"set","d":{"t":"Diseño «uno»","fired":{},"tags":[],"n":1.5,"due":"2026-12-31"}}]}')
 echo "$R" | py 'assert d["rechazadas"]==[] and d["v"]==1 and len(d["docs"])==3, d' && ok "guarda una tanda de cambios"
-echo "$R" | grep -q '"fired":{}' && echo "$R" | grep -q '"tags":\[\]' && ok "conserva {} y [] tal como llegaron"
+echo "$R" | tiene '"fired":{}' && echo "$R" | tiene '"tags":\[\]' && ok "conserva {} y [] tal como llegaron"
 echo "$R" | py 'm=[x for x in d["docs"] if x[1]=="m2"][0][2]; assert m["uid"].startswith("c") and "id" not in m and m["name"]=="Ana Ñandú", m' && ok "crea la cuenta de la persona invitada"
 
 # --- segunda persona ---
@@ -86,7 +87,7 @@ post "$JB" perfiles '{"ids":["'"$UA"'"]}' | py 'assert list(d["perfiles"].values
 post "$JA" escribir '{"v":4,"ops":[{"c":"team","i":"m5","o":"set","d":{"name":"Ana (nueva ficha)","area":"Digital","role":"miembro","uid":"'"$UB"'"}}]}' | py 'm={x[1]:x[2] for x in d["docs"]}; assert "uid" not in m["m2"] and m["m5"]["uid"], d' && ok "al vincular una cuenta se suelta de su ficha anterior"
 
 # --- cuenta sin vincular ---
-panel -d accion=crear -d nombre=Sin --data-urlencode "correo=sin@example.com" | grep -q 'Cuenta creada' >/dev/null
+panel -d accion=crear -d nombre=Sin --data-urlencode "correo=sin@example.com" | tiene 'Cuenta creada'
 entrar "$JC" sin@example.com | py 'assert d["acceso"] is False, d' && ok "una cuenta sin vincular entra pero sin acceso"
 test "$(getc "$JC" 'sync&v=0')" = 403 && test "$(postc "$JC" escribir '{"v":0,"ops":[{"c":"cards","i":"z","o":"set","d":{}}]}')" = 403 && ok "y no lee ni guarda datos"
 
@@ -103,8 +104,8 @@ test "$(postc "$TMP/y.txt" entrar "{\"correo\":\"ana@example.com\",\"codigo\":\"
 
 # --- salir y eliminar ---
 test "$(postc "$TMP/y.txt" salir '{}')" = 200 && test "$(getc "$TMP/y.txt" yo)" = 401 && ok "cierra sesión"
-panel -d accion=admin -d valor=0 --data-urlencode "id=$UA" | grep -q 'Debe quedar al menos un administrador' && ok "no deja a Friday sin administrador"
-panel -d accion=eliminar --data-urlencode "id=$UB" | grep -q 'Se eliminó la cuenta' >/dev/null
+panel -d accion=admin -d valor=0 --data-urlencode "id=$UA" | tiene 'Debe quedar al menos un administrador' && ok "no deja a Friday sin administrador"
+panel -d accion=eliminar --data-urlencode "id=$UB" | tiene 'Se eliminó la cuenta'
 test "$(getc "$JB" yo)" = 401 && ok "eliminar una cuenta cierra sus sesiones"
 get "$JA" 'sync&v=5' | py 'assert [x[1] for x in d["docs"]]==["m5"] and "uid" not in d["docs"][0][2], d' && ok "y la desvincula del equipo"
 ANTES=$(correos)
@@ -113,7 +114,7 @@ test "$(postc "$TMP/z.txt" codigo '{"correo":"ana@example.com"}')" = 200 && test
 # --- copia de seguridad y archivos ---
 ls "$PRIV"/friday/copias/friday-*.sqlite >/dev/null && ok "guarda la copia diaria"
 test -f "$PRIV/friday/.htaccess" && ok "protege la carpeta de datos"
-curl -s -b "$JP" "$A/friday.php" | grep -q 'jefa@example.com' && ok "el panel lista las cuentas"
+curl -s -b "$JP" "$A/friday.php" | tiene 'jefa@example.com' && ok "el panel lista las cuentas"
 
 ESPERADOS=$(grep -cE '&& ok "[[:alpha:]]' "$0")
 if [ "$N" != "$ESPERADOS" ]; then echo "✗ Pasaron $N de $ESPERADOS pruebas"; exit 1; fi
