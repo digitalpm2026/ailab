@@ -1,0 +1,7 @@
+# Pra2media Friday
+DirectoryIndex index.html
+<IfModule mod_authz_core.c>
+  <Files "_servidor.php">
+    Require all denied
+  </Files>
+</IfModule>

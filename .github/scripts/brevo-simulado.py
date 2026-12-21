@@ -48,6 +48,20 @@ class H(BaseHTTPRequestHandler):
             return self.responder(200, {'id': 3, 'statistics': {'linksStats': {
                 'https://ailab.pra2media.com/encuesta/?ed=01&r=mucho': {'nbClick': 12},
                 'https://ailab.pra2media.com/analisis-x.html': 40}}})
+        if u.path == '/v3/senders':
+            return self.responder(200, {'senders': [{'id': 1, 'name': 'Otro', 'email': 'otro@pra2media.com', 'active': True},
+                                                    {'id': 2, 'name': 'AI Lab', 'email': 'contacto@pra2media.com', 'active': True}]})
+        self.responder(404, {'message': 'not found'})
+
+    def do_POST(self):
+        if self.headers.get('api-key') != 'clave-de-prueba':
+            return self.responder(401, {'code': 'unauthorized', 'message': 'Key not found'})
+        cuerpo = json.loads(self.rfile.read(int(self.headers.get('Content-Length') or 0)) or b'{}')
+        if urlparse(self.path).path == '/v3/smtp/email' and len(sys.argv) > 2:
+            # Los correos «enviados» quedan en un archivo para que la prueba lea el código
+            with open(sys.argv[2], 'a') as f:
+                f.write(json.dumps({'de': cuerpo['sender']['email'], 'para': cuerpo['to'][0]['email'], 'asunto': cuerpo['subject']}) + '\n')
+            return self.responder(201, {'messageId': '<prueba@simulado>'})
         self.responder(404, {'message': 'not found'})
 
 

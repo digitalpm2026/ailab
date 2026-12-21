@@ -1,0 +1,120 @@
+#!/usr/bin/env bash
+# Prueba el servidor de Pra2media Friday (cuentas, permisos y sincronización) con PHP y un Brevo simulado.
+set -euo pipefail
+RAIZ=$(pwd); TMP=$(mktemp -d); PRIV="$TMP/privado"; mkdir -p "$PRIV"; CORREOS="$TMP/correos.jsonl"; : > "$CORREOS"
+HASH=$(php -r 'echo password_hash("clave-correcta", PASSWORD_BCRYPT);')
+ADMIN_USUARIOS="prueba:$HASH" BREVO_API_KEY="clave-de-prueba" php .github/scripts/config-admin.php "$PRIV/admin-config.php"
+python3 .github/scripts/brevo-simulado.py 8903 "$CORREOS" & SIM=$!
+AILAB_ORIGEN="http://127.0.0.1:8902" AILAB_PRIVADO_DIR="$PRIV" BREVO_BASE="http://127.0.0.1:8903/v3" php -d opcache.enable=0 -d opcache.enable_cli=0 -S 127.0.0.1:8902 -t "$RAIZ" >"$TMP/php.log" 2>&1 & SRV=$!
+trap 'kill $SIM $SRV 2>/dev/null; cat "$TMP/php.log"' EXIT
+sleep 1
+F=http://127.0.0.1:8902/friday/api.php; A=http://127.0.0.1:8902/admin
+O="Origin: http://127.0.0.1:8902"; XF="X-Friday: 1"; CT="Content-Type: application/json"
+N=0; ok() { N=$((N+1)); echo "✓ $1"; }
+get()   { curl -s -b "$1" -c "$1" -H "$XF" "$F?a=$2"; }
+getc()  { curl -s -o /dev/null -w '%{http_code}' -b "$1" -c "$1" -H "$XF" "$F?a=$2"; }
+post()  { curl -s -b "$1" -c "$1" -H "$XF" -H "$O" -H "$CT" -d "$3" "$F?a=$2"; }
+postc() { curl -s -o /dev/null -w '%{http_code}' -b "$1" -c "$1" -H "$XF" -H "$O" -H "$CT" -d "$3" "$F?a=$2"; }
+codigo_de() { python3 -c 'import json,sys,re; l=[json.loads(x) for x in open(sys.argv[1]) if x.strip()]; l=[x for x in l if x["para"]==sys.argv[2]]; print(re.search(r"(\d{6})$", l[-1]["asunto"]).group(1))' "$CORREOS" "$1"; }
+correos() { grep -c . "$CORREOS" || true; }
+py() { python3 -c "import json,sys; d=json.load(sys.stdin); $1"; }
+entrar() { postc "$1" codigo "{\"correo\":\"$2\"}" >/dev/null; post "$1" entrar "{\"correo\":\"$2\",\"codigo\":\"$(codigo_de "$2")\"}"; }
+JA="$TMP/admin.txt"; JB="$TMP/ana.txt"; JC="$TMP/sin.txt"; JP="$TMP/panel.txt"; NADA="$TMP/nada.txt"
+
+# --- sin sesión, nada sale ---
+test "$(getc "$NADA" yo)" = 401 && ok "sin sesión no dice quién eres"
+test "$(getc "$NADA" 'sync&v=0')" = 401 && ok "sin sesión no entrega datos"
+test "$(curl -s -o /dev/null -w '%{http_code}' "$F?a=yo")" = 403 && ok "rechaza llamadas que no vienen de Friday"
+test "$(curl -s -o /dev/null -w '%{http_code}' -H "$XF" -H "Origin: https://otro.com" -H "$CT" -d '{"correo":"a@b.co"}' "$F?a=codigo")" = 403 && ok "rechaza otros sitios"
+test "$(postc "$NADA" escribir '{"v":0,"ops":[]}')" = 401 && ok "sin sesión no guarda"
+test -z "$(curl -s http://127.0.0.1:8902/friday/_servidor.php)" && ok "archivo interno sin salida"
+test "$(postc "$NADA" codigo '{"correo":"nadie@example.com"}')" = 200 && test "$(correos)" = 0 && ok "no envía códigos a correos que no son del equipo"
+test "$(postc "$NADA" codigo '{"correo":"no-es-correo"}')" = 400 && ok "valida el correo"
+
+# --- el panel crea la primera cuenta ---
+csrf() { grep -o 'name="csrf" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//'; }
+test "$(curl -s -o /dev/null -w '%{http_code}' "$A/friday.php")" = 303 && ok "el panel de cuentas exige sesión"
+T=$(curl -s -c "$JP" -b "$JP" "$A/" | csrf)
+curl -s -c "$JP" -b "$JP" -o /dev/null --data-urlencode "csrf=$T" -d accion=entrar -d usuario=prueba -d clave=clave-correcta "$A/"
+T=$(curl -s -c "$JP" -b "$JP" "$A/friday.php" | csrf)
+panel() { curl -s -L -c "$JP" -b "$JP" --data-urlencode "csrf=$T" "$@" "$A/friday.php"; }
+panel -d accion=crear -d nombre=Jefa --data-urlencode "correo=Jefa@Example.com" -d admin=on | grep -q 'Cuenta creada' && ok "el panel crea la cuenta administradora"
+panel -d accion=crear -d nombre=Otra --data-urlencode "correo=jefa@example.com" | grep -q 'Ya existe una cuenta' && ok "no duplica cuentas"
+test "$(curl -s -o /dev/null -w '%{http_code}' -c "$JP" -b "$JP" -d csrf=malo -d accion=crear -d nombre=X -d correo=x@example.com "$A/friday.php")" = 303 && ! curl -s -b "$JP" "$A/friday.php" | grep -q 'x@example.com' && ok "el panel exige token CSRF"
+
+# --- ingreso con código ---
+test "$(postc "$JA" codigo '{"correo":"jefa@example.com"}')" = 200 && test "$(correos)" = 1 && ok "envía el código por correo"
+grep -q '"de": "contacto@pra2media.com"' "$CORREOS" && ok "usa el remitente validado"
+test "$(postc "$JA" entrar '{"correo":"jefa@example.com","codigo":"000000"}')" = 401 && ok "rechaza un código incorrecto"
+post "$JA" entrar "{\"correo\":\"jefa@example.com\",\"codigo\":\"$(codigo_de jefa@example.com)\"}" | py 'assert d["cuenta"]["admin"] is True and d["acceso"] is True and d["cuenta"]["correo"]=="jefa@example.com", d' && ok "entra con el código correcto"
+grep -q 'HttpOnly' "$JA" && ok "la sesión va en una cookie que el navegador no deja leer"
+get "$JA" yo | py 'assert d["cuenta"]["nombre"]=="Jefa" and d["acceso"], d' && ok "recuerda la sesión"
+UA=$(get "$JA" yo | py 'print(d["cuenta"]["id"])')
+get "$JA" 'sync&v=0' | py 'assert d["completo"] is True and d["docs"]==[] and d["v"]==0, d' && ok "empieza sin datos"
+
+# --- guardar ---
+R=$(post "$JA" escribir '{"v":0,"ops":[{"c":"team","i":"m1","o":"set","d":{"id":"m1","name":"Jefa","area":"Digital","role":"jefe","uid":"'"$UA"'"}},{"c":"team","i":"m2","o":"set","d":{"name":"Ana Ñandú","area":"Creativos","role":"miembro","uid":"inv:ana@example.com"}},{"c":"cards","i":"t1","o":"set","d":{"t":"Diseño «uno»","fired":{},"tags":[],"n":1.5,"due":"2026-12-31"}}]}')
+echo "$R" | py 'assert d["rechazadas"]==[] and d["v"]==1 and len(d["docs"])==3, d' && ok "guarda una tanda de cambios"
+echo "$R" | grep -q '"fired":{}' && echo "$R" | grep -q '"tags":\[\]' && ok "conserva {} y [] tal como llegaron"
+echo "$R" | py 'm=[x for x in d["docs"] if x[1]=="m2"][0][2]; assert m["uid"].startswith("c") and "id" not in m and m["name"]=="Ana Ñandú", m' && ok "crea la cuenta de la persona invitada"
+
+# --- segunda persona ---
+entrar "$JB" ana@example.com | py 'assert d["acceso"] is True and d["cuenta"]["admin"] is False, d' && ok "la persona invitada entra con su correo"
+UB=$(get "$JB" yo | py 'print(d["cuenta"]["id"])')
+get "$JB" 'sync&v=0' | py 'assert d["completo"] and len(d["docs"])==3 and d["v"]==1, d' && ok "recibe los datos al entrar"
+post "$JB" escribir '{"v":1,"ops":[{"c":"cards","i":"t2","o":"set","d":{"t":"Tarea de Ana"}}]}' | py 'assert d["rechazadas"]==[] and d["v"]==2 and d["completo"] is False, d' && ok "la segunda persona guarda"
+get "$JA" 'sync&v=1' | py 'assert d["completo"] is False and d["docs"]==[["cards","t2",{"t":"Tarea de Ana"}]] and d["v"]==2, d' && ok "la primera recibe solo lo nuevo"
+get "$JA" 'sync&v=2' | py 'assert d["docs"]==[] and d["v"]==2, d' && ok "sin cambios no manda nada"
+post "$JA" escribir '{"v":2,"ops":[{"c":"cards","i":"t1","o":"del"}]}' | py 'assert d["v"]==3, d' >/dev/null
+get "$JB" 'sync&v=2' | py 'assert d["docs"]==[["cards","t1",None]], d' && ok "los borrados también se sincronizan"
+
+# --- permisos ---
+post "$JB" escribir '{"v":3,"ops":[{"c":"team","i":"m1","o":"del"},{"c":"team","i":"m1","o":"set","d":{"name":"Hackeada","area":"X","role":"jefe"}},{"c":"team","i":"m2","o":"set","d":{"name":"Ana","area":"Creativos","role":"jefe","uid":"'"$UB"'"}},{"c":"team","i":"m9","o":"set","d":{"name":"Nueva","area":"X","role":"jefe","uid":"'"$UB"'"}}]}' \
+  | py 'assert [x["m"] for x in d["rechazadas"]]==["permiso"]*4 and d["v"]==3, d; assert [x for x in d["docs"] if x[1]=="m1"][0][2]["name"]=="Jefa", d' && ok "quien no administra no cambia el equipo ni su rol"
+post "$JB" escribir '{"v":3,"ops":[{"c":"team","i":"m2","o":"set","d":{"name":"Ana Ñandú","area":"Creativos","role":"miembro","uid":"'"$UB"'","welcomed":1,"focus":{"card":"t2","mins":25}}}]}' | py 'assert d["rechazadas"]==[] and d["v"]==4, d' && ok "pero sí su propia ficha"
+python3 -c 'import json; print(json.dumps({"v":4,"ops":[{"c":"otra","i":"x","o":"set","d":{}},{"c":"cards","i":"../x","o":"set","d":{}},{"c":"cards","i":"t3","o":"set","d":[1,2]},{"c":"cards","i":"t4","o":"set","d":{"t":"x"*270000}},{"c":"team","i":"m3","o":"set","d":{"name":"Z","area":"X","role":"miembro","uid":"cuenta-que-no-existe"}}]}))' > "$TMP/grande.json"
+post "$JA" escribir "@$TMP/grande.json" \
+  | py 'assert [x["m"] for x in d["rechazadas"]]==["invalido","invalido","invalido","muy_grande","cuenta"] and d["v"]==4, d' && ok "valida colección, identificador, formato y tamaño"
+test "$(postc "$JA" escribir 'no es json')" = 400 && ok "rechaza cuerpos que no son JSON"
+test "$(getc "$JB" 'cuentas&q=jefa')" = 403 && ok "solo quien administra busca cuentas"
+get "$JA" 'cuentas&q=ana' | py 'assert [c["email"] for c in d["cuentas"]]==["ana@example.com"] and d["invitar"] is None, d' && ok "busca cuentas por nombre o correo"
+get "$JA" 'cuentas&q=nuevo%40example.com' | py 'assert d["cuentas"]==[] and d["invitar"]=="nuevo@example.com", d' && ok "ofrece dar acceso a un correo nuevo"
+post "$JA" perfiles '{"ids":["'"$UB"'","x"]}' | py 'assert list(d["perfiles"].values())==[{"name":"Ana Ñandú","email":"ana@example.com"}], d' && ok "quien administra ve el correo de cada cuenta"
+post "$JB" perfiles '{"ids":["'"$UA"'"]}' | py 'assert list(d["perfiles"].values())==[{"name":"Jefa","email":""}], d' && ok "los demás no ven correos"
+
+# --- una cuenta solo se vincula a una persona ---
+post "$JA" escribir '{"v":4,"ops":[{"c":"team","i":"m5","o":"set","d":{"name":"Ana (nueva ficha)","area":"Digital","role":"miembro","uid":"'"$UB"'"}}]}' | py 'm={x[1]:x[2] for x in d["docs"]}; assert "uid" not in m["m2"] and m["m5"]["uid"], d' && ok "al vincular una cuenta se suelta de su ficha anterior"
+
+# --- cuenta sin vincular ---
+panel -d accion=crear -d nombre=Sin --data-urlencode "correo=sin@example.com" | grep -q 'Cuenta creada' >/dev/null
+entrar "$JC" sin@example.com | py 'assert d["acceso"] is False, d' && ok "una cuenta sin vincular entra pero sin acceso"
+test "$(getc "$JC" 'sync&v=0')" = 403 && test "$(postc "$JC" escribir '{"v":0,"ops":[{"c":"cards","i":"z","o":"set","d":{}}]}')" = 403 && ok "y no lee ni guarda datos"
+
+# --- un código se agota a los 5 intentos ---
+postc "$TMP/x.txt" codigo '{"correo":"sin@example.com"}' >/dev/null; BUENO=$(codigo_de sin@example.com)
+MALO=$(python3 -c 'import sys; print("%06d" % ((int(sys.argv[1])+1) % 1000000))' "$BUENO")
+for i in 1 2 3 4 5; do postc "$TMP/x.txt" entrar "{\"correo\":\"sin@example.com\",\"codigo\":\"$MALO\"}" >/dev/null; done
+test "$(postc "$TMP/x.txt" entrar "{\"correo\":\"sin@example.com\",\"codigo\":\"$BUENO\"}")" = 401 && ok "tras 5 intentos fallidos el código deja de servir"
+
+# --- código dado desde el panel ---
+C=$(panel -d accion=codigo --data-urlencode "id=$UB" | grep -o 'class="codigo">[0-9 ]*' | tr -dc 0-9)
+test "$(postc "$TMP/y.txt" entrar "{\"correo\":\"ana@example.com\",\"codigo\":\"$C\"}")" = 200 && ok "el panel da un código cuando el correo no llega"
+test "$(postc "$TMP/y.txt" entrar "{\"correo\":\"ana@example.com\",\"codigo\":\"$C\"}")" = 401 && ok "cada código sirve una sola vez"
+
+# --- salir y eliminar ---
+test "$(postc "$TMP/y.txt" salir '{}')" = 200 && test "$(getc "$TMP/y.txt" yo)" = 401 && ok "cierra sesión"
+panel -d accion=admin -d valor=0 --data-urlencode "id=$UA" | grep -q 'Debe quedar al menos un administrador' && ok "no deja a Friday sin administrador"
+panel -d accion=eliminar --data-urlencode "id=$UB" | grep -q 'Se eliminó la cuenta' >/dev/null
+test "$(getc "$JB" yo)" = 401 && ok "eliminar una cuenta cierra sus sesiones"
+get "$JA" 'sync&v=5' | py 'assert [x[1] for x in d["docs"]]==["m5"] and "uid" not in d["docs"][0][2], d' && ok "y la desvincula del equipo"
+ANTES=$(correos)
+test "$(postc "$TMP/z.txt" codigo '{"correo":"ana@example.com"}')" = 200 && test "$(correos)" = "$ANTES" && ok "una cuenta eliminada ya no recibe códigos"
+
+# --- copia de seguridad y archivos ---
+ls "$PRIV"/friday/copias/friday-*.sqlite >/dev/null && ok "guarda la copia diaria"
+test -f "$PRIV/friday/.htaccess" && ok "protege la carpeta de datos"
+curl -s -b "$JP" "$A/friday.php" | grep -q 'jefa@example.com' && ok "el panel lista las cuentas"
+
+ESPERADOS=$(grep -cE '&& ok "[[:alpha:]]' "$0")
+if [ "$N" != "$ESPERADOS" ]; then echo "✗ Pasaron $N de $ESPERADOS pruebas"; exit 1; fi
+echo "Friday OK ($N pruebas)"

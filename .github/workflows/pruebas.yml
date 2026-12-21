@@ -11,3 +11,4 @@ jobs:
         run: |
           find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
           bash .github/scripts/probar-admin.sh
+          bash .github/scripts/probar-friday.sh

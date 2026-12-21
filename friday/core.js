@@ -253,7 +253,7 @@ P.demo=()=>{if(P.live)return;const s=window.p2mSample(Date.now());for(const k of
 P.start=async()=>{
   sched();
   if(!window.claude?.use){P.demo();return}
-  const t=setTimeout(P.demo,10000);
+  const t=window.claude.espera?0:setTimeout(P.demo,10000);/* con servidor propio se espera a que la persona ingrese */
   try{P.db=await window.claude.use('db')}catch(e){P.db=null}
   if(!P.db){clearTimeout(t);P.demo();return}
   const got=new Set();let swept=false;

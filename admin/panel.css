@@ -149,3 +149,21 @@ table.num td.destino { white-space: normal; min-width: 120px; }
   .ejes span { overflow: visible; font-size: 10px; }
   .ejes span:nth-child(odd) { visibility: hidden; }
 }
+
+/* Cuentas de Friday */
+.enlace-btn { text-decoration: none; display: inline-block; }
+.tit-pag { font-family: var(--mono); font-weight: 400; font-size: 30px; letter-spacing: -0.02em; margin: 10px 0 0; }
+.nota-grande { font-size: 14px; color: var(--suave); max-width: 720px; }
+.aviso-ok { border-color: var(--borde); background: var(--tarjeta); }
+.codigo { display: block; margin-top: 8px; font-family: var(--mono); font-size: 28px; letter-spacing: 0.18em; color: var(--texto); }
+.pasos { margin: 12px 0 0; padding-left: 20px; color: var(--suave); font-size: 14px; line-height: 1.9; }
+.fila-form { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; margin-top: 14px; }
+.fila-form label { display: grid; gap: 6px; }
+.fila-form label.check { display: flex; padding-bottom: 9px; }
+.fila-form input[type="email"], .fila-form input:not([type]) { min-width: 220px; }
+.boton-corto { width: auto; margin-top: 0; padding: 10px 24px; }
+.acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+.acciones form { margin: 0; }
+.quitar summary { list-style: none; display: inline-block; }
+.quitar summary::-webkit-details-marker { display: none; }
+.quitar[open] summary { display: none; }
