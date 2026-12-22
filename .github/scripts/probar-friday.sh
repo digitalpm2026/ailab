@@ -116,6 +116,15 @@ ls "$PRIV"/friday/copias/friday-*.sqlite >/dev/null && ok "guarda la copia diari
 test -f "$PRIV/friday/.htaccess" && ok "protege la carpeta de datos"
 curl -s -b "$JP" "$A/friday.php" | tiene 'jefa@example.com' && ok "el panel lista las cuentas"
 
+# --- tableros estilo monday ---
+LARGO=$(printf 'x%.0s' $(seq 1500))
+R=$(post "$JA" escribir '{"v":0,"ops":[{"c":"mw","i":"w1","o":"set","d":{"name":"ÁREA","tree":[{"b":"b1"}]}},{"c":"mb","i":"b1","o":"set","d":{"ws":"w1","name":"Tablero","cols":[]}},{"c":"mi","i":"i1","o":"set","d":{"b":"b1","n":"'"$LARGO"'","v":{}}},{"c":"mu","i":"u1","o":"set","d":{"i":"i1","text":"nota"}},{"c":"otra","i":"x","o":"set","d":{"a":1}}]}')
+echo "$R" | py 'assert [x["c"] for x in d["rechazadas"]]==["otra"], d["rechazadas"]' && ok "guarda espacios, tableros, elementos y actualizaciones"
+get "$JA" 'sync&v=0' | py 'c=sorted({x[0] for x in d["docs"]}); assert {"mw","mb","mi","mu"} <= set(c), c' && ok "y los entrega al sincronizar"
+curl -s -D "$TMP/h.txt" -o "$TMP/gz.bin" -b "$JA" -H "$XF" -H 'Accept-Encoding: gzip' "$F?a=sync&v=0"
+grep -qi '^content-encoding: gzip' "$TMP/h.txt" && python3 -c 'import gzip,json,sys; d=json.loads(gzip.open(sys.argv[1]).read()); assert d["completo"] and any(x[1]=="i1" for x in d["docs"]), d' "$TMP/gz.bin" && ok "comprime las respuestas grandes"
+curl -s -D "$TMP/h2.txt" -o /dev/null -b "$JA" -H "$XF" "$F?a=yo"; ! grep -qi '^content-encoding' "$TMP/h2.txt" && ok "y deja sin comprimir las pequeñas"
+
 ESPERADOS=$(grep -cE '&& ok "[[:alpha:]]' "$0")
 if [ "$N" != "$ESPERADOS" ]; then echo "✗ Pasaron $N de $ESPERADOS pruebas"; exit 1; fi
 echo "Friday OK ($N pruebas)"

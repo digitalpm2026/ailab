@@ -7,7 +7,7 @@
    - La clave de Brevo (para enviar los códigos de acceso) se lee del archivo privado del panel /admin.
    - Las cuentas se crean desde el panel /admin o desde «Equipo» dentro de Friday. */
 
-const F_COLS = ['team', 'cards', 'events', 'updates', 'acts', 'autos', 'boards', 'notes', 'clients', 'checkins'];
+const F_COLS = ['team', 'cards', 'events', 'updates', 'acts', 'autos', 'boards', 'notes', 'clients', 'checkins', 'mw', 'mb', 'mi', 'mu'];
 const F_SESION_DIAS = 30;        // la sesión dura 30 días desde el último uso
 const F_CODIGO_MIN = 10;         // minutos de validez del código de acceso
 const F_CODIGO_INTENTOS = 5;     // intentos por código
@@ -84,7 +84,14 @@ function f_cabeceras(): void {
 }
 function f_json(int $codigo, array $datos = []): void {
   http_response_code($codigo);
-  echo json_encode($datos ?: ['ok' => $codigo < 300], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+  $out = json_encode($datos ?: ['ok' => $codigo < 300], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+  /* Las respuestas grandes (la carga completa de tableros) viajan comprimidas. */
+  if (strlen($out) > 1024 && function_exists('gzencode') && !ini_get('zlib.output_compression') && !headers_sent()
+      && stripos($_SERVER['HTTP_ACCEPT_ENCODING'] ?? '', 'gzip') !== false) {
+    $gz = gzencode($out, 6);
+    if ($gz !== false) { header('Content-Encoding: gzip'); header('Vary: Accept-Encoding'); $out = $gz; }
+  }
+  echo $out;
   exit;
 }
 /* Toda llamada debe venir de la propia página de Friday. */

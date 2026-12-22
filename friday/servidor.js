@@ -7,7 +7,7 @@
   if (window.claude && window.claude.use) return;   // dentro de claude.ai se usa lo suyo
 
   const API = 'api.php';
-  const COLS = ['team', 'cards', 'events', 'updates', 'acts', 'autos', 'boards', 'notes', 'clients', 'checkins'];
+  const COLS = ['team', 'cards', 'events', 'updates', 'acts', 'autos', 'boards', 'notes', 'clients', 'checkins', 'mw', 'mb', 'mi', 'mu'];
   const datos = {}, oyentes = {};
   COLS.forEach(c => { datos[c] = new Map(); oyentes[c] = []; });   // id → JSON del registro
   const pend = new Map();          // cambios locales sin enviar: 'col/id' → {c, i, o, j, w:[{ok, no}]}
@@ -31,7 +31,7 @@
     return { s: r.status, d: d || {} };
   };
 
-  const estado = (on, t) => { try { const P = window.P2; if (P && P.live && P.status) P.status(on, t); } catch (e) {} };
+  const estado = (on, t) => { try { const P = window.P2 || window.F; if (P && (P.live || P.listo) && P.status) P.status(on, t); } catch (e) {} };
 
   /* ---------- datos ---------- */
   const foto = col => ({ docs: [...datos[col]].map(([id, j]) => { const d = JSON.parse(j); return { id, data: () => d }; }), metadata: { fromCache: false } });
