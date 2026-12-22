@@ -49,7 +49,7 @@ P.views.resumen=()=>{
   const deps=`<section class="ov"><div class="ovh"><h1>Así vamos hoy</h1><p class="cap">${esc(new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'}))}</p></div>
     <div class="kpis4"><div><b>${tA}</b><span>tareas activas</span></div><div><b>${tW}</b><span>esperando revisión o cliente</span></div><div><b class="${allProbs.length?'bad':''}">${allProbs.length}</b><span>trabadas</span></div><div><b>${ot0?Math.round(ot0.r*100)+'%':'—'}</b><span>entregas a tiempo en ${esc(mon)}</span></div></div>
     <div class="ovsec"><h2>Lo que frena hoy${allProbs.length?` <span class="cnt2">${allProbs.length}</span>`:''}</h2>
-      ${issues?`<div class="itable itf"><div class="irow ihead"><span>Problema</span><span>Tarea</span><span>Detalle</span><span>En manos de</span></div>${issues}</div>${allProbs.length>8?`<p class="cap">Y ${allProbs.length-8} más en Planificación General PM.</p>`:''}`:'<p class="okmsg">Nada trabado. Todo fluye.</p>'}</div>${P.reqSection()}${P.checkSection()}</section>`;
+      ${issues?`<div class="itable itf"><div class="irow ihead"><span>Problema</span><span>Tarea</span><span>Detalle</span><span>En manos de</span></div>${issues}</div>${allProbs.length>8?`<p class="cap">Y ${allProbs.length-8} más por resolver.</p>`:''}`:'<p class="okmsg">Nada trabado. Todo fluye.</p>'}</div>${P.reqSection()}${P.checkSection()}</section>`;
   const ot=P.onTime(()=>true);
   const r=P.ranked(),max=Math.max(1,...r.map(x=>x.p)),top=r.slice(0,3),order=[1,0,2].filter(i=>top[i]);
   const rank=r.map((x,i)=>{const q=x.ot?(x.ot.r>=.8?`${Math.round(x.ot.r*100)}% a tiempo`:`${Math.round(x.ot.r*100)}% a tiempo · aún no califica`):'sin entregas aprobadas';

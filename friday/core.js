@@ -50,13 +50,14 @@ try{P.me=localStorage.getItem('p2m-me')||'';P.sound=localStorage.getItem('p2m-sn
 /* ---------- tableros y departamentos ----------
    Los tableros son de todos. El departamento es un dato de cada persona (Creativos, Digital…), no un apartado.
    P.TAB es el nombre interno con el que se guardan las tareas de los tableros.
-   Las tareas del apartado Digital anterior siguen guardadas, pero no se muestran: para verlas otra vez, se quita de P.OCULTOS. */
+   Las tareas del antiguo apartado Digital van en el mismo pool: se guardan con dept «Digital» y no tienen elemento en Planificación General PM.
+   Lo que se ponga en P.OCULTOS sigue guardado, pero no se muestra. */
 P.TAB='Creativos';P.TAREAS='b/b8319815708';
-P.OCULTOS=['Digital'];
+P.OCULTOS=[];
 P.oculto=a=>P.OCULTOS.includes(a);
 const quitarOcultos=()=>{for(const id in P.S.cards)if(P.oculto(P.S.cards[id].dept))delete P.S.cards[id]};
-/* Departamento de una tarea: el de su responsable. */
-P.areaOf=c=>P.mem(c.owner)?.area||(c.owner?'':c.area||'');
+/* Departamento de una tarea: el de su responsable; si no tiene, el que se le puso o el del apartado de donde viene. */
+P.areaOf=c=>P.mem(c.owner)?.area||(c.owner?'':c.area||(c.dept&&c.dept!==P.TAB?c.dept:''));
 
 /* ---------- normalización de tareas antiguas ---------- */
 P.norm=c=>{const n={...c};
@@ -184,12 +185,13 @@ P.setStatus=(c,to,pt,depth=0,opt={})=>{
   if(n.time?.run&&(to==='approved'||to==='done'||to==='client')){n.time={ms:P.tracked(c)}}
   P.put('cards',n);out.forEach(e=>P.put('events',e));
   P.log(n,'cambió el estado a '+P.ST[to].n);
+  const volver=()=>{P.put('cards',c);out.forEach(e=>P.del('events',e.id))};
   if(depth===0){if(!(out.length&&P.ranked()[0]?.m.id!==lead0))P.fx(out,pt);
     const wip=to==='doing'&&c.owner&&P.cards().filter(x=>x.owner===c.owner&&x.st==='doing'&&x.id!==c.id).length>=P.WIP;
     const lead1=out.length?P.ranked()[0]:null,top=lead1&&lead1.m.id!==lead0&&out.some(e=>e.who===lead1.m.id&&e.pts>0)?lead1.m:null;
-    if(top){P.fx([],pt,true);setTimeout(()=>{P.fx(out.filter(e=>e.who===top.id),pt,true);P.toast(`${P.first(top.id)} pasó al primer lugar del mes`,null)},20)}
+    if(top){P.fx([],pt,true);setTimeout(()=>{P.fx(out.filter(e=>e.who===top.id),pt,true);P.toast(`${P.first(top.id)} pasó al primer lugar del mes`,volver)},20)}
     if(wip){P.toast(`${P.first(c.owner)} ya tiene ${P.WIP} tareas en curso. Mejor terminar una antes de empezar otra.`,()=>P.put('cards',c))}else if(!top)
-    P.toast(out.length?out.map(e=>`${e.pts>0?'+':''}${e.pts} ${P.first(e.who)}`).join(' · '):`${c.t}: ${P.ST[to].n}`,()=>{P.put('cards',c);out.forEach(e=>P.del('events',e.id))});
+    P.toast(out.length?out.map(e=>`${e.pts>0?'+':''}${e.pts} ${P.first(e.who)}`).join(' · '):`${c.t}: ${P.ST[to].n}`,volver);
     if(out.some(e=>e.pts<0))P.thud();else if(out.length)P.ding()}
   P.runAutos('status',n,{to},depth);
   if(to==='approved')P.cards().filter(x=>x.deps.includes(n.id)&&x.st!=='done'&&x.st!=='approved').forEach(x=>{if(x.deps.every(d=>{const y=P.S.cards[d];return !y||y.st==='approved'||y.st==='done'}))P.runAutos('depdone',x,{},depth)});
