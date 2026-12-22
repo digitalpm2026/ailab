@@ -56,7 +56,7 @@ P.OCULTOS=['Digital'];
 P.oculto=a=>P.OCULTOS.includes(a);
 const quitarOcultos=()=>{for(const id in P.S.cards)if(P.oculto(P.S.cards[id].dept))delete P.S.cards[id]};
 /* Departamento de una tarea: el de su responsable. */
-P.areaOf=c=>P.mem(c.owner)?.area||'';
+P.areaOf=c=>P.mem(c.owner)?.area||(c.owner?'':c.area||'');
 
 /* ---------- normalización de tareas antiguas ---------- */
 P.norm=c=>{const n={...c};
@@ -217,7 +217,7 @@ P.request=(from,{dept,what,due})=>{const boss=P.boss(dept),de=P.areaOf(from)||'E
   const n=P.create({t:what,client:from.client,dept:P.TAB,owner:boss?.id||'',due,size:'M',req:{from:from.id,by:P.me||from.owner||'',dept:P.areaOf(from),to:dept,at:Date.now()},
     brief:{obj:`Lo necesita ${de} para «${from.t}»`,ent:what,ref:'',fcli:''}});
   P.edit(P.S.cards[from.id],{deps:[...P.S.cards[from.id].deps,n.id]},`pidió a ${dept}: «${what}»`);
-  if(boss)P.notify(boss.id,`${de} le pide a ${dept}: «${what}» para el ${P.fmtDate(due)}`,n);return n};
+  P.members(dept).filter(m=>m.role==='jefe').forEach(j=>P.notify(j.id,`${de} le pide a ${dept}: «${what}» para el ${P.fmtDate(due)}`,n));return n};
 P.requests=()=>P.cards().filter(c=>c.req&&c.st!=='approved');
 P.reminder=c=>{const d=Math.floor(P.waitH(c)/24);return `Hola, ¿cómo están? Les escribo por «${c.t}», que les enviamos ${d<1?'hace poco':d===1?'hace 1 día hábil':'hace '+d+' días hábiles'} para su aprobación. ¿Nos ayudan con sus comentarios o el visto bueno? Con eso cumplimos la fecha acordada. ¡Gracias!`};
 

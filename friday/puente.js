@@ -65,7 +65,7 @@ P.bridge = merge;
 const labFor = m => { const c = col(); if (!c) return null;
   const k = Object.keys(c.L || {}).find(i => memOf(i) === m); if (k != null) return +k;
   const mem = P.S.team[m]; if (!mem) return null;
-  const n = Math.max(-1, ...Object.keys(c.L || {}).map(Number)) + 1, L = { ...(c.L || {}), [n]: [String(mem.name || '').split(/\s+/)[0], PAL[n % PAL.length]] };
+  const n = Math.max(-1, ...Object.keys(c.L || {}).map(Number)) + 1, L = { ...(c.L || {}), [n]: [String(mem.name || '').split(/\s+/)[0], (P.colorDe && P.colorDe(m)) || PAL[n % PAL.length]] };
   R.board = { ...R.board, cols: R.board.cols.map(x => x.id === SC ? { ...x, L, o: x.o ? [...x.o, String(n)] : x.o } : x) }; guardar('mb', R.board); return n; };
 const doneIdx = () => { const c = col(); if (!c) return null; const k = Object.keys(c.L || {}).find(i => isDone(i)); return k == null ? null : +k; };
 const offIdx = () => { const c = col(); if (!c) return null; const k = Object.keys(c.L || {}).find(i => isOff(i)); return k == null ? null : +k; };

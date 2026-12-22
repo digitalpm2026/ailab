@@ -1,0 +1,107 @@
+/* Semana del equipo: un solo pool de responsabilidades y un calendario de lunes a viernes.
+   - El pool reúne lo pendiente sin día: sin fecha, vencido de semanas anteriores o con fecha de fin de semana.
+   - Arrastrar una tarea a un día le pone esa fecha; en la vista «Por persona», también el responsable.
+   - Todo se guarda en la misma tarea, así que Planificación General PM cambia igual. */
+(() => {
+const P = window.P2; if (!P) return;
+const esc = P.esc, LS = 'fr-semana', DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
+const E = { v: 'dia', area: '', per: '', lun: '', para: '' };
+try { const g = JSON.parse(localStorage.getItem(LS)) || {}; E.v = g.v === 'per' ? 'per' : 'dia'; E.area = g.area || ''; } catch (e) {}
+const guardar = () => { try { localStorage.setItem(LS, JSON.stringify({ v: E.v, area: E.area })); } catch (e) {} };
+const lunes = s => { const d = P.pd(s).getDay(); return P.addD(s, d === 0 ? 1 : d === 6 ? 2 : 1 - d); };   // en fin de semana se muestra la semana que viene
+const finde = s => [0, 6].includes(P.pd(s).getDay());
+
+/* ---------- color de cada persona: el de su etiqueta en monday o uno libre ---------- */
+const LIBRES = ['#ffcb00', '#579bfc', '#ff6d3b', '#b884f5', '#2fc6a4', '#d98a9e', '#c4a484', '#7bc8ff', '#e8e07a', '#8f9bff'];
+const llano = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+const claro = h => { const n = parseInt(h.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255; return (r * .3 + g * .59 + b * .11) < 95 && !P.isDay() ? '#' + [r, g, b].map(x => Math.round(x + (255 - x) * .35).toString(16).padStart(2, '0')).join('') : h; };
+const colores = () => { const c = ((P.puente && P.puente.board && P.puente.board.cols) || []).find(x => x.id === 'status'), L = c ? Object.values(c.L || {}) : [], out = {}, us = new Set(L.map(l => String(l[1]).toLowerCase()));
+  const ms = P.members(), pr = m => llano(m.name).split(/\s+/)[0];
+  ms.forEach(m => { const l = L.find(l => llano(l[0]) === llano(m.name)) || (ms.filter(x => pr(x) === pr(m)).length === 1 && L.find(l => llano(l[0]) === pr(m))); if (l) out[m.id] = l[1]; });
+  const li = LIBRES.filter(x => !us.has(x)); let k = 0; ms.filter(m => !out[m.id]).sort((a, b) => a.id.localeCompare(b.id)).forEach(m => { out[m.id] = li[k++ % li.length]; }); return out; };
+P.colorDe = id => colores()[id] || '';
+
+/* «Listo» se ve verde, como en monday, mientras nadie le ponga otro color en «Editar etiquetas». */
+const LISTO0 = ['#ffd9bd', '#ffead6'];
+const areaDe = c => P.areaOf(c) || (c.owner ? '' : c.area || '');
+const deQuien = c => !E.per || P.isOf(c, E.per);
+const PTS = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="3.5" cy="8" r="1.2"/><circle cx="8" cy="8" r="1.2"/><circle cx="12.5" cy="8" r="1.2"/></svg>';
+const FL = d => `<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+const datos = () => { if (!E.lun) E.lun = lunes(P.today());
+  const hoyL = lunes(P.today()), vie = P.addD(E.lun, 4), dom = P.addD(E.lun, 6), dentro = c => c.due && c.due >= E.lun && c.due <= vie, cs = P.cards();
+  const pool = cs.filter(c => !c.off && c.st !== 'approved' && !dentro(c) && (!c.due || c.due < hoyL || (finde(c.due) && c.due <= dom)));
+  return { pool, sem: cs.filter(dentro) }; };
+
+const tarjeta = (c, C, enPool) => { const ok = c.st === 'approved', s0 = P.ST[c.st] || P.ST.none, s = ok && LISTO0.includes(s0.c.toLowerCase()) ? { ...s0, c: '#00a862', ink: '#fff' } : s0, a = areaDe(c), tarde = c.due && c.due < P.today() && !ok;
+  const nota = [enPool && a ? esc(a) : '', c.client ? esc(c.client) : ''].filter(Boolean).join(' · ');
+  const fe = enPool && c.due ? (tarde ? 'Venció el ' : 'Para el ') + esc(P.fmtDate(c.due)) : !enPool && tarde ? 'Sin terminar' : '';
+  return `<div class="sem-t${ok ? ' ok' : ''}" data-id="${esc(c.id)}" style="--pc:${claro(C[c.owner] || '#8a8586')}"><button type="button" class="tt" data-act="open" data-id="${esc(c.id)}" title="${esc(c.t)}">${esc(c.t)}</button><button type="button" class="mas" data-sem="mas" aria-label="Mover ${esc(c.t)}" title="Mover">${PTS}</button>${nota || fe ? `<span class="nota">${nota}${nota && fe ? ' · ' : ''}${fe ? `<span class="nota${tarde ? ' v' : ''}">${fe}</span>` : ''}</span>` : ''}<span class="tb0"><button type="button" class="quien" data-sem="quien" title="Cambiar responsable">${c.owner ? esc(P.first(c.owner)) : 'Sin responsable'}</button><button type="button" class="est${c.st === 'none' ? ' nada' : ''}" data-act="pick-st" data-id="${esc(c.id)}" style="--c:${s.c};--i:${s.ink}" title="Cambiar estado">${esc(s.n)}</button></span></div>`; };
+
+P.views.semana = () => { const C = colores(), { pool, sem } = datos(), ms = P.members(), hoy = P.today(), dias = DIAS.map((n, i) => ({ n, k: P.addD(E.lun, i) }));
+  const vie = dias[4].k, m1 = P.pd(E.lun), m2 = P.pd(vie), mes = d => d.toLocaleDateString('es', { month: 'long' });
+  const rot = `${m1.getDate()}${m1.getMonth() !== m2.getMonth() ? ' de ' + mes(m1) : ''} al ${m2.getDate()} de ${mes(m2)}`;
+  const areas = ['Creativos', 'Digital', ...P.depts().filter(a => a !== 'Creativos' && a !== 'Digital')]; if (E.area && !areas.includes(E.area)) E.area = '';
+  if (E.per && !P.mem(E.per)) E.per = '';
+  const visA = c => !E.area || areaDe(c) === E.area, lista = pool.filter(c => visA(c) && deQuien(c)).sort((a, b) => (a.due ? 1 : 0) - (b.due ? 1 : 0) || (b.due || '').localeCompare(a.due || '') || a.t.localeCompare(b.t));
+  const vis = sem.filter(c => c.off || deQuien(c)), orden = (a, b) => (a.st === 'approved' ? 1 : 0) - (b.st === 'approved' ? 1 : 0) || P.nm(a.owner).localeCompare(P.nm(b.owner)) || (a.hr || '99').localeCompare(b.hr || '99');
+  const de = f => vis.filter(f).sort(orden).map(c => tarjeta(c, C)).join(''), off = k => vis.filter(c => c.off && c.due === k).map(c => `<div class="sem-off">${esc(c.t)}</div>`).join('');
+  const cab = d => { const n = vis.filter(c => !c.off && c.due === d.k), l = n.filter(c => c.st === 'approved').length; return `<div class="sem-th${d.k === hoy ? ' hoy' : ''}"><b>${d.n} ${P.pd(d.k).getDate()}</b><span title="Listas de ${n.length}">${n.length ? l + '/' + n.length : ''}</span></div>`; };
+  let cal;
+  if (E.v === 'dia') cal = `<div class="sem-cal"><div class="sem-d">${dias.map(cab).join('')}${dias.map(d => `<div class="sem-c${d.k === hoy ? ' hoy' : ''}" data-dia="${d.k}">${off(d.k)}${de(c => !c.off && c.due === d.k)}</div>`).join('')}</div></div>`;
+  else { const filas = ms.filter(m => !E.per || m.id === E.per).sort((a, b) => (areas.indexOf(a.area) + 99) % 99 - (areas.indexOf(b.area) + 99) % 99 || a.name.localeCompare(b.name)), sin = vis.some(c => !c.off && !P.mem(c.owner));
+    const fila = (id, n, a) => `<div class="sem-who" style="--pc:${claro(C[id] || '#8a8586')}"><i></i><span>${esc(n)}<small>${esc(a)}</small></span></div>${dias.map(d => `<div class="sem-c${d.k === hoy ? ' hoy' : ''}" data-dia="${d.k}" data-per="${esc(id)}">${id ? '' : off(d.k)}${de(c => !c.off && c.due === d.k && (id ? c.owner === id : !P.mem(c.owner)))}</div>`).join('')}`;
+    cal = `<div class="sem-cal"><div class="sem-p"><div class="sem-th"></div>${dias.map(cab).join('')}${filas.map(m => fila(m.id, m.name, P.areaN(m.area))).join('')}${sin || vis.some(c => c.off) ? fila('', 'Sin responsable', '') : ''}</div></div>`; }
+  const cuenta = id => sem.filter(c => !c.off && c.owner === id).length;
+  return `<section class="sem"><div class="sem-h"><h1>Semana del equipo</h1><div class="sem-seg" role="group" aria-label="Forma de ver la semana"><button type="button" data-sem="v" data-v="dia" aria-pressed="${E.v === 'dia'}">Por día</button><button type="button" data-sem="v" data-v="per" aria-pressed="${E.v === 'per'}">Por persona</button></div><div class="sem-nav"><button type="button" class="sem-ib" data-sem="ir" data-n="-7" aria-label="Semana anterior" title="Semana anterior">${FL('M10 3.5L5.5 8l4.5 4.5')}</button><b>${rot}</b><button type="button" class="sem-ib" data-sem="ir" data-n="7" aria-label="Semana siguiente" title="Semana siguiente">${FL('M6 3.5L10.5 8 6 12.5')}</button><button type="button" class="hoy" data-sem="hoy">Hoy</button></div></div>
+  <div class="sem-g" role="group" aria-label="Filtrar por persona">${ms.map(m => `<button type="button" data-sem="per" data-v="${esc(m.id)}" aria-pressed="${E.per === m.id}" style="--pc:${claro(C[m.id])}" title="${esc(m.name)} · ${esc(P.areaN(m.area))}"><i></i>${esc(ms.filter(x => P.first(x.id) === P.first(m.id)).length > 1 ? m.name : P.first(m.id))}<em>${cuenta(m.id) || ''}</em></button>`).join('')}</div>
+  <div class="sem-b"><aside class="sem-pool" data-pool="1" aria-label="Pool de responsabilidades"><header><h2>Pool <span>${lista.length}</span></h2><div class="sem-pf" role="group" aria-label="Filtrar el pool">${['', ...areas].map(a => `<button type="button" data-sem="area" data-v="${esc(a)}" aria-pressed="${E.area === a}">${esc(a || 'Todas')}</button>`).join('')}</div></header>
+  <form class="sem-new" id="semNew"><input id="semT" maxlength="160" placeholder="Agregar responsabilidad" aria-label="Agregar responsabilidad" autocomplete="off"><div><select id="semA" aria-label="De quién es">${areas.map(a => `<option value="a:${esc(a)}"${'a:' + a === (E.para || 'a:' + E.area) ? ' selected' : ''}>${esc(a)}, sin responsable</option>`).join('')}${ms.map(m => `<option value="p:${esc(m.id)}"${'p:' + m.id === E.para ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select><button>Agregar</button></div></form>
+  <div class="sem-list">${lista.map(c => tarjeta(c, C, true)).join('') || '<p class="sem-vacio">No hay nada por repartir.</p>'}</div></aside>${cal}</div></section>`; };
+
+/* ---------- mover ---------- */
+const mover = (c, dia, per) => { if (!c) return; const antes = c, p = {}; let txt = [];
+  if (dia !== undefined && dia !== (c.due || '')) { p.due = dia; const largo = c.start && c.due ? Math.max(0, P.diffD(c.start, c.due)) : 0; p.start = dia ? P.addD(dia, -largo) : ''; if (!dia) p.hr = ''; txt.push(dia ? P.pd(dia).toLocaleDateString('es', { weekday: 'long', day: 'numeric' }) : 'de vuelta en el pool'); }
+  if (per !== undefined && per !== (c.owner || '')) { p.owner = per; if (!per && P.areaOf(c)) p.area = P.areaOf(c); txt.push(per ? P.first(per) : 'sin responsable'); }
+  if (!txt.length) { P.onChange(); return; }
+  P.edit(c, p, p.due !== undefined ? (p.due ? 'la puso para el ' + P.fmtDate(p.due) : 'la devolvió al pool') + (p.owner ? ' a cargo de ' + P.nm(p.owner) : '') : p.owner ? 'la asignó a ' + P.nm(p.owner) : 'quitó al responsable');
+  P.toast(c.t + ': ' + txt.join(', '), () => P.put('cards', antes)); };
+const elegir = (ancla, c) => { const C = colores(); P.menu(ancla, [...P.members().map(m => ({ v: m.id, on: m.id === c.owner, html: `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:${claro(C[m.id])}"></span>${esc(m.name)} <small>${esc(P.areaN(m.area))}</small>` })), { sep: true }, { v: '', label: 'Sin responsable' }], v => mover(P.S.cards[c.id], undefined, v), 'Responsable'); };
+const tarj = id => document.querySelector(`.sem .sem-t[data-id="${CSS.escape(id)}"]`);
+
+document.addEventListener('click', e => { const t = e.target.closest('.sem [data-sem]'); if (!t) return; const k = t.dataset.sem, el = t.closest('.sem-t'), c = el && P.S.cards[el.dataset.id];
+  if (k === 'v') { E.v = t.dataset.v; guardar(); } else if (k === 'ir') E.lun = P.addD(E.lun, +t.dataset.n); else if (k === 'hoy') E.lun = lunes(P.today());
+  else if (k === 'per') E.per = E.per === t.dataset.v ? '' : t.dataset.v; else if (k === 'area') { E.area = t.dataset.v; E.para = ''; guardar(); }
+  else if (k === 'quien') { if (c) elegir(t, c); return; }
+  else if (k === 'mas') { if (c) P.menu(t, [...DIAS.map((n, i) => ({ v: P.addD(E.lun, i), label: n + ' ' + P.pd(P.addD(E.lun, i)).getDate(), on: c.due === P.addD(E.lun, i) })), { sep: true }, { v: 'quien', label: 'Cambiar responsable' }, ...(c.due ? [{ v: '', label: 'Devolver al pool' }] : [])], v => { const x = P.S.cards[c.id]; if (!x) return; if (v === 'quien') elegir(tarj(x.id) || t, x); else mover(x, v); }, 'Mover a'); return; }
+  if (document.activeElement?.closest?.('#semNew')) document.activeElement.blur();
+  P.onChange(); });
+document.addEventListener('submit', e => { if (e.target.id !== 'semNew') return; e.preventDefault(); const i = document.getElementById('semT'), t = i.value.trim(), v = document.getElementById('semA').value; if (!t) { i.focus(); return; } E.para = v;
+  const de = v.startsWith('p:') ? { owner: v.slice(2) } : { owner: '', area: v.slice(2) }; i.value = ''; i.blur();
+  const n = P.create({ t, dept: P.TAB, due: '', start: '', st: 'none', ...de }); P.toast('Agregada al pool', () => P.del('cards', n.id)); setTimeout(() => document.getElementById('semT')?.focus(), 40); });
+
+/* ---------- arrastre con mouse y con el dedo (mantener presionado) ---------- */
+let d = null, recien = false;
+const pintar = (x, y) => { d.x = x; d.y = y; d.g.style.transform = `translate(${x - d.ox}px,${y - d.oy}px) rotate(1.5deg)`; const z = document.elementFromPoint(x, y)?.closest('.sem [data-dia],.sem [data-pool]') || null;
+  if (z !== d.z) { d.z?.classList.remove('over'); z?.classList.add('over'); d.z = z; } };
+const rodar = () => { if (!d || !d.on) return; const { x, y } = d, l = document.elementFromPoint(x, y)?.closest('.sem-list'), cal = document.querySelector('.sem-cal');
+  if (l) { const r = l.getBoundingClientRect(); if (y < r.top + 30) l.scrollTop -= 9; else if (y > r.bottom - 30) l.scrollTop += 9; }
+  if (y < 80) scrollBy(0, -11); else if (y > innerHeight - 50) scrollBy(0, 11);
+  if (cal && cal.scrollWidth > cal.clientWidth) { const r = cal.getBoundingClientRect(); if (y > r.top) { if (x < r.left + 34) cal.scrollLeft -= 9; else if (x > r.right - 34) cal.scrollLeft += 9; } }
+  pintar(x, y); d.raf = requestAnimationFrame(rodar); };
+const empezar = () => { d.on = true; P.dragging = true; getSelection()?.removeAllRanges(); const g = d.el.cloneNode(true); g.classList.add('fant'); g.style.width = d.w + 'px'; document.body.appendChild(g); d.g = g; d.el.classList.add('ph'); document.body.classList.add('sem-arr'); pintar(d.x, d.y); rodar(); };
+const acabar = no => { if (!d) return; clearTimeout(d.t); const q = d; d = null; if (!q.on) return; cancelAnimationFrame(q.raf); q.g.remove(); q.el.classList.remove('ph'); q.z?.classList.remove('over'); document.body.classList.remove('sem-arr'); P.dragging = false; recien = true; setTimeout(() => { recien = false; }, 80);
+  const c = P.S.cards[q.id]; if (no || !q.z || !c) { P.onChange(); return; }
+  if (q.z.dataset.pool) return mover(c, '');
+  mover(c, q.z.dataset.dia, q.z.dataset.per); 
+  if (q.z.dataset.per === undefined && !c.owner) setTimeout(() => { const el = tarj(c.id), x = P.S.cards[c.id]; if (el && x && !x.owner) elegir(el, x); }, 120); };
+document.addEventListener('pointerdown', e => { if (e.button > 0 || d) return; const el = e.target.closest('.sem .sem-t'); if (!el || e.target.closest('.est,.mas,.quien')) return; const r = el.getBoundingClientRect(), dedo = e.pointerType !== 'mouse';
+  d = { id: el.dataset.id, el, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, w: r.width, dedo, on: false, z: null };
+  if (dedo) d.t = setTimeout(() => { if (d && !d.on) { empezar(); navigator.vibrate?.(12); } }, 300); });
+addEventListener('pointermove', e => { if (!d) return; if (!d.on) { const l = Math.hypot(e.clientX - d.x0, e.clientY - d.y0); if (d.dedo) { if (l > 10) { clearTimeout(d.t); d = null; } return; } if (l < 6) return; d.x = e.clientX; d.y = e.clientY; empezar(); return; } pintar(e.clientX, e.clientY); });
+addEventListener('touchmove', e => { if (d && d.on) e.preventDefault(); }, { passive: false });
+addEventListener('pointerup', () => acabar(false)); addEventListener('pointercancel', () => acabar(true)); addEventListener('blur', () => acabar(true));
+addEventListener('keydown', e => { if (e.key === 'Escape' && d && d.on) { e.stopPropagation(); acabar(true); } }, true);
+document.addEventListener('contextmenu', e => { if (d && d.dedo) e.preventDefault(); });
+document.addEventListener('click', e => { if (recien && e.target.closest('.sem')) { e.preventDefault(); e.stopPropagation(); } }, true);
+})();
