@@ -212,3 +212,5 @@ button,.btn,.mrow,.sem-t,a[href]{-webkit-tap-highlight-color:transparent}
   @keyframes fr-cuarto{from{transform:rotate(-90deg)}}
   @keyframes fr-brillo{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ink) 35%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
 }
+/* 14. Dedos: controles pequeños de Equipo con alto cómodo en pantallas táctiles */
+@media(hover:none){.tmsel select{min-height:34px;padding:4px 8px;font-size:13px}#teamList .tmf .lnk{padding:9px 0}#teamList .tmf{margin-top:0}}
