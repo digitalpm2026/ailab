@@ -6,8 +6,9 @@
 <title>Creativos · Pra2media Friday</title>
 <meta name="robots" content="noindex, nofollow">
 <script>
-/* Página de Creativos: se muestra dentro de Friday (sin barra propia) y solo con el espacio del área creativa. */
-window.F_ONLY="creativa";
+/* Se muestra dentro de Friday (sin barra propia) y con un solo espacio: el área creativa o, con ?ws=clientes, el tablero «Todos los clientes» (sin menú lateral). */
+window.F_ONLY=/[?&]ws=clientes(&|$)/.test(location.search)?"clientes":"creativa";
+if(window.F_ONLY==="clientes")document.documentElement.classList.add("uno");
 try{if(localStorage.getItem("p2m-mode")==="day")document.documentElement.dataset.mode="day"}catch(e){}
 try{if(window.top!==window.self)document.documentElement.classList.add("emb")}catch(e){document.documentElement.classList.add("emb")}
 addEventListener("storage",function(e){if(e.key!=="p2m-mode")return;if(e.newValue==="day")document.documentElement.dataset.mode="day";else delete document.documentElement.dataset.mode});
@@ -129,7 +130,8 @@ dialog#dlg{background:var(--dlg);color:var(--ink);border:0;border-radius:12px;pa
 :root:not([data-mode=day]) .side{background:#171516}
 .emb .top{display:none}.emb #app{grid-template-rows:1fr}.emb .sfoot{display:none}.emb .side,.emb .main{border-radius:0}
 .only .shead{display:none}.only .wsbtn{cursor:default}.only .wsbtn>svg{display:none}
-@media(max-width:860px){.emb .top{display:flex;padding:0 6px;background:var(--bg)}.emb .top>:not(#bMenu){display:none}.emb #app{grid-template-rows:44px 1fr}.emb .side{inset:44px auto 0 0}}
+.uno .side{display:none}.uno #app{grid-template-columns:1fr}.uno body.haspanel #app{grid-template-columns:1fr min(560px,42vw)}
+@media(max-width:860px){.emb .top{display:flex;padding:0 6px;background:var(--bg)}.emb .top>:not(#bMenu){display:none}.emb #app{grid-template-rows:44px 1fr}.emb .side{inset:44px auto 0 0}.uno.emb .top{display:none}.uno.emb #app{grid-template-rows:1fr}.uno body.haspanel #app{grid-template-columns:1fr}}
 </style>
 </head>
 <body class="only">
@@ -147,7 +149,7 @@ dialog#dlg{background:var(--dlg);color:var(--ink);border:0;border-radius:12px;pa
 </div>
 <div id="pop" class="pop" hidden></div><div id="toast" hidden role="status"></div><dialog id="dlg"></dialog>
 <script src="servidor.js?v=3"></script>
-<script src="tablero.js?v=2"></script>
+<script src="tablero.js?v=3"></script>
 <script src="vistas.js?v=2"></script>
 <script src="app.js?v=2"></script>
 </body>

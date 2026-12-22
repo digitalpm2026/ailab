@@ -25,15 +25,21 @@ const kick=()=>{if(!raf&&!P.reduce)raf=requestAnimationFrame(frame)};
 const isBoard=()=>P.depts().includes(P.V.board);
 /* Creativos muestra sus propios tableros (creativos.html) en lugar de la tabla de tareas */
 const isCre=()=>P.V.board==='Creativos';
-function syncCre(){const c=$('#cre'),m=$('#main');if(!c||!m)return;const on=isCre();if(on&&!c.firstChild)c.innerHTML='<iframe src="creativos.html?v=2" title="Creativos: tableros"></iframe>';if(on)c.style.height=Math.max(320,innerHeight-($('.top')?$('.top').offsetHeight:66))+'px';c.hidden=!on;m.hidden=on}
-addEventListener('resize',()=>{if(isCre())syncCre()});
+/* «Todos los clientes» muestra su propio tablero, con el mismo formato que los meses del calendario */
+const isFr=()=>isCre()||isCli();
+function syncCre(){const m=$('#main');if(!m)return;
+  [['#cre',isCre(),'creativos.html?v=3','Creativos: tableros'],['#cli',isCli(),'creativos.html?ws=clientes&v=3','Todos los clientes']].forEach(([s,on,src,tt])=>{const c=$(s);if(!c)return;if(on&&!c.firstChild)c.innerHTML=`<iframe src="${src}" title="${tt}"></iframe>`;if(on)c.style.height=Math.max(320,innerHeight-($('.top')?$('.top').offsetHeight:66))+'px';c.hidden=!on});
+  m.hidden=isFr()}
+addEventListener('resize',()=>{if(isFr())syncCre()});
+/* departamento donde se ve la lista de clientes de Friday (Creativos muestra tableros) */
+const deptCli=cl=>{const ds=P.depts().filter(a=>a!=='Creativos');return (cl&&ds.find(a=>(cl.dst||{})[a]))||ds[0]||''};
 const isCli=()=>P.V.board==='clientes';const isMy=()=>P.V.board==='midia';const isEz=()=>P.V.board==='enfoque';
 const editing=()=>{const a=document.activeElement;return a&&$('#view')?.contains(a)&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT')&&a.type!=='checkbox'};
 P.onChange=()=>{P.applyLabels();if(P.dragging){pendingView=true;return}
   const depts=P.depts();if(P.V.board!=='resumen'&&P.V.board!=='clientes'&&P.V.board!=='midia'&&P.V.board!=='enfoque'&&depts.length&&!depts.includes(P.V.board))P.V.board='resumen';
   renderSide();renderTop();
   syncCre();
-  if(isCre()){shellKey='cre'}else{
+  if(isFr()){shellKey=isCre()?'cre':'cli'}else{
   const key=P.V.board+'|'+(isBoard()?P.V.view:'');
   if(key!==shellKey){shellKey=key;renderShell()}else renderHead();
   if(editing()){pendingView=true}else renderView();}
@@ -42,9 +48,8 @@ P.onChange=()=>{P.applyLabels();if(P.dragging){pendingView=true;return}
 addEventListener('focusout',()=>setTimeout(()=>{if(pendingView&&!editing()&&!P.dragging){pendingView=false;renderView()}},0));
 function renderSide(){
   const st=a=>{const n=P.cards().filter(c=>c.dept===a).map(c=>P.issue(c)).filter(Boolean).length;return n===0?'ok':n<3?'mid':'bad'};
-  const red=P.clientList().filter(c=>c.st==='rojo').length;
   const mine=P.me?P.cards().filter(c=>c.st!=='approved'&&((P.isOf(c,P.me)&&c.st!=='client'&&c.st!=='review'&&c.due&&c.due<=P.today())||(c.st==='review'&&c.rev===P.me))).length:0;
-  $('#nav').innerHTML=`<a href="#mi-dia" title="Mi día" class="${isMy()?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg>Mi día<span class="riskb">${mine||''}</span></a><a href="#enfoque" title="Enfoque" class="${isEz()?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="9" r="5.5"/><path d="M8 6v3l2 1.5M6.5 1.5h3"/></svg>Enfoque${P.me&&P.focusOf(P.me)?'<i class="sd ezdot"></i>':''}</a><a href="#resumen" title="Resumen general" class="${P.V.board==='resumen'?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1.2"/><rect x="9" y="2" width="5" height="5" rx="1.2"/><rect x="2" y="9" width="5" height="5" rx="1.2"/><rect x="9" y="9" width="5" height="5" rx="1.2"/></svg>Resumen general</a><a href="#clientes" title="Todos los clientes" class="${isCli()?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5.5" r="2.5"/><path d="M1.8 13.5c.6-2.4 2.2-3.6 4.2-3.6s3.6 1.2 4.2 3.6"/><path d="M10.5 3.2a2.4 2.4 0 010 4.6M12.2 10.3c1 .6 1.7 1.6 2 3.2"/></svg>Todos los clientes<span class="riskb" title="${red} clientes en riesgo">${red||''}</span></a><p class="navcap">Departamentos</p>${P.depts().map(a=>`<a href="#${esc(P.slug(a))}" title="${esc(a)}" class="${P.V.board===a?'on':''}"><em class="dic">${P.deptIcon(a)}<i class="sd ${st(a)}"></i></em>${esc(a)}<span>${P.cards().filter(c=>c.dept===a&&c.st!=='done'&&c.st!=='approved').length}</span></a>`).join('')}`}
+  $('#nav').innerHTML=`<a href="#mi-dia" title="Mi día" class="${isMy()?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg>Mi día<span class="riskb">${mine||''}</span></a><a href="#enfoque" title="Enfoque" class="${isEz()?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="9" r="5.5"/><path d="M8 6v3l2 1.5M6.5 1.5h3"/></svg>Enfoque${P.me&&P.focusOf(P.me)?'<i class="sd ezdot"></i>':''}</a><a href="#resumen" title="Resumen general" class="${P.V.board==='resumen'?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1.2"/><rect x="9" y="2" width="5" height="5" rx="1.2"/><rect x="2" y="9" width="5" height="5" rx="1.2"/><rect x="9" y="9" width="5" height="5" rx="1.2"/></svg>Resumen general</a><a href="#clientes" title="Todos los clientes" class="${isCli()?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5.5" r="2.5"/><path d="M1.8 13.5c.6-2.4 2.2-3.6 4.2-3.6s3.6 1.2 4.2 3.6"/><path d="M10.5 3.2a2.4 2.4 0 010 4.6M12.2 10.3c1 .6 1.7 1.6 2 3.2"/></svg>Todos los clientes</a><p class="navcap">Departamentos</p>${P.depts().map(a=>`<a href="#${esc(P.slug(a))}" title="${esc(a)}" class="${P.V.board===a?'on':''}"><em class="dic">${P.deptIcon(a)}<i class="sd ${st(a)}"></i></em>${esc(a)}<span>${P.cards().filter(c=>c.dept===a&&c.st!=='done'&&c.st!=='approved').length}</span></a>`).join('')}`}
 function renderTop(){
   const sel=$('#who'),linked=P.uidMe&&P.live?P.members().find(m=>m.uid===P.uidMe):null;
   if(linked&&P.me!==linked.id){P.me=linked.id;lastMine=null;try{localStorage.setItem('p2m-me',P.me)}catch(x){}}
@@ -87,7 +92,7 @@ function renderShell(){
   $('#fCst')?.addEventListener('change',e=>{P.V.cst=e.target.value;renderView()});
   renderHead()}
 function renderHead(){
-  if(isCre())return;
+  if(isFr())return;
   if(isCli()){const cl=P.clientList(),cnt=k=>cl.filter(c=>c.st===k).length;
     $('#bhead').innerHTML=`<div class="bh-l"><h1>Todos los clientes</h1><p><span class="stat"><b>${cl.length}</b> clientes</span><span class="st bad">${cnt('rojo')} en riesgo</span><span class="st mid">${cnt('amarillo')} en atención</span><span class="st ok">${cnt('verde')} al día</span></p></div>`;
     const fp=$('#fPerson');const po='<option value="">Persona</option>'+P.members().map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');if(fp.dataset.o!==po){fp.innerHTML=po;fp.dataset.o=po}fp.value=P.V.person;$('#fCst').value=P.V.cst||'all';return}
@@ -112,7 +117,7 @@ document.addEventListener('pointerdown',e=>{const h=e.target.closest?.('.colrs')
   const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);document.body.classList.remove('colresizing');h.classList.remove('on');if(Math.abs(w-w0)>1){P.colw[key]=w;P.saveColw()}};
   addEventListener('pointermove',mv);addEventListener('pointerup',up)},true);
 document.addEventListener('dblclick',e=>{const h=e.target.closest?.('.colrs');if(!h)return;delete P.colw[h.dataset.ck];P.saveColw();pendingView=false;renderView()});
-function renderView(){const v=$('#view');if(!v||isCre())return;
+function renderView(){const v=$('#view');if(!v||isFr())return;
   if(isCli()){const tl=hx();v.innerHTML=P.views.clients();hset(tl);return}
   if(!isBoard()){v.innerHTML=isEz()?P.views.enfoque():isMy()?P.views.myday():P.views.resumen();popRender();return}
   const bw=$('#bw'),sl=bw?bw.scrollLeft:0,gr=$('#gright'),gl=gr?gr.scrollLeft:null;
@@ -238,13 +243,13 @@ document.addEventListener('keydown',e=>{const t=e.target;if(t.dataset?.act==='ca
   if((t.dataset?.act==='csubadd'||t.dataset?.act==='addrow')&&e.key==='Enter'){e.preventDefault();quickCommit(t,t.value,true);return}
   if((t.dataset?.act==='csubadd'||t.dataset?.act==='addrow')&&e.key==='Escape'){t.value='';t.blur()}});
 /* «Nuevo elemento» de monday: crea la fila arriba del primer grupo con el nombre listo para escribir. */
-function newClientRow(){const onCli=isCli()||(isBoard()&&P.V.view==='clients');if(!onCli){location.hash='clientes';setTimeout(newClientRow,160);return}
+function newClientRow(){if(isCre())return;const onCli=isBoard()&&P.V.view==='clients';if(!onCli){const d=isBoard()?P.V.board:deptCli();if(!d)return;P.V.view='clients';P.saveV();if(P.V.board!==d)location.hash=P.slug(d);else P.onChange();setTimeout(newClientRow,160);return}
   const dept=isCli()?'':P.V.board,ok=dept||'*',list=P.clientsSorted(dept);let name='Nuevo cliente',i=2;while(P.clientList().some(x=>x.name.toLowerCase()===name.toLowerCase()))name='Nuevo cliente '+(i++);
   const min=list.reduce((m,c)=>{const v=(c.ord||{})[ok];return typeof v==='number'?Math.min(m,v):m},0);
   const n=P.saveClient({id:'',derived:true,name,st:'',lead:[],kam:'',lc:'',cm:'',ficha:null,looker:null,ch:[],ord:{[ok]:min-10}},{});
   P.V.showArch=false;(P.V.gFold||(P.V.gFold=new Set())).delete('cur');pendingView=false;renderView();
   const inp=document.querySelector(`.crow[data-c="${CSS.escape(n.id)}"] .cname`);if(inp){inp.scrollIntoView({block:'center'});inp.focus();inp.select()}}
-function newItem(){if(isCli()||(isBoard()&&P.V.view==='clients')){newClientRow();return}
+function newItem(){if(isFr())return;if(isBoard()&&P.V.view==='clients'){newClientRow();return}
   const dept=isBoard()?P.V.board:(P.mem(P.me)?.area||P.depts()[0]);if(!dept){P.toast('Primero agrega a tu equipo en «Equipo»',null);return}
   if(isBoard()&&P.V.view==='table'){const first=document.querySelector('[data-act=addrow]');const ctx=first?quickCtx(first):{dept,g:'cur'};const cs=P.boardCards(dept);
     ctx.pos=Math.min(0,...cs.map(P.posOf))-1;const [c]=P.quickAdd('Nueva tarea',ctx);pendingView=false;renderView();const inp=document.querySelector(`.tnin[data-id="${CSS.escape(c.id)}"]`);if(inp){inp.scrollIntoView({block:'center'});inp.focus();inp.select()}return}
@@ -551,7 +556,7 @@ const cmdAll=()=>{const L=[];
   if(isBoard())[...VIEWS,...MORE].forEach(([v,n])=>L.push({k:'Vista',t:n+' de '+P.V.board,run:()=>{P.V.view=v;P.saveV();P.onChange()}}));
   L.push({k:'Acción',t:'Nueva tarea',hint:'N',run:()=>P.newTask()},{k:'Acción',t:P.isDay()?'Cambiar a modo noche':'Cambiar a modo día',run:()=>$('#modeB').click()},{k:'Acción',t:'Empezar una sesión de foco',run:()=>{location.hash='enfoque'}},{k:'Ir a',t:'Enfoque',run:()=>location.hash='enfoque'},{k:'Acción',t:'Ver el video de bienvenida',run:()=>openWelcome(false)},{k:'Acción',t:'Reglas del juego',run:()=>$('#dRules').showModal()},{k:'Acción',t:'Atajos de teclado',hint:'?',run:()=>$('#dKeys').showModal()});
   P.cards().filter(c=>c.st!=='approved').sort((a,b)=>P.byDue(a,b)).forEach(c=>L.push({k:'Tarea',t:c.t,sub:[c.dept,c.client,P.ST[c.st].n].filter(Boolean).join(' · '),run:()=>{if(!isBoard()||P.V.board!==c.dept)location.hash=P.slug(c.dept);setTimeout(()=>P.openPanel(c.id),60)}}));
-  P.clientList().forEach(cl=>L.push({k:'Cliente',t:cl.name,run:()=>{P.V.q=cl.name;location.hash='clientes';setTimeout(()=>{const q=$('#q');if(q){q.value=cl.name;P.V.q=cl.name;renderView()}},80)}}));
+  P.clientList().forEach(cl=>L.push({k:'Cliente',t:cl.name,run:()=>{const d=deptCli(cl);if(!d)return;P.V.q=cl.name;P.V.view='clients';P.saveV();if(P.V.board!==d)location.hash=P.slug(d);else P.onChange();setTimeout(()=>{const q=$('#q');if(q){q.value=cl.name;P.V.q=cl.name;renderView()}},80)}}));
   P.members().forEach(m=>L.push({k:'Persona',t:m.name,sub:P.areaN(m.area),run:()=>{location.hash=m.area?P.slug(m.area):'resumen';setTimeout(()=>{P.V.person=m.id;P.onChange();renderHead();renderView()},80)}}));
   return L};
 const cmdRender=()=>{const q=norm($('#cmdQ').value.trim());const all=cmdAll();

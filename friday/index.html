@@ -113,6 +113,7 @@ select option{background:#0d0a0b;color:var(--ink)}
     </header>
     <main id="main"></main>
     <div id="cre" hidden></div>
+    <div id="cli" hidden></div>
   </div>
 </div>
 <div class="notes" id="notes" role="dialog" aria-label="Notificaciones"><header><span>Notificaciones</span><button id="notesAll">Marcar todo como leído</button></header><ul id="notesL"></ul></div>
@@ -1767,7 +1768,7 @@ body.navmini #nav a .dic .sd{position:absolute!important;top:auto!important;righ
 </style>
 <style>
 /* Creativos: sus tableros (réplica del área creativa) ocupan toda la zona de trabajo */
-#cre{height:calc(100vh - 66px);min-height:320px}#cre[hidden]{display:none}#cre iframe{display:block;width:100%;height:100%;border:0;background:transparent}
+#cre,#cli{height:calc(100vh - 66px);min-height:320px}#cre[hidden],#cli[hidden]{display:none}#cre iframe,#cli iframe{display:block;width:100%;height:100%;border:0;background:transparent}
 </style>
 <style id="matices">
 /* Matices del negro (solo modo noche): cada nivel de la pantalla tiene su tono.
@@ -1815,7 +1816,7 @@ body.navmini #nav a .dic .sd{position:absolute!important;top:auto!important;righ
 <script src="core.js?v=5"></script>
 <script src="puente.js?v=1"></script>
 <script src="views.js?v=3"></script>
-<script>window.P2_WELCOME_VIDEO="bienvenida.mp4";</script><script src="ui.js?v=5"></script>
+<script>window.P2_WELCOME_VIDEO="bienvenida.mp4";</script><script src="ui.js?v=6"></script>
 <style id="p2m-movil">
 /* Ajustes para celular (menú lateral, pestañas, calendario, barras) */
 #scrim{display:none}
