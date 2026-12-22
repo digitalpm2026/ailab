@@ -70,7 +70,9 @@ const renderPanel = () => {
         + `<div class="irow"><label>Creado</label><div class="dim">${it.at ? esc(F.fDate(String(it.at).slice(0, 10))) : '—'}${it.by ? ' · ' + esc(F.nm(it.by)) : ''}</div></div></div>`);
 };
 
-F.render = () => { if (window.Fotos) Fotos.css(F.S.team); renderSide(); renderMain(); renderPanel(); const m = F.S.team[F.me]; $('#meAv').innerHTML = m ? F.av(F.me) : ''; };
+/* Dentro de Friday, la lista de tableros está en el menú principal: se le avisa qué tablero está abierto */
+const avisar = () => { if (F.only !== 'creativa') return; try { if (window.parent !== window && window.parent.P2 && window.parent.P2.enTablero) window.parent.P2.enTablero(F.cur, F.S); } catch (e) {} };
+F.render = () => { if (window.Fotos) Fotos.css(F.S.team); renderSide(); avisar(); renderMain(); renderPanel(); const m = F.S.team[F.me]; $('#meAv').innerHTML = m ? F.av(F.me) : ''; };
 
 /* ---------- acciones sobre datos ---------- */
 const lastPos = (b, g) => Math.max(0, ...(F.ix.top[b] || []).filter(i => i.g === g).map(i => i.pos || 0));
@@ -125,6 +127,12 @@ const editCell = (cellEl, it, c, b) => {
 };
 
 /* Lo que usa acciones.js */
+const folderMenu = (x, id) => { const w = ws(), f = w.tree.find(n => n.id === id); return F.menu(x, [{ t: 'Cambiar nombre', k: 'ren' }, { t: 'Tablero nuevo aquí', k: 'new' }, ...(F.admin ? ['-', { t: 'Eliminar carpeta', k: 'del', danger: true }] : [])], m => { if (m.k === 'ren') F.ask(x, 'Nombre de la carpeta', f.f, v => saveTree(w, w.tree.map(n => n.id === f.id ? { ...n, f: v } : n))); if (m.k === 'new') F.ask(x, 'Nombre del tablero', 'Tablero nuevo', v => newBoard(v, f.id)); if (m.k === 'del') { if (f.kids.length) return F.toast('Primero saca o elimina los tableros de la carpeta'); saveTree(w, w.tree.filter(n => n.id !== f.id)); } }); };
+const addTree = x => F.menu(x, [{ t: 'Tablero nuevo', k: 'b' }, { t: 'Carpeta nueva', k: 'f' }], m => F.ask(x, m.k === 'b' ? 'Nombre del tablero' : 'Nombre de la carpeta', m.k === 'b' ? 'Tablero nuevo' : 'Carpeta nueva', v => m.k === 'b' ? newBoard(v) : saveTree(ws(), [...(ws().tree || []), { f: v, id: 'f' + uid(), kids: [] }])));
+/* Menú de un tablero o carpeta pedido desde el menú principal de Friday; «y» es la altura de su nombre */
+F.menuLateral = (k, id, y) => { let a = $('#ancla'); if (!a) { a = document.createElement('i'); a.id = 'ancla'; document.body.appendChild(a); }
+  a.style.cssText = `position:fixed;left:0;top:${Math.max(0, y - 6)}px;width:0;height:0`;
+  if (k === '+') addTree(a); else if (k === 'f') folderMenu(a, id); else if (F.S.mb[id]) F.boardMenu(a, id); };
 Object.assign(A, { lastPos, saveTree, editLabels, rename, saveGroup, addGroup, delBoard, marcar, editarNombre: id => { F.renderView(); const n = $(`[data-name="${id}"]`); if (n) { n.scrollIntoView({ block: 'nearest' }); rename(n, F.S.mi[id].n, v => F.put('mi', { ...F.S.mi[id], n: v || F.S.mi[id].n })); } } });
 
 /* ---------- equipo y cuentas ---------- */
@@ -153,13 +161,13 @@ document.addEventListener('click', e => {
   if (q('#bTeam')) return teamDialog();
   if (q('#bMenu')) return document.body.classList.toggle('menu');
   if ((x = q('[data-bmenu]'))) { e.preventDefault(); e.stopPropagation(); return F.boardMenu(x, x.dataset.bmenu); }
-  if ((x = q('[data-fmenu]'))) { e.stopPropagation(); const w = ws(), f = w.tree.find(n => n.id === x.dataset.fmenu); return F.menu(x, [{ t: 'Cambiar nombre', k: 'ren' }, { t: 'Tablero nuevo aquí', k: 'new' }, ...(F.admin ? ['-', { t: 'Eliminar carpeta', k: 'del', danger: true }] : [])], m => { if (m.k === 'ren') F.ask(x, 'Nombre de la carpeta', f.f, v => saveTree(w, w.tree.map(n => n.id === f.id ? { ...n, f: v } : n))); if (m.k === 'new') F.ask(x, 'Nombre del tablero', 'Tablero nuevo', v => newBoard(v, f.id)); if (m.k === 'del') { if (f.kids.length) return F.toast('Primero saca o elimina los tableros de la carpeta'); saveTree(w, w.tree.filter(n => n.id !== f.id)); } }); }
+  if ((x = q('[data-fmenu]'))) { e.stopPropagation(); return folderMenu(x, x.dataset.fmenu); }
   if ((x = q('[data-fold]'))) { folds[x.dataset.fold] = !folds[x.dataset.fold]; LS.set('fr-folds', folds); return renderSide(); }
   if ((x = q('[data-wsmenu]'))) return F.menu(x, [...wsList().map(w => ({ html: `<i class="wsico" style="background:${w.color}">${esc(w.name.replace(/^ÁREA\s+/i, '').charAt(0))}</i> ${esc(w.name)}`, w: w.id, on: w.id === F.cur.ws })), ...(F.admin ? ['-', { t: '+ Espacio de trabajo nuevo', k: 'new' }, { t: 'Cambiar nombre de este espacio', k: 'ren' }] : [])], m => {
     if (m.k === 'new') return F.ask(x, 'Nombre del espacio de trabajo', '', v => { const id = 'w' + uid(); F.put('mw', { id, name: v, color: F.PAL[wsList().length % 12], pos: wsList().length + 1, tree: [] }); F.cur.ws = id; F.cur.b = ''; F.render(); });
     if (m.k === 'ren') return F.ask(x, 'Nombre del espacio de trabajo', ws().name, v => F.put('mw', { ...ws(), name: v }));
     const w = F.S.mw[m.w], first = (w.tree.find(n => n.b) || {}).b || (w.tree.find(n => n.kids?.length) || { kids: [] }).kids[0]; if (first) F.go(first); else { F.cur.ws = w.id; F.cur.b = ''; F.cur.item = ''; F.render(); } });
-  if ((x = q('[data-wsadd]'))) return F.menu(x, [{ t: 'Tablero nuevo', k: 'b' }, { t: 'Carpeta nueva', k: 'f' }], m => F.ask(x, m.k === 'b' ? 'Nombre del tablero' : 'Nombre de la carpeta', m.k === 'b' ? 'Tablero nuevo' : 'Carpeta nueva', v => m.k === 'b' ? newBoard(v) : saveTree(ws(), [...(ws().tree || []), { f: v, id: 'f' + uid(), kids: [] }])));
+  if ((x = q('[data-wsadd]'))) return addTree(x);
   if (q('.bl')) document.body.classList.remove('menu');
   if (!b) return;
   if ((x = q('[data-brename]'))) return rename(x, b.name, v => F.put('mb', { ...b, name: v }));

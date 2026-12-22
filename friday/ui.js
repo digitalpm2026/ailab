@@ -22,21 +22,29 @@ const kick=()=>{if(!raf&&!P.reduce)raf=requestAnimationFrame(frame)};
 
 
 /* ---------- render principal ---------- */
-const isBoard=()=>P.depts().includes(P.V.board);
-/* Creativos muestra sus propios tableros (creativos.html) en lugar de la tabla de tareas */
-const isCre=()=>P.V.board==='Creativos';
+const isBoard=()=>P.V.board===P.TAB;
+/* Los tableros (creativos.html) se muestran en un marco; su lista está en el menú principal */
+const isCre=()=>P.V.board===P.TAB;
 /* «Todos los clientes» muestra su propio tablero, con el mismo formato que los meses del calendario */
 const isFr=()=>isCre()||isCli();
+let irA='';/* tablero pendiente de abrir */
+const marco=()=>$('#cre iframe'),FT=()=>{try{const f=marco()?.contentWindow.F;return f&&f.listo?f:null}catch(e){return null}};
+const ultimoTab=()=>{try{return JSON.parse(localStorage.getItem('fr-last'))||''}catch(e){return ''}};
+const rutaTab=h=>{if(!/^b\/./.test(h)&&h!=='tableros'&&h!=='creativos')return false;P.V.board=P.TAB;irA=h.startsWith('b/')?h:'';if(irA)P.V.tab=irA.split('/')[1];return true};
+/* El tablero avisa dónde está para marcarlo en el menú y dejar su enlace en la barra del navegador */
+P.enTablero=(cur,S)=>{P.arbol=S;P.V.tab=cur.b;const h='b/'+cur.b+(cur.v!=='main'||cur.item?'/'+cur.v:'')+(cur.item?'/'+cur.item:'');
+  if(isCre()&&cur.b&&decodeURIComponent(location.hash.slice(1))!==h)history.replaceState(null,'','#'+h);if(!P.dragging)renderSide()};
+P.menuTableros=()=>{if(P.live)renderSide()};
+const irTarea=(id,ms)=>{location.hash=P.TAREAS;setTimeout(()=>P.openPanel(id),ms||60)};
 function syncCre(){const m=$('#main');if(!m)return;
-  [['#cre',isCre(),'creativos.html?v=5','Creativos: tableros'],['#cli',isCli(),'creativos.html?ws=clientes&v=5','Todos los clientes']].forEach(([s,on,src,tt])=>{const c=$(s);if(!c)return;if(on&&!c.firstChild)c.innerHTML=`<iframe src="${src}" title="${tt}"></iframe>`;if(on)c.style.height=Math.max(320,innerHeight-($('.top')?$('.top').offsetHeight:66))+'px';c.hidden=!on});
-  m.hidden=isFr()}
+  if(isCre()&&irA){const f=marco();if(f){if(FT()){const l=f.contentWindow.location;l.replace(l.href.split('#')[0]+'#'+irA)}else f.src='creativos.html?v=6#'+irA}}
+  [['#cre',isCre(),'creativos.html?v=6'+(irA?'#'+irA:''),'Tableros'],['#cli',isCli(),'creativos.html?ws=clientes&v=6','Todos los clientes']].forEach(([s,on,src,tt])=>{const c=$(s);if(!c)return;if(on&&!c.firstChild)c.innerHTML=`<iframe src="${src}" title="${tt}"></iframe>`;if(on)c.style.height=Math.max(320,innerHeight-($('.top')?$('.top').offsetHeight:66))+'px';c.hidden=!on});
+  if(isCre())irA='';m.hidden=isFr()}
 addEventListener('resize',()=>{if(isFr())syncCre()});
-/* departamento donde se ve la lista de clientes de Friday (Creativos muestra tableros) */
-const deptCli=cl=>{const ds=P.depts().filter(a=>a!=='Creativos');return (cl&&ds.find(a=>(cl.dst||{})[a]))||ds[0]||''};
 const isCli=()=>P.V.board==='clientes';const isMy=()=>P.V.board==='midia';const isEz=()=>P.V.board==='enfoque';
 const editing=()=>{const a=document.activeElement;return a&&$('#view')?.contains(a)&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT')&&a.type!=='checkbox'};
 P.onChange=()=>{P.applyLabels();if(window.Fotos)Fotos.css(P.S.team);if(P.dragging){pendingView=true;return}
-  const depts=P.depts();if(P.V.board!=='resumen'&&P.V.board!=='clientes'&&P.V.board!=='midia'&&P.V.board!=='enfoque'&&depts.length&&!depts.includes(P.V.board))P.V.board='resumen';
+  if(!['resumen','clientes','midia','enfoque',P.TAB].includes(P.V.board))P.V.board='resumen';
   renderSide();renderTop();
   syncCre();
   if(isFr()){shellKey=isCre()?'cre':'cli'}else{
@@ -47,9 +55,24 @@ P.onChange=()=>{P.applyLabels();if(window.Fotos)Fotos.css(P.S.team);if(P.draggin
   renderBulk();  if($('#dAuto').open)renderAutos();if($('#dTeam').open){if($('#teamList').contains(document.activeElement))pendingTeam=true;else renderTeam()}};
 addEventListener('focusout',()=>setTimeout(()=>{if(pendingView&&!editing()&&!P.dragging){pendingView=false;renderView()}},0));
 function renderSide(){
-  const st=a=>{const n=P.cards().filter(c=>c.dept===a).map(c=>P.issue(c)).filter(Boolean).length;return n===0?'ok':n<3?'mid':'bad'};
   const mine=P.me?P.cards().filter(c=>c.st!=='approved'&&((P.isOf(c,P.me)&&c.st!=='client'&&c.st!=='review'&&c.due&&c.due<=P.today())||(c.st==='review'&&c.rev===P.me))).length:0;
-  $('#nav').innerHTML=`<a href="#mi-dia" title="Mi día" class="${isMy()?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg>Mi día<span class="riskb">${mine||''}</span></a><a href="#enfoque" title="Enfoque" class="${isEz()?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="9" r="5.5"/><path d="M8 6v3l2 1.5M6.5 1.5h3"/></svg>Enfoque${P.me&&P.focusOf(P.me)?'<i class="sd ezdot"></i>':''}</a><a href="#resumen" title="Resumen general" class="${P.V.board==='resumen'?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1.2"/><rect x="9" y="2" width="5" height="5" rx="1.2"/><rect x="2" y="9" width="5" height="5" rx="1.2"/><rect x="9" y="9" width="5" height="5" rx="1.2"/></svg>Resumen general</a><a href="#clientes" title="Todos los clientes" class="${isCli()?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5.5" r="2.5"/><path d="M1.8 13.5c.6-2.4 2.2-3.6 4.2-3.6s3.6 1.2 4.2 3.6"/><path d="M10.5 3.2a2.4 2.4 0 010 4.6M12.2 10.3c1 .6 1.7 1.6 2 3.2"/></svg>Todos los clientes</a><p class="navcap">Departamentos</p>${P.depts().map(a=>`<a href="#${esc(P.slug(a))}" title="${esc(a)}" class="${P.V.board===a?'on':''}"><em class="dic">${P.deptIcon(a)}<i class="sd ${st(a)}"></i></em>${esc(a)}<span>${P.cards().filter(c=>c.dept===a&&c.st!=='done'&&c.st!=='approved').length}</span></a>`).join('')}`}
+  const nav=$('#nav'),h=`<a href="#mi-dia" title="Mi día" class="${isMy()?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg>Mi día<span class="riskb">${mine||''}</span></a><a href="#enfoque" title="Enfoque" class="${isEz()?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="9" r="5.5"/><path d="M8 6v3l2 1.5M6.5 1.5h3"/></svg>Enfoque${P.me&&P.focusOf(P.me)?'<i class="sd ezdot"></i>':''}</a><a href="#resumen" title="Resumen general" class="${P.V.board==='resumen'?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1.2"/><rect x="9" y="2" width="5" height="5" rx="1.2"/><rect x="2" y="9" width="5" height="5" rx="1.2"/><rect x="9" y="9" width="5" height="5" rx="1.2"/></svg>Resumen general</a><a href="#clientes" title="Todos los clientes" class="${isCli()?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5.5" r="2.5"/><path d="M1.8 13.5c.6-2.4 2.2-3.6 4.2-3.6s3.6 1.2 4.2 3.6"/><path d="M10.5 3.2a2.4 2.4 0 010 4.6M12.2 10.3c1 .6 1.7 1.6 2 3.2"/></svg>Todos los clientes</a>${menuTab()}`;
+  if(nav.dataset.h===h)return;nav.dataset.h=h;const y=$('.ntree',nav)?.scrollTop||0;nav.innerHTML=h;
+  const t=$('.ntree',nav),on=$('.ntree .on',nav);if(t){t.scrollTop=y;if(on&&nav.dataset.tab!==P.V.tab){nav.dataset.tab=P.V.tab;on.scrollIntoView({block:'nearest'})}}}
+/* ---------- tableros en el menú principal ---------- */
+const TI={b:'<svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.8" width="12" height="10.4" rx="1.6"/><path d="M6 2.8v10.4"/></svg>',f:'<svg class="nf-c" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6l3.5 4 3.5-4z"/></svg>',d:'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.2"/><circle cx="8" cy="8" r="1.2"/><circle cx="12.5" cy="8" r="1.2"/></svg>'};
+const pliegues=()=>{try{return JSON.parse(localStorage.getItem('fr-folds'))||{}}catch(e){return {}}};
+function menuTab(){const S=P.arbol||P.puente?.S||{mw:{},mb:{}},w=S.mw.creativa,fo=pliegues();if(!w)return '';
+  const pts=(k,id,n)=>`<button type="button" class="npt" data-act="tabmenu" data-k="${k}" data-t="${esc(id)}" aria-label="Opciones de ${esc(n)}" title="Opciones">${TI.d}</button>`;
+  const tb=id=>{const b=S.mb[id];return b&&!b.z?`<div class="nr"><a href="#b/${esc(id)}" title="${esc(b.name)}" class="${isCre()&&P.V.tab===id?'on':''}">${TI.b}<span>${esc(b.name)}</span></a>${pts('b',id,b.name)}</div>`:''};
+  return `<div class="ncapr"><p class="navcap">Contenido</p><button type="button" class="npt" data-act="tabmenu" data-k="+" aria-label="Agregar tablero o carpeta" title="Agregar tablero o carpeta"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button></div><a href="#tableros" class="nmini${isCre()?' on':''}" title="Tableros">${TI.b}</a><div class="ntree">${(w.tree||[]).map(n=>n.f!=null?`<div class="nr"><button type="button" class="nfo" data-act="tabfold" data-t="${esc(n.id)}" aria-expanded="${!fo[n.id]}" title="${esc(n.f)}">${TI.f}<span>${esc(n.f)}</span></button>${pts('f',n.id,n.f)}</div>${fo[n.id]?'':`<div class="nk">${n.kids.map(tb).join('')||'<small>Carpeta vacía</small>'}</div>`}`:tb(n.b)).join('')||'<small>Aún no hay tableros.</small>'}</div>`}
+/* El menú de cada tablero lo dibuja el propio tablero, al lado de su nombre */
+async function tabMenu(btn){const k=btn.dataset.k,id=btn.dataset.t||'',top=btn.getBoundingClientRect().top;document.body.classList.remove('navopen');
+  if(!isCre()){location.hash=k==='b'?'b/'+id:'tableros';await new Promise(ok=>setTimeout(ok,150))}
+  for(let i=0;i<150&&!FT();i++)await new Promise(ok=>setTimeout(ok,100));
+  const F=FT(),f=marco();if(!F||!isCre())return;f.contentWindow.focus();F.menuLateral(k,id,top-f.getBoundingClientRect().top)}
+document.addEventListener('pointerdown',()=>{const F=FT();if(F)F.closePop()},true);
+document.addEventListener('contextmenu',e=>{const r=e.target.closest?.('#nav .nr'),b=r&&r.querySelector('.npt');if(b){e.preventDefault();tabMenu(b)}});
 function renderTop(){
   const sel=$('#who'),linked=P.uidMe&&P.live?P.members().find(m=>m.uid===P.uidMe):null;
   if(linked&&P.me!==linked.id){P.me=linked.id;lastMine=null;try{localStorage.setItem('p2m-me',P.me)}catch(x){}}
@@ -63,7 +86,7 @@ function renderTop(){
   if(lastMine===null||P.reduce||lastMine===v){el.textContent=v}else{const from=lastMine,t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/800);el.textContent=Math.round(from+(v-from)*k);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);const p=$('#purse');p.classList.remove('bump');void p.offsetWidth;p.classList.add('bump')}
   lastMine=v;{const r=P.ranked(),i=r.findIndex(x=>x.m.id===P.me);$('#purse').title=!P.me?'Tus puntos del mes':i===0?`${v} puntos: vas primero en el mes`:i>0?`${v} puntos: te faltan ${r[0].p-v+1} para el primer lugar`:`${v} puntos este mes`}
   const un=Object.values(P.S.notes).filter(n=>n.to===P.me&&!n.read).length;$('#bellN').textContent=un||'';$('#bell').classList.toggle('has',!!un);
-  $('#crumb').innerHTML='<span>Pra2media</span><i>/</i>'+esc(isBoard()?P.V.board:isCli()?'Todos los clientes':isMy()?'Mi día':isEz()?'Enfoque':'Resumen general');
+  $('#crumb').innerHTML='<span>Pra2media</span><i>/</i>'+esc(isBoard()?((P.arbol||P.puente?.S)?.mb[P.V.tab]?.name||'Tableros'):isCli()?'Todos los clientes':isMy()?'Mi día':isEz()?'Enfoque':'Resumen general');
   if($('#notes').classList.contains('on'))renderNotes()}
 function renderShell(){
   const m=$('#main');
@@ -129,7 +152,7 @@ function renderView(){const v=$('#view');if(!v||isFr())return;
 P.render=()=>{shellKey='';P.onChange()};
 
 /* ---------- rutas ---------- */
-const route=()=>{const h=location.hash.slice(1);if(!h||h==='resumen'){P.V.board='resumen'}else if(h==='mi-dia'){P.V.board='midia'}else if(h==='enfoque'){P.V.board='enfoque'}else if(h==='clientes'){P.V.board='clientes'}else{const a=P.depts().find(x=>P.slug(x)===h);if(a)P.V.board=a;else if(P.depts().length)P.V.board='resumen';else P.V.pendingHash=h}
+const route=()=>{const h=location.hash.slice(1);if(!h||h==='resumen'){P.V.board='resumen'}else if(h==='mi-dia'){P.V.board='midia'}else if(h==='enfoque'){P.V.board='enfoque'}else if(h==='clientes'){P.V.board='clientes'}else if(!rutaTab(decodeURIComponent(h))){if(P.depts().length)P.V.board='resumen';else P.V.pendingHash=h}
   P.V.person='';P.saveV();closePanel();P.onChange();scrollTo({top:0})};
 addEventListener('hashchange',route);
 
@@ -152,7 +175,7 @@ $('#menu').addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.ke
 $('#menu').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const it=$('#menu')._items[+b.dataset.i];const f=menuPick;closeMenu();f&&f(it.v,b)});
 addEventListener('pointerdown',e=>{if(!$('#menu').hidden&&!e.target.closest('#menu'))closeMenu();if($('#notes').classList.contains('on')&&!e.target.closest('#notes,#bell'))$('#notes').classList.remove('on')},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#menu').hidden)closeMenu();else if(panelId&&!document.querySelector('dialog[open]'))closePanel()}});
-const people=(a,cur,blank)=>[...(blank?[{v:'',label:blank,html:`<span class="av empty sm"></span> ${esc(blank)}`}]:[]),...P.members(a).map(m=>({v:m.id,on:m.id===cur,html:`${P.av(m.id,'sm')} ${esc(m.name)}`})),...P.members().filter(m=>m.area!==a).map(m=>({v:m.id,on:m.id===cur,html:`${P.av(m.id,'sm')} ${esc(m.name)} <small>${esc(P.areaN(m.area))}</small>`}))];
+const people=(a,cur,blank)=>[...(blank?[{v:'',label:blank,html:`<span class="av empty sm"></span> ${esc(blank)}`}]:[]),...P.members().map(m=>({v:m.id,on:m.id===cur,html:`${P.av(m.id,'sm')} ${esc(m.name)} <small>${esc(P.areaN(m.area))}</small>`}))];
 const ptOf=el=>{const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}};
 
 /* ---------- acciones (delegadas) ---------- */
@@ -160,7 +183,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
   if(t.tagName==='INPUT'&&t.type!=='checkbox'&&t.type!=='button')return;
   switch(act){
   case 'open':e.preventDefault();P.openPanel(id,t.dataset.tab);break;
-  case 'go':location.hash=P.slug(t.dataset.b);break;
+  case 'go':location.hash=P.TAREAS;break;
   case 'view':P.V.view=t.dataset.v;P.saveV();P.onChange();break;
   case 'more':P.menu(t,MORE.map(([k,n])=>({v:k,label:n,on:P.V.view===k})),v=>{P.V.view=v;P.saveV();P.onChange()},'Otras vistas');break;
   case 'copyrem':{const c2=P.S.cards[t.dataset.id];const txt=P.reminder(c2);(navigator.clipboard?.writeText(txt)||Promise.reject()).then(()=>{P.toast('Recordatorio copiado. Pégalo en el chat o correo del cliente.',null);P.log(c2,'copió un recordatorio para el cliente')}).catch(()=>{const ta=$('#remTxt');if(ta){ta.select();P.toast('Selecciónalo y cópialo con Ctrl+C',null)}});break}
@@ -175,6 +198,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
   case 'showarch':P.V.showArch=!P.V.showArch;(P.V.selC||new Set()).clear();renderView();renderBulk();break;
   case 'selc':{const s=P.V.sel||(P.V.sel=new Set());const ids=(t.dataset.ids||'').split(',').filter(Boolean);ids.forEach(x=>t.checked?s.add(x):s.delete(x));renderView();renderBulk();break}
   case 'newmenu':P.menu(t,[{v:'c',html:'Agregar cliente'},{v:'t',html:'Nueva tarea'},{v:'f',html:'Nueva tarea con brief…'}],v=>{if(v==='t')newItem();else if(v==='c')newClientRow();else if(v==='f')P.newTask()},'Agregar');break;
+  case 'tabmenu':tabMenu(t);break;
+  case 'tabfold':{const f=pliegues(),k=t.dataset.t;f[k]=!f[k];try{localStorage.setItem('fr-folds',JSON.stringify(f))}catch(x){}renderSide();break}
   case 'navmini':{const on=!document.body.classList.contains('navmini');document.body.classList.toggle('navmini',on);try{localStorage.setItem('p2m-navmini',on?'1':'')}catch(x){}break}
   case 'gmenu':groupMenu(t,t.dataset.g);break;
   case 'gcolor':{const g=P.weekGroups().find(x=>x.k===t.dataset.g);if(g)colorMenu(t,g);break}
@@ -215,7 +240,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
   case 'cnew':newClientRow();break;
   case 'cexp':{const o=P.V.cOpen||(P.V.cOpen=new Set());const k=t.dataset.k;o.has(k)?o.delete(k):o.add(k);renderView();break}
   case 'cpick-dst':{const cl=P.clientById(t.dataset.c),d=t.dataset.d;const cur=(cl.dst||{})[d]||'';P.menu(t,P.CLI.map(s=>({v:s.k,on:s.k===cur,html:`<i class="light" style="--c:${s.c}"></i> ${s.n}`})),v=>P.saveClient(cl,{dst:{...(cl.dst||{}),[d]:v}}),'Estado en '+d);break}
-  case 'ctask':{const cl=P.clientById(t.dataset.c);if(!cl)break;const a=t.dataset.d||P.mem(P.me)?.area||P.depts()[0];if(!a){P.toast('Primero agrega a tu equipo en «Equipo»',null);break}
+  case 'ctask':{const cl=P.clientById(t.dataset.c);if(!cl)break;const a=P.TAB;if(!a){P.toast('Primero agrega a tu equipo en «Equipo»',null);break}
     P.newTask({dept:a,client:cl.name,open:t.dataset.k||((t.dataset.d||'*')+'|'+cl.id)});break}
   case 'cpick-st':{const cl=P.clientById(t.dataset.c);P.menu(t,P.CLI.map(s=>({v:s.k,on:s.k===cl.st,html:`<i class="light" style="--c:${s.c}"></i> ${s.n}`})),v=>{P.saveClient(cl,{st:v})},'Estado del cliente');break}
   case 'cpick-p':{const cl=P.clientById(t.dataset.c),f=t.dataset.f;const nm=t.dataset.n||f;const dp=isBoard()?P.V.board:'';P.menu(t,[{v:'',html:'<span class="av empty sm"></span> Sin asignar'},...[...P.members(dp),...P.members().filter(m=>dp&&m.area!==dp)].map(m=>({v:m.id,on:m.id===cl[f],html:`${P.av(m.id,'sm')} ${esc(m.name)} <small>${esc(P.areaN(m.area))}</small>`}))],v=>P.saveClient(cl,{[f]:v}),nm);break}
@@ -243,19 +268,19 @@ document.addEventListener('keydown',e=>{const t=e.target;if(t.dataset?.act==='ca
   if((t.dataset?.act==='csubadd'||t.dataset?.act==='addrow')&&e.key==='Enter'){e.preventDefault();quickCommit(t,t.value,true);return}
   if((t.dataset?.act==='csubadd'||t.dataset?.act==='addrow')&&e.key==='Escape'){t.value='';t.blur()}});
 /* «Nuevo elemento» de monday: crea la fila arriba del primer grupo con el nombre listo para escribir. */
-function newClientRow(){if(isCre())return;const onCli=isBoard()&&P.V.view==='clients';if(!onCli){const d=isBoard()?P.V.board:deptCli();if(!d){location.hash='clientes';return}P.V.view='clients';P.saveV();if(P.V.board!==d)location.hash=P.slug(d);else P.onChange();setTimeout(newClientRow,160);return}
+function newClientRow(){if(isCre())return;const onCli=isBoard()&&P.V.view==='clients';if(!onCli){const d=isBoard()?P.V.board:'';if(!d){location.hash='clientes';return}P.V.view='clients';P.saveV();if(P.V.board!==d)location.hash=P.slug(d);else P.onChange();setTimeout(newClientRow,160);return}
   const dept=isCli()?'':P.V.board,ok=dept||'*',list=P.clientsSorted(dept);let name='Nuevo cliente',i=2;while(P.clientList().some(x=>x.name.toLowerCase()===name.toLowerCase()))name='Nuevo cliente '+(i++);
   const min=list.reduce((m,c)=>{const v=(c.ord||{})[ok];return typeof v==='number'?Math.min(m,v):m},0);
   const n=P.saveClient({id:'',derived:true,name,st:'',lead:[],kam:'',lc:'',cm:'',ficha:null,looker:null,ch:[],ord:{[ok]:min-10}},{});
   P.V.showArch=false;(P.V.gFold||(P.V.gFold=new Set())).delete('cur');pendingView=false;renderView();
   const inp=document.querySelector(`.crow[data-c="${CSS.escape(n.id)}"] .cname`);if(inp){inp.scrollIntoView({block:'center'});inp.focus();inp.select()}}
 function newItem(){if(isFr())return;if(isBoard()&&P.V.view==='clients'){newClientRow();return}
-  const dept=isBoard()?P.V.board:(P.mem(P.me)?.area||P.depts()[0]);if(!dept){P.toast('Primero agrega a tu equipo en «Equipo»',null);return}
+  const dept=P.TAB;if(!dept){P.toast('Primero agrega a tu equipo en «Equipo»',null);return}
   if(isBoard()&&P.V.view==='table'){const first=document.querySelector('[data-act=addrow]');const ctx=first?quickCtx(first):{dept,g:'cur'};const cs=P.boardCards(dept);
     ctx.pos=Math.min(0,...cs.map(P.posOf))-1;const [c]=P.quickAdd('Nueva tarea',ctx);pendingView=false;renderView();const inp=document.querySelector(`.tnin[data-id="${CSS.escape(c.id)}"]`);if(inp){inp.scrollIntoView({block:'center'});inp.focus();inp.select()}return}
   const [c]=P.quickAdd('Nueva tarea',{dept,g:'cur'});P.openPanel(c.id,'det');setTimeout(()=>{const t=$('#pTitle');if(t){t.focus();t.select()}},120)}
 /* ---------- agregar como en monday: escribes, Enter (o haces clic fuera) y se crea ---------- */
-const quickCtx=t=>{if(t.dataset.act==='csubadd'){const cl=P.clientById(t.dataset.c);return {dept:t.dataset.d||(isBoard()?P.V.board:'')||P.mem(P.me)?.area||P.depts()[0],client:cl?cl.name:'',g:t.dataset.g,open:t.dataset.k}}
+const quickCtx=t=>{if(t.dataset.act==='csubadd'){const cl=P.clientById(t.dataset.c);return {dept:P.TAB,client:cl?cl.name:'',g:t.dataset.g,open:t.dataset.k}}
   const g=t.dataset.g,o={dept:P.V.board,g:'cur'};if(P.V.groupBy==='client')o.client=g==='Sin cliente'?'':g;else if(P.V.groupBy==='owner')o.owner=g;else if(P.V.groupBy==='st')o.st=g;else if(P.V.groupBy==='prio')o.prio=g;return o};
 const quickSel=t=>t.dataset.act==='csubadd'?`[data-act=csubadd][data-k="${CSS.escape(t.dataset.k)}"]`:`[data-act=addrow][data-g="${CSS.escape(t.dataset.g)}"]`;
 function quickCommit(t,text,keep){if(!String(text||'').trim())return;const ctx=quickCtx(t);if(!ctx.dept){P.toast('Primero agrega a tu equipo en «Equipo»',null);return}
@@ -275,11 +300,11 @@ document.addEventListener('drop',e=>{const d=e.target.closest?.('.cday');if(!d)r
 
 /* ---------- panel de tarea ---------- */
 /* Nueva tarea: nace con su brief para evitar rondas de cambios por pedidos mal explicados. */
-P.newTask=(pre={})=>{const a=pre.dept||(isBoard()?P.V.board:(P.mem(P.me)?.area||P.depts()[0]));if(!a){P.toast('Primero agrega a tu equipo en «Equipo»',null);return}
-  const d=$('#dNew');d.dataset.dept=a;d.dataset.open=pre.open||'';$('#nDeptL').textContent=a;$('#nT').value='';$('#nObj').value='';$('#nEnt').value='';$('#nRef').value='';$('#nFcli').value='';$('#nErr').textContent='';
+P.newTask=(pre={})=>{const a=P.TAB;if(!a){P.toast('Primero agrega a tu equipo en «Equipo»',null);return}
+  const d=$('#dNew');d.dataset.dept=a;d.dataset.open=pre.open||'';$('#nDeptL').textContent=P.puente?.board?.name||'Tareas';$('#nT').value='';$('#nObj').value='';$('#nEnt').value='';$('#nRef').value='';$('#nFcli').value='';$('#nErr').textContent='';
   $('#nCli').value=pre.client||'';if(pre.t)setTimeout(()=>{$('#nT').value=pre.t;$('#nObj').focus()},40);$('#nCliL').innerHTML=P.clientList().map(x=>`<option value="${esc(x.name)}">`).join('');
-  $('#nOwn').innerHTML=P.members(a).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')+P.members().filter(m=>m.area!==a).map(m=>`<option value="${esc(m.id)}">${esc(m.name)} · ${esc(P.areaN(m.area))}</option>`).join('');
-  $('#nOwn').value=pre.owner||(P.me&&P.mem(P.me)?.area===a?P.me:(P.boss(a)?.id||''));$('#nDue').value=pre.due||P.addD(P.today(),3);d.querySelector('input[name=nsz][value=M]').checked=true;
+  $('#nOwn').innerHTML='<option value="">Sin responsable</option>'+P.members().map(m=>`<option value="${esc(m.id)}">${esc(m.name)} · ${esc(P.areaN(m.area))}</option>`).join('');
+  $('#nOwn').value=pre.owner||(P.mem(P.me)?P.me:'');$('#nDue').value=pre.due||P.addD(P.today(),3);d.querySelector('input[name=nsz][value=M]').checked=true;
   d.showModal();P.dateFx(d);setTimeout(()=>{if(!pre.t)$('#nT').focus()},30)};
 $('#fNew').addEventListener('submit',e=>{e.preventDefault();const d=$('#dNew'),t=$('#nT').value.trim(),obj=$('#nObj').value.trim(),ent=$('#nEnt').value.trim();
   if(!t){$('#nErr').textContent='Falta el nombre.';$('#nT').focus();return}
@@ -390,17 +415,17 @@ function renderPanel(){const c=P.S.cards[panelId];if(!c){closePanel();return}
         ${row('Cliente',`<input id="dCli" class="ie" data-f="client" maxlength="50" list="cliList" value="${esc(c.client)}" placeholder="Sin cliente" aria-label="Cliente"><datalist id="cliList">${P.clientList().map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist>`)}
         ${row('El cliente lo espera',`<input id="bFcli" class="ie dt" type="date" data-b="fcli" value="${esc(br.fcli||'')}" aria-label="Fecha que espera el cliente">`)}
         ${row('Tamaño',`<div class="seg mini">${['S','M','L'].map(s=>`<label><input type="radio" name="dsz" data-f="size" value="${s}" ${c.size===s?'checked':''}><span>${s} <small>${P.SIZE[s]} ${P.SIZE[s]===1?'punto':'puntos'}</small></span></label>`).join('')}</div>`)}
-        ${row('Departamento',`<select id="dDept" class="ie" data-f="dept" aria-label="Departamento">${P.depts().map(a=>`<option ${a===c.dept?'selected':''}>${esc(a)}</option>`).join('')}</select>`)}
+        ${row('Departamento',`<span class="ie">${esc(c.owner?P.areaN(P.areaOf(c)):'—')}</span>`)}
         ${row('Rondas de cambios',`<span class="mono${(c.rounds||0)>=2?' warnc':''}">${c.rounds||0}</span>`)}
         ${row('Depende de',`<div class="deplist">${ds.map(d=>`<span class="dchip" style="--c:${P.ST[d.st].c}"><i></i><button type="button" class="lnk" data-act="open" data-id="${esc(d.id)}" data-tab="det">${esc(d.t)}</button>${d.req?` <small>${esc(d.dept)}</small>`:''}<button type="button" data-rmdep="${esc(d.id)}" aria-label="Quitar dependencia">×</button></span>`).join('')}<select id="dAddDep" class="ie add" aria-label="Agregar dependencia"><option value="">+ Agregar</option>${others.filter(x=>!c.deps.includes(x.id)).map(x=>`<option value="${esc(x.id)}">${esc(x.t)}</option>`).join('')}</select></div>`)}
       </dl>
-      <details class="pmore"${panelMore?' open':''}${P.depts().some(a=>a!==c.dept)?'':' hidden'}><summary>Pedir a otro departamento</summary>
-        <p class="cap">Se crea la tarea en su tablero, le llega al jefe y queda como dependencia de esta.</p>
-        <div class="row3"><select id="rqDept" aria-label="Departamento">${P.depts().filter(a=>a!==c.dept).map(a=>`<option>${esc(a)}</option>`).join('')}</select><input id="rqWhat" maxlength="80" placeholder="¿Qué necesitas?" aria-label="Qué necesitas"><input id="rqDue" type="date" value="${esc(P.addD(P.today(),2))}" aria-label="Para cuándo"><button type="button" class="btn" id="bReq">Pedir</button></div></details>
+      <details class="pmore"${panelMore?' open':''}${P.depts().some(a=>a!==P.areaOf(c))?'':' hidden'}><summary>Pedir a otro departamento</summary>
+        <p class="cap">Se crea la tarea, le llega al jefe de ese departamento y queda como dependencia de esta.</p>
+        <div class="row3"><select id="rqDept" aria-label="Departamento">${P.depts().filter(a=>a!==P.areaOf(c)).map(a=>`<option>${esc(a)}</option>`).join('')}</select><input id="rqWhat" maxlength="80" placeholder="¿Qué necesitas?" aria-label="Qué necesitas"><input id="rqDue" type="date" value="${esc(P.addD(P.today(),2))}" aria-label="Para cuándo"><button type="button" class="btn" id="bReq">Pedir</button></div></details>
       <details class="pmore"><summary>Más opciones</summary>
         <label class="chk"><input type="checkbox" data-f="blk" ${c.blk?'checked':''}> Está bloqueada</label>
         <label class="chk"><input type="checkbox" data-f="ms" ${c.ms?'checked':''}> Es un hito (rombo en el Gantt)</label>
-        <div class="row" style="margin-top:6px"><select id="dHelp" aria-label="Quién te ayudó"><option value="">¿Alguien de otra área te desbloqueó?</option>${P.members().filter(m=>m.area!==c.dept).map(m=>`<option value="${esc(m.id)}">${esc(m.name)} · ${esc(P.areaN(m.area))}</option>`).join('')}</select><button type="button" class="btn" id="bHelp">Dar +2</button></div>
+        <div class="row" style="margin-top:6px"><select id="dHelp" aria-label="Quién te ayudó"><option value="">¿Alguien de otra área te desbloqueó?</option>${P.members().filter(m=>m.area!==P.areaOf(c)).map(m=>`<option value="${esc(m.id)}">${esc(m.name)} · ${esc(P.areaN(m.area))}</option>`).join('')}</select><button type="button" class="btn" id="bHelp">Dar +2</button></div>
         <div class="acts"><button type="button" class="btn warn" id="bDel">Eliminar tarea</button></div></details></div>`;
     const grow=el=>{el.style.height='auto';el.style.height=el.scrollHeight+'px'};body.querySelectorAll('textarea.grow').forEach(el=>{grow(el);el.addEventListener('input',()=>grow(el))});
     body.querySelectorAll('details.pmore')[0].addEventListener('toggle',e=>panelMore=e.target.open);
@@ -425,7 +450,7 @@ $('#pTitle').addEventListener('input',e=>{const t=e.target;t.value=t.value.repla
 function renderNotes(){const ns=Object.values(P.S.notes).filter(n=>n.to===P.me).sort((a,b)=>b.at-a.at).slice(0,25);
   $('#notesL').innerHTML=!P.me?'<li class="none">Elige tu nombre arriba para ver tus notificaciones.</li>':ns.map(n=>`<li class="${n.read?'':'new'}"><button data-note="${esc(n.id)}"><span>${esc(n.txt)}</span><small>${P.ago?P.ago(n.at):''}</small></button></li>`).join('')||'<li class="none">No tienes notificaciones.</li>'}
 $('#bell').addEventListener('click',()=>{const n=$('#notes');n.classList.toggle('on');if(n.classList.contains('on'))renderNotes()});
-$('#notesL').addEventListener('click',e=>{const b=e.target.closest('[data-note]');if(!b)return;const n=P.S.notes[b.dataset.note];if(!n)return;if(!n.read)P.put('notes',{...n,read:true});$('#notes').classList.remove('on');const c=P.S.cards[n.card];if(n.card&&!c)P.toast('Esa tarea ya no está visible en Friday',null);if(c){if(isBoard()&&P.V.board!==c.dept||!isBoard())location.hash=P.slug(c.dept);setTimeout(()=>P.openPanel(c.id),50)}});
+$('#notesL').addEventListener('click',e=>{const b=e.target.closest('[data-note]');if(!b)return;const n=P.S.notes[b.dataset.note];if(!n)return;if(!n.read)P.put('notes',{...n,read:true});$('#notes').classList.remove('on');const c=P.S.cards[n.card];if(n.card&&!c)P.toast('Esa tarea ya no está visible en Friday',null);if(c){irTarea(c.id)}});
 $('#notesAll').addEventListener('click',()=>Object.values(P.S.notes).filter(n=>n.to===P.me&&!n.read).forEach(n=>P.put('notes',{...n,read:true})));
 
 /* ---------- automatizaciones ---------- */
@@ -510,9 +535,9 @@ const subirFoto=id=>{if(!canFoto(P.mem(id)))return;fotoFor=id;fotoIn.click()};
 function renderTeam(){const list=$('#teamList');if(list.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
   const ad=isAdmin(),ms=P.members().sort((a,b)=>(a.area||'~').localeCompare(b.area||'~')||a.name.localeCompare(b.name)),linked=ms.filter(m=>m.uid).length;
   $('#teamIntro').innerHTML=P.user&&P.live?`<p class="cap" style="margin:0 0 6px">${linked} de ${ms.length} personas tienen su cuenta vinculada. Cada una entra con su propia cuenta y el tablero sabe quién es: nadie puede actuar ni sumar puntos en nombre de otro.${ad?'':' Solo el administrador puede editar el equipo.'}</p>`:'<p class="cap" style="margin:0 0 6px">Cuando el tablero esté en vivo, aquí vinculas a cada persona con su cuenta.</p>';
-  list.innerHTML=ms.map(m=>`<div class="tm">${avFoto(m)}<div class="tmn"><b>${esc(m.name)}</b>${ad?`<span class="tmsel"><select data-tarea="${esc(m.id)}" aria-label="Departamento de ${esc(m.name)}">${[...new Set(['Creativos',...P.depts()]),''].map(a=>`<option value="${esc(a)}" ${a===(m.area||'')?'selected':''}>${esc(P.areaN(a))}</option>`).join('')}</select><select data-trole="${esc(m.id)}" aria-label="Rol de ${esc(m.name)}"><option value="equipo">Equipo</option><option value="jefe" ${m.role==='jefe'?'selected':''}>Jefe de área</option></select></span>`:`<small>${esc(P.areaN(m.area))} · ${m.role==='jefe'?'Jefe de área':'Equipo'}</small>`}${canFoto(m)?`<span class="tmf"><button type="button" class="lnk" data-foto="${esc(m.id)}">${Fotos.ok(m)?'Cambiar foto':'Subir foto'}</button>${Fotos.ok(m)?`<button type="button" class="lnk" data-fotoq="${esc(m.id)}">Quitar foto</button>`:''}</span>`:''}</div>${acctCell(m)}${ad?`<button type="button" class="tmx" data-rm="${esc(m.id)}" aria-label="Quitar a ${esc(m.name)}">Quitar</button>`:''}</div>`).join('')||'<p class="cap">Aún no hay nadie. Agrega a la primera persona abajo.</p>';
+  list.innerHTML=ms.map(m=>`<div class="tm">${avFoto(m)}<div class="tmn"><b>${esc(m.name)}</b>${ad?`<span class="tmsel"><select data-tarea="${esc(m.id)}" aria-label="Departamento de ${esc(m.name)}">${[...new Set(['Creativos','Digital',...P.depts()]),''].map(a=>`<option value="${esc(a)}" ${a===(m.area||'')?'selected':''}>${esc(P.areaN(a))}</option>`).join('')}</select><select data-trole="${esc(m.id)}" aria-label="Rol de ${esc(m.name)}"><option value="equipo">Equipo</option><option value="jefe" ${m.role==='jefe'?'selected':''}>Jefe de área</option></select></span>`:`<small>${esc(P.areaN(m.area))} · ${m.role==='jefe'?'Jefe de área':'Equipo'}</small>`}${canFoto(m)?`<span class="tmf"><button type="button" class="lnk" data-foto="${esc(m.id)}">${Fotos.ok(m)?'Cambiar foto':'Subir foto'}</button>${Fotos.ok(m)?`<button type="button" class="lnk" data-fotoq="${esc(m.id)}">Quitar foto</button>`:''}</span>`:''}</div>${acctCell(m)}${ad?`<button type="button" class="tmx" data-rm="${esc(m.id)}" aria-label="Quitar a ${esc(m.name)}">Quitar</button>`:''}</div>`).join('')||'<p class="cap">Aún no hay nadie. Agrega a la primera persona abajo.</p>';
   $('#fTeam').hidden=!ad;$('#bWipe').hidden=!ad;$('#welModeBox').hidden=!ad;$('#welMode').value=P.welcomeMode();$('#tAcctF').hidden=!(P.user&&P.live);
-  $('#areas').innerHTML=[...new Set(['Creativos',...P.depts()])].map(a=>`<option value="${esc(a)}">`).join('');
+  $('#areas').innerHTML=[...new Set(['Creativos','Digital',...P.depts()])].map(a=>`<option value="${esc(a)}">`).join('');
   const ids=ms.filter(m=>m.uid).map(m=>m.uid);
   if(P.user&&ids.length)P.user.profiles(ids).then(ps=>{ids.forEach(id=>{const p=ps[id];if(!p)return;list.querySelectorAll(`[data-acct="${CSS.escape(id)}"]`).forEach(el=>el.textContent=p.name||'Cuenta vinculada');list.querySelectorAll(`[data-acmail="${CSS.escape(id)}"]`).forEach(el=>el.textContent=p.email||'')})})}
 const showHits=(ul,hits,taken)=>{ul.innerHTML='';if(!hits.length){const li=document.createElement('li');li.className='none';li.textContent='Sin resultados. Prueba con el correo.';ul.append(li)}
@@ -566,12 +591,11 @@ const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(
 let cmdItems=[],cmdSel=0;
 const cmdAll=()=>{const L=[];
   L.push({k:'Ir a',t:'Mi día',run:()=>location.hash='mi-dia'},{k:'Ir a',t:'Resumen general',run:()=>location.hash='resumen'},{k:'Ir a',t:'Todos los clientes',run:()=>location.hash='clientes'});
-  P.depts().forEach(a=>L.push({k:'Departamento',t:a,run:()=>location.hash=P.slug(a)}));
-  if(isBoard())[...VIEWS,...MORE].forEach(([v,n])=>L.push({k:'Vista',t:n+' de '+P.V.board,run:()=>{P.V.view=v;P.saveV();P.onChange()}}));
+  Object.values((P.arbol||P.puente?.S||{mb:{}}).mb).filter(b=>b.ws==='creativa'&&!b.z).forEach(b=>L.push({k:'Tablero',t:b.name,run:()=>location.hash='b/'+b.id}));
   L.push({k:'Acción',t:'Nueva tarea',hint:'N',run:()=>P.newTask()},{k:'Acción',t:P.isDay()?'Cambiar a modo noche':'Cambiar a modo día',run:()=>$('#modeB').click()},{k:'Acción',t:'Empezar una sesión de foco',run:()=>{location.hash='enfoque'}},{k:'Ir a',t:'Enfoque',run:()=>location.hash='enfoque'},{k:'Acción',t:'Ver el video de bienvenida',run:()=>openWelcome(false)},{k:'Acción',t:'Reglas del juego',run:()=>$('#dRules').showModal()},{k:'Acción',t:'Atajos de teclado',hint:'?',run:()=>$('#dKeys').showModal()});
-  P.cards().filter(c=>c.st!=='approved').sort((a,b)=>P.byDue(a,b)).forEach(c=>L.push({k:'Tarea',t:c.t,sub:[c.dept,c.client,P.ST[c.st].n].filter(Boolean).join(' · '),run:()=>{if(!isBoard()||P.V.board!==c.dept)location.hash=P.slug(c.dept);setTimeout(()=>P.openPanel(c.id),60)}}));
-  P.clientList().forEach(cl=>L.push({k:'Cliente',t:cl.name,run:()=>{const d=deptCli(cl);if(!d){location.hash='clientes';return}P.V.q=cl.name;P.V.view='clients';P.saveV();if(P.V.board!==d)location.hash=P.slug(d);else P.onChange();setTimeout(()=>{const q=$('#q');if(q){q.value=cl.name;P.V.q=cl.name;renderView()}},80)}}));
-  P.members().forEach(m=>L.push({k:'Persona',t:m.name,sub:P.areaN(m.area),run:()=>{location.hash=m.area?P.slug(m.area):'resumen';setTimeout(()=>{P.V.person=m.id;P.onChange();renderHead();renderView()},80)}}));
+  P.cards().filter(c=>c.st!=='approved').sort((a,b)=>P.byDue(a,b)).forEach(c=>L.push({k:'Tarea',t:c.t,sub:[P.areaOf(c),c.client,P.ST[c.st].n].filter(Boolean).join(' · '),run:()=>irTarea(c.id)}));
+  P.clientList().forEach(cl=>L.push({k:'Cliente',t:cl.name,run:()=>location.hash='clientes'}));
+  P.members().forEach(m=>L.push({k:'Persona',t:m.name,sub:P.areaN(m.area),run:()=>{location.hash='resumen';setTimeout(()=>{P.V.person=m.id;P.onChange();renderHead();renderView()},80)}}));
   return L};
 const cmdRender=()=>{const q=norm($('#cmdQ').value.trim());const all=cmdAll();
   cmdItems=(q?all.filter(x=>norm(x.t+' '+(x.sub||'')+' '+x.k).includes(q)):all.filter(x=>x.k!=='Tarea'&&x.k!=='Cliente'&&x.k!=='Persona')).slice(0,40);cmdSel=Math.min(cmdSel,Math.max(0,cmdItems.length-1));
@@ -674,14 +698,14 @@ setInterval(tickFocus,1000);
 $('#fActs').addEventListener('click',e=>{const a=e.target.closest('[data-fa]')?.dataset.fa;if(!a)return;const m=P.mem(P.me);
   if(a==='plus')focusPlus();
   if(a==='stop')focusStop(true);
-  if(a==='open'){const f=P.focusOf(P.me);closeFocus();if(f&&P.S.cards[f.card]){const c=P.S.cards[f.card];if(!isBoard()||P.V.board!==c.dept)location.hash=P.slug(c.dept);setTimeout(()=>P.openPanel(c.id),80)}}
+  if(a==='open'){const f=P.focusOf(P.me);closeFocus();if(f&&P.S.cards[f.card]){const c=P.S.cards[f.card];irTarea(c.id,80)}}
   if(a==='again'&&fDone&&fDone.c){P.startFocus(fDone.c.id,25)}
   if(a==='close'){fDone=null;closeFocus()}});
 $('#fMin').addEventListener('click',closeFocus);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#focus').hidden){closeFocus()}});
 /* checklist antes de enviar a revisión */
 let chkCard=null,chkPt=null;
-const canEditChk=d=>isAdmin()||(P.mem(P.me)?.role==='jefe'&&P.mem(P.me)?.area===d);
+const canEditChk=d=>isAdmin()||(P.mem(P.me)?.role==='jefe');
 P.openCheck=(c,pt)=>{chkCard=c.id;chkPt=pt;const d=$('#dCheck');$('#chkT').textContent=c.t;$('#chkDept').textContent=c.dept;$('#chkEdit').hidden=true;$('#chkL').hidden=false;$('#chkEditB').hidden=!canEditChk(c.dept);renderChk();if(!d.open)d.showModal()};
 function renderChk(){const c=P.S.cards[chkCard];if(!c)return;const items=P.checklist(c.dept);
   $('#chkL').innerHTML=items.map((x,i)=>`<li><label class="chk"><input type="checkbox" data-ci="${i}"> <span>${esc(x)}</span></label></li>`).join('');updChk()}
@@ -771,7 +795,7 @@ try{P.V.hideCnt=localStorage.getItem('p2m-hidecnt')==='1'}catch(x){}
 /* ---------- arranque ---------- */
 P.kanbanDrag($('#main'));P.clientDrag($('#main'));P.ganttDrag($('#main'));
 const h0=location.hash.slice(1);
-const firstRoute=()=>{const h=P.V.pendingHash||h0;if(h==='clientes'){P.V.board='clientes';return}if(h==='mi-dia'){P.V.board='midia';return}if(h==='enfoque'){P.V.board='enfoque';return}if(h){const a=P.depts().find(x=>P.slug(x)===h);if(a){P.V.board=a;P.V.pendingHash=''}}};
+const firstRoute=()=>{const h=P.V.pendingHash||h0;if(h==='clientes'){P.V.board='clientes';return}if(h==='mi-dia'){P.V.board='midia';return}if(h==='enfoque'){P.V.board='enfoque';return}if(h&&rutaTab(decodeURIComponent(h)))P.V.pendingHash=''};
 const origOn=P.onChange;let routed=false;P.onChange=()=>{if(!routed&&P.depts().length){routed=true;if(h0&&h0!=='resumen')firstRoute();else P.V.board=!h0&&P.mem(P.me)&&P.mem(P.me).role!=='jefe'?'midia':'resumen'}origOn();maybeWelcome()};
 setInterval(()=>{if(!P.dragging&&!document.querySelector('dialog[open]')&&!editing()&&isBoard()&&P.V.view!=='table')renderView()},60000);
 P.start();

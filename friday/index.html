@@ -1819,10 +1819,10 @@ body.navmini #nav a .dic .sd{position:absolute!important;top:auto!important;righ
 <script src="servidor.js?v=3"></script>
 <script src="sample.js"></script>
 <script src="fotos.js?v=1"></script>
-<script src="core.js?v=7"></script>
-<script src="puente.js?v=3"></script>
-<script src="views.js?v=4"></script>
-<script>window.P2_WELCOME_VIDEO="bienvenida.mp4";</script><script src="ui.js?v=9"></script>
+<script src="core.js?v=8"></script>
+<script src="puente.js?v=4"></script>
+<script src="views.js?v=5"></script>
+<script>window.P2_WELCOME_VIDEO="bienvenida.mp4";</script><script src="ui.js?v=10"></script>
 <style id="p2m-movil">
 /* Ajustes para celular (menú lateral, pestañas, calendario, barras) */
 #scrim{display:none}
@@ -1854,6 +1854,25 @@ body.navmini #nav a .dic .sd{position:absolute!important;top:auto!important;righ
   .me select{max-width:104px}
 }
 @media(hover:none){.sfoot [data-act="keys"]{display:none}}
+/* ---- tableros en el menú principal ---- */
+@media(min-width:901px){body:not(.navmini) .app{grid-template-columns:268px minmax(0,1fr)}}
+#nav{flex:1;min-height:0}#nav>a{flex:none}
+.ncapr{display:flex;align-items:center;justify-content:space-between;flex:none;margin:16px 0 4px;position:relative;height:28px}.ncapr .navcap{margin:0 10px}.ncapr .npt{opacity:.7}
+.ntree{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:1px;margin-right:-8px;padding-right:8px}.ntree{scrollbar-color:rgba(127,127,127,.35) transparent}.ntree::-webkit-scrollbar{width:6px}.ntree::-webkit-scrollbar-thumb{background:rgba(127,127,127,.35);border-radius:3px}.ntree::-webkit-scrollbar-track{background:transparent}.ntree small{padding:6px 10px;color:var(--soft);font-size:12.5px}
+.nr{position:relative;flex:none}.nk{display:flex;flex-direction:column;gap:1px}
+#nav .nr a,.nfo{display:flex;align-items:center;width:100%;height:34px;gap:8px;padding:0 8px;border:0;border-radius:8px;background:none;color:var(--soft);font:400 13.5px Outfit,sans-serif;text-align:left;cursor:pointer}
+#nav .nr a .ni{width:16px;height:16px;flex:none}#nav .nk .nr a{padding-left:26px}
+#nav .nr a span,.nfo span{margin:0;font:inherit;color:inherit;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nfo:hover{color:var(--ink);background:rgba(127,127,127,.08)}.nf-c{width:16px;height:16px;flex:none;fill:currentColor;transition:transform .15s}.nfo[aria-expanded=false] .nf-c{transform:rotate(-90deg)}
+.npt{position:absolute;right:4px;top:3px;width:28px;height:28px;display:grid;place-items:center;border:0;border-radius:6px;background:none;color:var(--soft);opacity:0;cursor:pointer}.npt svg{fill:currentColor}
+.npt:hover{color:var(--ink);background:rgba(127,127,127,.18);opacity:1}.nr:hover .npt,.npt:focus-visible{opacity:1}
+.nr:hover a,.nr:hover .nfo,.nr:focus-within a,.nr:focus-within .nfo{padding-right:36px!important}
+#nav .nr a.on{color:var(--ink);background:rgba(255,255,255,.07);box-shadow:inset 2px 0 0 var(--red)}:root[data-mode=day] #nav .nr a.on{background:rgba(20,16,18,.07)}
+@media(min-width:861px){.itf .irow{grid-template-columns:150px minmax(200px,1.6fr) minmax(160px,1.6fr) 150px}}
+#nav .nmini{display:none}body.navmini #nav .nmini{display:flex}body.navmini .ntree{display:none}body.navmini .ncapr{height:1px;margin:10px 0;width:28px}body.navmini .ncapr .navcap{margin:0}body.navmini .ncapr .npt{display:none}
+@media(hover:none){.npt{opacity:.8}#nav .nr a,.nfo{height:42px;padding-right:44px!important}.npt{top:3px;width:36px;height:36px}}
+@media(max-width:900px),(max-height:720px){#nav{flex:none}.ntree{flex:none;overflow:visible}}
+@media(min-width:901px) and (max-height:720px){#nav{flex:1;overflow-y:auto;scrollbar-width:thin}}
 </style>
 <script>
 (function(){

@@ -31,7 +31,7 @@ const updCount=id=>Object.values(P.S.updates).filter(u=>u.card===id).length;
 /* ===================== RESUMEN GENERAL ===================== */
 P.reqSection=()=>{const rq=P.requests().sort((a,b)=>P.byDue(a,b));if(!rq.length)return '';
   return `<div class="ovsec"><h2>Pedidos entre departamentos <span class="cnt3">${rq.length}</span></h2><div class="itable rtable"><div class="irow ihead"><span>De → Para</span><span>Qué se pidió</span><span>Estado</span><span>Para cuándo</span><span>En manos de</span></div>${rq.map(c=>{const [dt,dc]=dueTxt(c),f=P.S.cards[c.req.from];
-    return `<div class="irow"><span class="rflow"><span class="ichip" style="--a:${P.areaCol(c.req.dept)}">${esc(c.req.dept)}</span><i>→</i><span class="ichip" style="--a:${P.areaCol(c.dept)}">${esc(c.dept)}</span></span><button class="lnk itask" data-act="open" data-id="${esc(c.id)}"><b>${esc(c.t)}</b><small>${f?'para «'+esc(f.t)+'»':esc(c.client||'')}</small></button><span><span class="cellfill sm" style="--c:${P.ST[c.st].c};--i:${P.ST[c.st].ink}">${P.ST[c.st].n}</span></span><span class="idet ${dc}">${esc(P.fmtDate(c.due))} · ${esc(dt)}</span><span class="iwho">${esc(c.owner?P.nm(c.owner):'Sin asignar')}</span></div>`}).join('')}</div></div>`};
+    return `<div class="irow"><span class="rflow"><span class="ichip" style="--a:${P.areaCol(c.req.dept)}">${esc(P.areaN(c.req.dept))}</span><i>→</i><span class="ichip" style="--a:${P.areaCol(c.req.to||P.areaOf(c))}">${esc(P.areaN(c.req.to||P.areaOf(c)))}</span></span><button class="lnk itask" data-act="open" data-id="${esc(c.id)}"><b>${esc(c.t)}</b><small>${f?'para «'+esc(f.t)+'»':esc(c.client||'')}</small></button><span><span class="cellfill sm" style="--c:${P.ST[c.st].c};--i:${P.ST[c.st].ink}">${P.ST[c.st].n}</span></span><span class="idet ${dc}">${esc(P.fmtDate(c.due))} · ${esc(dt)}</span><span class="iwho">${esc(c.owner?P.nm(c.owner):'Sin asignar')}</span></div>`}).join('')}</div></div>`};
 P.checkSection=()=>{const t=P.today(),cis=Object.values(P.S.checkins).filter(x=>x.day===t),team=P.members().filter(m=>m.role!=='jefe');if(!team.length)return '';
   const did=new Set(cis.filter(x=>x.did||x.will||x.block).map(x=>x.who)),bl=cis.filter(x=>String(x.block||'').trim());
   return `<div class="ovsec"><h2>Check-in de hoy <span class="cnt3">${team.filter(m=>did.has(m.id)).length} de ${team.length}</span></h2>
@@ -39,42 +39,22 @@ P.checkSection=()=>{const t=P.today(),cis=Object.values(P.S.checkins).filter(x=>
     ${bl.length?`<ul class="ciblk">${bl.map(x=>`<li>${P.av(x.who,'sm')}<span><b>${esc(P.nm(x.who))}</b> dice que le frena: ${esc(x.block)}</span></li>`).join('')}</ul>`:'<p class="cap">Nadie reportó algo que le frene hoy.</p>'}</div></div>`};
 P.views.resumen=()=>{
   const now=Date.now(),mon=new Date().toLocaleDateString('es',{month:'long'}),all=P.cards();
-  const live=P.STATES.filter(s=>s.k!=='approved');
   const allProbs=[];let tA=0,tW=0;
-  const rows=P.depts().map(a=>{
-    const team=P.members(a),cs=all.filter(c=>c.dept===a);
-    const act=cs.filter(c=>c.st!=='approved'&&c.st!=='done'),wait=cs.filter(c=>c.st==='review'||c.st==='client').length;
-    const probs=cs.map(c=>({c,i:P.issue(c,now)})).filter(x=>x.i);allProbs.push(...probs);
-    const ot=P.onTime(c=>c.dept===a),boss=P.boss(a);tA+=act.length;tW+=wait;
-    const lvl=probs.length===0?['ok','Al día']:probs.length<3?['mid','Atención']:['bad','Trabado'];
-    const pipe=cs.filter(c=>c.st!=='approved'),tot=pipe.length;
-    const bar=tot?live.map(s=>{const n=pipe.filter(c=>c.st===s.k).length;return n?`<i style="flex:${n};background:${s.c};color:${s.ink}" title="${s.n}: ${n}">${n}</i>`:''}).join(''):'<span class="pempty">Sin tareas abiertas</span>';
-    return `<div class="drow">
-      <div class="dname"><button class="lnk" data-act="go" data-b="${esc(a)}"><span class="dico">${P.deptIcon(a,'dni')}</span><b>${esc(a)}</b></button><small>${boss?esc(boss.name):'Sin jefe asignado'} · ${team.length} ${team.length===1?'persona':'personas'}</small></div>
-      <div class="dst"><span class="st ${lvl[0]}">${lvl[1]}</span></div>
-      <div class="dpipe" role="img" aria-label="Tareas de ${esc(a)} por estado">${bar}</div>
-      <div class="dm"><b>${act.length}</b><span>activas</span></div>
-      <div class="dm"><b>${wait}</b><span>en espera</span></div>
-      <div class="dm"><b class="${probs.length?'bad':''}">${probs.length}</b><span>trabadas</span></div>
-      <div class="dm"><b>${ot?Math.round(ot.r*100)+'%':'—'}</b><span>a tiempo</span></div>
-      <button class="dgo" data-act="go" data-b="${esc(a)}" aria-label="Abrir tablero de ${esc(a)}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`}).join('');
+  all.forEach(c=>{if(c.st!=='approved'&&c.st!=='done')tA++;if(c.st==='review'||c.st==='client')tW++;const i=P.issue(c,now);if(i)allProbs.push({c,i})});
   const KIND={4:['Revisión atrasada','bad'],3:['Bloqueada','bad'],2.5:['Cliente sin responder','mid'],2:['Vencida','mid'],1:['Sin movimiento','mid']};
   allProbs.sort((x,y)=>y.i.s-x.i.s||P.byDue(x.c,y.c));
   const detail=x=>x.i.s===2.5?x.i.why:x.i.s===3?(x.c.blkBy||'sin detalle'):x.i.s===4?x.i.why.replace('revisión atrasada ','')+' de atraso':x.i.s===2?(x.c.st==='client'?'esperando al cliente desde ':'')+'venció el '+P.fmtDate(x.c.due):x.i.why.replace('quieta ','')+' sin cambios';
-  const issues=allProbs.slice(0,8).map(x=>`<div class="irow"><span class="st ${KIND[x.i.s][1]}">${KIND[x.i.s][0]}</span><button class="lnk itask" data-act="open" data-id="${esc(x.c.id)}"><b>${esc(x.c.t)}</b><small>${esc(x.c.client||'Sin cliente')}</small></button><span class="ichip" style="--a:${P.areaCol(x.c.dept)}">${esc(x.c.dept)}</span><span class="idet">${esc(detail(x))}</span><span class="iwho">${esc(x.i.who||'—')}</span></div>`).join('');
+  const issues=allProbs.slice(0,8).map(x=>`<div class="irow"><span class="st ${KIND[x.i.s][1]}">${KIND[x.i.s][0]}</span><button class="lnk itask" data-act="open" data-id="${esc(x.c.id)}"><b>${esc(x.c.t)}</b><small>${esc(x.c.client||'Sin cliente')}</small></button><span class="idet">${esc(detail(x))}</span><span class="iwho">${esc(x.i.who||'—')}</span></div>`).join('');
   const ot0=P.onTime(()=>true);
   const deps=`<section class="ov"><div class="ovh"><h1>Así vamos hoy</h1><p class="cap">${esc(new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'}))}</p></div>
     <div class="kpis4"><div><b>${tA}</b><span>tareas activas</span></div><div><b>${tW}</b><span>esperando revisión o cliente</span></div><div><b class="${allProbs.length?'bad':''}">${allProbs.length}</b><span>trabadas</span></div><div><b>${ot0?Math.round(ot0.r*100)+'%':'—'}</b><span>entregas a tiempo en ${esc(mon)}</span></div></div>
-    <div class="ovsec"><h2>Estado por departamento</h2>
-      <div class="dtable"><div class="drow dhead"><span>Departamento</span><span>Estado</span><span>Tareas abiertas por etapa</span><span>Activas</span><span>En espera</span><span>Trabadas</span><span>A tiempo</span><span></span></div>${rows||'<p class="cap">Agrega a tu equipo en «Equipo» con su departamento.</p>'}</div>
-      <div class="plegend">${live.map(s=>`<span><i style="background:${s.c}"></i>${s.n}</span>`).join('')}</div></div>
     <div class="ovsec"><h2>Lo que frena hoy${allProbs.length?` <span class="cnt2">${allProbs.length}</span>`:''}</h2>
-      ${issues?`<div class="itable"><div class="irow ihead"><span>Problema</span><span>Tarea</span><span>Departamento</span><span>Detalle</span><span>En manos de</span></div>${issues}</div>${allProbs.length>8?`<p class="cap">Y ${allProbs.length-8} más en los tableros de cada departamento.</p>`:''}`:'<p class="okmsg">Nada trabado. Todo fluye.</p>'}</div>${P.reqSection()}${P.checkSection()}</section>`;
+      ${issues?`<div class="itable itf"><div class="irow ihead"><span>Problema</span><span>Tarea</span><span>Detalle</span><span>En manos de</span></div>${issues}</div>${allProbs.length>8?`<p class="cap">Y ${allProbs.length-8} más en Planificación General PM.</p>`:''}`:'<p class="okmsg">Nada trabado. Todo fluye.</p>'}</div>${P.reqSection()}${P.checkSection()}</section>`;
   const ot=P.onTime(()=>true);
   const r=P.ranked(),max=Math.max(1,...r.map(x=>x.p)),top=r.slice(0,3),order=[1,0,2].filter(i=>top[i]);
   const rank=r.map((x,i)=>{const q=x.ot?(x.ot.r>=.8?`${Math.round(x.ot.r*100)}% a tiempo`:`${Math.round(x.ot.r*100)}% a tiempo · aún no califica`):'sin entregas aprobadas';
     return `<div class="rk${i===0&&x.p>0?' lead':''}" data-m="${esc(x.m.id)}"><span class="pos">${String(i+1).padStart(2,'0')}</span>${P.av(x.m.id)}<span class="nm">${esc(x.m.name)}<small>${esc(P.areaN(x.m.area))} · ${q}${x.bo?' · incluye +'+x.bo+' de bono de equipo':''}</small></span><span class="pts">${x.p}</span><span class="meter"><i style="width:${Math.max(0,x.p)/max*100}%"></i></span></div>`}).join('')||'<p class="cap">Agrega a tu equipo para empezar.</p>';
-  const bosses=Object.values(P.S.team).filter(m=>m.role==='jefe'&&m.area).map(m=>({m,o:P.onTime(c=>c.dept===m.area)})).sort((a,b)=>(b.o?.r??-1)-(a.o?.r??-1)).map((x,i)=>`<div class="rk"><span class="pos">${String(i+1).padStart(2,'0')}</span>${P.av(x.m.id)}<span class="nm">${esc(x.m.name)}<small>${esc(P.areaN(x.m.area))} · ${x.o?x.o.n+(x.o.n===1?' entrega':' entregas'):'sin entregas aún'}</small></span><span class="pts">${x.o?Math.round(x.o.r*100)+'%':'—'}</span><span class="meter"><i style="width:${x.o?x.o.r*100:0}%"></i></span></div>`).join('');
+  const bosses=Object.values(P.S.team).filter(m=>m.role==='jefe'&&m.area).map(m=>({m,o:P.onTime(c=>P.areaOf(c)===m.area)})).sort((a,b)=>(b.o?.r??-1)-(a.o?.r??-1)).map((x,i)=>`<div class="rk"><span class="pos">${String(i+1).padStart(2,'0')}</span>${P.av(x.m.id)}<span class="nm">${esc(x.m.name)}<small>${esc(P.areaN(x.m.area))} · ${x.o?x.o.n+(x.o.n===1?' entrega':' entregas'):'sin entregas aún'}</small></span><span class="pts">${x.o?Math.round(x.o.r*100)+'%':'—'}</span><span class="meter"><i style="width:${x.o?x.o.r*100:0}%"></i></span></div>`).join('');
   const feed=Object.values(P.S.events).sort((a,b)=>b.at-a.at).slice(0,12).map(e=>`<li><span class="v ${e.pts>0?'p':'m'}">${e.pts>0?'+':''}${e.pts}</span><span><b>${esc(P.nm(e.who))}</b> · ${esc(e.why)}<br><small>${esc(e.card)} · ${ago(e.at)}</small></span></li>`).join('')||'<li><span></span><span>Todavía no hay movimientos este mes.</span></li>';
   return `${deps}
   <section class="game"><div><h2 class="gt">El juego del mes</h2><p class="cap">Quien más puntos sume en ${esc(mon)} se lleva un día libre, si entregó a tiempo al menos el 80% de sus tareas. Si todo su departamento llega al 80% a tiempo, cada integrante suma +5.</p></div>
@@ -156,7 +136,7 @@ const CC={
 P.weekGroups=()=>{const t=P.today(),w0=P.weekStart(t),w1=P.addD(w0,7),w2=P.addD(w0,14),wp=P.addD(w0,-7);
   const mes=d=>P.pd(d).toLocaleDateString('es',{month:'long'}),dd=d=>P.pd(d).getDate();
   const label=(a,b)=>{const e=P.addD(b,-1);return 'Del '+dd(a)+(mes(a)!==mes(e)?' de '+mes(a):'')+' al '+dd(e)+' de '+mes(e)};
-  const dp=P.V.board,all=!P.depts().includes(dp);
+  const dp=P.V.board,all=dp!==P.TAB;
   return [
     ...P.fixed().filter(x=>all||x.dept===dp).map(x=>({k:x.k,key:x.k,title:x.title,sub:x.sub||'',color:x.color||'#00a3a3',has:c=>c.grp===x.k,all:!!x.all,open:true})),
     {k:'cur',key:w0,title:label(w0,w1),sub:'Esta semana',color:'#F61919',has:c=>!c.grp&&((c.due>=w0&&c.due<w1)||(c.due<w0&&c.st!=='approved')),all:true,open:true},
@@ -243,7 +223,7 @@ P.views.enfoque=(solo)=>{const me=P.me,m=P.mem(me);
   let timer;
   if(f){const c=P.S.cards[f.card]||{t:'Tarea'};const left=Math.max(0,f.until-Date.now()),mm=Math.floor(left/6e4),ss=Math.floor(left/1e3)%60;
     timer=`<div class="ez-card ez-on"><p class="ez-k"><i></i>En foco</p><div class="ez-time" data-ftime>${mm}:${String(ss).padStart(2,'0')}</div><div class="ez-bar"><i data-fbar style="width:${(100*(1-left/(f.until-f.start))).toFixed(1)}%"></i></div>
-      <p class="ez-t">${esc(c.t)}</p><p class="cap">${esc([c.client,c.dept].filter(Boolean).join(' · '))} · hasta las ${esc(P.hm(f.until))}</p>
+      <p class="ez-t">${esc(c.t)}</p><p class="cap">${esc([c.client,P.areaOf(c)].filter(Boolean).join(' · '))} · hasta las ${esc(P.hm(f.until))}</p>
       <div class="ez-acts"><button class="btn" data-act="fplus">+5 min</button><button class="btn" data-act="fstop">Terminar el bloque</button>${solo?'':`<button class="btn" data-act="open" data-id="${esc(f.card)}">Ver la tarea</button>`}</div></div>`}
   else timer=`<div class="ez-card"><p class="ez-k">Temporizador de foco</p><div class="ez-time ez-idle">25:00</div>
       ${opts.length?`<label class="ez-lbl" for="ezTask">¿En qué te vas a enfocar?</label><select id="ezTask" class="ez-sel">${opts.map(c=>`<option value="${esc(c.id)}" ${c.id===pick?'selected':''}>${esc(c.t)}${c.client?' · '+esc(c.client):''}</option>`).join('')}</select>

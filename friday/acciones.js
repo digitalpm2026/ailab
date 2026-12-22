@@ -148,7 +148,7 @@ F.vMenu = (el, id) => { const b = F.board(), i = b.views.findIndex(v => v.id ===
     { t: 'Eliminar vista', off: main, danger: !main, fn: () => { const antes = b.views; put(antes.filter(y => y.id !== id)); F.go(b.id); F.toast('Vista eliminada', () => F.put('mb', { ...F.S.mb[b.id], views: antes })); } }]); };
 
 /* ---------- enlaces ---------- */
-const enlace = (b, v, it) => location.origin + location.pathname + (F.only && F.only !== 'creativa' ? '?ws=' + F.only : '') + '#b/' + b + '/' + (v || 'main') + (it ? '/' + it : '');
+const enlace = (b, v, it) => location.origin + (F.only === 'creativa' ? location.pathname.replace(/creativos\.html$/, '') : location.pathname) + (F.only && F.only !== 'creativa' ? '?ws=' + F.only : '') + '#b/' + b + '/' + (v || 'main') + (it ? '/' + it : '');
 const copiar = async t => { try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); } F.toast('Enlace copiado'); };
 
 /* ---------- archivo y papelera ---------- */

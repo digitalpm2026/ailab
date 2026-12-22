@@ -47,12 +47,16 @@ P.S=Object.fromEntries(COLS.map(c=>[c,{}]));
 P.db=null;P.live=false;P.me='';P.sound=true;
 try{P.me=localStorage.getItem('p2m-me')||'';P.sound=localStorage.getItem('p2m-snd')==='1'}catch(e){}
 
-/* ---------- departamentos ocultos ----------
-   No aparecen en Friday, pero sus tareas siguen guardadas. Para volver a mostrarlo, se quita su nombre de aquí. */
+/* ---------- tableros y departamentos ----------
+   Los tableros son de todos. El departamento es un dato de cada persona (Creativos, Digital…), no un apartado.
+   P.TAB es el nombre interno con el que se guardan las tareas de los tableros.
+   Las tareas del apartado Digital anterior siguen guardadas, pero no se muestran: para verlas otra vez, se quita de P.OCULTOS. */
+P.TAB='Creativos';P.TAREAS='b/b8319815708';
 P.OCULTOS=['Digital'];
 P.oculto=a=>P.OCULTOS.includes(a);
 const quitarOcultos=()=>{for(const id in P.S.cards)if(P.oculto(P.S.cards[id].dept))delete P.S.cards[id]};
-const sinOculto=m=>P.oculto(m.area)?{...m,area:''}:m;
+/* Departamento de una tarea: el de su responsable. */
+P.areaOf=c=>P.mem(c.owner)?.area||'';
 
 /* ---------- normalización de tareas antiguas ---------- */
 P.norm=c=>{const n={...c};
@@ -100,12 +104,12 @@ P.hm=ts=>new Date(ts).toLocaleTimeString('es-EC',{hour:'numeric',minute:'2-digit
 /* Checklist antes de revisión: por departamento; el jefe la ajusta. */
 P.CHECK_DEF={Creativos:['Ortografía y textos revisados','Medidas y formatos correctos para cada red','Logo, colores y tipografías de la marca','Legales y condiciones incluidos','Archivos fuente guardados en la carpeta del cliente'],Digital:['Enlaces y UTM probados','Segmentación y público revisados','Presupuesto y fechas correctos','Copys revisados','Píxel y conversiones funcionando'],Comercial:['Montos y condiciones revisados','Datos del cliente correctos','Alcance y entregables claros','Fechas comprometidas realistas','Ortografía y formato revisados']};
 P.checklist=a=>{const b=P.S.boards[a];return Array.isArray(b?.checklist)?b.checklist:(P.CHECK_DEF[a]||[])};
-P.depts=()=>[...new Set(Object.values(P.S.team).map(m=>m.area).filter(a=>a&&!P.oculto(a)))].sort((x,y)=>{const i=DORDER.indexOf(x),j=DORDER.indexOf(y);return (i<0?99:i)-(j<0?99:j)||x.localeCompare(y)});
+P.depts=()=>[...new Set(Object.values(P.S.team).map(m=>m.area).filter(Boolean))].sort((x,y)=>{const i=DORDER.indexOf(x),j=DORDER.indexOf(y);return (i<0?99:i)-(j<0?99:j)||x.localeCompare(y)});
 P.slug=a=>String(a).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'tablero';
 P.boss=a=>Object.values(P.S.team).find(m=>m.area===a&&m.role==='jefe');
 P.members=a=>Object.values(P.S.team).filter(m=>!a||m.area===a).sort((x,y)=>x.name.localeCompare(y.name));
 P.handOf=c=>{
-  if(c.st==='todo'){const j=P.boss(c.dept);return j?j.name:'jefe de área'}
+  if(c.st==='todo'){const j=P.boss(P.areaOf(c));return j?j.name:'jefe de área'}
   if(c.st==='review')return c.rev?P.nm(c.rev):'sin aprobador';
   if(c.st==='client'){const k=P.kamOf(c);return k?P.nm(k)+' (KAM)':'el KAM del cliente'}
   if(c.st==='done')return '';
@@ -151,7 +155,7 @@ P.wipOf=id=>P.cards().filter(c=>c.owner===id&&c.st==='doing').length;
 P.briefOk=c=>!!(c.brief&&String(c.brief.ent||'').trim());
 P.waitH=c=>c.st==='client'?P.bizH(c.since,Date.now()):0;
 /* Bono de equipo: si el departamento entrega a tiempo el 80% (con al menos 3 entregas), cada integrante suma +5. */
-P.teamBonus=a=>{const o=P.onTime(c=>c.dept===a);return o&&o.n>=3&&o.r>=.8?5:0};
+P.teamBonus=a=>{const o=a&&P.onTime(c=>P.areaOf(c)===a);return o&&o.n>=3&&o.r>=.8?5:0};
 P.score=id=>{const m=P.mem(id);return (P.totals()[id]||0)+(m&&m.role!=='jefe'?P.teamBonus(m.area):0)};
 P.stolenWeek=who=>Object.values(P.S.events).filter(e=>e.who===who&&e.at>Date.now()-7*24*H&&e.why.startsWith('Le robaron')).reduce((s,e)=>s+e.pts,0);
 P.onTime=f=>{const m=P.monthStart();const cs=P.cards().filter(c=>c.scored&&c.okAt>=m&&f(c));return cs.length?{r:cs.filter(c=>c.ok).length/cs.length,n:cs.length}:null};
@@ -209,11 +213,11 @@ P.quickAdd=(raw,ctx)=>{const lines=String(raw||'').split(/\r?\n/).map(x=>x.trim(
 P.posOf=c=>typeof c.pos==='number'?c.pos:(c.created||c.since||0);
 
 /* Pedido a otro departamento: crea la tarea en el área que debe hacerla y la deja como dependencia de la tarea que la necesita. */
-P.request=(from,{dept,what,due})=>{const boss=P.boss(dept);
-  const n=P.create({t:what,client:from.client,dept,owner:boss?.id||'',due,size:'M',req:{from:from.id,by:P.me||from.owner||'',dept:from.dept,at:Date.now()},
-    brief:{obj:`Lo necesita ${from.dept} para «${from.t}»`,ent:what,ref:'',fcli:''}});
+P.request=(from,{dept,what,due})=>{const boss=P.boss(dept),de=P.areaOf(from)||'El equipo';
+  const n=P.create({t:what,client:from.client,dept:P.TAB,owner:boss?.id||'',due,size:'M',req:{from:from.id,by:P.me||from.owner||'',dept:P.areaOf(from),to:dept,at:Date.now()},
+    brief:{obj:`Lo necesita ${de} para «${from.t}»`,ent:what,ref:'',fcli:''}});
   P.edit(P.S.cards[from.id],{deps:[...P.S.cards[from.id].deps,n.id]},`pidió a ${dept}: «${what}»`);
-  if(boss)P.notify(boss.id,`${from.dept} le pide a ${dept}: «${what}» para el ${P.fmtDate(due)}`,n);return n};
+  if(boss)P.notify(boss.id,`${de} le pide a ${dept}: «${what}» para el ${P.fmtDate(due)}`,n);return n};
 P.requests=()=>P.cards().filter(c=>c.req&&c.st!=='approved');
 P.reminder=c=>{const d=Math.floor(P.waitH(c)/24);return `Hola, ¿cómo están? Les escribo por «${c.t}», que les enviamos ${d<1?'hace poco':d===1?'hace 1 día hábil':'hace '+d+' días hábiles'} para su aprobación. ¿Nos ayudan con sus comentarios o el visto bueno? Con eso cumplimos la fecha acordada. ¡Gracias!`};
 
@@ -221,7 +225,7 @@ P.reminder=c=>{const d=Math.floor(P.waitH(c)/24);return `Hola, ¿cómo están? L
 P.TRIG={status:'Cuando el estado cambie a',created:'Cuando se cree una tarea',assigned:'Cuando se asigne un responsable',duetoday:'Cuando llegue la fecha límite',overdue:'Cuando una tarea se venza sin entregarse',depdone:'Cuando se completen sus dependencias'};
 P.ACT={notify:'notificar a',owner:'asignar como responsable a',rev:'asignar como aprobador a',prio:'cambiar la prioridad a',status:'cambiar el estado a',update:'publicar el comentario'};
 P.WHO={'@owner':'el responsable','@rev':'el aprobador','@boss':'el jefe del departamento','@comercial':'el KAM del cliente'};
-P.who=(w,c)=>w==='@owner'?c.owner:w==='@rev'?c.rev:w==='@boss'?P.boss(c.dept)?.id:w==='@comercial'?P.kamOf(c):w;
+P.who=(w,c)=>w==='@owner'?c.owner:w==='@rev'?c.rev:w==='@boss'?P.boss(P.areaOf(c))?.id:w==='@comercial'?P.kamOf(c):w;
 P.autoText=r=>{const t=r.trig,a=r.act;
   const tt=P.TRIG[t.t]+(t.t==='status'?` «${P.ST[t.to]?.n||t.to}»`:'');
   const wn=w=>P.WHO[w]||P.nm(w);
@@ -270,7 +274,7 @@ P.toast=(t,u)=>{P.$('#toastT').textContent=t;undoFn=u;P.$('#toastU').hidden=!u;P
 P.undo=()=>{if(undoFn)undoFn();undoFn=null;P.$('#toast').classList.remove('on')};
 
 /* ---------- arranque de datos ---------- */
-P.demo=()=>{if(P.live)return;const s=window.p2mSample(Date.now());for(const k of COLS){P.S[k]={};(s[k]||[]).forEach(o=>P.S[k][o.id]=k==='team'?sinOculto(o):o)}
+P.demo=()=>{if(P.live)return;const s=window.p2mSample(Date.now());for(const k of COLS){P.S[k]={};(s[k]||[]).forEach(o=>P.S[k][o.id]=o)}
   for(const id in P.S.cards)P.S.cards[id]=P.norm(P.S.cards[id]);quitarOcultos();P.isDemo=true;P.status(false,'Modo de prueba: no se guarda');sched();P.sweep()};
 P.start=async()=>{
   sched();
@@ -280,7 +284,7 @@ P.start=async()=>{
   if(!P.db){clearTimeout(t);P.demo();return}
   const got=new Set();let swept=false;
   for(const col of COLS){
-    P.db.collection(col).onSnapshot(snap=>{const m={};snap.docs.forEach(x=>{const o={...x.data(),id:x.id};m[x.id]=col==='team'?sinOculto(o):o});P.S[col]=m;
+    P.db.collection(col).onSnapshot(snap=>{const m={};snap.docs.forEach(x=>{const o={...x.data(),id:x.id};m[x.id]=o});P.S[col]=m;
       if(!snap.metadata?.fromCache)got.add(col);
       if(col==='cards'||col==='team')for(const id in P.S.cards)P.S.cards[id]=P.norm(P.S.cards[id]);
       /* Creativos: sus tareas salen del tablero de planificación (puente.js) */

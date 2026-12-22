@@ -1,5 +1,5 @@
-/* Puente entre las tareas de Friday y el tablero «PLANIFICACIÓN GENERAL PM» de Creativos.
-   - Cada elemento del tablero que no está en «LISTO» es una tarea de Creativos en Resumen, Mi día y el resto de Friday.
+/* Puente entre las tareas de Friday y el tablero «PLANIFICACIÓN GENERAL PM».
+   - Cada elemento del tablero que no está en «LISTO» es una tarea en Resumen, Mi día y el resto de Friday.
    - Lo que se cambia en la tarea (nombre, fecha, responsable, aprobarla) se escribe en el elemento, y al revés.
    - Los datos propios de Friday (estado, puntos, tiempos, brief) siguen guardados en la tarea. */
 (() => {
@@ -8,7 +8,7 @@ const B = 'b8319815708', SC = 'status', DC = 'date5', LC = 'long_text', GRP = 'm
 const BASE = { chg: false, scored: false, warn: false, blk: false, blkBy: '', rev: '', rounds: 0, size: 'M', client: '', prio: '', tipo: '', co: [], brief: {} };
 const PAL = ['#fdab3d', '#ff007f', '#007eb5', '#175a63', '#9cd326', '#5559df', '#4eccc6', '#a9bee8', '#bb3354', '#ff5ac4', '#784bd1', '#579bfc'];
 const T0 = Date.now();
-const R = { db: null, board: null, items: {}, byCard: {}, trash: {}, prev: {}, arch: {}, gotB: false, gotI: false, ready: false };
+const R = { db: null, board: null, items: {}, byCard: {}, trash: {}, prev: {}, arch: {}, S: { mw: {}, mb: {} }, gotB: false, gotI: false, ready: false };
 P.puente = R;
 
 const col = () => R.board && (R.board.cols || []).find(c => c.id === SC);
@@ -98,12 +98,14 @@ P.del = (c, id) => { if (c === 'cards') { if (P.rawCards) delete P.rawCards[id];
   return del0(c, id); };
 
 /* ---------- datos del tablero ---------- */
+const avisar = () => { if (P.menuTableros) P.menuTableros(); };
 const tick = () => { R.ready = R.gotB && R.gotI && !!R.board; if (!R.ready) return; merge(); if (P.onChange) P.onChange(); };
 (async () => {
   if (!window.claude || !window.claude.use) return;
   try { R.db = await window.claude.use('db'); } catch (e) { return; }
   if (!R.db) return;
-  R.db.collection('mb').onSnapshot(s => { let b = null; s.docs.forEach(x => { if (x.id === B) b = { ...x.data(), id: x.id }; }); R.board = b; R.gotB = true; tick(); }, () => {});
+  R.db.collection('mb').onSnapshot(s => { let b = null; const mb = {}; s.docs.forEach(x => { const d = { ...x.data(), id: x.id }; mb[x.id] = d; if (x.id === B) b = d; }); R.board = b; R.S.mb = mb; R.gotB = true; avisar(); tick(); }, () => {});
+  R.db.collection('mw').onSnapshot(s => { const mw = {}; s.docs.forEach(x => { mw[x.id] = { ...x.data(), id: x.id }; }); R.S.mw = mw; avisar(); }, () => {});
   R.db.collection('mi').onSnapshot(s => { const m = {}, ar = {}; s.docs.forEach(x => { const d = x.data(); if (d.b !== B || d.p) return; if (d.z) { if (d.z.k === 'a') ar[cid({ ...d, id: x.id })] = 1; return; } m[x.id] = { ...d, id: x.id }; }); R.items = m; R.arch = ar; R.gotI = true; tick(); }, () => {});
 })();
 })();
