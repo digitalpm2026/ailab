@@ -93,6 +93,29 @@ const back = o => {
 /* Completa el elemento de una tarea recién creada: su grupo y las columnas que la tarea no lleva (prioridad, cliente, archivos…). */
 R.poner = (id, g, vals) => { const it = itemOf(id); if (!it) return false; const n = { ...it, v: { ...(it.v || {}), ...(vals || {}) } }; if (g && ((R.board && R.board.groups) || []).some(x => x.id === g)) n.g = g; R.items[n.id] = n; guardar('mi', n); return true; };
 
+/* ---------- clientes ----------
+   Todos los clientes que hay en Friday, sin repetidos: la lista de clientes, el tablero «Todos los clientes» y los calendarios mensuales
+   (los tableros cuyo único grupo se llama CLIENTES). Dos nombres son el mismo cliente si uno contiene las palabras del otro
+   («DR LARA» y «DR CÉSAR LARA») o si uno es el comienzo del otro. Son actuales los de la lista, los de «Todos los clientes» y los de los dos últimos meses. */
+const pal = s => llano(s).replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
+const mismo = (a, b) => { const ca = a.join(''), cb = b.join(''); if (!ca || !cb) return false; if (ca === cb) return true;
+  const [x, y] = a.length <= b.length ? [a, b] : [b, a]; if (x.every(t => y.includes(t))) return true;
+  const [c1, c2] = ca.length <= cb.length ? [ca, cb] : [cb, ca]; return c1.length >= 5 && c2.startsWith(c1); };
+const colCli = () => R.board && (R.board.cols || []).find(x => x.k === 'status' && /^cliente/i.test(x.t || ''));
+R.clientes = () => { const ent = [], add = (n, r) => { n = String(n || '').replace(/\s+/g, ' ').trim(); if (!n || /-{3,}/.test(n) || /^consolidado/i.test(n) || !/[a-zá-úñ]/i.test(n)) return; ent.push({ n, r, t: pal(n) }); };
+  (P.clientList ? P.clientList() : []).forEach(c => add(c.name, 0));
+  const bs = Object.values(R.S.mb || {}).filter(b => (b.groups || []).length === 1 && /^clientes$/i.test(String(b.groups[0].t || '').trim())), num = b => +String(b.id).replace(/\D/g, '') || 0;
+  const meses = bs.filter(b => /20\d\d\s*$/.test(b.name || '')).sort((a, b) => num(b) - num(a)), ult = new Set(meses.slice(0, 2).map(b => b.id));
+  bs.sort((a, b) => num(b) - num(a)).forEach(b => (R.nombres && R.nombres[b.id] || []).forEach(n => add(n, b.id === 'bclientes' ? 1 : ult.has(b.id) ? 2 : 3)));
+  const gs = []; ent.sort((a, b) => a.r - b.r).forEach(e => { const g = gs.find(g => g.al.some(t => mismo(t, e.t))); if (g) { if (e.r <= 2) g.act = true; if (g.r > 0 && e.n.length < g.n.length) g.n = e.n; if (!g.al.some(t => t.join(' ') === e.t.join(' '))) g.al.push(e.t); } else gs.push({ n: e.n, r: e.r, act: e.r <= 2, al: [e.t] }); });
+  const c = colCli(), otras = []; if (c) Object.keys(c.L || {}).forEach(i => { const tx = String(c.L[i][0] || '').trim(); if (!tx) return; const g = gs.find(g => g.al.some(t => mismo(t, pal(tx)))); if (g) { if (g.lab == null) { g.lab = +i; g.c = c.L[i][1]; } } else otras.push({ n: tx, lab: +i, c: c.L[i][1] }); });
+  const az = (a, b) => a.n.localeCompare(b.n, 'es'), f = g => ({ n: g.n, lab: g.lab, c: g.c });
+  return { col: c ? c.id : '', actuales: gs.filter(g => g.act).sort(az).map(f), antes: gs.filter(g => !g.act).sort(az).map(f), otras: otras.sort(az) }; };
+/* Etiqueta de un cliente en la columna «Cliente» del tablero; si no existe, se crea. */
+R.etiquetaCliente = n => { const c = colCli(); if (!c || !n) return null; const t = pal(n), k = Object.keys(c.L || {}).find(i => String(c.L[i][0] || '').trim() && mismo(pal(c.L[i][0]), t)); if (k != null) return +k;
+  const i = Math.max(-1, ...Object.keys(c.L || {}).map(Number)) + 1, L = { ...(c.L || {}), [i]: [n, PAL[i % PAL.length]] };
+  R.board = { ...R.board, cols: R.board.cols.map(x => x.id === c.id ? { ...x, L, o: x.o ? [...x.o, String(i)] : x.o } : x) }; guardar('mb', R.board); return i; };
+
 /* La urgencia puesta en la tarjeta se escribe también en la columna «Prioridad» del tablero, si el elemento existe y hay una etiqueta que corresponda. */
 R.urgencia = (id, k) => { const it = itemOf(id), c = R.board && (R.board.cols || []).find(x => x.k === 'status' && /^prioridad/i.test(x.t || '')); if (!it || !c) return false;
   const pre = { Critica: 'crit', Alta: 'alt', Media: 'med', Baja: 'baj' }[k], i = pre ? Object.keys(c.L || {}).find(n => llano(c.L[n][0]).startsWith(pre)) : null;
@@ -114,6 +137,6 @@ const tick = () => { R.ready = R.gotB && R.gotI && !!R.board; if (!R.ready) retu
   if (!R.db) return;
   R.db.collection('mb').onSnapshot(s => { let b = null; const mb = {}; s.docs.forEach(x => { const d = { ...x.data(), id: x.id }; mb[x.id] = d; if (x.id === B) b = d; }); R.board = b; R.S.mb = mb; R.gotB = true; avisar(); tick(); }, () => {});
   R.db.collection('mw').onSnapshot(s => { const mw = {}; s.docs.forEach(x => { mw[x.id] = { ...x.data(), id: x.id }; }); R.S.mw = mw; avisar(); }, () => {});
-  R.db.collection('mi').onSnapshot(s => { const m = {}, ar = {}; s.docs.forEach(x => { const d = x.data(); if (d.b !== B || d.p) return; if (d.z) { if (d.z.k === 'a') ar[cid({ ...d, id: x.id })] = 1; return; } m[x.id] = { ...d, id: x.id }; }); R.items = m; R.arch = ar; R.gotI = true; tick(); }, () => {});
+  R.db.collection('mi').onSnapshot(s => { const m = {}, ar = {}; const nb = {}; s.docs.forEach(x => { const d = x.data(); if (d.b !== B) { if (!d.p && !d.z && d.n) (nb[d.b] = nb[d.b] || []).push(d.n); return; } if (d.p) return; if (d.z) { if (d.z.k === 'a') ar[cid({ ...d, id: x.id })] = 1; return; } m[x.id] = { ...d, id: x.id }; }); R.items = m; R.arch = ar; R.nombres = nb; R.gotI = true; tick(); }, () => {});
 })();
 })();

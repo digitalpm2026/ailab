@@ -103,6 +103,8 @@ const abrir = () => { const R = P.puente, b = R && R.ready && R.board ? R.board 
   if (b && (b.groups || []).length) filas.push(campo('smG', 'g', 'Grupo', `<span class="pt"></span><select id="smG">${b.groups.map(g => op(g.id, g.t, g.c)).join('')}</select>`));
   (b ? b.cols || [] : SIN_TABLERO).forEach(c => { const id = 'smc-' + c.id, col = ` data-col="${esc(c.id)}"`;
     if (c.id === 'status') filas.push(campo(id, 'status', c.t, `<span class="pt"></span><select id="${id}" data-k="owner">${op('', 'Sin responsable')}${ms.map(m => op(m.id, m.name, claro(C[m.id]), m.id === E.per)).join('')}</select>`));
+    else if (c.k === 'status' && /^cliente/i.test(c.t || '') && R.clientes) { const L = R.clientes(), og = (t, l, f) => l.length ? `<optgroup label="${t}">${l.map(f).join('')}</optgroup>` : '', cl = x => op('c:' + x.n, x.n, x.c);
+      filas.push(campo(id, 'status', c.t, `<span class="pt"></span><select id="${id}" data-k="cli"${col}>${op('', '')}${og('Clientes actuales', L.actuales, cl)}${og('Clientes anteriores', L.antes, cl)}${og('Otras etiquetas del tablero', L.otras, x => op('l:' + x.lab, x.n, x.c))}</select>`)); }
     else if (c.k === 'status') { const L = c.L || {}, o = (c.o || []).map(String), ks = [...o.filter(k => L[k]), ...Object.keys(L).filter(k => !o.includes(k))].filter(k => String(L[k][0] || '').trim());
       filas.push(campo(id, 'status', c.t, `<span class="pt"></span><select id="${id}" data-k="lab" data-t="${esc(c.t)}"${col}>${op('', '')}${ks.map(k => op(k, L[k][0], L[k][1])).join('')}</select>`)); }
     else if (c.k === 'date') filas.push(campo(id, 'date', c.t, `<input type="date" id="${id}" data-k="due"><input type="time" data-k="hr" aria-label="Hora" title="Hora (opcional)">`));
@@ -116,6 +118,7 @@ const abrir = () => { const R = P.puente, b = R && R.ready && R.board ? R.board 
   q('form').onsubmit = e => { e.preventDefault(); const t = q('#smT').value.trim(); if (!t) { q('#smT').focus(); return; }
     const owner = q('[data-k=owner]') ? q('[data-k=owner]').value : '', due = q('[data-k=due]') ? q('[data-k=due]').value : '', hr = due && q('[data-k=hr]') ? q('[data-k=hr]').value : '', dE = q('[data-k=desc]'), desc = dE ? dE.value.trim() : '', fE = q('[data-k=file]'), vals = {}; let client = '', prio = '';
     dl.querySelectorAll('[data-k=lab]').forEach(se => { if (se.value === '') return; vals[se.dataset.col] = +se.value; const tx = se.selectedOptions[0].textContent; if (/^cliente/i.test(se.dataset.t)) client = tx; else if (/^prioridad/i.test(se.dataset.t)) prio = prioDe(tx); });
+    const cE = q('[data-k=cli]'); if (cE && cE.value) { client = cE.selectedOptions[0].textContent; const i = cE.value.startsWith('l:') ? +cE.value.slice(2) : R.etiquetaCliente(client); if (i != null) vals[cE.dataset.col] = i; }
     dl.querySelectorAll('[data-k=val]').forEach(i => { const v = i.value.trim(); if (v !== '') vals[i.dataset.col] = i.dataset.n ? +v : v; });
     if (desc && dE.dataset.col) vals[dE.dataset.col] = desc;
     if (fE && fE.files.length) vals[fE.dataset.col] = [...fE.files].map(f => ({ n: f.name }));
