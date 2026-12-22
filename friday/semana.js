@@ -5,7 +5,7 @@
 (() => {
 const P = window.P2; if (!P) return;
 const esc = P.esc, LS = 'fr-semana', DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
-const E = { v: 'dia', area: '', per: '', lun: '', para: '' };
+const E = { v: 'dia', area: '', per: '', lun: '', para: '', nuevo: false };
 try { const g = JSON.parse(localStorage.getItem(LS)) || {}; E.v = g.v === 'per' ? 'per' : 'dia'; E.area = g.area || ''; } catch (e) {}
 const guardar = () => { try { localStorage.setItem(LS, JSON.stringify({ v: E.v, area: E.area })); } catch (e) {} };
 const lunes = s => { const d = P.pd(s).getDay(); return P.addD(s, d === 0 ? 1 : d === 6 ? 2 : 1 - d); };   // en fin de semana se muestra la semana que viene
@@ -62,7 +62,7 @@ P.views.semana = () => { const C = colores(), { pool, sem } = datos(), ms = P.me
   return `<section class="sem"><div class="sem-h"><h1>Semana del equipo</h1><div class="sem-seg" role="group" aria-label="Forma de ver la semana"><button type="button" data-sem="v" data-v="dia" aria-pressed="${E.v === 'dia'}">Por día</button><button type="button" data-sem="v" data-v="per" aria-pressed="${E.v === 'per'}">Por persona</button></div><div class="sem-nav"><button type="button" class="sem-ib" data-sem="ir" data-n="-7" aria-label="Semana anterior" title="Semana anterior">${FL('M10 3.5L5.5 8l4.5 4.5')}</button><b>${rot}</b><button type="button" class="sem-ib" data-sem="ir" data-n="7" aria-label="Semana siguiente" title="Semana siguiente">${FL('M6 3.5L10.5 8 6 12.5')}</button><button type="button" class="hoy" data-sem="hoy">Hoy</button></div></div>
   <div class="sem-g" role="group" aria-label="Filtrar por persona">${ms.map(m => `<button type="button" data-sem="per" data-v="${esc(m.id)}" aria-pressed="${E.per === m.id}" style="--pc:${claro(C[m.id])}" title="${esc(m.name)} · ${esc(P.areaN(m.area))}"><i></i>${esc(ms.filter(x => P.first(x.id) === P.first(m.id)).length > 1 ? m.name : P.first(m.id))}<em>${cuenta(m.id) || ''}</em></button>`).join('')}</div>
   <div class="sem-b"><aside class="sem-pool" data-pool="1" aria-label="Pool de responsabilidades"><header><h2>Pool <span>${lista.length}</span></h2><div class="sem-pf" role="group" aria-label="Filtrar el pool">${['', ...areas].map(a => `<button type="button" data-sem="area" data-v="${esc(a)}" aria-pressed="${E.area === a}">${esc(a || 'Todas')}</button>`).join('')}</div></header>
-  <form class="sem-new" id="semNew"><input id="semT" maxlength="160" placeholder="Agregar responsabilidad" aria-label="Agregar responsabilidad" autocomplete="off"><div><select id="semA" aria-label="De quién es">${areas.map(a => `<option value="a:${esc(a)}"${'a:' + a === (E.para || 'a:' + E.area) ? ' selected' : ''}>${esc(a)}, sin responsable</option>`).join('')}${ms.map(m => `<option value="p:${esc(m.id)}"${'p:' + m.id === E.para ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select><button>Agregar</button></div></form>
+  ${E.nuevo ? `<form class="sem-new" id="semNew"><input id="semT" maxlength="160" placeholder="¿Qué hay que hacer?" aria-label="Nombre de la tarea" autocomplete="off"><select id="semA" aria-label="De quién es">${areas.map(a => `<option value="a:${esc(a)}"${'a:' + a === (E.para || 'a:' + E.area) ? ' selected' : ''}>${esc(a)}, sin responsable</option>`).join('')}${ms.map(m => `<option value="p:${esc(m.id)}"${'p:' + m.id === E.para ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select><div><button type="button" class="no" data-sem="nuevo">Cancelar</button><button class="si">Añadir</button></div></form>` : `<button type="button" class="sem-add" data-sem="nuevo">${FL('M8 3v10M3 8h10')}Añadir tarea</button>`}
   <div class="sem-list">${lista.map(c => tarjeta(c, C, true)).join('') || '<p class="sem-vacio">No hay nada por repartir.</p>'}</div></aside>${cal}</div></section>`; };
 
 /* ---------- mover ---------- */
@@ -77,14 +77,15 @@ const tarj = id => document.querySelector(`.sem .sem-t[data-id="${CSS.escape(id)
 
 document.addEventListener('click', e => { const t = e.target.closest('.sem [data-sem]'); if (!t) return; const k = t.dataset.sem, el = t.closest('.sem-t'), c = el && P.S.cards[el.dataset.id];
   if (k === 'v') { E.v = t.dataset.v; guardar(); } else if (k === 'ir') E.lun = P.addD(E.lun, +t.dataset.n); else if (k === 'hoy') E.lun = lunes(P.today());
-  else if (k === 'per') E.per = E.per === t.dataset.v ? '' : t.dataset.v; else if (k === 'area') { E.area = t.dataset.v; E.para = ''; guardar(); }
+  else if (k === 'per') E.per = E.per === t.dataset.v ? '' : t.dataset.v; else if (k === 'nuevo') E.nuevo = !E.nuevo; else if (k === 'area') { E.area = t.dataset.v; E.para = ''; guardar(); }
   else if (k === 'quien') { if (c) elegir(t, c); return; }
   else if (k === 'mas') { if (c) P.menu(t, [...DIAS.map((n, i) => ({ v: P.addD(E.lun, i), label: n + ' ' + P.pd(P.addD(E.lun, i)).getDate(), on: c.due === P.addD(E.lun, i) })), { sep: true }, { v: 'quien', label: 'Cambiar responsable' }, ...(c.due ? [{ v: '', label: 'Devolver al pool' }] : [])], v => { const x = P.S.cards[c.id]; if (!x) return; if (v === 'quien') elegir(tarj(x.id) || t, x); else mover(x, v); }, 'Mover a'); return; }
   if (document.activeElement?.closest?.('#semNew')) document.activeElement.blur();
-  P.onChange(); });
+  P.onChange(); if (k === 'nuevo' && E.nuevo) setTimeout(() => document.getElementById('semT')?.focus(), 40); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && e.target.closest?.('#semNew')) { E.nuevo = false; e.target.blur(); P.onChange(); } });
 document.addEventListener('submit', e => { if (e.target.id !== 'semNew') return; e.preventDefault(); const i = document.getElementById('semT'), t = i.value.trim(), v = document.getElementById('semA').value; if (!t) { i.focus(); return; } E.para = v;
   const de = v.startsWith('p:') ? { owner: v.slice(2) } : { owner: '', area: v.slice(2) }; i.value = ''; i.blur();
-  const n = P.create({ t, dept: P.TAB, due: '', start: '', st: 'none', ...de }); P.toast('Agregada al pool', () => P.del('cards', n.id)); setTimeout(() => document.getElementById('semT')?.focus(), 40); });
+  const n = P.create({ t, dept: P.TAB, due: '', start: '', st: 'none', ...de }); P.toast('Tarea añadida al pool', () => P.del('cards', n.id)); setTimeout(() => document.getElementById('semT')?.focus(), 40); });
 
 /* ---------- arrastre con mouse y con el dedo (mantener presionado) ---------- */
 let d = null, recien = false;

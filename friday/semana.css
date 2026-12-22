@@ -1,5 +1,5 @@
 /* Semana del equipo: pool de responsabilidades y calendario de lunes a viernes */
-.sem{padding-top:26px;--sup:var(--n2,#1c1a1b);--cab:var(--n3,#262324)}
+.sem{padding-top:26px;--mag:#e6127d;--sup:var(--n2,#1c1a1b);--cab:var(--n3,#262324)}
 :root[data-mode=day] .sem{--sup:#fff;--cab:#f5f5f5}
 .sem-h{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;margin-bottom:14px}
 .sem-h h1{font:400 clamp(26px,2.6vw,34px)/1.1 var(--mono);letter-spacing:-.025em;margin:0 auto 0 0}
@@ -14,15 +14,20 @@
 .sem-g button{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 11px 0 9px;border:1px solid var(--line);border-radius:99px;background:none;font-size:13px;color:var(--soft);cursor:pointer}
 .sem-g button i{width:10px;height:10px;border-radius:50%;background:var(--pc)}.sem-g button em{font:400 12px var(--mono);opacity:.8}
 .sem-g button:hover,.sem-g [aria-pressed=true]{color:var(--ink);border-color:var(--pc)}.sem-g [aria-pressed=true]{background:color-mix(in srgb,var(--pc) 20%,transparent)}
-.sem-b{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start}
+.sem-b{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}.sem-pool{order:2}
 .sem-pool{position:sticky;top:72px;display:flex;flex-direction:column;max-height:calc(100vh - 96px);border:1px solid var(--line);border-radius:12px;background:var(--sup);overflow:hidden}
 .sem-pool>header{padding:12px 12px 10px;background:var(--cab);display:grid;gap:9px}
 .sem-pool h2{margin:0;font-size:15px;font-weight:500;display:flex;justify-content:space-between}.sem-pool h2 span{font:400 13px var(--mono);color:var(--soft)}
 .sem-pf button{flex:1;padding:0 4px;font-size:12.5px;white-space:nowrap}
-.sem-new{display:grid;gap:6px;padding:10px;border-bottom:1px solid var(--line)}
-.sem-new input,.sem-new select{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);padding:0 10px;font:400 14px var(--sans)}
-.sem-new select{height:32px;font-size:13px}.sem-new div{display:none;grid-template-columns:1fr auto;gap:6px}.sem-new:focus-within div,.sem-new.con div{display:grid}
-.sem-new div button{border:0;border-radius:8px;background:var(--red);color:#fff!important;padding:0 14px;font-size:13px;cursor:pointer}
+/* Añadir tarea: un botón que se ve; al tocarlo aparece el formulario */
+.sem-add{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 12px 6px;height:42px;border:0;border-radius:12px;background:var(--mag);color:#fff!important;font:600 14.5px var(--sans);letter-spacing:-.005em;cursor:pointer;box-shadow:0 6px 18px color-mix(in srgb,var(--mag) 38%,transparent);transition:filter .2s,box-shadow .2s}
+.sem-add:hover{filter:brightness(1.08);box-shadow:0 8px 24px color-mix(in srgb,var(--mag) 52%,transparent)}.sem-add svg{width:17px;height:17px}.sem-add svg path{stroke-width:2}
+.sem-new{flex:none;display:grid;gap:8px;margin:12px 12px 6px;padding:10px;border-radius:12px;background:rgba(127,127,127,.12)}
+.sem-new input,.sem-new select{width:100%;height:38px;border:0;border-radius:9px;background:var(--sup);color:var(--ink);padding:0 11px;font:400 14px var(--sans)}
+.sem-new input:focus-visible,.sem-new select:focus-visible{outline:2px solid var(--mag);outline-offset:0}
+.sem-new select{height:34px;font-size:13px}.sem-new div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sem-new div button{height:36px;border:0;border-radius:9px;font:500 13.5px var(--sans);cursor:pointer;background:rgba(127,127,127,.2);color:var(--ink)}
+.sem-new div .si{background:var(--mag);color:#fff!important;font-weight:600}
 .sem-list{overflow-y:auto;padding:10px;display:grid;gap:7px;align-content:start;min-height:120px;scrollbar-width:thin}
 .sem-vacio{margin:0;padding:14px 6px;color:var(--soft);font-size:13px;line-height:1.5}
 .sem-cal{border:1px solid var(--line);border-radius:12px;background:var(--sup);overflow:clip}
@@ -70,7 +75,7 @@
 }
 body.sem-arr,body.sem-arr *{cursor:grabbing!important}
 @media(hover:none){.sem-t .mas{opacity:.7}.sem-t .est{height:26px}.sem-t .est.nada{width:24px;height:24px}}
-@media(max-width:1180px){.sem-b{grid-template-columns:220px minmax(0,1fr)}.sem-c{padding:6px}}
-@media(max-width:900px){.sem-b{grid-template-columns:minmax(0,1fr)}.sem-pool{position:static;max-height:46vh}.sem-h h1{width:100%}.sem-seg{flex:1}.sem-seg button{flex:1}.sem-nav{flex:1 1 100%}.sem-nav b{flex:1;min-width:0;font-size:14px;white-space:nowrap}
+@media(max-width:1180px){.sem-b{grid-template-columns:minmax(0,1fr) 230px}.sem-c{padding:6px}}
+@media(max-width:900px){.sem-b{grid-template-columns:minmax(0,1fr)}.sem-pool{position:static;max-height:52vh;order:0}.sem-h h1{width:100%}.sem-seg{flex:1}.sem-seg button{flex:1}.sem-nav{flex:1 1 100%}.sem-nav b{flex:1;min-width:0;font-size:14px;white-space:nowrap}
  .sem-cal{overflow-x:auto;overscroll-behavior-x:contain}.sem-d{grid-template-columns:repeat(5,minmax(190px,1fr))}.sem-p{grid-template-columns:104px repeat(5,minmax(170px,1fr))}.sem-th{position:static}.sem-who{position:sticky;left:0;z-index:1;background:var(--sup)}.sem-d .sem-c{min-height:240px}.sem-p>.sem-th:first-child{position:sticky;left:0;z-index:3}
  .sem-g{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.sem-g button{flex:none}}
