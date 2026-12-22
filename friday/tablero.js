@@ -50,7 +50,7 @@ F.team = () => Object.values(F.S.team).sort((a, b) => a.name.localeCompare(b.nam
 /* ---------- datos ---------- */
 const reindex = () => {
   const top = {}, kids = {}, upd = {};
-  for (const i of Object.values(F.S.mi)) { if (i.p) (kids[i.p] = kids[i.p] || []).push(i); else (top[i.b] = top[i.b] || []).push(i); }
+  for (const i of Object.values(F.S.mi)) { if (i.z) continue; if (i.p) (kids[i.p] = kids[i.p] || []).push(i); else (top[i.b] = top[i.b] || []).push(i); }
   const by = (a, b) => (a.pos || 0) - (b.pos || 0);
   Object.values(top).forEach(l => l.sort(by)); Object.values(kids).forEach(l => l.sort(by));
   for (const u of Object.values(F.S.mu)) (upd[u.i] = upd[u.i] || []).push(u);
@@ -60,6 +60,7 @@ const reindex = () => {
 const limpio = o => { const { id, ...r } = o; return r; };
 F.put = (col, o) => { F.S[col][o.id] = o; if (col === 'mi' || col === 'mu') reindex(); F.db.doc(col + '/' + o.id).set(limpio(o)).catch(e => F.toast('No se guardó: ' + e.message)); F.pintar(); return o; };
 F.del = (col, id) => { delete F.S[col][id]; if (col === 'mi' || col === 'mu') reindex(); F.db.doc(col + '/' + id).delete().catch(() => {}); F.pintar(); };
+F.reindex = reindex;
 F.board = () => F.S.mb[F.cur.b];
 F.setVal = (it, cid, val) => { const n = { ...it, v: { ...it.v } }; if (val == null || val === '' || (Array.isArray(val) && !val.length)) delete n.v[cid]; else n.v[cid] = val; return F.put('mi', n); };
 F.colsOf = (b, sub) => (sub ? b.sub : b.cols) || [];
@@ -68,7 +69,11 @@ F.lab = (col, v) => { const L = col.L?.[v ?? '5'] || col.L?.['5']; return L || [
 
 /* Estado de cada vista (se guarda en este navegador) */
 const VS = LS.get('fr-vs', {});
-F.vs = () => { const k = F.cur.b + '/' + F.cur.v, b = F.board(); if (!VS[k]) VS[k] = { q: '', per: '', fil: [], sort: null, hide: [], gb: '', shut: Object.fromEntries((b?.shut || []).map(g => [g, 1])), col: '', dcol: '' }; if (!F.tmp[k]) F.tmp[k] = { open: {}, lim: {}, cal: '', q: '' }; return VS[k]; };
+F.vs = () => { const k = F.cur.b + '/' + F.cur.v, b = F.board(), set = b?.views?.find(v => v.id === F.cur.v)?.set; let s = VS[k];
+  if (!s) s = VS[k] = { shut: Object.fromEntries((b?.shut || []).map(g => [g, 1])), col: '', dcol: '' };
+  if (!s.v2) { s.per = Array.isArray(s.per) ? s.per : s.per ? [s.per] : []; s.sorts = s.sort ? [s.sort] : []; delete s.sort; s.fil = s.fil || []; s.hide = s.hide || []; s.gb = s.gb || ''; s.mini = s.mini || []; s.v2 = 1; }
+  if (set && set.at !== s.at) Object.assign(s, JSON.parse(JSON.stringify(set)));   // la vista guardada para el equipo manda hasta que cada quien la ajuste
+  if (!F.tmp[k]) F.tmp[k] = { open: {}, lim: {}, cal: '', q: '' }; return s; };
 F.tmp = {}; F.vt = () => (F.vs(), F.tmp[F.cur.b + '/' + F.cur.v]);
 F.saveVs = () => LS.set('fr-vs', VS);
 
@@ -79,15 +84,14 @@ F.visibles = b => {
   const s = F.vs(), t = F.vt(), q = (t.q || '').trim().toLowerCase(); let l = F.ix.top[b.id] || [];
   const kid = i => F.ix.kids[i.id] || [];
   if (q) l = l.filter(i => F.match(i, b, false, q) || kid(i).some(k => F.match(k, b, true, q)));
-  if (s.per) { const pc = b.cols.filter(c => c.k === 'people').map(c => c.id), sc = (b.sub || []).filter(c => c.k === 'people').map(c => c.id); l = l.filter(i => pc.some(c => (i.v[c] || []).includes(s.per)) || kid(i).some(k => sc.some(c => (k.v[c] || []).includes(s.per)))); }
-  for (const f of s.fil || []) if (f.vals?.length) l = l.filter(i => f.vals.includes(String(i.v[f.c] ?? '5')));
-  if (s.sort) { const c = b.cols.find(x => x.id === s.sort.c), d = s.sort.d; const key = i => { if (!c) return i.n.toLowerCase(); const v = i.v[c.id]; if (v == null) return null; return c.k === 'status' ? F.lab(c, v)[0].toLowerCase() : c.k === 'people' ? F.nm(v[0]).toLowerCase() : c.k === 'timeline' ? v[0] : c.k === 'num' ? v : F.txt(v).toLowerCase(); }; l = [...l].sort((x, y) => { const a = key(x), z = key(y); if (a == null || z == null) return (a == null) - (z == null); return (a < z ? -1 : a > z ? 1 : 0) * d; }); }
+  if (s.per.length) { const pc = b.cols.filter(c => c.k === 'people').map(c => c.id), sc = (b.sub || []).filter(c => c.k === 'people').map(c => c.id), en = v => (v || []).some(p => s.per.includes(p)); l = l.filter(i => pc.some(c => en(i.v[c])) || kid(i).some(k => sc.some(c => en(k.v[c])))); }
+  l = F.ordenar(b, s, F.filtrar(b, s, l));
   return l;
 };
 /* Grupos a pintar: los del tablero o, con «Agrupar por», uno por etiqueta */
 F.grupos = (b, items) => {
-  const s = F.vs(), gc = s.gb && b.cols.find(c => c.id === s.gb && c.k === 'status');
-  if (gc) { const m = {}; items.forEach(i => (m[String(i.v[gc.id] ?? '5')] = m[String(i.v[gc.id] ?? '5')] || []).push(i)); return gc.o.filter(k => m[k]).map(k => ({ id: 'L' + k, t: gc.L[k][0] || 'Sin ' + gc.t.toLowerCase(), c: gc.L[k][1], items: m[k], virtual: true })); }
+  const s = F.vs(), gc = s.gb && b.cols.find(c => c.id === s.gb);
+  if (gc) return F.agrupar(b, gc, items, s.gbe);
   const m = {}; items.forEach(i => (m[i.g] = m[i.g] || []).push(i));
   const gs = b.groups.map(g => ({ ...g, items: m[g.id] || [] })); const known = new Set(b.groups.map(g => g.id)); const rest = items.filter(i => !known.has(i.g));
   if (rest.length) gs.push({ id: '?', t: 'Sin grupo', c: '#c4c4c4', items: rest, virtual: true });
@@ -96,9 +100,10 @@ F.grupos = (b, items) => {
 
 /* ---------- avisos, menús y ventanas flotantes ---------- */
 F.toast = (t, undo) => { const el = $('#toast'); el.innerHTML = `<span>${esc(t)}</span>` + (undo ? '<button type="button">Deshacer</button>' : ''); el.hidden = false; clearTimeout(F.toast.t); F.toast.t = setTimeout(() => { el.hidden = true; }, undo ? 7000 : 3500); const b = $('button', el); if (b) b.onclick = () => { el.hidden = true; undo(); }; };
-F.closePop = () => { const p = $('#pop'); if (!p.hidden) { p.hidden = true; p.innerHTML = ''; F.popFor = null; if (F.deferred) { F.deferred = false; F.pintar(); } } };
+const alCerrar = () => { const f = F.alCerrar; F.alCerrar = null; if (f) f(); };
+F.closePop = () => { const p = $('#pop'); if (!p.hidden) { alCerrar(); p.hidden = true; p.innerHTML = ''; F.popFor = null; if (F.deferred) { F.deferred = false; F.pintar(); } } };
 F.pop = (anchor, html, cls = '') => {
-  const p = $('#pop'); p.className = 'pop ' + cls; p.innerHTML = html; p.hidden = false; F.popFor = anchor;
+  alCerrar(); const p = $('#pop'); p.onclick = p.oninput = p.onchange = p.onmouseover = p.onkeydown = null; p.className = 'pop ' + cls; p.innerHTML = html; p.hidden = false; F.popFor = anchor;
   const r = anchor.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
   let x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8), y = r.bottom + 6; if (y + h > innerHeight - 8) y = Math.max(8, r.top - h - 6);
   p.style.left = x + 'px'; p.style.top = y + 'px'; const f = $('[autofocus]', p); if (f) { f.focus(); f.select?.(); } return p;
@@ -111,8 +116,8 @@ F.status = (on, t) => { const n = $('#net'); if (n) { n.textContent = t; n.class
 let tPintar = 0;
 F.pintar = () => { if (!F.listo) return; clearTimeout(tPintar); tPintar = setTimeout(() => { const a = document.activeElement; if ((a && a.matches('.bview input, .bview textarea, .panel textarea, .panel input')) || !$('#pop').hidden) { F.deferred = true; if (a && a.matches('input,textarea')) a.addEventListener('blur', () => F.pintar(), { once: true }); return; } F.render(); }, 30); };
 F.only = window.F_ONLY || ''; F.lastK = 'fr-last' + (F.only && F.only !== 'creativa' ? '-' + F.only : '');   // si está puesto, solo se ve ese espacio de trabajo
-F.ruta = () => { const h = decodeURIComponent(location.hash.slice(1)).split('/'), okb = id => F.S.mb[id] && (!F.only || F.S.mb[id].ws === F.only); let b = h[0] === 'b' && okb(h[1]) ? h[1] : ''; if (!b) { const last = LS.get(F.lastK, ''); b = okb(last) ? last : ''; } if (!b) { const ws = Object.entries(F.S.mw).filter(w => !F.only || w[0] === F.only).sort((a, z) => (a[1].pos || 0) - (z[1].pos || 0))[0]; const t = ws?.[1].tree || []; b = (t.find(n => n.b) || {}).b || t.find(n => n.kids?.length)?.kids[0] || Object.keys(F.S.mb).filter(okb)[0] || ''; }
-  const bd = F.S.mb[b]; F.cur.b = b; F.cur.ws = bd ? bd.ws : (F.only || Object.keys(F.S.mw)[0] || ''); F.cur.v = bd && bd.views.some(v => v.id === h[2]) ? h[2] : 'main'; F.cur.item = h[3] && F.S.mi[h[3]] ? h[3] : ''; if (b) LS.set(F.lastK, b); };
+F.ruta = () => { const h = decodeURIComponent(location.hash.slice(1)).split('/'), okb = id => F.S.mb[id] && !F.S.mb[id].z && (!F.only || F.S.mb[id].ws === F.only); let b = h[0] === 'b' && okb(h[1]) ? h[1] : ''; if (!b) { const last = LS.get(F.lastK, ''); b = okb(last) ? last : ''; } if (!b) { const ws = Object.entries(F.S.mw).filter(w => !F.only || w[0] === F.only).sort((a, z) => (a[1].pos || 0) - (z[1].pos || 0))[0]; const t = ws?.[1].tree || []; b = (t.find(n => n.b) || {}).b || t.find(n => n.kids?.length)?.kids[0] || Object.keys(F.S.mb).filter(okb)[0] || ''; }
+  const bd = F.S.mb[b]; F.cur.b = b; F.cur.ws = bd ? bd.ws : (F.only || Object.keys(F.S.mw)[0] || ''); F.cur.v = bd && bd.views.some(v => v.id === h[2]) ? h[2] : 'main'; F.cur.item = h[3] && F.S.mi[h[3]] && !F.S.mi[h[3]].z ? h[3] : ''; if (b) LS.set(F.lastK, b); };
 F.go = (b, v = 'main', item = '') => { F.sel.clear(); location.hash = 'b/' + b + '/' + v + (item ? '/' + item : ''); };
 F.boot = async () => {
   if (LS.get('p2m-mode', '') === 'day' || localStorage.getItem('p2m-mode') === 'day') document.documentElement.dataset.mode = 'day';

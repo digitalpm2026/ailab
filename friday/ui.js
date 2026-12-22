@@ -28,7 +28,7 @@ const isCre=()=>P.V.board==='Creativos';
 /* «Todos los clientes» muestra su propio tablero, con el mismo formato que los meses del calendario */
 const isFr=()=>isCre()||isCli();
 function syncCre(){const m=$('#main');if(!m)return;
-  [['#cre',isCre(),'creativos.html?v=4','Creativos: tableros'],['#cli',isCli(),'creativos.html?ws=clientes&v=4','Todos los clientes']].forEach(([s,on,src,tt])=>{const c=$(s);if(!c)return;if(on&&!c.firstChild)c.innerHTML=`<iframe src="${src}" title="${tt}"></iframe>`;if(on)c.style.height=Math.max(320,innerHeight-($('.top')?$('.top').offsetHeight:66))+'px';c.hidden=!on});
+  [['#cre',isCre(),'creativos.html?v=5','Creativos: tableros'],['#cli',isCli(),'creativos.html?ws=clientes&v=5','Todos los clientes']].forEach(([s,on,src,tt])=>{const c=$(s);if(!c)return;if(on&&!c.firstChild)c.innerHTML=`<iframe src="${src}" title="${tt}"></iframe>`;if(on)c.style.height=Math.max(320,innerHeight-($('.top')?$('.top').offsetHeight:66))+'px';c.hidden=!on});
   m.hidden=isFr()}
 addEventListener('resize',()=>{if(isFr())syncCre()});
 /* departamento donde se ve la lista de clientes de Friday (Creativos muestra tableros) */

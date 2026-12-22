@@ -8,7 +8,7 @@ const B = 'b8319815708', SC = 'status', DC = 'date5', LC = 'long_text', GRP = 'm
 const BASE = { chg: false, scored: false, warn: false, blk: false, blkBy: '', rev: '', rounds: 0, size: 'M', client: '', prio: '', tipo: '', co: [], brief: {} };
 const PAL = ['#fdab3d', '#ff007f', '#007eb5', '#175a63', '#9cd326', '#5559df', '#4eccc6', '#a9bee8', '#bb3354', '#ff5ac4', '#784bd1', '#579bfc'];
 const T0 = Date.now();
-const R = { db: null, board: null, items: {}, byCard: {}, trash: {}, prev: {}, gotB: false, gotI: false, ready: false };
+const R = { db: null, board: null, items: {}, byCard: {}, trash: {}, prev: {}, arch: {}, gotB: false, gotI: false, ready: false };
 P.puente = R;
 
 const col = () => R.board && (R.board.cols || []).find(c => c.id === SC);
@@ -56,7 +56,7 @@ const merge = () => {
     if (done && !s) return;
     out[id] = make(it, s, k); if (!done) prev[id] = out[id]; });
   for (const id in raw) { if (have.has(id)) continue; const c = raw[id];
-    if (c.grp === GRP && c.dept === DEPT && /^(mon-|cr-)/.test(id)) continue;   // su elemento ya no está en el tablero
+    if (c.grp === GRP && c.dept === DEPT && /^(mon-|cr-)/.test(id) && !(R.arch[id] && c.st === 'approved')) continue;   // su elemento ya no está en el tablero (lo aprobado y archivado sí cuenta)
     out[id] = c; }
   R.prev = prev; P.S.cards = out; };
 P.bridge = merge;
@@ -73,7 +73,7 @@ const offIdx = () => { const c = col(); if (!c) return null; const k = Object.ke
 const back = o => {
   if (!R.ready || !P.live || !o) return;
   let it = itemOf(o.id), ch = false;
-  if (!it) { if (o.dept !== DEPT) return;
+  if (!it) { if (o.dept !== DEPT || R.arch[o.id]) return;
     if (R.trash[o.id]) { it = R.trash[o.id]; delete R.trash[o.id]; }   // se deshizo una eliminación
     else { const g = ((R.board.groups || [])[0] || {}).id || 'new_group', min = Math.min(0, ...Object.values(R.items).map(i => i.pos || 0));
       it = { id: 'i' + P.uid(), b: B, g, n: o.t || 'Tarea', pos: min - 65536, v: {}, at: new Date().toISOString(), by: P.me || '', c: o.id }; }
@@ -104,6 +104,6 @@ const tick = () => { R.ready = R.gotB && R.gotI && !!R.board; if (!R.ready) retu
   try { R.db = await window.claude.use('db'); } catch (e) { return; }
   if (!R.db) return;
   R.db.collection('mb').onSnapshot(s => { let b = null; s.docs.forEach(x => { if (x.id === B) b = { ...x.data(), id: x.id }; }); R.board = b; R.gotB = true; tick(); }, () => {});
-  R.db.collection('mi').onSnapshot(s => { const m = {}; s.docs.forEach(x => { const d = x.data(); if (d.b === B && !d.p) m[x.id] = { ...d, id: x.id }; }); R.items = m; R.gotI = true; tick(); }, () => {});
+  R.db.collection('mi').onSnapshot(s => { const m = {}, ar = {}; s.docs.forEach(x => { const d = x.data(); if (d.b !== B || d.p) return; if (d.z) { if (d.z.k === 'a') ar[cid({ ...d, id: x.id })] = 1; return; } m[x.id] = { ...d, id: x.id }; }); R.items = m; R.arch = ar; R.gotI = true; tick(); }, () => {});
 })();
 })();

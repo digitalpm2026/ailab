@@ -3,23 +3,21 @@
 'use strict';
 const F = window.F, I = F.I, esc = F.esc;
 const DW = { status: 140, people: 99, date: 140, timeline: 180, text: 140, long: 200, link: 160, num: 120, file: 140, id: 110, drop: 180 };
-F.cw = c => c.w || DW[c.k] || 140;
+const esMini = c => (F.vs().mini || []).includes(c.id);
+F.cw = c => esMini(c) ? 34 : c.w || DW[c.k] || 140;
 const KICON = { status: '▤', people: '☺', date: '◷', timeline: '▭', text: 'T', long: '¶', link: '↗', num: '#', file: '⎘', id: 'ID', drop: '▾' };
 F.KNAME = { status: 'Estado', people: 'Personas', date: 'Fecha', timeline: 'Cronograma', text: 'Texto', long: 'Texto largo', link: 'Enlace', num: 'Números', file: 'Archivos', drop: 'Menú desplegable', id: 'ID del elemento' };
 
 /* ---------- celdas ---------- */
-const pill = (v, color) => {
-  if (!v) return '<span class="tl nil">-</span>';
-  const a = F.pd(v[0]), b = F.pd(v[1]), n = F.pd(F.hoy()); let p = n < a ? 0 : n >= b ? 100 : Math.round((n - a) / Math.max(1, b - a) * 100);
-  return `<span class="tl" style="--c:${color};--p:${p}%" title="${Math.round((b - a) / 864e5) + 1} d"><b>${esc(F.fRange(v))}</b></span>`;
-};
+/* La parte llena del cronograma es el tiempo ya transcurrido (F.avance) */
+const pill = (v, color, x) => v ? `<span class="tl" style="--c:${color};--p:${F.avance(v[0], v[1])}%"><b>${esc(F.fRange(v))}</b><em>${F.dias(v[0], v[1])}d</em>${x ? `<button type="button" data-tlx title="Quitar fechas" aria-label="Quitar fechas">${I.x}</button>` : ''}</span>` : '<span class="tl nil">-</span>';
 F.cell = (it, c, gc) => {
   const v = it.v[c.id];
   switch (c.k) {
     case 'status': { const L = F.lab(c, v), nil = v == null || (L[1].toLowerCase() === '#c4c4c4' && !L[0]); return `<div class="st${nil ? ' nil' : ''}" style="--c:${L[1]}"><span>${esc(L[0])}</span></div>`; }
     case 'people': return `<div class="pp">${F.avs(v)}</div>`;
     case 'date': return v ? `<span class="dt">${c.dl && v.slice(0, 10) < F.hoy() ? '<i class="late" title="Vencido">!</i>' : ''}${esc(F.fDate(v))}</span>` : '';
-    case 'timeline': return pill(v, gc);
+    case 'timeline': return (c.dl && v && v[1] < F.hoy() ? '<i class="late" title="Vencido">!</i>' : '') + pill(v, gc, true);
     case 'link': return v ? `<a class="lk" href="${esc(/^https?:\/\//i.test(v.u) ? v.u : 'https://' + v.u)}" target="_blank" rel="noopener noreferrer">${esc(v.t || v.u)}</a>` : '';
     case 'num': return v == null ? '' : `<span class="tx">${esc(Number(v).toLocaleString('es'))}</span>`;
     case 'file': return v ? `<span class="fl" title="${esc(v.map(f => f.n).join('\n'))}">${I.file}${v.length > 1 ? '<b>' + v.length + '</b>' : ''}</span>` : '';
@@ -31,6 +29,7 @@ F.cell = (it, c, gc) => {
 };
 /* Resumen al pie de cada grupo */
 const foot = (c, items, gc) => {
+  if (c.nf || esMini(c)) return '';
   if (c.k === 'status') { const n = {}; items.forEach(i => { const k = String(i.v[c.id] ?? '5'); n[k] = (n[k] || 0) + 1; }); const t = items.length || 1; return '<div class="bat">' + c.o.filter(k => n[k]).map(k => { const L = c.L[k], nil = L[1].toLowerCase() === '#c4c4c4' && !L[0]; return `<i class="${nil ? 'nil' : ''}" style="--c:${L[1]};width:${n[k] / t * 100}%" title="${esc(L[0] || 'Sin etiqueta')} ${n[k]}/${items.length} · ${Math.round(n[k] / t * 100)}%"></i>`; }).join('') + '</div>'; }
   if (c.k === 'timeline') { const vs = items.map(i => i.v[c.id]).filter(Boolean); if (!vs.length) return '<span class="tl nil">-</span>'; return pill([vs.map(v => v[0]).sort()[0], vs.map(v => v[1]).sort().pop()], gc); }
   if (c.k === 'num') { const vs = items.map(i => i.v[c.id]).filter(v => v != null); return vs.length ? `<span class="sum"><b>${esc((Math.round(vs.reduce((a, b) => a + b, 0) * 100) / 100).toLocaleString('es'))}</b><small>suma</small></span>` : ''; }
@@ -44,15 +43,15 @@ const PAGE = 120;
 const rowHtml = (it, cols, nameW, gc, sub, b) => {
   const kids = sub ? [] : (F.ix.kids[it.id] || []), t = F.vt(), open = !!t.open[it.id], nu = (F.ix.upd[it.id] || []).length;
   return `<div class="row${F.sel.has(it.id) ? ' on' : ''}${F.cur.item === it.id ? ' cur' : ''}" data-id="${it.id}">`
-    + `<div class="c cfix" style="width:${nameW}px"><label class="chk"><input type="checkbox" data-sel="${it.id}"${F.sel.has(it.id) ? ' checked' : ''}></label>`
+    + `<div class="c cfix" style="width:${nameW}px"><button type="button" class="rdots" data-rmenu="${it.id}" title="Opciones" aria-label="Opciones">${I.dots}</button><label class="chk"><input type="checkbox" data-sel="${it.id}"${F.sel.has(it.id) ? ' checked' : ''}></label>`
     + (b.sub && !sub ? `<button type="button" class="exp${open ? ' open' : ''}${kids.length ? '' : ' none'}" data-exp="${it.id}" title="Subelementos">${I.chev}</button>` : '')
     + `<div class="nm" data-name="${it.id}"><span>${esc(it.n)}</span>${kids.length ? `<em>${kids.length}</em>` : ''}</div>`
     + `<button type="button" class="opn" data-open="${it.id}">Abrir</button><button type="button" class="chat${nu ? ' has' : ''}" data-open="${it.id}" title="Actualizaciones">${I.chat}${nu ? `<b>${nu}</b>` : ''}</button></div>`
-    + cols.map(c => `<div class="c k-${c.k}" style="width:${F.cw(c)}px" data-cell="${c.id}">${F.cell(it, c, gc)}</div>`).join('') + '<div class="c cend"></div></div>'
+    + cols.map(c => esMini(c) ? `<div class="c mini" style="width:${F.cw(c)}px"></div>` : `<div class="c k-${c.k}" style="width:${F.cw(c)}px" data-cell="${c.id}">${F.cell(it, c, gc)}</div>`).join('') + '<div class="c cend"></div></div>'
     + (open && !sub ? subHtml(it, kids, b, gc) : '');
 };
 const headHtml = (cols, nameW, label, sub) => `<div class="row hrow"><div class="c cfix" style="width:${nameW}px"><label class="chk"><input type="checkbox" data-selall></label><div class="nm hn">${esc(label)}</div></div>`
-  + cols.map(c => `<div class="c" style="width:${F.cw(c)}px" data-col="${c.id}"${sub ? ' data-sub="1"' : ''} title="${esc(c.d || '')}"><span>${esc(c.t)}</span>${c.d ? '<i class="inf">i</i>' : ''}<b class="rz" data-rz="${c.id}"></b></div>`).join('')
+  + cols.map(c => esMini(c) ? `<div class="c mini" style="width:${F.cw(c)}px" data-mini="${c.id}" title="Expandir ${esc(c.t)}">${I.chev}</div>` : `<div class="c" style="width:${F.cw(c)}px" data-col="${c.id}"${sub ? ' data-sub="1"' : ''} title="${esc(c.d || '')}"><span>${esc(c.t)}</span>${c.d ? '<i class="inf">i</i>' : ''}<i class="cdots">${I.dots}</i><b class="rz" data-rz="${c.id}"></b></div>`).join('')
   + `<div class="c cend"><button type="button" class="addcol" data-addcol="${sub ? 'sub' : 'main'}" title="Agregar columna">${I.plus}</button></div></div>`;
 const subHtml = (it, kids, b, gc) => {
   const cols = b.sub || [], nameW = b.subName || 420;
@@ -62,13 +61,13 @@ const subHtml = (it, kids, b, gc) => {
 };
 F.vTable = b => {
   const s = F.vs(), t = F.vt(), cols = b.cols.filter(c => !(s.hide || []).includes(c.id)), nameW = b.nameW || 360, nick = b.nick || ['Elemento', 'Elementos'];
-  const items = F.visibles(b), gs = F.grupos(b, items), filtering = !!(t.q || s.per || (s.fil || []).some(f => f.vals?.length));
+  const items = F.visibles(b), gs = F.grupos(b, items), filtering = !!(t.q || s.per.length || F.nFil(s));
   if (!b.groups.length && !items.length) return '<div class="empty"><h3>Este tablero está vacío</h3><p>Agrega un grupo para empezar.</p><button type="button" class="btn pri" data-act="addgroup">Agregar grupo nuevo</button></div>';
   return gs.filter(g => !filtering || g.items.length).map(g => {
     const shut = !!s.shut[g.id], lim = t.lim[g.id] || PAGE, shown = g.items.slice(0, lim), nk = g.items.reduce((a, i) => a + (F.ix.kids[i.id] || []).length, 0);
-    const count = `${g.items.length} ${esc(g.items.length === 1 ? nick[0] : nick[1])}${nk ? ` / ${nk} Subelementos` : ''}`;
+    const count = b.nc ? '' : `${g.items.length} ${esc(g.items.length === 1 ? nick[0] : nick[1])}${nk ? ` / ${nk} Subelementos` : ''}`;
     if (shut) return `<section class="grp shut" style="--gc:${g.c}" data-g="${g.id}"><div class="gshut"><button type="button" class="gtog" data-gtog="${g.id}">${I.chev}</button><div><h3 data-gname="${g.virtual ? '' : g.id}">${esc(g.t)}</h3><small>${count}</small></div>`
-      + cols.filter(c => c.k === 'status' || c.k === 'timeline' || c.k === 'num').slice(0, 6).map(c => `<div class="gsum" style="width:${F.cw(c)}px"><label>${esc(c.t)}</label>${foot(c, g.items, g.c)}</div>`).join('') + '</div></section>';
+      + cols.filter(c => !c.nf && !esMini(c)).filter(c => c.k === 'status' || c.k === 'timeline' || c.k === 'num').slice(0, 6).map(c => `<div class="gsum" style="width:${F.cw(c)}px"><label>${esc(c.t)}</label>${foot(c, g.items, g.c)}</div>`).join('') + '</div></section>';
     return `<section class="grp" style="--gc:${g.c}" data-g="${g.id}"><div class="ghead"><button type="button" class="gdots" data-gmenu="${g.virtual ? '' : g.id}"${g.virtual ? ' hidden' : ''}>${I.dots}</button><button type="button" class="gtog open" data-gtog="${g.id}">${I.chev}</button><h3 data-gname="${g.virtual ? '' : g.id}">${esc(g.t)}</h3><small>${count}</small></div>`
       + `<div class="gtable">${headHtml(cols, nameW, nick[0])}` + shown.map(i => rowHtml(i, cols, nameW, g.c, false, b)).join('')
       + (g.items.length > lim ? `<div class="row more"><div class="c cfix" style="width:${nameW}px"><button type="button" data-more="${g.id}">Mostrar ${Math.min(PAGE * 4, g.items.length - lim)} más · faltan ${(g.items.length - lim).toLocaleString('es')}</button></div><div class="c cend"></div></div>` : '')
