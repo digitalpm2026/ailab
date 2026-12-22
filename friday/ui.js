@@ -36,7 +36,7 @@ addEventListener('focusout',()=>setTimeout(()=>{if(pendingView&&!editing()&&!P.d
 function renderSide(){
   const st=a=>{const n=P.cards().filter(c=>c.dept===a).map(c=>P.issue(c)).filter(Boolean).length;return n===0?'ok':n<3?'mid':'bad'};
   const red=P.clientList().filter(c=>c.st==='rojo').length;
-  const mine=P.me?P.cards().filter(c=>c.st!=='approved'&&((c.owner===P.me&&c.st!=='client'&&c.st!=='review'&&c.due<=P.today())||(c.st==='review'&&c.rev===P.me))).length:0;
+  const mine=P.me?P.cards().filter(c=>c.st!=='approved'&&((P.isOf(c,P.me)&&c.st!=='client'&&c.st!=='review'&&c.due&&c.due<=P.today())||(c.st==='review'&&c.rev===P.me))).length:0;
   $('#nav').innerHTML=`<a href="#mi-dia" title="Mi día" class="${isMy()?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg>Mi día<span class="riskb">${mine||''}</span></a><a href="#enfoque" title="Enfoque" class="${isEz()?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="9" r="5.5"/><path d="M8 6v3l2 1.5M6.5 1.5h3"/></svg>Enfoque${P.me&&P.focusOf(P.me)?'<i class="sd ezdot"></i>':''}</a><a href="#resumen" title="Resumen general" class="${P.V.board==='resumen'?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1.2"/><rect x="9" y="2" width="5" height="5" rx="1.2"/><rect x="2" y="9" width="5" height="5" rx="1.2"/><rect x="9" y="9" width="5" height="5" rx="1.2"/></svg>Resumen general</a><a href="#clientes" title="Todos los clientes" class="${isCli()?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="5.5" r="2.5"/><path d="M1.8 13.5c.6-2.4 2.2-3.6 4.2-3.6s3.6 1.2 4.2 3.6"/><path d="M10.5 3.2a2.4 2.4 0 010 4.6M12.2 10.3c1 .6 1.7 1.6 2 3.2"/></svg>Todos los clientes<span class="riskb" title="${red} clientes en riesgo">${red||''}</span></a><p class="navcap">Departamentos</p>${P.depts().map(a=>`<a href="#${esc(P.slug(a))}" title="${esc(a)}" class="${P.V.board===a?'on':''}"><em class="dic">${P.deptIcon(a)}<i class="sd ${st(a)}"></i></em>${esc(a)}<span>${P.cards().filter(c=>c.dept===a&&c.st!=='done'&&c.st!=='approved').length}</span></a>`).join('')}`}
 function renderTop(){
   const sel=$('#who'),linked=P.uidMe&&P.live?P.members().find(m=>m.uid===P.uidMe):null;
@@ -167,7 +167,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
   case 'gcolor':{const g=P.weekGroups().find(x=>x.k===t.dataset.g);if(g)colorMenu(t,g);break}
   case 'gfold':{const f=P.V.gFold||(P.V.gFold=new Set()),k=t.dataset.g,folded=t.getAttribute('aria-expanded')==='false';f.delete(k);f.delete('!'+k);f.add(folded?'!'+k:k);renderView();break}
   case 'pick-size':P.menu(t,['S','M','L'].map(s=>({v:s,label:`${s} · ${P.SIZE[s]} pts`,on:s===c.size})),v=>P.edit(P.S.cards[id],{size:v},'cambió el tamaño a '+v),'Tamaño');break;
-  case 'pick-owner':P.menu(t,people(c.dept,c.owner),v=>P.edit(P.S.cards[id],{owner:v},'asignó a '+P.nm(v)),'Responsable');break;
+  case 'pick-owner':{const items=()=>{const x=P.S.cards[id];return people(x.dept,'').map(it=>({...it,on:P.isOf(x,it.v),html:`<span class="ck">${P.isOf(x,it.v)?'✓':''}</span>${it.html}`}))};
+    const pick=v=>{const x=P.S.cards[id],l=P.people(x),had=l.includes(v),n=had?l.filter(y=>y!==v):[...l,v];P.edit(x,{owner:n[0]||'',co:n.slice(1)},(had?'quitó a ':'asignó a ')+P.nm(v));
+      if(!l.length)return;setTimeout(()=>{const a=t.isConnected?t:document.querySelector(`[data-act="pick-owner"][data-id="${CSS.escape(id)}"]`);if(a)P.menu(a,items(),pick,'Personas (una o varias)')},0)};
+    P.menu(t,items(),pick,'Personas (una o varias)');break}
   case 'pick-rev':P.menu(t,people(c.dept,c.rev,'Sin aprobador'),v=>P.edit(P.S.cards[id],{rev:v},v?'puso como aprobador a '+P.nm(v):'quitó el aprobador'),'Aprobador');break;
   case 'timer':toggleTimer(c);break;
   case 'kcol':P.V.kcol=t.dataset.k;renderView();t.scrollIntoView?.({inline:'center',block:'nearest'});$(`.ktabs [data-k="${t.dataset.k}"]`)?.scrollIntoView({inline:'center',block:'nearest'});break;
@@ -328,7 +331,7 @@ addEventListener('scroll',e=>{if(!DP.hidden&&!DP.contains(e.target))dpPlace()},t
 addEventListener('resize',()=>{if(!DP.hidden)dpClose()});
 {let wasMob=innerWidth<700;addEventListener('resize',()=>{const m=innerWidth<700;if(m!==wasMob){wasMob=m;pendingView=false;renderView()}})}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!DP.hidden){e.preventDefault();e.stopImmediatePropagation();const i=dpClose();i?.focus()}},true);
-const NEXT={todo:[['doing','Empezar']],doing:[['review','Enviar a revisión']],review:[['client','Enviar al cliente'],['approved','Aprobar'],['changes','Pedir cambios']],changes:[['review','Enviar a revisión']],client:[['approved','El cliente aprobó'],['changes','Pidió cambios']]};
+const NEXT={none:[['doing','Empezar']],hold:[['doing','Retomar']],todo:[['doing','Empezar']],doing:[['review','Enviar a revisión']],review:[['client','Enviar al cliente'],['approved','Aprobar'],['changes','Pedir cambios']],changes:[['review','Enviar a revisión']],client:[['approved','El cliente aprobó'],['changes','Pidió cambios']]};
 let panelMore=false,savedT=null;
 const flashSaved=()=>{const el=$('#pSaved');if(!el)return;el.classList.add('on');clearTimeout(savedT);savedT=setTimeout(()=>el.classList.remove('on'),1600)};
 {const _edit=P.edit;P.edit=(c,p,w)=>{const r=_edit(c,p,w);if(panelId&&c&&c.id===panelId)flashSaved();return r}}
@@ -365,7 +368,7 @@ function renderPanel(){const c=P.S.cards[panelId];if(!c){closePanel();return}
         ${P.briefOk(c)?'':'<p class="bneed">Completa objetivo y entregable para poder empezar.</p>'}
       </section>
       <dl class="props">
-        ${row('Responsable',`<button type="button" class="ib" data-act="pick-owner" data-id="${esc(c.id)}">${P.av(c.owner,'sm')} ${esc(c.owner?P.nm(c.owner):'Sin responsable')}</button>`)}
+        ${row('Responsable',`<button type="button" class="ib" data-act="pick-owner" data-id="${esc(c.id)}">${P.avs(c,'sm')} ${esc(P.names(c)||'Sin responsable')}</button>`)}
         ${row('Aprobador',`<button type="button" class="ib" data-act="pick-rev" data-id="${esc(c.id)}">${c.rev?P.av(c.rev,'sm')+' '+esc(P.nm(c.rev)):'<span class="ph">Sin aprobador</span>'}</button>`)}
         ${row('Tipo',`<button type="button" class="ib" data-act="pick-tipo" data-id="${esc(c.id)}">${P.TP[c.tipo]?`<span class="tchip" style="--c:${P.tipoCol(c.tipo)};color:${P.TP[c.tipo]?.ink||'#fff'}">${esc(P.tipoN(c.tipo))}</span>`:'<span class="ph">Sin tipo</span>'}</button>`)}
         ${row('Prioridad',`<button type="button" class="ib" data-act="pick-prio" data-id="${esc(c.id)}">${c.prio&&P.PR[c.prio]?`<span class="tchip" style="--c:${P.PR[c.prio].c};color:${P.PR[c.prio].ink}">${esc(P.prioN(c.prio))}</span>`:'<span class="ph">Sin prioridad</span>'}</button>`)}
@@ -393,7 +396,7 @@ function renderPanel(){const c=P.S.cards[panelId];if(!c){closePanel();return}
     $('#bReq').addEventListener('click',()=>{const dept=$('#rqDept').value,what=$('#rqWhat').value.trim(),due=$('#rqDue').value||P.addD(P.today(),2);if(!dept)return;if(!what){$('#rqWhat').focus();return}body.dataset.id='';const n=P.request(P.S.cards[c.id],{dept,what,due});P.toast(`Pedido enviado a ${dept}`,()=>{P.del('cards',n.id);const cur=P.S.cards[c.id];P.put('cards',{...cur,deps:cur.deps.filter(d=>d!==n.id)})})});
     body.querySelectorAll('[data-f]').forEach(inp=>inp.addEventListener('change',()=>{const cur=P.S.cards[c.id];const f=inp.dataset.f;let v=inp.type==='checkbox'?inp.checked:inp.value;
       if((f==='start'||f==='due')&&!v)return;
-      const patch={[f]:v};if(f==='size')patch.est=P.EST[v];if(f==='due'&&v<cur.start)patch.start=v;if(f==='start'&&v>cur.due)patch.due=v;
+      const patch={[f]:v};if(f==='size')patch.est=P.EST[v];if(f==='due'&&(!cur.start||v<cur.start))patch.start=v;if(f==='start'&&(!cur.due||v>cur.due))patch.due=v;
       const lbl={client:'cambió el cliente',dept:'movió la tarea a '+v,start:'cambió el inicio a '+P.fmtDate(v),due:'cambió la fecha límite a '+P.fmtDate(v),size:'cambió el tamaño a '+v,est:'cambió el estimado a '+v+' h',ms:v?'la marcó como hito':'quitó el hito',warn:v?'avisó del retraso':'',blk:v?'marcó la tarea como bloqueada':'desbloqueó la tarea',blkBy:''}[f];
       body.dataset.id='';P.edit(cur,patch,lbl)}));
     $('#dAddDep').addEventListener('change',e=>{if(!e.target.value)return;const cur=P.S.cards[c.id];body.dataset.id='';P.edit(cur,{deps:[...cur.deps,e.target.value]},'agregó la dependencia «'+P.S.cards[e.target.value].t+'»')});
@@ -537,7 +540,7 @@ const cmdAll=()=>{const L=[];
   P.depts().forEach(a=>L.push({k:'Departamento',t:a,run:()=>location.hash=P.slug(a)}));
   if(isBoard())[...VIEWS,...MORE].forEach(([v,n])=>L.push({k:'Vista',t:n+' de '+P.V.board,run:()=>{P.V.view=v;P.saveV();P.onChange()}}));
   L.push({k:'Acción',t:'Nueva tarea',hint:'N',run:()=>P.newTask()},{k:'Acción',t:P.isDay()?'Cambiar a modo noche':'Cambiar a modo día',run:()=>$('#modeB').click()},{k:'Acción',t:'Empezar una sesión de foco',run:()=>{location.hash='enfoque'}},{k:'Ir a',t:'Enfoque',run:()=>location.hash='enfoque'},{k:'Acción',t:'Ver el video de bienvenida',run:()=>openWelcome(false)},{k:'Acción',t:'Reglas del juego',run:()=>$('#dRules').showModal()},{k:'Acción',t:'Atajos de teclado',hint:'?',run:()=>$('#dKeys').showModal()});
-  P.cards().filter(c=>c.st!=='approved').sort((a,b)=>(a.due||'').localeCompare(b.due||'')).forEach(c=>L.push({k:'Tarea',t:c.t,sub:[c.dept,c.client,P.ST[c.st].n].filter(Boolean).join(' · '),run:()=>{if(!isBoard()||P.V.board!==c.dept)location.hash=P.slug(c.dept);setTimeout(()=>P.openPanel(c.id),60)}}));
+  P.cards().filter(c=>c.st!=='approved').sort((a,b)=>P.byDue(a,b)).forEach(c=>L.push({k:'Tarea',t:c.t,sub:[c.dept,c.client,P.ST[c.st].n].filter(Boolean).join(' · '),run:()=>{if(!isBoard()||P.V.board!==c.dept)location.hash=P.slug(c.dept);setTimeout(()=>P.openPanel(c.id),60)}}));
   P.clientList().forEach(cl=>L.push({k:'Cliente',t:cl.name,run:()=>{P.V.q=cl.name;location.hash='clientes';setTimeout(()=>{const q=$('#q');if(q){q.value=cl.name;P.V.q=cl.name;renderView()}},80)}}));
   P.members().forEach(m=>L.push({k:'Persona',t:m.name,sub:m.area,run:()=>{location.hash=P.slug(m.area);setTimeout(()=>{P.V.person=m.id;P.onChange();renderHead();renderView()},80)}}));
   return L};
@@ -674,9 +677,9 @@ function renderBulk(){const s=P.V.sel||new Set(),sc=P.V.selC||new Set();[...s].f
 const bulkIds=()=>[...(P.V.sel||[])].filter(id=>P.S.cards[id]);
 $('#bulk').addEventListener('click',e=>{const a=e.target.closest('[data-bk]')?.dataset.bk;if(!a)return;const t=e.target.closest('[data-bk]'),ids=bulkIds();if(!ids.length)return;
   if(a==='st')P.menu(t,P.STATES.map(s=>({v:s.k,label:s.n,c:s.c,ink:s.ink})),v=>{let n=0;ids.forEach(id=>{const c=P.S.cards[id];if(c&&c.st!==v){if(v==='review'&&P.checklist(c.dept).length){return}P.setStatus(c,v,null,1);n++}});P.toast(n+' movidos a '+P.ST[v].n+(v==='review'?'. Los que piden checklist se envían uno a uno.':''),null);P.onChange()},'Estado');
-  if(a==='own')P.menu(t,P.members().map(m=>({v:m.id,html:`${P.av(m.id,'sm')} ${esc(m.name)} <small>${esc(m.area)}</small>`})),v=>{ids.forEach(id=>P.edit(P.S.cards[id],{owner:v},'asignó a '+P.nm(v)));P.toast(ids.length+' asignados a '+P.first(v),null)},'Persona');
+  if(a==='own')P.menu(t,P.members().map(m=>({v:m.id,html:`${P.av(m.id,'sm')} ${esc(m.name)} <small>${esc(m.area)}</small>`})),v=>{ids.forEach(id=>P.edit(P.S.cards[id],{owner:v,co:[]},'asignó a '+P.nm(v)));P.toast(ids.length+' asignados a '+P.first(v),null)},'Persona');
   if(a==='prio')P.menu(t,P.PRIOS.map(p=>({v:p.k,label:p.n,c:p.c,ink:p.ink})),v=>{ids.forEach(id=>P.edit(P.S.cards[id],{prio:v},'cambió la prioridad a '+P.prioN(v)))},'Prioridad');
-  if(a==='wk'){ids.forEach(id=>{const c=P.S.cards[id];P.edit(c,{due:P.addD(c.due,7),start:P.addD(c.start,7)},'movió la fecha una semana')});P.toast(ids.length+' pasaron a la semana siguiente',null)}
+  if(a==='wk'){ids.forEach(id=>{const c=P.S.cards[id];P.edit(c,c.due?{due:P.addD(c.due,7),start:P.addD(c.start,7),grp:''}:P.nextWk(c),'movió la fecha una semana')});P.toast(ids.length+' pasaron a la semana siguiente',null)}
   if(a==='del'){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.querySelector('span').textContent='¿Seguro?';return}const keep=ids.map(id=>P.S.cards[id]);ids.forEach(id=>P.del('cards',id));P.V.sel.clear();renderBulk();P.toast(keep.length+' eliminados',()=>keep.forEach(c=>P.put('cards',c)))}
   if(a==='x'){P.V.sel.clear();renderView();renderBulk()}});
 const selClients=()=>[...(P.V.selC||[])].map(id=>P.clientById(id)).filter(Boolean);
@@ -693,20 +696,20 @@ $('#bulk').addEventListener('click',e=>{const t=e.target.closest('[data-bk]'),a=
     P.toast(`${recs.length} eliminados`+(left?'. Los que tienen tareas siguen apareciendo por sus tareas.':''),()=>recs.forEach(c=>P.put('clients',c)))}
   if(a==='cmov'){const g=P.weekGroups().find(x=>x.k===(P.V.selG||'cur'))||P.weekGroups()[0],dept=isBoard()?P.V.board:'',names=new Set(cls.map(c=>c.name.trim().toLowerCase()));
     const ts=P.cards().filter(c=>(!dept||c.dept===dept)&&names.has((c.client||'').trim().toLowerCase())&&g.has(c)&&c.st!=='approved');if(!ts.length){P.toast('Esos clientes no tienen pendientes en este grupo',null);return}
-    const prev=ts.map(c=>({...c}));ts.forEach(c=>P.edit(c,{due:P.addD(c.due<P.weekStart(P.today())?P.today():c.due,7),start:P.addD(c.start,7)},'pasó a la semana siguiente'));clearC();P.toast(`${ts.length} pendientes pasaron a la semana siguiente`,()=>prev.forEach(c=>P.put('cards',c)))}});
+    const prev=ts.map(c=>({...c}));ts.forEach(c=>P.edit(c,P.nextWk(c),'pasó a la semana siguiente'));clearC();P.toast(`${ts.length} pendientes pasaron a la semana siguiente`,()=>prev.forEach(c=>P.put('cards',c)))}});
 
 /* ---------- menú de tres puntos de cada grupo semanal (como en monday) ---------- */
 const I=d=>`<svg class="mi" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const IC={exp:'M8 2v12M5 4.5L8 2l3 2.5M5 11.5L8 14l3-2.5',sel:'M3 3h10v10H3zM5.5 8l2 2 3-3.5',sub:'M3 3h5v3H3zM6 6v5h4M10 9.5h3v3h-3z',subc:'M3 3h5v3H3zM6 6v5h7',eye:'M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8zM8 6.2a1.8 1.8 0 100 3.6 1.8 1.8 0 000-3.6z',dup:'M5 5h8v8H5zM3 11V3h8',mov:'M2.5 8h11M10 4.5L13.5 8 10 11.5',ren:'M10.5 2.5l3 3L6 13H3v-3z',col:'M3 13l4-9 4 9M5 9h4M12.5 4.5a1.5 1.5 0 01-3 0c0-1 1.5-2.5 1.5-2.5s1.5 1.5 1.5 2.5z',xls:'M3 2.5h7l3 3v8H3zM10 2.5v3h3M5.5 8l3 4M8.5 8l-3 4',del:'M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 9h5.6l.7-9',arc:'M2.5 3.5h11v3h-11zM3.5 6.5v6h9v-6M6.5 9h3'};
 const GCOLORS=[['#F61919','Rojo'],['#ff6b00','Naranja'],['#fdab3d','Ámbar'],['#00c875','Verde'],['#00a3a3','Turquesa'],['#2d8cff','Azul'],['#6c5ce7','Violeta'],['#e84393','Rosa'],['#a0522d','Café'],['#8a8f93','Gris']];
-const gTasks=g=>{const dept=isBoard()?P.V.board:'',names=new Set(P.clientsFiltered(dept).map(c=>c.name.trim().toLowerCase()));return P.cards().filter(c=>(!dept||c.dept===dept)&&names.has((c.client||'').trim().toLowerCase())&&g.has(c))};
+const gTasks=g=>{const dept=isBoard()?P.V.board:'',names=new Set([...P.clientsFiltered(dept).map(c=>c.name.trim().toLowerCase()),'']);return P.cards().filter(c=>(!dept||c.dept===dept)&&names.has((c.client||'').trim().toLowerCase())&&g.has(c))};
 const gKey=(g,clId)=>((isBoard()?P.V.board:'')||'*')+'|'+g.k+'|'+clId;
 const gCfgPut=(key,patch)=>{const c=P.S.boards.config||{id:'config'},gs={...(c.groups||{})};gs[key]={...(gs[key]||{}),...patch};P.put('boards',{...c,id:'config',groups:gs})};
 P.ask=(title,value,cb,label)=>{const d=$('#dAsk');$('#askT').textContent=title;$('#askL').textContent=label||'';$('#askIn').value=value||'';d._cb=cb;d.showModal();setTimeout(()=>{$('#askIn').focus();$('#askIn').select()},30)};
 $('#fAsk').addEventListener('submit',e=>{e.preventDefault();const d=$('#dAsk');d.close();d._cb&&d._cb($('#askIn').value.trim())});
 const csvCell=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 function exportGroup(g,title){const rows=[['Cliente','Subelemento','Estado','Tipo','Prioridad','Deadline','Persona','Departamento','Objetivo','Entregable']];
-  gTasks(g).sort((a,b)=>(a.client||'').localeCompare(b.client||'')||(a.due||'').localeCompare(b.due||'')).forEach(c=>rows.push([c.client,c.t,P.ST[c.st].n,P.TP[c.tipo]?P.tipoN(c.tipo):'',P.prioN(c.prio),c.due,c.owner?P.nm(c.owner):'',c.dept,(c.brief||{}).obj||'',(c.brief||{}).ent||'']));
+  gTasks(g).sort((a,b)=>(a.client||'').localeCompare(b.client||'')||P.byDue(a,b)).forEach(c=>rows.push([c.client,c.t,P.ST[c.st].n,P.TP[c.tipo]?P.tipoN(c.tipo):'',P.prioN(c.prio),c.due,P.names(c),c.dept,(c.brief||{}).obj||'',(c.brief||{}).ent||'']));
   const csv='﻿'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n'),a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=('Pra2media Friday - '+title).replace(/[^\p{L}\p{N} ._-]/gu,'')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
   P.toast(`Exportado: ${rows.length-1} subelementos`,null)}
@@ -726,9 +729,9 @@ function groupMenu(anchor,k){const gs=P.weekGroups(),g=gs.find(x=>x.k===k);if(!g
     if(v==='sel'){const s=P.V.sel||(P.V.sel=new Set());ts.forEach(c=>s.add(c.id));if(!isOpen){f.delete(k);f.add('!'+k)}}
     if(v==='subopen'||v==='subclose'){const o=P.V.cOpen||(P.V.cOpen=new Set());list.forEach(cl=>{const key=gKey(g,cl.id);v==='subopen'?(ts.some(c=>(c.client||'').trim().toLowerCase()===cl.name.trim().toLowerCase())&&o.add(key)):o.delete(key)});if(v==='subopen'&&!isOpen){f.delete(k);f.add('!'+k)}}
     if(v==='cnt'){P.V.hideCnt=!P.V.hideCnt;try{localStorage.setItem('p2m-hidecnt',P.V.hideCnt?'1':'')}catch(x){}}
-    if(v==='dup'){if(!ts.length){P.toast('Este grupo no tiene tareas para duplicar',null);return}const made=ts.map(c=>P.create({t:c.t,client:c.client,dept:c.dept,owner:c.owner,rev:c.rev,size:c.size,tipo:c.tipo||'',prio:c.prio||'',brief:{...(c.brief||{})},due:P.addD(c.due<P.weekStart(P.today())?P.today():c.due,7),start:P.addD(c.start,7)}));
+    if(v==='dup'){if(!ts.length){P.toast('Este grupo no tiene tareas para duplicar',null);return}const made=ts.map(c=>P.create({t:c.t,client:c.client,dept:c.dept,owner:c.owner,co:[...(c.co||[])],rev:c.rev,size:c.size,tipo:c.tipo||'',prio:c.prio||'',brief:{...(c.brief||{})},...P.nextWk(c)}));
       P.toast(`${made.length} tareas duplicadas en la semana siguiente`,()=>made.forEach(n=>P.del('cards',n.id)))}
-    if(v==='mov'){const open=ts.filter(c=>c.st!=='approved');if(!open.length){P.toast('No hay pendientes en este grupo',null);return}const prev=open.map(c=>({...c}));open.forEach(c=>P.edit(c,{due:P.addD(c.due<P.weekStart(P.today())?P.today():c.due,7),start:P.addD(c.start,7)},'pasó a la semana siguiente'));P.toast(`${open.length} pendientes pasaron a la semana siguiente`,()=>prev.forEach(c=>P.put('cards',c)))}
+    if(v==='mov'){const open=ts.filter(c=>c.st!=='approved');if(!open.length){P.toast('No hay pendientes en este grupo',null);return}const prev=open.map(c=>({...c}));open.forEach(c=>P.edit(c,P.nextWk(c),'pasó a la semana siguiente'));P.toast(`${open.length} pendientes pasaron a la semana siguiente`,()=>prev.forEach(c=>P.put('cards',c)))}
     if(v==='ren')P.ask('Renombrar grupo',cf.name||'',name=>gCfgPut(g.key,{name}),'Déjalo vacío para volver a «'+g.title+'».');
     if(v==='col')setTimeout(()=>colorMenu(anchor,g),0);
     if(v==='xls')exportGroup(g,title);

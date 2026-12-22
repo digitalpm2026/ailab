@@ -2,7 +2,7 @@
 (()=>{
 const P=window.P2={};
 const H=36e5,D=864e5;P.H=H;P.D=D;
-P.STATES=[{k:'todo',n:'Por hacer',c:'#3b3536',ink:'#f4efe9'},{k:'doing',n:'En curso',c:'#ff6b00',ink:'#140a05'},{k:'review',n:'En revisión',c:'#ffa04d',ink:'#140a05'},{k:'changes',n:'Cambios',c:'#F61919',ink:'#fff'},{k:'client',n:'Esperando cliente',c:'#b9a594',ink:'#140a05'},{k:'approved',n:'Aprobado',c:'#ffead6',ink:'#140a05'}];
+P.STATES=[{k:'todo',n:'Por hacer',c:'#3b3536',ink:'#f4efe9'},{k:'doing',n:'En curso',c:'#ff6b00',ink:'#140a05'},{k:'review',n:'En revisión',c:'#ffa04d',ink:'#140a05'},{k:'changes',n:'Cambios',c:'#F61919',ink:'#fff'},{k:'client',n:'Esperando cliente',c:'#b9a594',ink:'#140a05'},{k:'approved',n:'Aprobado',c:'#ffead6',ink:'#140a05'},{k:'hold',n:'Detenido',c:'#7a5560',ink:'#fff'},{k:'none',n:'Sin estado',c:'#55504f',ink:'#f4efe9'}];
 P.ST=Object.fromEntries(P.STATES.map(s=>[s.k,s]));
 P.PRIOS=[{k:'Alta',c:'#F61919',ink:'#fff'},{k:'Media',c:'#ff8f4d',ink:'#140a05'},{k:'Baja',c:'#4d4647',ink:'#f4efe9'}];
 P.PR=Object.fromEntries(P.PRIOS.map(p=>[p.k,p]));
@@ -50,11 +50,23 @@ try{P.me=localStorage.getItem('p2m-me')||'';P.sound=localStorage.getItem('p2m-sn
 /* ---------- normalización de tareas antiguas ---------- */
 P.norm=c=>{const n={...c};
   if(n.st==='done')n.st='approved';n.size=n.size||'M';n.dept=n.dept||P.S.team[n.owner]?.area||'';n.prio=n.prio||'';
-  if(!n.due)n.due=P.addD(P.today(),3);
-  if(!n.start)n.start=P.addD(n.due,-P.LEN[n.size]);
+  /* Una tarea puede no tener fecha: queda sin fecha, no se le inventa una. */
+  if(!n.due){n.due='';n.start=''}else if(!n.start)n.start=P.addD(n.due,-P.LEN[n.size]);
+  n.co=Array.isArray(n.co)?n.co.filter(x=>x&&x!==n.owner):[];
   n.est=P.EST[n.size];n.rounds=+n.rounds||(n.chg?1:0);n.brief=n.brief||{};
   n.time=n.time||{ms:0};n.deps=Array.isArray(n.deps)?n.deps:[];n.fired=n.fired||{};return n};
 P.cards=()=>Object.values(P.S.cards);
+/* Personas de una tarea: responsable principal (owner) y las demás (co). */
+P.people=c=>[c.owner,...(c.co||[])].filter(Boolean);
+P.isOf=(c,id)=>!!id&&(c.owner===id||(c.co||[]).includes(id));
+P.names=c=>P.people(c).map(P.nm).join(', ');
+P.avs=(c,cls='')=>{const l=P.people(c);return l.length<2?P.av(c.owner,cls):`<span class="stack">${l.slice(0,3).map(id=>P.av(id,cls)).join('')}${l.length>3?`<span class="av ${cls} more">+${l.length-3}</span>`:''}</span>`};
+P.byDue=(a,b)=>(a.due||'9').localeCompare(b.due||'9');
+P.dueL=c=>{if(!c.due)return '';const y=c.due.slice(0,4);return P.fmtDate(c.due)+(y!==P.today().slice(0,4)?' '+y:'')+(c.hr?' · '+c.hr:'')};
+/* Grupos fijos (traídos de monday): reúnen tareas por grupo y no por fecha. */
+P.fixed=()=>{const f=(P.S.boards.config||{}).fixed;return Array.isArray(f)?f:[]};
+/* Pasar a la semana siguiente: sale del grupo fijo y, si no tenía fecha, toma la del viernes próximo. */
+P.nextWk=c=>{if(!c.due){const d=P.groupDue('next');return {due:d,start:d,grp:''}}return {due:P.addD(c.due<P.weekStart(P.today())?P.today():c.due,7),start:P.addD(c.start,7),grp:''}};
 
 /* ---------- clientes ---------- */
 P.CLI=[{k:'rojo',n:'En riesgo',c:'#F61919'},{k:'amarillo',n:'Atención',c:'#f5b800'},{k:'verde',n:'Al día',c:'#2fbf71'},{k:'',n:'Sin estado',c:'#6b6f73'}];
@@ -89,14 +101,14 @@ P.handOf=c=>{
   if(c.st==='review')return c.rev?P.nm(c.rev):'sin aprobador';
   if(c.st==='client'){const k=P.kamOf(c);return k?P.nm(k)+' (KAM)':'Comercial'}
   if(c.st==='done')return '';
-  return P.nm(c.owner)};
+  return c.owner?P.nm(c.owner):'sin responsable'};
 P.board=a=>P.S.boards[a]||{id:a,formulas:[],cap:40};
 
 /* ---------- tiempo ---------- */
 P.tracked=c=>(c.time?.ms||0)+(c.time?.run?Date.now()-c.time.run.at:0);
 
 /* ---------- fórmulas: tokens {Campo}, números, + - * / ( ) ---------- */
-P.FIELDS={'Estimado':c=>+c.est||0,'Tiempo':c=>P.tracked(c)/H,'Tamaño':c=>P.SIZE[c.size]||0,'Días restantes':c=>P.diffD(P.today(),c.due),'Duración':c=>P.diffD(c.start,c.due)+1,'Prioridad':c=>({Alta:3,Media:2,Baja:1})[c.prio]||0,'Dependencias':c=>c.deps.length};
+P.FIELDS={'Estimado':c=>+c.est||0,'Tiempo':c=>P.tracked(c)/H,'Tamaño':c=>P.SIZE[c.size]||0,'Días restantes':c=>c.due?P.diffD(P.today(),c.due):0,'Duración':c=>c.due?P.diffD(c.start,c.due)+1:0,'Prioridad':c=>({Alta:3,Media:2,Baja:1})[c.prio]||0,'Dependencias':c=>c.deps.length};
 P.formula=(expr,c)=>{
   const toks=[];const s=String(expr);let i=0;
   while(i<s.length){const ch=s[i];
@@ -136,12 +148,12 @@ P.score=id=>{const m=P.mem(id);return (P.totals()[id]||0)+(m&&m.role!=='jefe'?P.
 P.stolenWeek=who=>Object.values(P.S.events).filter(e=>e.who===who&&e.at>Date.now()-7*24*H&&e.why.startsWith('Le robaron')).reduce((s,e)=>s+e.pts,0);
 P.onTime=f=>{const m=P.monthStart();const cs=P.cards().filter(c=>c.scored&&c.okAt>=m&&f(c));return cs.length?{r:cs.filter(c=>c.ok).length/cs.length,n:cs.length}:null};
 P.ranked=()=>{const t=P.totals();return Object.values(P.S.team).filter(m=>m.role!=='jefe').map(m=>{const bo=P.teamBonus(m.area);return {m,p:(t[m.id]||0)+bo,bo,ot:P.onTime(c=>c.owner===m.id)}}).sort((a,b)=>b.p-a.p||a.m.name.localeCompare(b.m.name))};
-P.issue=(c,now=Date.now())=>{if(c.st==='approved'||c.st==='done')return null;const idle=P.bizH(c.since,now);
+P.issue=(c,now=Date.now())=>{if(c.st==='approved'||c.st==='done'||c.off)return null;const idle=P.bizH(c.since,now);
   if(c.st==='review'&&idle>24)return {s:4,why:`revisión atrasada ${Math.ceil((idle-24)/24)} día(s)`,who:c.rev?P.nm(c.rev):'sin aprobador'};
   if(c.blk)return {s:3,why:'bloqueada: '+(c.blkBy||'sin detalle'),who:P.handOf(c)};
   if(c.st==='client'&&idle>P.CWAIT)return {s:2.5,why:`${Math.floor(idle/24)} días hábiles sin respuesta`,who:P.handOf(c)};
   if(c.due&&c.due<P.today())return {s:2,why:c.st==='client'?'vencida, esperando al cliente':'vencida',who:P.handOf(c)};
-  if(idle>=72&&c.st!=='client')return {s:1,why:`quieta ${Math.floor(idle/24)} días hábiles`,who:P.handOf(c)};
+  if(idle>=72&&!['client','hold','none'].includes(c.st))return {s:1,why:`quieta ${Math.floor(idle/24)} días hábiles`,who:P.handOf(c)};
   return null};
 
 /* Cambia el estado de una tarea: puntos, registro, automatizaciones y efectos. */
@@ -172,7 +184,8 @@ P.setStatus=(c,to,pt,depth=0,opt={})=>{
 };
 /* Edición general de una tarea con registro de actividad. */
 P.edit=(c,patch,why)=>{const n={...c,...patch};P.put('cards',n);if(why)P.log(n,why);
-  if(patch.owner&&patch.owner!==c.owner){P.notify(patch.owner,`Te asignaron «${n.t}»`,n);P.runAutos('assigned',n,{})}
+  (patch.co||[]).filter(x=>!P.isOf(c,x)&&x!==P.me).forEach(x=>P.notify(x,`Te sumaron a «${n.t}»`,n));
+  if(patch.owner&&patch.owner!==c.owner&&!(c.co||[]).includes(patch.owner)){P.notify(patch.owner,`Te asignaron «${n.t}»`,n);P.runAutos('assigned',n,{})}
   return n};
 P.create=(data)=>{const now=Date.now();const n=P.norm({id:P.uid(),st:'todo',since:now,created:now,chg:false,scored:false,warn:false,blk:false,blkBy:'',client:'',rev:'',rounds:0,brief:{},...data});
   P.put('cards',n);P.log(n,'creó la tarea');if(n.owner&&n.owner!==P.me)P.notify(n.owner,`Te asignaron «${n.t}»`,n);P.runAutos('created',n,{});return n};
@@ -181,7 +194,8 @@ P.create=(data)=>{const now=Date.now();const n=P.norm({id:P.uid(),st:'todo',sinc
 P.groupDue=g=>{const t=P.today(),w0=P.weekStart(t);const f=g==='next'?P.addD(w0,11):g==='later'?P.addD(w0,18):P.addD(w0,4);return P.diffD(t,f)<0?(g==='cur'||!g?P.addD(t,1):f):f};
 /* Crear como en monday: el nombre y Enter. Las columnas quedan vacías; solo hereda lo que define el grupo donde la escribes. Pegar varias líneas crea varias. */
 P.quickAdd=(raw,ctx)=>{const lines=String(raw||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,100);
-  return lines.map((t,i)=>{const due=ctx.due||P.groupDue(ctx.g);const d={t,dept:ctx.dept,client:ctx.client||'',owner:ctx.owner||'',due,start:P.diffD(P.today(),due)>=0?P.today():due,prio:ctx.prio||'',tipo:''};
+  const fx=P.fixed().find(x=>x.k===ctx.g);
+  return lines.map((t,i)=>{if(fx)return P.create({t,dept:fx.dept||ctx.dept,client:ctx.client||'',owner:ctx.owner||'',due:'',grp:fx.k,prio:'',tipo:'',pos:Date.now()+i});const due=ctx.due||P.groupDue(ctx.g);const d={t,dept:ctx.dept,client:ctx.client||'',owner:ctx.owner||'',due,start:P.diffD(P.today(),due)>=0?P.today():due,prio:ctx.prio||'',tipo:''};
     if(ctx.st&&ctx.st!=='approved')d.st=ctx.st;if(typeof ctx.pos==='number')d.pos=ctx.pos+i*.001;return P.create(d)})};
 /* Orden de los elementos dentro de un grupo: el de creación, como en monday; «Nueva tarea» los pone arriba. */
 P.posOf=c=>typeof c.pos==='number'?c.pos:(c.created||c.since||0);
@@ -221,7 +235,7 @@ P.runAutos=(type,c,ctx,depth=0)=>{
 P.sweep=()=>{const t=P.today();
   P.cards().forEach(c=>{if(c.st==='approved')return;
     if(c.st==='client'&&P.waitH(c)>P.CWAIT&&(c.fired||{}).cw!==c.since){const k=P.kamOf(c);P.put('cards',{...c,fired:{...(c.fired||{}),cw:c.since}});if(k)P.notify(k,`«${c.t}» lleva más de 3 días hábiles esperando al cliente. Envía un recordatorio.`,c);c=P.S.cards[c.id]}
-    for(const [type,ok] of [['duetoday',c.due===t],['overdue',c.due<t]]){if(!ok)continue;
+    for(const [type,ok] of [['duetoday',c.due===t],['overdue',!!c.due&&c.due<t&&!c.off]]){if(!ok)continue;
       const rs=Object.values(P.S.autos).filter(r=>r.on&&r.trig.t===type&&(r.dept==='*'||r.dept===c.dept)&&!(c.fired||{})[r.id]);
       if(!rs.length)continue;const f={...(c.fired||{})};rs.forEach(r=>f[r.id]=1);P.put('cards',{...c,fired:f});P.runAutos(type,{...c,fired:f},{})}})};
 

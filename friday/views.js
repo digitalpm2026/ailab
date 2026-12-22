@@ -19,7 +19,7 @@ const ICON={chat:'<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="t
 P.ICON=ICON;
 
 /* Tareas del tablero actual con búsqueda y filtro de persona. */
-P.boardCards=dept=>{const q=P.V.q.trim().toLowerCase();return P.cards().filter(c=>(!dept||c.dept===dept)&&(!P.V.person||c.owner===P.V.person||c.rev===P.V.person)&&(!q||(c.t+' '+c.client+' '+P.nm(c.owner)).toLowerCase().includes(q)))};
+P.boardCards=dept=>{const q=P.V.q.trim().toLowerCase();return P.cards().filter(c=>(!dept||c.dept===dept)&&(!P.V.person||P.isOf(c,P.V.person)||c.rev===P.V.person)&&(!q||(c.t+' '+c.client+' '+P.names(c)).toLowerCase().includes(q)))};
 const pill=(s,label)=>`<span class="cellfill" style="--c:${s.c};--i:${s.ink}">${esc(label)}</span>`;
 const dueTxt=c=>{if(!c.due)return ['',''];const n=P.diffD(P.today(),c.due);
   if(c.st==='done'||c.st==='approved')return [P.fmtDate(c.due),''];
@@ -29,7 +29,7 @@ const ago=t=>{const m=Math.round((Date.now()-t)/6e4);if(m<1)return 'ahora';if(m<
 const updCount=id=>Object.values(P.S.updates).filter(u=>u.card===id).length;
 
 /* ===================== RESUMEN GENERAL ===================== */
-P.reqSection=()=>{const rq=P.requests().sort((a,b)=>(a.due||'').localeCompare(b.due||''));if(!rq.length)return '';
+P.reqSection=()=>{const rq=P.requests().sort((a,b)=>P.byDue(a,b));if(!rq.length)return '';
   return `<div class="ovsec"><h2>Pedidos entre departamentos <span class="cnt3">${rq.length}</span></h2><div class="itable rtable"><div class="irow ihead"><span>De → Para</span><span>Qué se pidió</span><span>Estado</span><span>Para cuándo</span><span>En manos de</span></div>${rq.map(c=>{const [dt,dc]=dueTxt(c),f=P.S.cards[c.req.from];
     return `<div class="irow"><span class="rflow"><span class="ichip" style="--a:${P.areaCol(c.req.dept)}">${esc(c.req.dept)}</span><i>→</i><span class="ichip" style="--a:${P.areaCol(c.dept)}">${esc(c.dept)}</span></span><button class="lnk itask" data-act="open" data-id="${esc(c.id)}"><b>${esc(c.t)}</b><small>${f?'para «'+esc(f.t)+'»':esc(c.client||'')}</small></button><span><span class="cellfill sm" style="--c:${P.ST[c.st].c};--i:${P.ST[c.st].ink}">${P.ST[c.st].n}</span></span><span class="idet ${dc}">${esc(P.fmtDate(c.due))} · ${esc(dt)}</span><span class="iwho">${esc(c.owner?P.nm(c.owner):'Sin asignar')}</span></div>`}).join('')}</div></div>`};
 P.checkSection=()=>{const t=P.today(),cis=Object.values(P.S.checkins).filter(x=>x.day===t),team=P.members().filter(m=>m.role!=='jefe');if(!team.length)return '';
@@ -59,7 +59,7 @@ P.views.resumen=()=>{
       <div class="dm"><b>${ot?Math.round(ot.r*100)+'%':'—'}</b><span>a tiempo</span></div>
       <button class="dgo" data-act="go" data-b="${esc(a)}" aria-label="Abrir tablero de ${esc(a)}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`}).join('');
   const KIND={4:['Revisión atrasada','bad'],3:['Bloqueada','bad'],2.5:['Cliente sin responder','mid'],2:['Vencida','mid'],1:['Sin movimiento','mid']};
-  allProbs.sort((x,y)=>y.i.s-x.i.s||(x.c.due||'').localeCompare(y.c.due||''));
+  allProbs.sort((x,y)=>y.i.s-x.i.s||P.byDue(x.c,y.c));
   const detail=x=>x.i.s===2.5?x.i.why:x.i.s===3?(x.c.blkBy||'sin detalle'):x.i.s===4?x.i.why.replace('revisión atrasada ','')+' de atraso':x.i.s===2?(x.c.st==='client'?'esperando al cliente desde ':'')+'venció el '+P.fmtDate(x.c.due):x.i.why.replace('quieta ','')+' sin cambios';
   const issues=allProbs.slice(0,8).map(x=>`<div class="irow"><span class="st ${KIND[x.i.s][1]}">${KIND[x.i.s][0]}</span><button class="lnk itask" data-act="open" data-id="${esc(x.c.id)}"><b>${esc(x.c.t)}</b><small>${esc(x.c.client||'Sin cliente')}</small></button><span class="ichip" style="--a:${P.areaCol(x.c.dept)}">${esc(x.c.dept)}</span><span class="idet">${esc(detail(x))}</span><span class="iwho">${esc(x.i.who||'—')}</span></div>`).join('');
   const ot0=P.onTime(()=>true);
@@ -83,19 +83,19 @@ P.views.resumen=()=>{
     <div><h2>Lo último</h2><ul class="feed">${feed}</ul>${P.isDemo||P.S.team.m1?'<p class="note">Equipo, clientes y tareas de ejemplo. Cámbialos en «Equipo».</p>':''}</div></section>`};
 
 /* ===================== TABLA ===================== */
-P.COLS=()=>{const b=P.board(P.V.board);return [{k:'owner',n:'Responsable',w:120},{k:'st',n:'Estado',w:150},{k:'due',n:'Fecha límite',w:132},{k:'tl',n:'Cronograma',w:170},{k:'size',n:'Tamaño',w:84},{k:'rounds',n:'Rondas de cambios',w:150},{k:'deps',n:'Depende de',w:150},{k:'rev',n:'Aprobador',w:120},...(b.formulas||[]).map(f=>({k:'f:'+f.id,n:f.name,w:130,f}))]};
+P.COLS=()=>{const b=P.board(P.V.board);return [{k:'owner',n:'Responsable',w:120},{k:'st',n:'Estado',w:150},{k:'due',n:'Fecha límite',w:172},{k:'tl',n:'Cronograma',w:170},{k:'size',n:'Tamaño',w:84},{k:'rounds',n:'Rondas de cambios',w:150},{k:'deps',n:'Depende de',w:150},{k:'rev',n:'Aprobador',w:120},...(b.formulas||[]).map(f=>({k:'f:'+f.id,n:f.name,w:130,f}))]};
 
 const groupKey=c=>P.V.groupBy==='st'?c.st:P.V.groupBy==='owner'?c.owner:P.V.groupBy==='prio'?c.prio:(c.client||'Sin cliente');
 const groupName=k=>P.V.groupBy==='st'?P.ST[k]?.n:P.V.groupBy==='owner'?P.nm(k):P.V.groupBy==='prio'?(P.prioN(k)||'Sin prioridad'):k;
 const groupColor=(k,i)=>P.V.groupBy==='st'?P.ST[k]?.c:P.V.groupBy==='prio'?P.PR[k]?.c:P.V.groupBy==='owner'?P.areaCol(P.mem(k)?.area):P.GCOL[i%P.GCOL.length];
 const cell=(col,c)=>{
   switch(col.k){
-  case 'owner':return `<button class="cell pick" data-act="pick-owner" data-id="${esc(c.id)}">${P.av(c.owner,'sm')}<span>${esc(c.owner?P.first(c.owner):'—')}</span></button>`;
+  case 'owner':return `<button class="cell pick" data-act="pick-owner" data-id="${esc(c.id)}">${P.avs(c,'sm')}<span>${esc(c.owner?P.first(c.owner)+((c.co||[]).length?' +'+c.co.length:''):'—')}</span></button>`;
   case 'rev':return `<button class="cell pick" data-act="pick-rev" data-id="${esc(c.id)}">${P.av(c.rev,'sm')}<span>${esc(c.rev?P.first(c.rev):'—')}</span></button>`;
   case 'st':return `<button class="cell fill" data-act="pick-st" data-id="${esc(c.id)}">${pill(P.ST[c.st],P.ST[c.st].n)}</button>`;
   case 'prio':return `<button class="cell fill" data-act="pick-prio" data-id="${esc(c.id)}">${P.PR[c.prio]?pill(P.PR[c.prio],P.prioN(c.prio)):'<span class="dim">—</span>'}</button>`;
-  case 'due':{const [t,k]=dueTxt(c);return `<label class="cell date ${k}"><span>${esc(P.fmtDate(c.due))}</span><small>${esc(t)}</small><input type="date" data-act="set-due" data-id="${esc(c.id)}" value="${esc(c.due)}" aria-label="Fecha límite"></label>`}
-  case 'tl':{const tot=Math.max(1,P.diffD(c.start,c.due)+1),gone=Math.min(tot,Math.max(0,P.diffD(c.start,P.today())+1));const done=c.st==='done'||c.st==='approved';
+  case 'due':{const [t,k]=dueTxt(c);return `<label class="cell date ${k}"><span>${esc(P.dueL(c)||'—')}</span><small>${esc(t)}</small><input type="date" data-act="set-due" data-id="${esc(c.id)}" value="${esc(c.due)}" aria-label="Fecha límite"></label>`}
+  case 'tl':{if(!c.due)return `<button class="cell" data-act="open" data-tab="det" data-id="${esc(c.id)}"><span class="dim">—</span></button>`;const tot=Math.max(1,P.diffD(c.start,c.due)+1),gone=Math.min(tot,Math.max(0,P.diffD(c.start,P.today())+1));const done=c.st==='done'||c.st==='approved';
     return `<button class="cell" data-act="open" data-tab="det" data-id="${esc(c.id)}"><span class="tl" style="--p:${done?100:gone/tot*100}%"><span>${esc(P.fmtDate(c.start))} – ${esc(P.fmtDate(c.due))}</span></span></button>`}
   case 'rounds':{const r=+c.rounds||0;return `<div class="cell mono ${r>=2?'warnc':''}">${r||'—'}</div>`}
   case 'size':return `<button class="cell mono" data-act="pick-size" data-id="${esc(c.id)}">${esc(c.size)}</button>`;
@@ -156,17 +156,19 @@ const CC={
 P.weekGroups=()=>{const t=P.today(),w0=P.weekStart(t),w1=P.addD(w0,7),w2=P.addD(w0,14),wp=P.addD(w0,-7);
   const mes=d=>P.pd(d).toLocaleDateString('es',{month:'long'}),dd=d=>P.pd(d).getDate();
   const label=(a,b)=>{const e=P.addD(b,-1);return 'Del '+dd(a)+(mes(a)!==mes(e)?' de '+mes(a):'')+' al '+dd(e)+' de '+mes(e)};
+  const dp=P.V.board,all=!P.depts().includes(dp);
   return [
-    {k:'cur',key:w0,title:label(w0,w1),sub:'Esta semana',color:'#F61919',has:c=>(c.due>=w0&&c.due<w1)||(c.due<w0&&c.st!=='approved'),all:true,open:true},
-    {k:'next',key:w1,title:label(w1,w2),sub:'Próxima semana',color:'#ff6b00',has:c=>c.due>=w1&&c.due<w2,all:true,open:true},
-    {k:'later',key:'later',title:'Más adelante',sub:'Desde el '+dd(w2)+' de '+mes(w2),color:'#8a8f93',has:c=>c.due>=w2,all:false,open:false},
-    {k:'past',key:wp,title:label(wp,w0),sub:'Semana pasada',color:'#6b6f73',has:c=>c.due>=wp&&c.due<w0&&c.st==='approved',all:false,open:false}]};
+    ...P.fixed().filter(x=>all||x.dept===dp).map(x=>({k:x.k,key:x.k,title:x.title,sub:x.sub||'',color:x.color||'#00a3a3',has:c=>c.grp===x.k,all:!!x.all,open:true})),
+    {k:'cur',key:w0,title:label(w0,w1),sub:'Esta semana',color:'#F61919',has:c=>!c.grp&&((c.due>=w0&&c.due<w1)||(c.due<w0&&c.st!=='approved')),all:true,open:true},
+    {k:'next',key:w1,title:label(w1,w2),sub:'Próxima semana',color:'#ff6b00',has:c=>!c.grp&&c.due>=w1&&c.due<w2,all:true,open:true},
+    {k:'later',key:'later',title:'Más adelante',sub:'Desde el '+dd(w2)+' de '+mes(w2),color:'#8a8f93',has:c=>!c.grp&&c.due>=w2,all:false,open:false},
+    {k:'past',key:wp,title:label(wp,w0),sub:'Semana pasada',color:'#6b6f73',has:c=>!c.grp&&c.due>=wp&&c.due<w0&&c.st==='approved',all:false,open:false}]};
 const CHAT_PLUS='<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3.5 4.5h13v9h-7l-4 3v-3h-2z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M10 6.8v4.4M7.8 9h4.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
 function clientTable({cols,dept,note}){
   const list=P.clientsFiltered(dept),open=P.V.cOpen||(P.V.cOpen=new Set()),gfold=P.V.gFold||(P.V.gFold=new Set()),sel=P.V.sel||(P.V.sel=new Set());
   const mob=innerWidth<700,ck=c=>'c|'+(dept||'*')+'|'+c.n;const tpl=(mob?'36px ':'44px ')+(mob?Math.min(P.cw('c|first',300),180):P.cw('c|first',300))+'px '+cols.map(c=>P.cw(ck(c),c.w)+'px').join(' ');
-  const stpl=[mob?'14px':'44px',mob?'36px':'44px',(mob?Math.min(P.cw('s|2',300),170):P.cw('s|2',300))+'px','46px',P.cw('s|4',150)+'px',P.cw('s|5',130)+'px',P.cw('s|6',120)+'px',P.cw('s|7',130)+'px',P.cw('s|8',92)+'px',...(dept?[]:[P.cw('s|9',130)+'px'])].join(' ');
-  const FLOW={doing:0,changes:1,review:2,todo:3,client:4,approved:5};
+  const stpl=[mob?'14px':'44px',mob?'36px':'44px',(mob?Math.min(P.cw('s|2',300),170):P.cw('s|2',300))+'px','46px',P.cw('s|4',150)+'px',P.cw('s|5',130)+'px',P.cw('s|6',120)+'px',P.cw('s|7',150)+'px',P.cw('s|8',112)+'px',...(dept?[]:[P.cw('s|9',130)+'px'])].join(' ');
+  const FLOW={doing:0,changes:1,review:2,todo:3,client:4,approved:5,hold:6,none:7};
   const ups=id=>Object.values(P.S.updates).filter(u=>u.card===id).length;
   const srow=(c)=>{const [dt,dc]=P.dueTxt(c),u=ups(c.id),done=c.st==='approved',pr=P.PR[c.prio],tp=P.TP[c.tipo]||null;
     return `<div class="cs-row${done?' done':''}${sel.has(c.id)?' sel':''}"><span class="cs-l"></span>
@@ -176,24 +178,26 @@ function clientTable({cols,dept,note}){
       <button class="cs-fill" data-act="pick-st" data-id="${esc(c.id)}" style="--c:${P.ST[c.st].c};--i:${P.ST[c.st].ink}">${P.ST[c.st].n}</button>
       <button class="cs-fill${tp?'':' empty'}" data-act="pick-tipo" data-id="${esc(c.id)}" style="--c:${tp?tp.c:'transparent'};--i:${tp?tp.ink:'#fff'}">${esc(tp?tp.n:'')}</button>
       <button class="cs-fill${pr?'':' empty'}" data-act="pick-prio" data-id="${esc(c.id)}" style="--c:${pr?pr.c:'transparent'};--i:${pr?pr.ink:'#fff'}">${esc(P.prioN(c.prio))}</button>
-      <label class="cs-dl"><span class="dlp ${done?'ok':dc}" title="${esc(dt)}">${esc(P.fmtDate(c.due))}</span><input type="date" data-act="set-due" data-id="${esc(c.id)}" value="${esc(c.due)}" aria-label="Deadline de ${esc(c.t)}"></label>
-      <button class="cs-own" data-act="pick-owner" data-id="${esc(c.id)}" title="${esc(c.owner?P.nm(c.owner):'Sin asignar')}">${P.av(c.owner,'sm2')}</button>
+      <label class="cs-dl"><span class="dlp ${done?'ok':dc}" title="${esc(dt)}">${esc(P.dueL(c))}</span><input type="date" data-act="set-due" data-id="${esc(c.id)}" value="${esc(c.due)}" aria-label="Deadline de ${esc(c.t)}"></label>
+      <button class="cs-own" data-act="pick-owner" data-id="${esc(c.id)}" title="${esc(P.names(c)||'Sin asignar')}">${P.avs(c,'sm2')}</button>
       ${dept?'':`<span class="cs-dep" style="--a:${P.areaCol(c.dept)}">${esc(c.dept)}</span>`}</div>`};
   const gcfg=(P.S.boards.config||{}).groups||{},hideCnt=P.V.hideCnt;
   const group=g0=>{const cf=gcfg[g0.key]||{},g={...g0,title:cf.name||g0.title,color:cf.color||g0.color};const folded=gfold.has(g.k)?true:(gfold.has('!'+g.k)?false:!g.open);
     const per=list.map(cl=>({cl,ts:P.clientTasks(cl.name).filter(c=>(!dept||c.dept===dept)&&g.has(c)&&!(P.V.hideDone&&c.st==='approved')).sort((a,b)=>P.posOf(a)-P.posOf(b))})).filter(x=>g.all||x.ts.length);
-    const nSub=per.reduce((s,x)=>s+x.ts.length,0);
+    const qq=P.V.q.trim().toLowerCase(),nocl=P.V.showArch||(P.V.cst!=null&&P.V.cst!=='all')?[]:P.cards().filter(c=>!(c.client||'').trim()&&(!dept||c.dept===dept)&&g.has(c)&&!(P.V.hideDone&&c.st==='approved')&&(!P.V.person||P.isOf(c,P.V.person))&&(!qq||(c.t+' '+P.names(c)).toLowerCase().includes(qq))).sort((a,b)=>P.posOf(a)-P.posOf(b));
+    const nCl=per.length,nSub=per.reduce((s,x)=>s+x.ts.length,0)+nocl.length;
+    if(nocl.length)per.push({cl:{id:'name:',name:'Sin cliente'},ts:nocl,none:true});
     if(!g.all&&!nSub)return '';
-    const headG=`<button class="wg-h" data-act="gfold" data-g="${g.k}" aria-expanded="${!folded}" style="--wg:${g.color}"><svg class="wg-ch${folded?'':' on'}" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b>${esc(g.title)}</b>${hideCnt?'':`<span class="wg-c">${per.length} ${per.length===1?'cliente':'clientes'} / ${nSub} ${nSub===1?'subelemento':'subelementos'}</span>`}<span class="wg-s">${esc(cf.name?g0.title:g.sub)}</span></button>`;
+    const headG=`<button class="wg-h" data-act="gfold" data-g="${g.k}" aria-expanded="${!folded}" style="--wg:${g.color}"><svg class="wg-ch${folded?'':' on'}" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b>${esc(g.title)}</b>${hideCnt?'':`<span class="wg-c">${nCl} ${nCl===1?'cliente':'clientes'} / ${nSub} ${nSub===1?'subelemento':'subelementos'}</span>`}<span class="wg-s">${esc(cf.name?g0.title:g.sub)}</span></button>`;
     const dots=`<button class="wg-dots" data-act="gmenu" data-g="${g.k}" aria-label="Opciones del grupo ${esc(g.title)}" title="Opciones del grupo"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.3" fill="currentColor"/><circle cx="8" cy="8" r="1.3" fill="currentColor"/><circle cx="12.5" cy="8" r="1.3" fill="currentColor"/></svg></button>`;
     if(folded)return `<section class="wg folded" style="--wg:${g.color}"><div class="wg-top">${dots}${headG}</div></section>`;
-    const allC=per.length&&per.every(x=>(P.V.selC||new Set()).has(x.cl.id));
-    const head=`<div class="trow thead"><div class="cell ck0"><label class="cs-ck"><input type="checkbox" data-act="selcall" data-g="${g.k}" data-ids="${esc(per.map(x=>x.cl.id).join(','))}" ${allC?'checked':''} aria-label="Seleccionar todos los clientes del grupo"></label></div><div class="cell first">Cliente${RS('c|first')}</div>${cols.map(c=>`<div class="cell">${esc(c.n)}${RS(ck(c))}</div>`).join('')}<div class="cell"></div></div>`;
-    const rows=per.map(({cl,ts})=>{const n=ts.filter(c=>c.st!=='approved').length,key=(dept||'*')+'|'+g.k+'|'+cl.id,o=open.has(key);
+    const allC=nCl&&per.filter(x=>!x.none).every(x=>(P.V.selC||new Set()).has(x.cl.id));
+    const head=`<div class="trow thead"><div class="cell ck0"><label class="cs-ck"><input type="checkbox" data-act="selcall" data-g="${g.k}" data-ids="${esc(per.filter(x=>!x.none).map(x=>x.cl.id).join(','))}" ${allC?'checked':''} aria-label="Seleccionar todos los clientes del grupo"></label></div><div class="cell first">Cliente${RS('c|first')}</div>${cols.map(c=>`<div class="cell">${esc(c.n)}${RS(ck(c))}</div>`).join('')}<div class="cell"></div></div>`;
+    const rows=per.map(({cl,ts,none})=>{const n=ts.filter(c=>c.st!=='approved').length,key=(dept||'*')+'|'+g.k+'|'+cl.id,o=open.has(key);
       const sk=dept?((cl.dst||{})[dept]||''):cl.st,st=P.CLI.find(s=>s.k===sk)||P.CLI[3],allSel=ts.length&&ts.every(c=>sel.has(c.id));
       const all=P.clientTasks(cl.name).filter(c=>!dept||c.dept===dept);
       const csel=(P.V.selC||new Set()).has(cl.id);
-      const row=`<div class="trow crow${o?' open':''}${csel?' csel':''}" data-c="${esc(cl.id)}" data-d="${esc(dept)}" style="--g:${g.color}"><div class="cell ck0"><span class="gbar" style="background:${g.color}"></span><label class="cs-ck"><input type="checkbox" data-act="selcl" data-c="${esc(cl.id)}" data-g="${g.k}" ${csel?'checked':''} aria-label="Seleccionar ${esc(cl.name)}"></label></div><div class="cell first"><span class="grip" title="Mantén presionado y arrastra para reordenar" aria-hidden="true"><svg viewBox="0 0 10 16" width="10" height="16"><g fill="currentColor"><circle cx="3" cy="4" r="1.2"/><circle cx="7" cy="4" r="1.2"/><circle cx="3" cy="8" r="1.2"/><circle cx="7" cy="8" r="1.2"/><circle cx="3" cy="12" r="1.2"/><circle cx="7" cy="12" r="1.2"/></g></svg></span><button class="chev${ts.length?'':' nokids'}${o?' on':''}" data-act="cexp" data-k="${esc(key)}" aria-expanded="${!!o}" aria-label="${o?'Ocultar':'Ver'} subelementos de ${esc(cl.name)}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><input class="cname" data-act="cset-name" data-c="${esc(cl.id)}" value="${esc(cl.name)}" aria-label="Nombre del cliente" maxlength="50">${ts.length&&!hideCnt?`<button class="cnt" data-act="cexp" data-k="${esc(key)}" title="${n} abiertos de ${ts.length} esta semana">${ts.length}</button>`:''}<button class="upd" data-act="ctask" data-c="${esc(cl.id)}" ${dept?`data-d="${esc(dept)}"`:''} data-k="${esc(key)}" aria-label="Nuevo subelemento para ${esc(cl.name)}" title="Nuevo subelemento">${CHAT_PLUS}</button></div>
+      const row=none?`<div class="trow${o?' open':''}" style="--g:${g.color}"><div class="cell ck0"><span class="gbar" style="background:${g.color}"></span></div><div class="cell first"><button class="chev${o?' on':''}" data-act="cexp" data-k="${esc(key)}" aria-expanded="${!!o}" aria-label="${o?'Ocultar':'Ver'} tareas sin cliente"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="lnk" data-act="cexp" data-k="${esc(key)}" style="color:inherit;text-decoration:none">Sin cliente</button><button class="cnt" data-act="cexp" data-k="${esc(key)}">${ts.length}</button></div><div class="cell" style="grid-column:3/-1"></div></div>`:`<div class="trow crow${o?' open':''}${csel?' csel':''}" data-c="${esc(cl.id)}" data-d="${esc(dept)}" style="--g:${g.color}"><div class="cell ck0"><span class="gbar" style="background:${g.color}"></span><label class="cs-ck"><input type="checkbox" data-act="selcl" data-c="${esc(cl.id)}" data-g="${g.k}" ${csel?'checked':''} aria-label="Seleccionar ${esc(cl.name)}"></label></div><div class="cell first"><span class="grip" title="Mantén presionado y arrastra para reordenar" aria-hidden="true"><svg viewBox="0 0 10 16" width="10" height="16"><g fill="currentColor"><circle cx="3" cy="4" r="1.2"/><circle cx="7" cy="4" r="1.2"/><circle cx="3" cy="8" r="1.2"/><circle cx="7" cy="8" r="1.2"/><circle cx="3" cy="12" r="1.2"/><circle cx="7" cy="12" r="1.2"/></g></svg></span><button class="chev${ts.length?'':' nokids'}${o?' on':''}" data-act="cexp" data-k="${esc(key)}" aria-expanded="${!!o}" aria-label="${o?'Ocultar':'Ver'} subelementos de ${esc(cl.name)}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><input class="cname" data-act="cset-name" data-c="${esc(cl.id)}" value="${esc(cl.name)}" aria-label="Nombre del cliente" maxlength="50">${ts.length&&!hideCnt?`<button class="cnt" data-act="cexp" data-k="${esc(key)}" title="${n} abiertos de ${ts.length} esta semana">${ts.length}</button>`:''}<button class="upd" data-act="ctask" data-c="${esc(cl.id)}" ${dept?`data-d="${esc(dept)}"`:''} data-k="${esc(key)}" aria-label="Nuevo subelemento para ${esc(cl.name)}" title="Nuevo subelemento">${CHAT_PLUS}</button></div>
         ${cols.map(c=>c.r(cl,all)).join('')}<div class="cell"></div></div>`;
       const sub=o?`<div class="csub" style="--g:${g.color}"><div class="cs-in${dept?'':' wdep'}" style="--stpl:${stpl}">
         <div class="cs-row cs-head"><span class="cs-l"></span><label class="cs-ck">${ts.length?`<input type="checkbox" data-act="selsall" data-ids="${esc(ts.map(c=>c.id).join(','))}" ${allSel?'checked':''} aria-label="Seleccionar todos los subelementos de ${esc(cl.name)}">`:''}</label><span>Subelemento${RS('s|2')}</span><span></span><span>Estado${RS('s|4')}</span><span>Tipo${RS('s|5')}</span><span>Prioridad${RS('s|6')}</span><span>Deadline${RS('s|7')}</span><span>Persona${RS('s|8')}</span>${dept?'':`<span>Departamento${RS('s|9')}</span>`}</div>
@@ -220,16 +224,16 @@ P.views.deptClients=dept=>{
 /* ===================== ENFOQUE (pestaña propia o ventana aparte) ===================== */
 P.views.enfoque=(solo)=>{const me=P.me,m=P.mem(me);
   if(!m)return `<section class="ov ez"><div class="ovh"><h1>Enfoque</h1></div><p class="okmsg" style="color:var(--soft)">${P.uidMe&&P.live?'Tu cuenta aún no está vinculada a nadie del equipo.':'Elige tu nombre arriba para usar tus herramientas de enfoque.'}</p></section>`;
-  const t=P.today(),all=P.cards().filter(c=>c.st!=='approved'),mine=all.filter(c=>c.owner===me);
-  const byDue=(a,b)=>(a.due||'').localeCompare(b.due||'');
+  const t=P.today(),all=P.cards().filter(c=>c.st!=='approved'),mine=all.filter(c=>P.isOf(c,me));
+  const byDue=(a,b)=>P.byDue(a,b);
   const review=all.filter(c=>c.st==='review'&&c.rev===me);
   const ci=P.S.checkins[me+'_'+t]||{};
   // Mis 3 de hoy: pocas prioridades claras; sugeridas por lo que vence y lo que frena a otros
   const top=(ci.top3||[]).map(id=>P.S.cards[id]).filter(Boolean);
   const blocksOthers=id=>P.cards().some(x=>x.deps.includes(id)&&x.st!=='approved');
-  const score=c=>(c.due<t?6:c.due===t?5:c.due===P.addD(t,1)?3:0)+(blocksOthers(c.id)?3:0)+(c.st==='review'&&c.rev===me?3:0)+(c.st==='doing'||c.st==='changes'?2:0)+(c.size==='L'?1:0);
+  const score=c=>(!c.due?0:c.due<t?6:c.due===t?5:c.due===P.addD(t,1)?3:0)+(blocksOthers(c.id)?3:0)+(c.st==='review'&&c.rev===me?3:0)+(c.st==='doing'||c.st==='changes'?2:0)+(c.size==='L'?1:0);
   const pool=[...new Set([...mine.filter(c=>c.st!=='client'&&c.st!=='review'),...review])].filter(c=>!top.some(x=>x.id===c.id)).sort((a,b)=>score(b)-score(a)||byDue(a,b));
-  const why=c=>c.due<t?'atrasada':c.due===t?'vence hoy':c.due===P.addD(t,1)?'vence mañana':blocksOthers(c.id)?'otra tarea la espera':c.st==='review'?'te toca revisar':'';
+  const why=c=>c.due&&c.due<t?'atrasada':c.due===t?'vence hoy':c.due===P.addD(t,1)?'vence mañana':blocksOthers(c.id)?'otra tarea la espera':c.st==='review'?'te toca revisar':'';
   const slot=(c,i)=>{const done=c.st==='approved'||(c.st==='review'&&c.owner===me)||c.st==='client';return `<div class="t3 ${done?'done':''}"><span class="t3n">${done?'✓':i+1}</span><button class="lnk t3t" data-act="open" data-id="${esc(c.id)}"><b>${esc(c.t)}</b><small>${esc(c.client||'Sin cliente')} · ${P.ST[c.st].n}</small></button>${done?'':`<button class="btn t3f" data-act="focus" data-id="${esc(c.id)}">${P.ICON.play||''} Foco</button>`}<button class="x t3x" data-act="top3-rm" data-id="${esc(c.id)}" aria-label="Quitar de Mis 3">×</button></div>`};
   const top3=`<section class="msec t3sec"><h2>Mis 3 de hoy <span class="cnt3">${top.length} de 3</span></h2><p class="cap">Pocas prioridades claras rinden más que una lista larga.</p>
     <div class="t3list">${top.map(slot).join('')}${top.length<3?`<div class="t3empty"><p>${top.length?'Puedes sumar '+(3-top.length)+' más:':'Elige hasta 3 para hoy. Te sugerimos:'}</p><div class="t3sug">${pool.slice(0,4).map(c=>`<button class="t3s" data-act="top3-add" data-id="${esc(c.id)}"><span>+</span><b>${esc(c.t)}</b>${why(c)?`<small>${why(c)}</small>`:''}</button>`).join('')||'<span class="cap">No tienes tareas abiertas.</span>'}</div></div>`:''}</div></section>`;
@@ -251,13 +255,14 @@ P.views.enfoque=(solo)=>{const me=P.me,m=P.mem(me);
 
 /* ===================== KANBAN ===================== */
 P.views.kanban=dept=>{
-  const cs=P.boardCards(dept).sort((a,b)=>(a.due||'').localeCompare(b.due||''));const now=Date.now();
+  const cs=P.boardCards(dept).sort((a,b)=>P.byDue(a,b));const now=Date.now();
   const counts=Object.fromEntries(P.STATES.map(s=>[s.k,cs.filter(c=>c.st===s.k).length]));
   if(!P.V.kcol||!P.ST[P.V.kcol])P.V.kcol=['doing','review','changes','todo','client','approved'].find(k=>counts[k])||'todo';
-  const tabs=`<div class="ktabs" role="tablist" aria-label="Estados">${P.STATES.map(s=>`<button role="tab" aria-selected="${P.V.kcol===s.k}" class="${P.V.kcol===s.k?'on':''}" data-act="kcol" data-k="${s.k}"><i style="background:${s.c}"></i>${s.n}<b>${counts[s.k]}</b></button>`).join('')}</div>`;
-  return `${tabs}<div class="boardwrap" id="bw"><div class="board">${P.STATES.map(s=>{const list=cs.filter(c=>c.st===s.k);
+  const SS=P.STATES.filter(s=>!['hold','none'].includes(s.k)||counts[s.k]);
+  const tabs=`<div class="ktabs" role="tablist" aria-label="Estados">${SS.map(s=>`<button role="tab" aria-selected="${P.V.kcol===s.k}" class="${P.V.kcol===s.k?'on':''}" data-act="kcol" data-k="${s.k}"><i style="background:${s.c}"></i>${s.n}<b>${counts[s.k]}</b></button>`).join('')}</div>`;
+  return `${tabs}<div class="boardwrap" id="bw"><div class="board">${SS.map(s=>{const list=cs.filter(c=>c.st===s.k);
     return `<section class="col${s.k==='review'||s.k==='client'?' wait':''}${P.V.kcol===s.k?' kon':''}" data-k="${s.k}" aria-label="${s.n}"><div class="colh"><h3>${s.n}<span class="n">${list.length}</span></h3>${s.k==='doing'?(()=>{const over=[...new Set(list.map(c=>c.owner))].filter(o=>o&&P.wipOf(o)>P.WIP);return `<p class="wipn">Máximo ${P.WIP} por persona</p>${over.map(o=>`<p class="wipw">${esc(P.first(o))} tiene ${P.wipOf(o)} en curso</p>`).join('')}`})():''}</div>${list.map(c=>{
-      const [dt,dc]=dueTxt(c),idle=P.bizH(c.since,now),stale=idle>=72&&!['client','approved','done'].includes(c.st);let tag='';
+      const [dt,dc]=dueTxt(c),idle=P.bizH(c.since,now),stale=idle>=72&&!['client','approved','done','hold','none'].includes(c.st);let tag='';
       if(c.blk)tag=`<p class="tag bad">Bloqueada: ${esc(c.blkBy||'sin detalle')}</p>`;
       else if(c.st==='review'){const h=Math.floor(idle);tag=h>24?`<p class="tag bad">Revisión atrasada ${Math.ceil((h-24)/24)} día(s)</p>`:`<p class="tag info">En revisión ${h} h de 24</p>`}
       else if(c.st==='client'&&idle>P.CWAIT)tag=`<p class="tag bad">Cliente sin responder ${Math.floor(idle/24)} días</p>`;
@@ -268,7 +273,7 @@ P.views.kanban=dept=>{
       return `<article class="card${stale?' stale':''}" data-id="${esc(c.id)}" tabindex="0" style="--a:${c.req?P.areaCol(c.req.dept):'#9ea9ae'}" aria-label="${esc(c.t)}">
         <div class="ctop"><span class="ctl">${c.req?`<span class="chip">Pedido de ${esc(c.req.dept)}</span>`:''}${c.rounds?`<span class="rnd${c.rounds>=2?' hi':''}" title="Veces que pasó por Cambios">${c.rounds} ${c.rounds===1?'ronda':'rondas'}</span>`:''}</span><span class="sz">${c.ms?ICON.diamond+' ':''}${esc(c.size)}</span></div>
         <h4>${esc(c.t)}</h4><p class="cli">${[c.client?esc(c.client):'',dt?'<span class="due '+dc+'">'+esc(dt)+'</span>':''].filter(Boolean).join(' · ')}</p>
-        <div class="cfoot">${P.av(c.owner)}<span class="hand">${hand&&hand!==P.nm(c.owner)?'en manos de <b>'+esc(hand)+'</b>':'<b>'+esc(P.nm(c.owner))+'</b>'}</span></div>${tag}</article>`}).join('')||'<div class="empty">Nada aquí todavía</div>'}</section>`}).join('')}</div></div>`};
+        <div class="cfoot">${P.avs(c)}<span class="hand">${hand&&hand!==P.nm(c.owner)?'en manos de <b>'+esc(hand)+'</b>':'<b>'+esc(P.names(c)||'Sin responsable')+'</b>'}</span></div>${tag}</article>`}).join('')||'<div class="empty">Nada aquí todavía</div>'}</section>`}).join('')}</div></div>`};
 
 /* ===================== CALENDARIO ===================== */
 P.views.calendar=dept=>{
@@ -290,7 +295,7 @@ P.crit=list=>{const by=Object.fromEntries(list.map(c=>[c.id,c])),memo={};
   const path=new Set();let cur=end;while(cur){path.add(cur);const pre=by[cur].deps.filter(d=>by[d]&&!path.has(d));cur=pre.length?pre.reduce((a,b)=>memo[a]>=memo[b]?a:b):null}
   return path.size>1?path:new Set()};
 P.views.gantt=dept=>{
-  const cs=P.boardCards(dept).sort((a,b)=>(a.client||'').localeCompare(b.client||'')||a.start.localeCompare(b.start));
+  const cs=P.boardCards(dept).filter(c=>c.due).sort((a,b)=>(a.client||'').localeCompare(b.client||'')||a.start.localeCompare(b.start));
   if(!cs.length)return '<div class="emptyv"><p>No hay tareas para mostrar.</p></div>';
   const t=P.today();let lo=cs.reduce((m,c)=>c.start<m?c.start:m,t),hi=cs.reduce((m,c)=>c.due>m?c.due:m,t);lo=P.addD(lo,-2);hi=P.addD(hi,6);
   const W=P.V.zoom,n=P.diffD(lo,hi)+1,RH=44,cp=P.V.crit?P.crit(cs):new Set();
@@ -339,17 +344,18 @@ P.views.charts=dept=>{
 /* ===================== MI DÍA ===================== */
 P.views.myday=()=>{const me=P.me,m=P.mem(me);
   if(!m)return `<section class="ov"><div class="ovh"><h1>Mi día</h1></div><p class="okmsg" style="color:var(--soft)">${P.uidMe&&P.live?'Tu cuenta aún no está vinculada a nadie del equipo. Pide al administrador que te vincule en «Equipo».':'Elige tu nombre arriba para ver lo que te toca hoy.'}</p></section>`;
-  const t=P.today(),all=P.cards().filter(c=>c.st!=='approved'),mine=all.filter(c=>c.owner===me);
+  const t=P.today(),all=P.cards().filter(c=>c.st!=='approved'),mine=all.filter(c=>P.isOf(c,me));
   const row=c=>{const [dt,dc]=dueTxt(c);return `<button class="mrow" data-act="open" data-id="${esc(c.id)}"><span class="cellfill sm" style="--c:${P.ST[c.st].c};--i:${P.ST[c.st].ink}">${P.ST[c.st].n}</span><span class="mt"><b>${esc(c.t)}</b><small>${esc(c.client||'Sin cliente')}${c.req?' · pedido de '+esc(c.req.dept):''}</small></span><span class="mdue ${dc}">${esc(dt||P.fmtDate(c.due))}</span></button>`};
   const sec=(title,list,empty,extra='')=>`<section class="msec"><h2>${title}${list.length?` <span class="cnt3">${list.length}</span>`:''}</h2>${extra}${list.length?`<div class="mlist">${list.map(row).join('')}</div>`:`<p class="cap">${empty}</p>`}</section>`;
-  const byDue=(a,b)=>(a.due||'').localeCompare(b.due||'');
-  const today=mine.filter(c=>c.st!=='client'&&c.st!=='review'&&c.due<=t).sort(byDue);
+  const byDue=(a,b)=>P.byDue(a,b);
+  const today=mine.filter(c=>c.st!=='client'&&c.st!=='review'&&c.due&&c.due<=t).sort(byDue);
   const review=all.filter(c=>c.st==='review'&&c.rev===me).sort((a,b)=>a.since-b.since);
-  const doing=mine.filter(c=>c.st==='doing'&&c.due>t).sort(byDue),w=P.wipOf(me);
+  const doing=mine.filter(c=>c.st==='doing'&&(!c.due||c.due>t)).sort(byDue),w=P.wipOf(me);
   const asked=mine.filter(c=>c.req&&c.st==='todo').sort(byDue);
   const kamOf=new Set(P.clientList().filter(cl=>cl.kam===me).map(cl=>cl.name.toLowerCase()));
   const wait=all.filter(c=>c.st==='client'&&(c.owner===me||kamOf.has((c.client||'').toLowerCase()))).sort((a,b)=>a.since-b.since);
   const next=mine.filter(c=>c.st!=='client'&&c.st!=='review'&&c.st!=='doing'&&c.due>t&&c.due<=P.addD(t,7)&&!c.req).sort(byDue);
+  const nodate=mine.filter(c=>!c.due&&!c.req&&!['client','review','doing'].includes(c.st)).sort((a,b)=>P.posOf(a)-P.posOf(b));
   const ci=P.S.checkins[me+'_'+t]||{};
   const fz=P.focusOf(me),fmin=ci.focusMin||0;
   const focusBox=`<div class="cibox fbox"><h2>Enfoque</h2>${fz?`<p class="fnow">En foco hasta las ${esc(P.hm(fz.until))}</p>`:'<p class="cap">Temporizador de foco, Mis 3 de hoy y tu tiempo concentrado tienen su propia pestaña.</p>'}<div class="row"><a class="btn main" href="#enfoque">Ir a Enfoque</a><button class="btn" data-act="ezpop">Ventana aparte</button></div><p class="cap fsum">Hoy: ${fmin} min de foco</p></div>`;
@@ -361,6 +367,7 @@ P.views.myday=()=>{const me=P.me,m=P.mem(me);
       ${asked.length?sec('Pedidos que te hicieron',asked,''):''}
       ${sec('Esperando al cliente',wait,'Nada esperando al cliente.')}
       ${sec('Próximos 7 días',next,'Nada más en la semana.')}
+      ${nodate.length?sec('Sin fecha',nodate,''):''}
     </div><aside class="mside">${focusBox}<form id="fCheck" class="cibox"><h2>Check-in de hoy</h2><p class="cap">Tres líneas, sin reunión. Tu jefe lo ve en el resumen.</p>
       <label>¿Qué terminaste ayer?<textarea id="ciDid" rows="2" maxlength="240">${esc(ci.did||'')}</textarea></label>
       <label>¿Qué harás hoy?<textarea id="ciWill" rows="2" maxlength="240">${esc(ci.will||'')}</textarea></label>
@@ -372,7 +379,7 @@ P.views.workload=dept=>{
   const cap=+P.board(dept).cap||40;const d0=new Date();d0.setDate(d0.getDate()-((d0.getDay()+6)%7));
   const weeks=[...Array(6)].map((_,i)=>{const s=new Date(d0);s.setDate(s.getDate()+i*7);return P.ymd(s)});
   const biz=(a,b)=>{let n=0;for(let d=a;d<=b;d=P.addD(d,1)){const w=P.pd(d).getDay();if(w>0&&w<6)n++}return n};
-  const cs=P.boardCards(dept).filter(c=>c.st!=='done'&&c.st!=='approved');
+  const cs=P.boardCards(dept).filter(c=>c.due&&c.st!=='done'&&c.st!=='approved');
   const rows=P.members(dept).map(m=>{const mine=cs.filter(c=>c.owner===m.id);
     const cells=weeks.map(w=>{const we=P.addD(w,6);let h=0;const items=[];
       mine.forEach(c=>{const s=c.start>w?c.start:w,e=c.due<we?c.due:we;if(s>e)return;const tot=Math.max(1,biz(c.start,c.due)),ov=biz(s,e);if(!ov)return;const left=Math.max(0,(+c.est||0)-P.tracked(c)/P.H);const v=left*ov/tot;h+=v;items.push(c.id)});
