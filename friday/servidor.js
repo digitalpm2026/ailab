@@ -310,7 +310,7 @@
     addEventListener('pagehide', () => { if (pend.size) enviar({ alSalir: true }); });
     addEventListener('online', ahora);
     ['pointerdown', 'keydown', 'wheel'].forEach(t => addEventListener(t, hayActividad, { passive: true, capture: true }));
-    const pie = document.querySelector('.sfoot');
+    const pie = document.querySelector('#sfm');
     if (pie && !document.getElementById('bSalir')) {
       const b = el('button', { type: 'button', id: 'bSalir', text: 'Cerrar sesión', title: cuenta.correo });
       b.addEventListener('click', () => { if (b.textContent !== '¿Cerrar sesión?') { b.textContent = '¿Cerrar sesión?'; setTimeout(() => { b.textContent = 'Cerrar sesión'; }, 4000); return; } enFila(async () => { if (pend.size) await enviar(); await salir(); }); });

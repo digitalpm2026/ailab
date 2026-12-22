@@ -1,0 +1,40 @@
+/* Menú lateral: un solo estilo para vistas, tableros y pie */
+.side{gap:20px}
+.side .friday{margin-bottom:-2px}
+.side #nav{gap:2px}
+.side #nav .navcap{margin:18px 10px 6px;font:500 12px Outfit,sans-serif;color:var(--soft);opacity:.8;flex:none}
+.side #nav .ncapr{margin:18px 0 4px;height:26px}.side #nav .ncapr .navcap{margin:0 10px}
+.side #nav a,.side #nav .nr a,.side .nfo,.side .sfoot>button{display:flex;align-items:center;gap:11px;width:100%;height:36px;padding:0 10px;border:0;border-radius:9px;background:none;color:var(--soft);font:400 14px Outfit,sans-serif;text-align:left;text-decoration:none;cursor:pointer;transition:background .15s,color .15s}
+.side #nav a .ni,.side #nav .nr a .ni,.side .sfoot .ni{width:17px;height:17px;flex:none;opacity:.8}
+.side #nav a:hover,.side #nav .nr:hover a,.side .nr:hover .nfo,.side .sfoot>button:hover,.side .sfoot>button[aria-expanded=true]{color:var(--ink);background:rgba(127,127,127,.1)}
+.side #nav a.on,.side #nav .nr a.on,:root[data-mode=day] #nav .nr a.on{color:var(--ink);background:rgba(127,127,127,.18);box-shadow:none;font-weight:500}
+.side #nav a.on .ni,.side #nav .nr a.on .ni{color:var(--red);opacity:1}
+.side #nav a:focus-visible,.side .nfo:focus-visible,.side .sfoot button:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
+.side #nav a .riskb:not(:empty){min-width:20px;height:20px;padding:0 6px;display:grid;place-items:center;border-radius:10px;background:var(--red);color:#fff!important;font:500 11.5px Outfit,sans-serif}
+/* tableros y carpetas */
+.side .nf-c{width:17px;height:17px;opacity:.8}
+.side .nk{margin-left:18px;padding-left:7px;border-left:1px solid var(--line)}
+.side #nav .nk .nr a{padding-left:10px}.side #nav .nk .nr a .ni{display:none}
+.side #nav .nr a em{margin-left:auto;flex:none;font:400 11.5px Outfit,sans-serif;color:var(--soft)}
+.side .nr:hover a em,.side .nr:focus-within a em{display:none}
+.side .npt{top:4px}.side #nav .ncapr .npt{top:-1px}
+.side #nav .nmini{display:none}
+/* pie */
+.side .sfoot{position:relative;border-top:1px solid var(--line);padding-top:12px}
+.side .sfm{position:absolute;left:0;right:0;bottom:calc(100% - 6px);z-index:6;display:flex;flex-direction:column;gap:1px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--panel,#201d1f);box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.side .sfm[hidden]{display:none}
+.side .sfoot .sfm button{height:36px;padding:0 10px;font:400 14px Outfit,sans-serif;border-radius:8px}
+.side .sfm #bSalir{margin-top:5px;position:relative}.side .sfm #bSalir::before{content:"";position:absolute;left:4px;right:4px;top:-3px;border-top:1px solid var(--line)}
+:root[data-mode=day] .sfm{background:#fff;box-shadow:0 14px 40px rgba(20,16,18,.14)}
+/* el ícono de la marca es blanco: en modo día se oscurece */
+:root[data-mode=day] .side .logo-iso{filter:brightness(0)}
+/* contraído: solo íconos, con una línea entre grupos */
+body.navmini .side #nav a,body.navmini .side .sfoot>button{font-size:0;gap:0;justify-content:center;padding:0;height:40px}
+body.navmini .side #nav .navcap{margin:9px auto;width:28px;height:1px;font-size:0;background:var(--line);opacity:1}
+body.navmini .side #nav .ncapr{margin:0;height:auto;width:100%}
+body.navmini .side #nav a .riskb:not(:empty){min-width:16px;height:16px;padding:0 4px;top:2px;right:4px;font-size:10px}
+body.navmini .side #nav .nmini{display:flex}
+body.navmini .side .sfoot{display:flex;width:100%}
+body.navmini .side .sfm{right:auto;width:210px}
+@media(hover:none){.side #nav a,.side #nav .nr a,.side .nfo,.side .sfoot>button,.side .sfoot .sfm button{height:44px;font-size:15px}.side .npt{top:4px}.side #nav .ncapr .npt{top:-5px}.side .nr a em{margin-right:0!important}}
+@media(min-width:901px) and (max-height:720px){.side #nav{overflow-x:hidden;padding-right:6px}.side .ntree{margin-right:0;padding-right:0}}
