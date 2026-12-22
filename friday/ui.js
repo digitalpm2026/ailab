@@ -22,14 +22,21 @@ const kick=()=>{if(!raf&&!P.reduce)raf=requestAnimationFrame(frame)};
 
 
 /* ---------- render principal ---------- */
-const isBoard=()=>P.depts().includes(P.V.board);const isCli=()=>P.V.board==='clientes';const isMy=()=>P.V.board==='midia';const isEz=()=>P.V.board==='enfoque';
+const isBoard=()=>P.depts().includes(P.V.board);
+/* Creativos muestra sus propios tableros (creativos.html) en lugar de la tabla de tareas */
+const isCre=()=>P.V.board==='Creativos';
+function syncCre(){const c=$('#cre'),m=$('#main');if(!c||!m)return;const on=isCre();if(on&&!c.firstChild)c.innerHTML='<iframe src="creativos.html?v=2" title="Creativos: tableros"></iframe>';if(on)c.style.height=Math.max(320,innerHeight-($('.top')?$('.top').offsetHeight:66))+'px';c.hidden=!on;m.hidden=on}
+addEventListener('resize',()=>{if(isCre())syncCre()});
+const isCli=()=>P.V.board==='clientes';const isMy=()=>P.V.board==='midia';const isEz=()=>P.V.board==='enfoque';
 const editing=()=>{const a=document.activeElement;return a&&$('#view')?.contains(a)&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT')&&a.type!=='checkbox'};
 P.onChange=()=>{P.applyLabels();if(P.dragging){pendingView=true;return}
   const depts=P.depts();if(P.V.board!=='resumen'&&P.V.board!=='clientes'&&P.V.board!=='midia'&&P.V.board!=='enfoque'&&depts.length&&!depts.includes(P.V.board))P.V.board='resumen';
   renderSide();renderTop();
+  syncCre();
+  if(isCre()){shellKey='cre'}else{
   const key=P.V.board+'|'+(isBoard()?P.V.view:'');
   if(key!==shellKey){shellKey=key;renderShell()}else renderHead();
-  if(editing()){pendingView=true}else renderView();
+  if(editing()){pendingView=true}else renderView();}
   if(panelId)renderPanel();
   renderBulk();  if($('#dAuto').open)renderAutos();if($('#dTeam').open){if($('#teamList').contains(document.activeElement))pendingTeam=true;else renderTeam()}};
 addEventListener('focusout',()=>setTimeout(()=>{if(pendingView&&!editing()&&!P.dragging){pendingView=false;renderView()}},0));
@@ -80,6 +87,7 @@ function renderShell(){
   $('#fCst')?.addEventListener('change',e=>{P.V.cst=e.target.value;renderView()});
   renderHead()}
 function renderHead(){
+  if(isCre())return;
   if(isCli()){const cl=P.clientList(),cnt=k=>cl.filter(c=>c.st===k).length;
     $('#bhead').innerHTML=`<div class="bh-l"><h1>Todos los clientes</h1><p><span class="stat"><b>${cl.length}</b> clientes</span><span class="st bad">${cnt('rojo')} en riesgo</span><span class="st mid">${cnt('amarillo')} en atención</span><span class="st ok">${cnt('verde')} al día</span></p></div>`;
     const fp=$('#fPerson');const po='<option value="">Persona</option>'+P.members().map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');if(fp.dataset.o!==po){fp.innerHTML=po;fp.dataset.o=po}fp.value=P.V.person;$('#fCst').value=P.V.cst||'all';return}
@@ -104,7 +112,7 @@ document.addEventListener('pointerdown',e=>{const h=e.target.closest?.('.colrs')
   const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);document.body.classList.remove('colresizing');h.classList.remove('on');if(Math.abs(w-w0)>1){P.colw[key]=w;P.saveColw()}};
   addEventListener('pointermove',mv);addEventListener('pointerup',up)},true);
 document.addEventListener('dblclick',e=>{const h=e.target.closest?.('.colrs');if(!h)return;delete P.colw[h.dataset.ck];P.saveColw();pendingView=false;renderView()});
-function renderView(){const v=$('#view');if(!v)return;
+function renderView(){const v=$('#view');if(!v||isCre())return;
   if(isCli()){const tl=hx();v.innerHTML=P.views.clients();hset(tl);return}
   if(!isBoard()){v.innerHTML=isEz()?P.views.enfoque():isMy()?P.views.myday():P.views.resumen();popRender();return}
   const bw=$('#bw'),sl=bw?bw.scrollLeft:0,gr=$('#gright'),gl=gr?gr.scrollLeft:null;
