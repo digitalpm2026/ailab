@@ -55,7 +55,7 @@ const merge = () => {
     }
     if (done && !s) return;
     out[id] = make(it, s, k); if (!done) prev[id] = out[id]; });
-  for (const id in raw) { if (have.has(id)) continue; const c = raw[id];
+  for (const id in raw) { if (have.has(id)) continue; const c = raw[id]; if (P.oculto(c.dept)) continue;
     if (c.grp === GRP && c.dept === DEPT && /^(mon-|cr-)/.test(id) && !(R.arch[id] && c.st === 'approved')) continue;   // su elemento ya no está en el tablero (lo aprobado y archivado sí cuenta)
     out[id] = c; }
   R.prev = prev; P.S.cards = out; };

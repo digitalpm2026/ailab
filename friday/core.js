@@ -47,6 +47,13 @@ P.S=Object.fromEntries(COLS.map(c=>[c,{}]));
 P.db=null;P.live=false;P.me='';P.sound=true;
 try{P.me=localStorage.getItem('p2m-me')||'';P.sound=localStorage.getItem('p2m-snd')==='1'}catch(e){}
 
+/* ---------- departamentos ocultos ----------
+   No aparecen en Friday, pero sus tareas siguen guardadas. Para volver a mostrarlo, se quita su nombre de aquí. */
+P.OCULTOS=['Digital'];
+P.oculto=a=>P.OCULTOS.includes(a);
+const quitarOcultos=()=>{for(const id in P.S.cards)if(P.oculto(P.S.cards[id].dept))delete P.S.cards[id]};
+const sinOculto=m=>P.oculto(m.area)?{...m,area:''}:m;
+
 /* ---------- normalización de tareas antiguas ---------- */
 P.norm=c=>{const n={...c};
   if(n.st==='done')n.st='approved';n.size=n.size||'M';n.dept=n.dept||P.S.team[n.owner]?.area||'';n.prio=n.prio||'';
@@ -93,7 +100,7 @@ P.hm=ts=>new Date(ts).toLocaleTimeString('es-EC',{hour:'numeric',minute:'2-digit
 /* Checklist antes de revisión: por departamento; el jefe la ajusta. */
 P.CHECK_DEF={Creativos:['Ortografía y textos revisados','Medidas y formatos correctos para cada red','Logo, colores y tipografías de la marca','Legales y condiciones incluidos','Archivos fuente guardados en la carpeta del cliente'],Digital:['Enlaces y UTM probados','Segmentación y público revisados','Presupuesto y fechas correctos','Copys revisados','Píxel y conversiones funcionando'],Comercial:['Montos y condiciones revisados','Datos del cliente correctos','Alcance y entregables claros','Fechas comprometidas realistas','Ortografía y formato revisados']};
 P.checklist=a=>{const b=P.S.boards[a];return Array.isArray(b?.checklist)?b.checklist:(P.CHECK_DEF[a]||[])};
-P.depts=()=>[...new Set(Object.values(P.S.team).map(m=>m.area).filter(Boolean))].sort((x,y)=>{const i=DORDER.indexOf(x),j=DORDER.indexOf(y);return (i<0?99:i)-(j<0?99:j)||x.localeCompare(y)});
+P.depts=()=>[...new Set(Object.values(P.S.team).map(m=>m.area).filter(a=>a&&!P.oculto(a)))].sort((x,y)=>{const i=DORDER.indexOf(x),j=DORDER.indexOf(y);return (i<0?99:i)-(j<0?99:j)||x.localeCompare(y)});
 P.slug=a=>String(a).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'tablero';
 P.boss=a=>Object.values(P.S.team).find(m=>m.area===a&&m.role==='jefe');
 P.members=a=>Object.values(P.S.team).filter(m=>!a||m.area===a).sort((x,y)=>x.name.localeCompare(y.name));
@@ -263,8 +270,8 @@ P.toast=(t,u)=>{P.$('#toastT').textContent=t;undoFn=u;P.$('#toastU').hidden=!u;P
 P.undo=()=>{if(undoFn)undoFn();undoFn=null;P.$('#toast').classList.remove('on')};
 
 /* ---------- arranque de datos ---------- */
-P.demo=()=>{if(P.live)return;const s=window.p2mSample(Date.now());for(const k of COLS){P.S[k]={};(s[k]||[]).forEach(o=>P.S[k][o.id]=k==='cards'?o:o)}
-  for(const id in P.S.cards)P.S.cards[id]=P.norm(P.S.cards[id]);P.isDemo=true;P.status(false,'Modo de prueba: no se guarda');sched();P.sweep()};
+P.demo=()=>{if(P.live)return;const s=window.p2mSample(Date.now());for(const k of COLS){P.S[k]={};(s[k]||[]).forEach(o=>P.S[k][o.id]=k==='team'?sinOculto(o):o)}
+  for(const id in P.S.cards)P.S.cards[id]=P.norm(P.S.cards[id]);quitarOcultos();P.isDemo=true;P.status(false,'Modo de prueba: no se guarda');sched();P.sweep()};
 P.start=async()=>{
   sched();
   if(!window.claude?.use){P.demo();return}
@@ -273,11 +280,11 @@ P.start=async()=>{
   if(!P.db){clearTimeout(t);P.demo();return}
   const got=new Set();let swept=false;
   for(const col of COLS){
-    P.db.collection(col).onSnapshot(snap=>{const m={};snap.docs.forEach(x=>{const o={...x.data(),id:x.id};m[x.id]=o});P.S[col]=m;
+    P.db.collection(col).onSnapshot(snap=>{const m={};snap.docs.forEach(x=>{const o={...x.data(),id:x.id};m[x.id]=col==='team'?sinOculto(o):o});P.S[col]=m;
       if(!snap.metadata?.fromCache)got.add(col);
       if(col==='cards'||col==='team')for(const id in P.S.cards)P.S.cards[id]=P.norm(P.S.cards[id]);
       /* Creativos: sus tareas salen del tablero de planificación (puente.js) */
-      if(col==='cards')P.rawCards={...P.S.cards};if((col==='cards'||col==='team')&&P.bridge)P.bridge();
+      if(col==='cards')P.rawCards={...P.S.cards};if(col==='cards')quitarOcultos();if((col==='cards'||col==='team')&&P.bridge)P.bridge();
       if(COLS.every(k=>k==='checkins'||got.has(k))&&!P.live){clearTimeout(t);P.live=true;P.isDemo=false;P.status(true,'En vivo')}
       if(P.live&&!swept){swept=true;setTimeout(P.sweep,1500)}
       sched()},err=>{console.warn(err);P.status(false,'Sin conexión con los datos')});
