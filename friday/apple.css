@@ -58,7 +58,7 @@ kbd{font:500 11px var(--sans);border:0;border-radius:5px;padding:2px 6px;backgro
 /* ---------- 4. Botones ---------- */
 .btn{height:34px;padding:0 14px;border-radius:var(--r-ctl);border:0;background:var(--fill);color:var(--ink);font:500 14px var(--sans);letter-spacing:-.01em;transition:background .2s,opacity .2s,transform .2s var(--ease)}
 .btn:hover,:where(:root[data-mode=day]) .btn:hover{background:var(--fill2);color:var(--ink)}
-.btn:active{transform:scale(.97)}
+.btn:active{filter:brightness(.92)}
 .btn.main,.toast button{background:var(--ink);color:var(--bg);font-weight:600;padding:0 16px;box-shadow:none}
 .btn.main:hover,.toast button:hover{background:var(--ink);color:var(--bg);opacity:.86}
 .btn.auto,:where(:root[data-mode=day]) .btn.auto{border:0}
@@ -190,3 +190,25 @@ a.btn{text-decoration:none}
 .wellink{border:0;border-radius:var(--r-card);background:var(--fill);transition:background .2s}.wellink:hover{background:var(--fill2)}
 .wellink .play{background:var(--ink);color:var(--bg)}
 @media(max-width:700px){.cmdb{width:36px!important;padding:0!important;justify-content:center!important;border-radius:50%!important;margin:0 0 0 auto!important;background:none!important}.cmdb:hover{background:var(--fill)!important}.kpis4 b{font-size:30px}}
+
+/* ---------- 13. Respuesta al toque (toque.js hace el hundido y el resorte) ---------- */
+button,.btn,.mrow,.sem-t,a[href]{-webkit-tap-highlight-color:transparent}
+.menu button:active,.side #nav a:active,.mrow:active{background:var(--fill2)}
+@media(prefers-reduced-motion:no-preference){
+  .menu:not([hidden]){animation:fr-pop .2s var(--ease);transform-origin:top center}
+  .side .sfm:not([hidden]){animation:fr-sube .24s var(--ease);transform-origin:bottom center}
+  .toast.on button{transition:opacity .2s}
+  .modeb.fr-toque svg{animation:fr-giro .55s var(--ease)}
+  .bell.fr-toque svg{animation:fr-campana .7s ease-out;transform-origin:50% 10%}
+  .side #nav a.on>svg:first-child,.side #nav a.on>.nico{animation:fr-icono .45s var(--ease)}
+  .x.fr-toque{animation:fr-cuarto .4s var(--ease)}
+  .pchip.fr-toque svg,.cmdb.fr-toque svg{animation:fr-icono .45s var(--ease)}
+  .btn.main.fr-toque{animation:fr-brillo .6s ease-out}
+  #ptabs button{transition:color .2s,border-color .25s}
+  @keyframes fr-sube{from{opacity:0;transform:translateY(8px) scale(.97)}}
+  @keyframes fr-giro{from{transform:rotate(-80deg) scale(.6);opacity:.2}}
+  @keyframes fr-campana{0%{transform:rotate(0)}20%{transform:rotate(16deg)}40%{transform:rotate(-13deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}100%{transform:rotate(0)}}
+  @keyframes fr-icono{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+  @keyframes fr-cuarto{from{transform:rotate(-90deg)}}
+  @keyframes fr-brillo{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ink) 35%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+}
