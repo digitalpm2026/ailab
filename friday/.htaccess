@@ -5,3 +5,9 @@ DirectoryIndex index.html
     Require all denied
   </Files>
 </IfModule>
+# El navegador pregunta siempre si hay una versión nueva de la página y de sus scripts
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|js)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
