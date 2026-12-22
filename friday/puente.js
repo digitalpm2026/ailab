@@ -96,7 +96,7 @@ R.poner = (id, g, vals) => { const it = itemOf(id); if (!it) return false; const
 /* ---------- clientes ----------
    Todos los clientes que hay en Friday, sin repetidos: la lista de clientes, el tablero «Todos los clientes» y los calendarios mensuales
    (los tableros cuyo único grupo se llama CLIENTES). Dos nombres son el mismo cliente si uno contiene las palabras del otro
-   («DR LARA» y «DR CÉSAR LARA») o si uno es el comienzo del otro. Son actuales los de la lista, los de «Todos los clientes» y los de los dos últimos meses. */
+   («MARCA» y «MARCA ECUADOR») o si uno es el comienzo del otro. Son actuales los de la lista, los de «Todos los clientes» y los de los dos últimos meses. */
 const pal = s => llano(s).replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
 const mismo = (a, b) => { const ca = a.join(''), cb = b.join(''); if (!ca || !cb) return false; if (ca === cb) return true;
   const [x, y] = a.length <= b.length ? [a, b] : [b, a]; if (x.every(t => y.includes(t))) return true;
