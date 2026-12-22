@@ -38,11 +38,20 @@ const datos = () => { if (!E.lun) E.lun = lunes(P.today());
 
 /* Tarjeta: se lee de arriba abajo, de lo más importante a lo menos: qué es, de quién y cómo va, y al final lo demás. */
 let vuelo = '';
-const tarjeta = (c, C, enPool) => { const ok = c.st === 'approved', s0 = P.ST[c.st] || P.ST.none, s = ok && LISTO0.includes(s0.c.toLowerCase()) ? { ...s0, c: '#00a862', ink: '#fff' } : s0, a = areaDe(c), tarde = c.due && c.due < P.today() && !ok, nada = c.st === 'none', pc = c.owner && C[c.owner] ? claro(C[c.owner]) : SIN();
-  const sub = [enPool && a ? a : '', c.client || ''].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('');
-  const fe = enPool && c.due ? (tarde ? 'Venció el ' : 'Para el ') + esc(P.fmtDate(c.due)) : !enPool && tarde ? 'Sin terminar' : '';
+/* Cada tarjeta se compone de tres cosas: marca, tarea y nivel de urgencia.
+   La marca es el cliente de la tarea; si no lo tiene y el nombre empieza por «MARCA - …» o «Marca_…», se toma de ahí (solo para mostrarla). */
+const URG = { 'Critical ⚠️': 'Crítica', High: 'Alta', Medium: 'Media', Low: 'Baja' };
+const urgN = p => URG[p.n] || p.n || p.k;
+const prioDe = t => { t = llano(t); const k = /^crit/.test(t) ? 'Critica' : /^(alt|high)/.test(t) ? 'Alta' : /^med/.test(t) ? 'Media' : /^(baj|low)/.test(t) ? 'Baja' : ''; return P.PR[k] ? k : ''; };
+const partes = c => { const t = String(c.t || '').trim(), cl = String(c.client || '').trim();
+  const m = t.match(/^(.{2,24}?)\s*(?:\s[-–—]\s|:\s|_)\s*(\S.*)$/), pre = m && m[1].trim().split(/\s+/).length <= 3 && !(m[0].includes('_') && /\s/.test(m[1])) ? m : null;
+  if (cl) return { marca: cl, tarea: pre && llano(pre[1]) === llano(cl) ? pre[2] : t };
+  return pre ? { marca: pre[1].trim(), tarea: pre[2] } : { marca: '', tarea: t }; };
+const tarjeta = (c, C) => { const ok = c.st === 'approved', s0 = P.ST[c.st] || P.ST.none, s = ok && LISTO0.includes(s0.c.toLowerCase()) ? { ...s0, c: '#00a862', ink: '#fff' } : s0, nada = c.st === 'none', pc = c.owner && C[c.owner] ? claro(C[c.owner]) : SIN();
+  const { marca, tarea } = partes(c), pr = c.prio && P.PR[c.prio], quien = c.owner ? P.nm(c.owner) : 'Sin responsable';
   const est = nada ? `<button type="button" class="est nada" data-act="pick-st" data-id="${esc(c.id)}" aria-label="Sin estado. Poner estado" title="Poner estado"></button>` : `<button type="button" class="est" data-act="pick-st" data-id="${esc(c.id)}" style="--c:${s.c};--i:${s.ink}" title="Cambiar estado">${esc(s.n)}</button>`;
-  return `<div class="sem-t${ok ? ' ok' : ''}${c.id === vuelo ? ' vuelo' : ''}" data-id="${esc(c.id)}" style="--pc:${pc};--pi:${tinta(pc)}"><button type="button" class="tt" data-act="open" data-id="${esc(c.id)}" title="${esc(c.t)}">${esc(c.t)}</button><button type="button" class="mas" data-sem="mas" aria-label="Mover ${esc(c.t)}" title="Mover">${PTS}</button><span class="tb0"><button type="button" class="quien${c.owner ? '' : ' sin'}" data-sem="quien" title="Cambiar responsable">${c.owner ? esc(P.first(c.owner)) : 'Sin responsable'}</button>${est}</span>${sub || fe ? `<span class="nota">${sub}${fe ? `<span${tarde ? ' class="v"' : ''}>${fe}</span>` : ''}</span>` : ''}</div>`; };
+  const urg = pr ? `<button type="button" class="urg" data-sem="urg" style="--c:${pr.c};--i:${pr.ink}" title="Cambiar urgencia" aria-label="Urgencia ${esc(urgN(pr))}. Cambiar">${esc(urgN(pr))}</button>` : `<button type="button" class="urg nada" data-sem="urg" title="Poner nivel de urgencia">Urgencia</button>`;
+  return `<div class="sem-t${ok ? ' ok' : ''}${c.id === vuelo ? ' vuelo' : ''}" data-id="${esc(c.id)}" style="--pc:${pc};--pi:${tinta(pc)}" title="${esc(quien)}"><span class="marca${marca ? '' : ' sin'}">${marca ? esc(marca) : 'Sin marca'}</span><button type="button" class="tt" data-act="open" data-id="${esc(c.id)}" title="${esc(c.t)} · ${esc(quien)}">${esc(tarea)}</button><button type="button" class="mas" data-sem="mas" aria-label="Mover ${esc(c.t)}" title="Mover o cambiar responsable">${PTS}</button><span class="tb0">${urg}${est}</span></div>`; };
 
 P.views.semana = () => { const C = colores(), { pool, sem } = datos(), ms = P.members(), hoy = P.today(), dias = DIAS.map((n, i) => ({ n, k: P.addD(E.lun, i) }));
   const vie = dias[4].k, m1 = P.pd(E.lun), m2 = P.pd(vie), mes = d => d.toLocaleDateString('es', { month: 'long' });
@@ -79,6 +88,7 @@ document.addEventListener('click', e => { const t = e.target.closest('.sem [data
   if (k === 'v') { E.v = t.dataset.v; guardar(); } else if (k === 'ir') E.lun = P.addD(E.lun, +t.dataset.n); else if (k === 'hoy') E.lun = lunes(P.today());
   else if (k === 'per') E.per = E.per === t.dataset.v ? '' : t.dataset.v; else if (k === 'nuevo') { abrir(); return; } else if (k === 'area') { E.area = t.dataset.v; E.para = ''; guardar(); }
   else if (k === 'quien') { if (c) elegir(t, c); return; }
+  else if (k === 'urg') { if (c) P.menu(t, [...P.PRIOS.map(p => ({ v: p.k, label: urgN(p), c: p.c, ink: p.ink, on: c.prio === p.k })), { sep: true }, { v: '', label: 'Sin urgencia' }], v => { const x = P.S.cards[c.id]; if (!x || (x.prio || '') === v) return; P.edit(x, { prio: v }, v ? 'cambió la prioridad a ' + P.prioN(v) : 'quitó la prioridad'); if (P.puente && P.puente.urgencia) P.puente.urgencia(x.id, v); P.onChange(); }, 'Nivel de urgencia'); return; }
   else if (k === 'mas') { if (c) P.menu(t, [...DIAS.map((n, i) => ({ v: P.addD(E.lun, i), label: n + ' ' + P.pd(P.addD(E.lun, i)).getDate(), on: c.due === P.addD(E.lun, i) })), { sep: true }, { v: 'quien', label: 'Cambiar responsable' }, ...(c.due ? [{ v: '', label: 'Devolver al pool' }] : [])], v => { const x = P.S.cards[c.id]; if (!x) return; if (v === 'quien') elegir(tarj(x.id) || t, x); else mover(x, v); }, 'Mover a'); return; }
   P.onChange(); });
 /* ---------- Añadir tarea: una ventana con los mismos campos que «Agregar elemento» del tablero de planificación ---------- */
@@ -105,7 +115,7 @@ const abrir = () => { const R = P.puente, b = R && R.ready && R.board ? R.board 
   dl.querySelectorAll('select').forEach(se => { punto(se); se.onchange = () => punto(se); });
   q('form').onsubmit = e => { e.preventDefault(); const t = q('#smT').value.trim(); if (!t) { q('#smT').focus(); return; }
     const owner = q('[data-k=owner]') ? q('[data-k=owner]').value : '', due = q('[data-k=due]') ? q('[data-k=due]').value : '', hr = due && q('[data-k=hr]') ? q('[data-k=hr]').value : '', dE = q('[data-k=desc]'), desc = dE ? dE.value.trim() : '', fE = q('[data-k=file]'), vals = {}; let client = '', prio = '';
-    dl.querySelectorAll('[data-k=lab]').forEach(se => { if (se.value === '') return; vals[se.dataset.col] = +se.value; const tx = se.selectedOptions[0].textContent; if (/^cliente/i.test(se.dataset.t)) client = tx; else if (/^prioridad/i.test(se.dataset.t) && P.PR[tx]) prio = tx; });
+    dl.querySelectorAll('[data-k=lab]').forEach(se => { if (se.value === '') return; vals[se.dataset.col] = +se.value; const tx = se.selectedOptions[0].textContent; if (/^cliente/i.test(se.dataset.t)) client = tx; else if (/^prioridad/i.test(se.dataset.t)) prio = prioDe(tx); });
     dl.querySelectorAll('[data-k=val]').forEach(i => { const v = i.value.trim(); if (v !== '') vals[i.dataset.col] = i.dataset.n ? +v : v; });
     if (desc && dE.dataset.col) vals[dE.dataset.col] = desc;
     if (fE && fE.files.length) vals[fE.dataset.col] = [...fE.files].map(f => ({ n: f.name }));
@@ -146,7 +156,7 @@ const acabar = no => { if (!d) return; clearTimeout(d.t); const q = d; d = null;
   if (!pone) P.onChange(); else if (q.z.dataset.pool) mover(c, ''); else { mover(c, q.z.dataset.dia, q.z.dataset.per);
     if (q.z.dataset.per === undefined && !c.owner) setTimeout(() => { const el = tarj(c.id), x = P.S.cards[c.id]; if (el && x && !x.owner) elegir(el, x); }, 520); }
   aterrizar(q, pone); };
-document.addEventListener('pointerdown', e => { if (e.button > 0 || d) return; const el = e.target.closest('.sem .sem-t'); if (!el || e.target.closest('.est,.mas,.quien')) return; const r = el.getBoundingClientRect(), dedo = e.pointerType !== 'mouse';
+document.addEventListener('pointerdown', e => { if (e.button > 0 || d) return; const el = e.target.closest('.sem .sem-t'); if (!el || e.target.closest('.est,.mas,.urg')) return; const r = el.getBoundingClientRect(), dedo = e.pointerType !== 'mouse';
   d = { id: el.dataset.id, el, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, w: r.width, dedo, on: false, z: null };
   if (dedo) d.t = setTimeout(() => { if (d && !d.on) { empezar(); navigator.vibrate?.(12); } }, 300); });
 addEventListener('pointermove', e => { if (!d) return; if (!d.on) { const l = Math.hypot(e.clientX - d.x0, e.clientY - d.y0); if (d.dedo) { if (l > 10) { clearTimeout(d.t); d = null; } return; } if (l < 6) return; d.x = e.clientX; d.y = e.clientY; empezar(); return; } pintar(e.clientX, e.clientY); });

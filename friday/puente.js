@@ -93,6 +93,11 @@ const back = o => {
 /* Completa el elemento de una tarea recién creada: su grupo y las columnas que la tarea no lleva (prioridad, cliente, archivos…). */
 R.poner = (id, g, vals) => { const it = itemOf(id); if (!it) return false; const n = { ...it, v: { ...(it.v || {}), ...(vals || {}) } }; if (g && ((R.board && R.board.groups) || []).some(x => x.id === g)) n.g = g; R.items[n.id] = n; guardar('mi', n); return true; };
 
+/* La urgencia puesta en la tarjeta se escribe también en la columna «Prioridad» del tablero, si el elemento existe y hay una etiqueta que corresponda. */
+R.urgencia = (id, k) => { const it = itemOf(id), c = R.board && (R.board.cols || []).find(x => x.k === 'status' && /^prioridad/i.test(x.t || '')); if (!it || !c) return false;
+  const pre = { Critica: 'crit', Alta: 'alt', Media: 'med', Baja: 'baj' }[k], i = pre ? Object.keys(c.L || {}).find(n => llano(c.L[n][0]).startsWith(pre)) : null;
+  if (k && i == null) return false; const n = { ...it, v: { ...(it.v || {}) } }; if (k) n.v[c.id] = +i; else delete n.v[c.id]; R.items[n.id] = n; guardar('mi', n); return true; };
+
 const put0 = P.put, del0 = P.del;
 P.put = (c, o) => { if (c === 'cards' && o) { if (P.rawCards) P.rawCards[o.id] = o; try { back(o); } catch (e) { console.warn(e); } } return put0(c, o); };
 P.del = (c, id) => { if (c === 'cards') { if (P.rawCards) delete P.rawCards[id];

@@ -58,16 +58,15 @@ dialog.sem-dlg{--mag:#e6127d;width:min(580px,calc(100vw - 24px))}
 .sem-t{position:relative;display:grid;gap:6px;padding:11px 12px;border-radius:10px;background:var(--pc);background:color-mix(in srgb,var(--pc) 88%,#000);box-shadow:0 1px 2px rgba(0,0,0,.34),0 5px 14px rgba(0,0,0,.3);cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;min-width:0;color:var(--pi,#fff)}
 :root[data-mode=day] .sem-t{background:var(--pc);box-shadow:0 1px 2px rgba(0,0,0,.14),0 5px 14px rgba(0,0,0,.13)}
 .sem-t button{font-family:inherit;color:inherit}
-.sem-t .tt{border:0;background:none;padding:0 18px 0 0;text-align:left;font-size:14px;font-weight:600;line-height:1.3;letter-spacing:-.006em;cursor:inherit;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.sem-t .tb0{display:flex;align-items:center;gap:8px;min-width:0;min-height:20px}
-.sem-t .quien{font-size:12.5px;font-weight:500;opacity:.86;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;background:none;padding:0;cursor:pointer}.sem-t .quien:hover{text-decoration:underline}
-.sem-t .quien.sin{font-weight:400;opacity:.7}
-.sem-t .est{flex:none;margin-left:auto;max-width:62%;border:0;border-radius:99px;height:20px;padding:0 9px;font-size:11.5px;font-weight:500;background:var(--c);color:var(--i)!important;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--pi,#fff) 60%,transparent);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sem-t .marca{padding-right:20px;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;line-height:1.25;opacity:.82;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sem-t .marca.sin{font-weight:500;opacity:.5;text-transform:none;letter-spacing:0;font-size:11.5px}
+.sem-t .tt{border:0;background:none;padding:0;text-align:left;font-size:14.5px;font-weight:600;line-height:1.28;letter-spacing:-.008em;cursor:inherit;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sem-t .tb0{display:flex;align-items:center;gap:8px;min-width:0;min-height:20px;margin-top:2px}
+.sem-t .urg{flex:0 1 auto;min-width:0;border:0;border-radius:99px;height:20px;padding:0 9px;font-size:11.5px;font-weight:600;background:var(--c);color:var(--i)!important;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--pi,#fff) 60%,transparent);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sem-t .urg.nada{background:none;color:inherit!important;font-weight:500;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.5;transition:opacity .2s}.sem-t .urg.nada:hover{opacity:1}.sem-t.ok .urg{opacity:.6}
+.sem-t .est{flex:none;margin-left:auto;max-width:48%;border:0;border-radius:99px;height:20px;padding:0 9px;font-size:11.5px;font-weight:500;background:var(--c);color:var(--i)!important;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--pi,#fff) 60%,transparent);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sem-t .est.nada{width:18px;height:18px;padding:0;background:none;color:inherit!important;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.55;transition:opacity .2s}
 .sem-t .est.nada:hover{opacity:1}
 .sem-t .mas{position:absolute;right:3px;top:5px;width:24px;height:24px;border:0;background:none;border-radius:6px;display:grid;place-items:center;opacity:0;cursor:pointer}.sem-t:hover .mas,.sem-t .mas:focus-visible{opacity:.8}.sem-t .mas:hover{background:rgba(127,127,127,.25)}.sem-t .mas svg{fill:currentColor}
-.sem-t .nota{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;font-size:11.5px;line-height:1.35;color:inherit}.sem-t .nota>span{opacity:.72}.sem-t .nota>.v{opacity:1;padding:1px 8px;border-radius:99px;background:rgba(0,0,0,.34);color:#fff}
-.sem-p .sem-t .quien{display:none}.sem-p .sem-t .est{max-width:100%}
 .sem-t.ok{background:color-mix(in srgb,var(--pc) 34%,var(--sup));color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.2)}:root[data-mode=day] .sem-t.ok{background:color-mix(in srgb,var(--pc) 26%,#fff)}
 .sem-t.ok .tt{text-decoration:line-through;font-weight:500;opacity:.55}
 .sem-t.vuelo{visibility:hidden}
@@ -88,7 +87,7 @@ dialog.sem-dlg{--mag:#e6127d;width:min(580px,calc(100vw - 24px))}
   @keyframes sem-puesta{0%{box-shadow:0 1px 2px rgba(0,0,0,.34),0 5px 14px rgba(0,0,0,.3),0 0 0 0 color-mix(in srgb,var(--pc) 80%,transparent)}100%{box-shadow:0 1px 2px rgba(0,0,0,.34),0 5px 14px rgba(0,0,0,.3),0 0 0 11px transparent}}
 }
 body.sem-arr,body.sem-arr *{cursor:grabbing!important}
-@media(hover:none){.sem-t .mas{opacity:.7}.sem-t .est{height:26px}.sem-t .est.nada{width:24px;height:24px}}
+@media(hover:none){.sem-t .mas{opacity:.7}.sem-t .est,.sem-t .urg{height:26px}.sem-t .est.nada{width:24px;height:24px}}
 @media(max-width:1180px){.sem-b{grid-template-columns:minmax(0,1fr) 230px}.sem-c{padding:6px}}
 @media(max-width:900px){.sem-b{grid-template-columns:minmax(0,1fr)}.sem-pool{position:static;max-height:52vh;order:0}.sem-h h1{width:100%}.sem-seg{flex:1}.sem-seg button{flex:1}.sem-nav{flex:1 1 100%}.sem-nav b{flex:1;min-width:0;font-size:14px;white-space:nowrap}
  .sem-cal{overflow-x:auto;overscroll-behavior-x:contain}.sem-d{grid-template-columns:repeat(5,minmax(190px,1fr))}.sem-p{grid-template-columns:104px repeat(5,minmax(170px,1fr))}.sem-th{position:static}.sem-who{position:sticky;left:0;z-index:1;background:var(--sup)}.sem-d .sem-c{min-height:240px}.sem-p>.sem-th:first-child{position:sticky;left:0;z-index:3}
