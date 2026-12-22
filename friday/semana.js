@@ -41,7 +41,7 @@ const tarjeta = (c, C, enPool) => { const ok = c.st === 'approved', s0 = P.ST[c.
 P.views.semana = () => { const C = colores(), { pool, sem } = datos(), ms = P.members(), hoy = P.today(), dias = DIAS.map((n, i) => ({ n, k: P.addD(E.lun, i) }));
   const vie = dias[4].k, m1 = P.pd(E.lun), m2 = P.pd(vie), mes = d => d.toLocaleDateString('es', { month: 'long' });
   const rot = `${m1.getDate()}${m1.getMonth() !== m2.getMonth() ? ' de ' + mes(m1) : ''} al ${m2.getDate()} de ${mes(m2)}`;
-  const areas = ['Creativos', 'Digital', ...P.depts().filter(a => a !== 'Creativos' && a !== 'Digital')]; if (E.area && !areas.includes(E.area)) E.area = '';
+  const areas = [...P.DEPTS0, ...P.depts().filter(a => !P.DEPTS0.includes(a))]; if (E.area && !areas.includes(E.area)) E.area = '';
   if (E.per && !P.mem(E.per)) E.per = '';
   const visA = c => !E.area || areaDe(c) === E.area, lista = pool.filter(c => visA(c) && deQuien(c)).sort((a, b) => (a.due ? 1 : 0) - (b.due ? 1 : 0) || (b.due || '').localeCompare(a.due || '') || a.t.localeCompare(b.t));
   const vis = sem.filter(c => c.off || deQuien(c)), orden = (a, b) => (a.st === 'approved' ? 1 : 0) - (b.st === 'approved' ? 1 : 0) || P.nm(a.owner).localeCompare(P.nm(b.owner)) || (a.hr || '99').localeCompare(b.hr || '99');

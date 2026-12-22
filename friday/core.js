@@ -7,8 +7,8 @@ P.ST=Object.fromEntries(P.STATES.map(s=>[s.k,s]));
 P.PRIOS=[{k:'Alta',c:'#F61919',ink:'#fff'},{k:'Media',c:'#ff8f4d',ink:'#140a05'},{k:'Baja',c:'#4d4647',ink:'#f4efe9'}];
 P.PR=Object.fromEntries(P.PRIOS.map(p=>[p.k,p]));
 /* paletas de día y de noche */
-const NIGHT={todo:['#3b3536','#f4efe9'],approved:['#ffead6','#140a05'],Baja:['#4d4647','#f4efe9'],ACOL:{'Comercial':'#d2bea6','Creativos':'#93a7b2','Digital':'#a5b8a3'},PAL:['#c4b5c9','#b9ad98','#9fb0bd','#c8a99a','#a9b5a4','#bdbdbd'],GCOL:['#6e6a67','#6e6a67','#6e6a67','#6e6a67','#6e6a67','#6e6a67'],WARN:['#ff6b6b','#ffb27a']};
-const DAY={todo:['#4a4446','#ffffff'],approved:['#ffd9bd','#140a05'],Baja:['#e4dfdd','#3a3536'],ACOL:{'Comercial':'#9c8366','Creativos':'#5f7784','Digital':'#6d8569'},PAL:['#86708d','#8a7c63','#61788a','#94705f','#6e7f68','#7a7a7a'],GCOL:['#c9c6c3','#c9c6c3','#c9c6c3','#c9c6c3','#c9c6c3','#c9c6c3'],WARN:['#e0151a','#e07a1f']};
+const NIGHT={todo:['#3b3536','#f4efe9'],approved:['#ffead6','#140a05'],Baja:['#4d4647','#f4efe9'],ACOL:{'Comercial':'#d2bea6','Creativos':'#93a7b2','Digital':'#a5b8a3','AI Lab':'#b3a6c9'},PAL:['#c4b5c9','#b9ad98','#9fb0bd','#c8a99a','#a9b5a4','#bdbdbd'],GCOL:['#6e6a67','#6e6a67','#6e6a67','#6e6a67','#6e6a67','#6e6a67'],WARN:['#ff6b6b','#ffb27a']};
+const DAY={todo:['#4a4446','#ffffff'],approved:['#ffd9bd','#140a05'],Baja:['#e4dfdd','#3a3536'],ACOL:{'Comercial':'#9c8366','Creativos':'#5f7784','Digital':'#6d8569','AI Lab':'#7a6a94'},PAL:['#86708d','#8a7c63','#61788a','#94705f','#6e7f68','#7a7a7a'],GCOL:['#c9c6c3','#c9c6c3','#c9c6c3','#c9c6c3','#c9c6c3','#c9c6c3'],WARN:['#e0151a','#e07a1f']};
 P.isDay=()=>document.documentElement.dataset.mode==='day';
 P.applyMode=()=>{const m=P.isDay()?DAY:NIGHT;[P.ST.todo.c,P.ST.todo.ink]=m.todo;[P.ST.approved.c,P.ST.approved.ink]=m.approved;[P.PR.Baja.c,P.PR.Baja.ink]=m.Baja;P.ACOLS=m.ACOL;P.PALS=m.PAL;P.GCOL=m.GCOL;P.WARN=m.WARN};
 P.TIPOS=[{k:'Estrategia',c:'#6c5ce7'},{k:'Contenido',c:'#00a3a3'},{k:'Diseño',c:'#e84393'},{k:'Video',c:'#d35400'},{k:'Pauta',c:'#2d8cff'},{k:'Reporte',c:'#5a7d2a'},{k:'Propuesta',c:'#b8860b'},{k:'Reunión',c:'#7f8c8d'}];
@@ -97,7 +97,7 @@ P.nm=id=>P.mem(id)?.name||'Alguien';
 P.first=id=>P.nm(id).split(' ')[0];
 P.ini=id=>P.nm(id).split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
 P.av=(id,cls='')=>id?(()=>{const f=P.focusOf(id);return `<span class="av ${cls}${f?' infocus':''}"${window.Fotos?Fotos.attr(id,P.mem(id)):''} title=""${P.esc(P.nm(id))}${f?' · En foco hasta las '+P.hm(f.until):''}" style="--a:${P.areaCol(P.mem(id)?.area)}">${P.esc(P.ini(id))}</span>`})():`<span class="av empty ${cls}" title="Sin asignar"></span>`;
-const DORDER=['Creativos','Digital'];
+const DORDER=['Creativos','Digital','AI Lab'];P.DEPTS0=DORDER;
 P.areaN=a=>a||'Sin departamento';
 /* ---------- foco ---------- */
 P.focusOf=id=>{const f=P.mem(id)?.focus;return f&&f.until>Date.now()?f:null};
