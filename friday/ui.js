@@ -139,7 +139,7 @@ $('#menu').addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.ke
 $('#menu').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const it=$('#menu')._items[+b.dataset.i];const f=menuPick;closeMenu();f&&f(it.v,b)});
 addEventListener('pointerdown',e=>{if(!$('#menu').hidden&&!e.target.closest('#menu'))closeMenu();if($('#notes').classList.contains('on')&&!e.target.closest('#notes,#bell'))$('#notes').classList.remove('on')},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#menu').hidden)closeMenu();else if(panelId&&!document.querySelector('dialog[open]'))closePanel()}});
-const people=(a,cur,blank)=>[...(blank?[{v:'',label:blank,html:`<span class="av empty sm"></span> ${esc(blank)}`}]:[]),...P.members(a).map(m=>({v:m.id,on:m.id===cur,html:`${P.av(m.id,'sm')} ${esc(m.name)}`})),...P.members().filter(m=>m.area!==a).map(m=>({v:m.id,on:m.id===cur,html:`${P.av(m.id,'sm')} ${esc(m.name)} <small>${esc(m.area)}</small>`}))];
+const people=(a,cur,blank)=>[...(blank?[{v:'',label:blank,html:`<span class="av empty sm"></span> ${esc(blank)}`}]:[]),...P.members(a).map(m=>({v:m.id,on:m.id===cur,html:`${P.av(m.id,'sm')} ${esc(m.name)}`})),...P.members().filter(m=>m.area!==a).map(m=>({v:m.id,on:m.id===cur,html:`${P.av(m.id,'sm')} ${esc(m.name)} <small>${esc(P.areaN(m.area))}</small>`}))];
 const ptOf=el=>{const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}};
 
 /* ---------- acciones (delegadas) ---------- */
@@ -205,8 +205,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
   case 'ctask':{const cl=P.clientById(t.dataset.c);if(!cl)break;const a=t.dataset.d||P.mem(P.me)?.area||P.depts()[0];if(!a){P.toast('Primero agrega a tu equipo en «Equipo»',null);break}
     P.newTask({dept:a,client:cl.name,open:t.dataset.k||((t.dataset.d||'*')+'|'+cl.id)});break}
   case 'cpick-st':{const cl=P.clientById(t.dataset.c);P.menu(t,P.CLI.map(s=>({v:s.k,on:s.k===cl.st,html:`<i class="light" style="--c:${s.c}"></i> ${s.n}`})),v=>{P.saveClient(cl,{st:v})},'Estado del cliente');break}
-  case 'cpick-p':{const cl=P.clientById(t.dataset.c),f=t.dataset.f;const nm=t.dataset.n||f;const dp=isBoard()?P.V.board:'';P.menu(t,[{v:'',html:'<span class="av empty sm"></span> Sin asignar'},...[...P.members(dp),...P.members().filter(m=>dp&&m.area!==dp)].map(m=>({v:m.id,on:m.id===cl[f],html:`${P.av(m.id,'sm')} ${esc(m.name)} <small>${esc(m.area)}</small>`}))],v=>P.saveClient(cl,{[f]:v}),nm);break}
-  case 'cpick-lead':{let id=t.dataset.c;const items=()=>{const cl=P.clientById(id);return P.members().map(m=>({v:m.id,on:cl.lead.includes(m.id),html:`<span class="ck">${cl.lead.includes(m.id)?'✓':''}</span>${P.av(m.id,'sm')} ${esc(m.name)} <small>${esc(m.area)}</small>`}))};
+  case 'cpick-p':{const cl=P.clientById(t.dataset.c),f=t.dataset.f;const nm=t.dataset.n||f;const dp=isBoard()?P.V.board:'';P.menu(t,[{v:'',html:'<span class="av empty sm"></span> Sin asignar'},...[...P.members(dp),...P.members().filter(m=>dp&&m.area!==dp)].map(m=>({v:m.id,on:m.id===cl[f],html:`${P.av(m.id,'sm')} ${esc(m.name)} <small>${esc(P.areaN(m.area))}</small>`}))],v=>P.saveClient(cl,{[f]:v}),nm);break}
+  case 'cpick-lead':{let id=t.dataset.c;const items=()=>{const cl=P.clientById(id);return P.members().map(m=>({v:m.id,on:cl.lead.includes(m.id),html:`<span class="ck">${cl.lead.includes(m.id)?'✓':''}</span>${P.av(m.id,'sm')} ${esc(m.name)} <small>${esc(P.areaN(m.area))}</small>`}))};
     const pick=v=>{const cl=P.clientById(id);const lead=cl.lead.includes(v)?cl.lead.filter(x=>x!==v):[...cl.lead,v];const n=P.saveClient(cl,{lead});id=n.id;P.menu(t.isConnected?t:document.querySelector(`[data-act="cpick-lead"][data-c="${CSS.escape(id)}"]`)||t,items(),pick,'Lead digital (varios)')};
     P.menu(t,items(),pick,'Lead digital (varios)');break}
   case 'cpick-ch':{let id=t.dataset.c;const all=()=>[...new Set([...P.CHANNELS,...P.clientList().flatMap(c=>c.ch)])];
@@ -265,7 +265,7 @@ document.addEventListener('drop',e=>{const d=e.target.closest?.('.cday');if(!d)r
 P.newTask=(pre={})=>{const a=pre.dept||(isBoard()?P.V.board:(P.mem(P.me)?.area||P.depts()[0]));if(!a){P.toast('Primero agrega a tu equipo en «Equipo»',null);return}
   const d=$('#dNew');d.dataset.dept=a;d.dataset.open=pre.open||'';$('#nDeptL').textContent=a;$('#nT').value='';$('#nObj').value='';$('#nEnt').value='';$('#nRef').value='';$('#nFcli').value='';$('#nErr').textContent='';
   $('#nCli').value=pre.client||'';if(pre.t)setTimeout(()=>{$('#nT').value=pre.t;$('#nObj').focus()},40);$('#nCliL').innerHTML=P.clientList().map(x=>`<option value="${esc(x.name)}">`).join('');
-  $('#nOwn').innerHTML=P.members(a).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')+P.members().filter(m=>m.area!==a).map(m=>`<option value="${esc(m.id)}">${esc(m.name)} · ${esc(m.area)}</option>`).join('');
+  $('#nOwn').innerHTML=P.members(a).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')+P.members().filter(m=>m.area!==a).map(m=>`<option value="${esc(m.id)}">${esc(m.name)} · ${esc(P.areaN(m.area))}</option>`).join('');
   $('#nOwn').value=pre.owner||(P.me&&P.mem(P.me)?.area===a?P.me:(P.boss(a)?.id||''));$('#nDue').value=pre.due||P.addD(P.today(),3);d.querySelector('input[name=nsz][value=M]').checked=true;
   d.showModal();P.dateFx(d);setTimeout(()=>{if(!pre.t)$('#nT').focus()},30)};
 $('#fNew').addEventListener('submit',e=>{e.preventDefault();const d=$('#dNew'),t=$('#nT').value.trim(),obj=$('#nObj').value.trim(),ent=$('#nEnt').value.trim();
@@ -387,7 +387,7 @@ function renderPanel(){const c=P.S.cards[panelId];if(!c){closePanel();return}
       <details class="pmore"><summary>Más opciones</summary>
         <label class="chk"><input type="checkbox" data-f="blk" ${c.blk?'checked':''}> Está bloqueada</label>
         <label class="chk"><input type="checkbox" data-f="ms" ${c.ms?'checked':''}> Es un hito (rombo en el Gantt)</label>
-        <div class="row" style="margin-top:6px"><select id="dHelp" aria-label="Quién te ayudó"><option value="">¿Alguien de otra área te desbloqueó?</option>${P.members().filter(m=>m.area!==c.dept).map(m=>`<option value="${esc(m.id)}">${esc(m.name)} · ${esc(m.area)}</option>`).join('')}</select><button type="button" class="btn" id="bHelp">Dar +2</button></div>
+        <div class="row" style="margin-top:6px"><select id="dHelp" aria-label="Quién te ayudó"><option value="">¿Alguien de otra área te desbloqueó?</option>${P.members().filter(m=>m.area!==c.dept).map(m=>`<option value="${esc(m.id)}">${esc(m.name)} · ${esc(P.areaN(m.area))}</option>`).join('')}</select><button type="button" class="btn" id="bHelp">Dar +2</button></div>
         <div class="acts"><button type="button" class="btn warn" id="bDel">Eliminar tarea</button></div></details></div>`;
     const grow=el=>{el.style.height='auto';el.style.height=el.scrollHeight+'px'};body.querySelectorAll('textarea.grow').forEach(el=>{grow(el);el.addEventListener('input',()=>grow(el))});
     body.querySelectorAll('details.pmore')[0].addEventListener('toggle',e=>panelMore=e.target.open);
@@ -477,7 +477,7 @@ function openTag(id){tagCtx=id;$('#tagIn').value='';$('#dTag').showModal();setTi
 $('#fTag').addEventListener('submit',e=>{e.preventDefault();const v=$('#tagIn').value.trim();if(!v)return;const cl=P.clientById(tagCtx);if(!cl.ch.includes(v))P.saveClient(cl,{ch:[...cl.ch,v]});$('#dTag').close()});
 
 /* ---------- puntos, equipo ---------- */
-function openPoints(){$('#pWho').innerHTML='<option value="">Elige</option>'+P.members().map(m=>`<option value="${esc(m.id)}">${esc(m.name)} · ${esc(m.area)}</option>`).join('');$('#dPts').showModal()}
+function openPoints(){$('#pWho').innerHTML='<option value="">Elige</option>'+P.members().map(m=>`<option value="${esc(m.id)}">${esc(m.name)} · ${esc(P.areaN(m.area))}</option>`).join('');$('#dPts').showModal()}
 $('#fPts').addEventListener('submit',e=>{e.preventDefault();const w=$('#pWho').value;if(!w)return;const [p,why]=$('#pWhy').value.split('|');const ev={id:P.uid(),at:Date.now(),who:w,pts:+p,why,card:'Puntos del jefe'};const r=$('#dPts').getBoundingClientRect();$('#dPts').close();P.put('events',ev);P.fx([ev],{x:r.left+r.width/2,y:r.top+r.height/3});ev.pts>0?P.ding():P.thud();P.toast(`${ev.pts>0?'+':''}${ev.pts} ${P.first(w)}`,()=>P.del('events',ev.id))});
 /* Equipo: cada persona se vincula con su cuenta de la organización (búsqueda por nombre o correo). Solo el administrador lo edita. */
 const isAdmin=()=>!(P.live&&P.uidMe)||!!P.canAdmin;
@@ -486,11 +486,11 @@ const acctCell=m=>{const ad=isAdmin();
   if(!P.user)return '<div class="acct"><small>Se vincula cuando el tablero está en vivo</small></div>';
   return ad?`<div class="acpick"><input data-acin="${esc(m.id)}" placeholder="Buscar su cuenta por nombre o correo" aria-label="Cuenta de ${esc(m.name)}" autocomplete="off"><ul class="acres" data-acres="${esc(m.id)}" hidden></ul></div>`:'<div class="acct"><small class="warnc">Sin cuenta vinculada</small></div>'};
 function renderTeam(){const list=$('#teamList');if(list.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
-  const ad=isAdmin(),ms=P.members().sort((a,b)=>a.area.localeCompare(b.area)||a.name.localeCompare(b.name)),linked=ms.filter(m=>m.uid).length;
+  const ad=isAdmin(),ms=P.members().sort((a,b)=>(a.area||'~').localeCompare(b.area||'~')||a.name.localeCompare(b.name)),linked=ms.filter(m=>m.uid).length;
   $('#teamIntro').innerHTML=P.user&&P.live?`<p class="cap" style="margin:0 0 6px">${linked} de ${ms.length} personas tienen su cuenta vinculada. Cada una entra con su propia cuenta y el tablero sabe quién es: nadie puede actuar ni sumar puntos en nombre de otro.${ad?'':' Solo el administrador puede editar el equipo.'}</p>`:'<p class="cap" style="margin:0 0 6px">Cuando el tablero esté en vivo, aquí vinculas a cada persona con su cuenta.</p>';
-  list.innerHTML=ms.map(m=>`<div class="tm">${P.av(m.id)}<div class="tmn"><b>${esc(m.name)}</b><small>${esc(m.area)} · ${m.role==='jefe'?'Jefe de área':'Equipo'}</small></div>${acctCell(m)}${ad?`<button type="button" class="tmx" data-rm="${esc(m.id)}" aria-label="Quitar a ${esc(m.name)}">Quitar</button>`:''}</div>`).join('')||'<p class="cap">Aún no hay nadie. Agrega a la primera persona abajo.</p>';
+  list.innerHTML=ms.map(m=>`<div class="tm">${P.av(m.id)}<div class="tmn"><b>${esc(m.name)}</b>${ad?`<span class="tmsel"><select data-tarea="${esc(m.id)}" aria-label="Departamento de ${esc(m.name)}">${[...new Set(['Creativos','Digital',...P.depts()]),''].map(a=>`<option value="${esc(a)}" ${a===(m.area||'')?'selected':''}>${esc(P.areaN(a))}</option>`).join('')}</select><select data-trole="${esc(m.id)}" aria-label="Rol de ${esc(m.name)}"><option value="equipo">Equipo</option><option value="jefe" ${m.role==='jefe'?'selected':''}>Jefe de área</option></select></span>`:`<small>${esc(P.areaN(m.area))} · ${m.role==='jefe'?'Jefe de área':'Equipo'}</small>`}</div>${acctCell(m)}${ad?`<button type="button" class="tmx" data-rm="${esc(m.id)}" aria-label="Quitar a ${esc(m.name)}">Quitar</button>`:''}</div>`).join('')||'<p class="cap">Aún no hay nadie. Agrega a la primera persona abajo.</p>';
   $('#fTeam').hidden=!ad;$('#bWipe').hidden=!ad;$('#welModeBox').hidden=!ad;$('#welMode').value=P.welcomeMode();$('#tAcctF').hidden=!(P.user&&P.live);
-  $('#areas').innerHTML=[...new Set(['Comercial','Creativos','Digital',...P.depts()])].map(a=>`<option value="${esc(a)}">`).join('');
+  $('#areas').innerHTML=[...new Set(['Creativos','Digital',...P.depts()])].map(a=>`<option value="${esc(a)}">`).join('');
   const ids=ms.filter(m=>m.uid).map(m=>m.uid);
   if(P.user&&ids.length)P.user.profiles(ids).then(ps=>{ids.forEach(id=>{const p=ps[id];if(!p)return;list.querySelectorAll(`[data-acct="${CSS.escape(id)}"]`).forEach(el=>el.textContent=p.name||'Cuenta vinculada');list.querySelectorAll(`[data-acmail="${CSS.escape(id)}"]`).forEach(el=>el.textContent=p.email||'')})})}
 const showHits=(ul,hits,taken)=>{ul.innerHTML='';if(!hits.length){const li=document.createElement('li');li.className='none';li.textContent='Sin resultados. Prueba con el correo.';ul.append(li)}
@@ -502,6 +502,8 @@ $('#teamList').addEventListener('focusin',e=>{const i=e.target.closest('[data-ac
 $('#teamList').addEventListener('input',e=>{const i=e.target.closest('[data-acin]');if(i)runSearch(i,i.nextElementSibling,i.value.trim())});
 $('#teamList').addEventListener('focusout',e=>{const i=e.target.closest('[data-acin]');if(i)setTimeout(()=>{if(!$('#teamList').contains(document.activeElement)||!document.activeElement.closest('.acpick')){i.nextElementSibling.hidden=true;if(pendingTeam){pendingTeam=false;renderTeam()}}},150)});
 let pendingTeam=false;
+/* Cambiar de departamento o de rol sin perder las tareas de la persona */
+$('#teamList').addEventListener('change',e=>{const s=e.target,id=s.dataset.tarea||s.dataset.trole,m=id&&P.mem(id);if(!m||!isAdmin())return;const p=s.dataset.tarea?{area:s.value}:{role:s.value};s.blur();P.put('team',{...m,...p});P.toast(m.name+': '+(s.dataset.tarea?P.areaN(s.value):s.value==='jefe'?'jefe de área':'equipo'),()=>P.put('team',m))});
 $('#teamList').addEventListener('click',e=>{const pk=e.target.closest('[data-pick]');if(pk){assign(pk.closest('.acres').dataset.acres,pk.dataset.pick);return}
   const ul=e.target.dataset?.unlink;if(ul){const m=P.mem(ul);if(m){const {uid,...rest}=m;P.put('team',rest);P.toast(m.name+' quedó sin cuenta vinculada',null)}return}
   const id=e.target.dataset?.rm;if(!id)return;if(e.target.textContent!=='¿Seguro?'){e.target.textContent='¿Seguro?';return}P.del('team',id)});
@@ -542,7 +544,7 @@ const cmdAll=()=>{const L=[];
   L.push({k:'Acción',t:'Nueva tarea',hint:'N',run:()=>P.newTask()},{k:'Acción',t:P.isDay()?'Cambiar a modo noche':'Cambiar a modo día',run:()=>$('#modeB').click()},{k:'Acción',t:'Empezar una sesión de foco',run:()=>{location.hash='enfoque'}},{k:'Ir a',t:'Enfoque',run:()=>location.hash='enfoque'},{k:'Acción',t:'Ver el video de bienvenida',run:()=>openWelcome(false)},{k:'Acción',t:'Reglas del juego',run:()=>$('#dRules').showModal()},{k:'Acción',t:'Atajos de teclado',hint:'?',run:()=>$('#dKeys').showModal()});
   P.cards().filter(c=>c.st!=='approved').sort((a,b)=>P.byDue(a,b)).forEach(c=>L.push({k:'Tarea',t:c.t,sub:[c.dept,c.client,P.ST[c.st].n].filter(Boolean).join(' · '),run:()=>{if(!isBoard()||P.V.board!==c.dept)location.hash=P.slug(c.dept);setTimeout(()=>P.openPanel(c.id),60)}}));
   P.clientList().forEach(cl=>L.push({k:'Cliente',t:cl.name,run:()=>{P.V.q=cl.name;location.hash='clientes';setTimeout(()=>{const q=$('#q');if(q){q.value=cl.name;P.V.q=cl.name;renderView()}},80)}}));
-  P.members().forEach(m=>L.push({k:'Persona',t:m.name,sub:m.area,run:()=>{location.hash=P.slug(m.area);setTimeout(()=>{P.V.person=m.id;P.onChange();renderHead();renderView()},80)}}));
+  P.members().forEach(m=>L.push({k:'Persona',t:m.name,sub:P.areaN(m.area),run:()=>{location.hash=m.area?P.slug(m.area):'resumen';setTimeout(()=>{P.V.person=m.id;P.onChange();renderHead();renderView()},80)}}));
   return L};
 const cmdRender=()=>{const q=norm($('#cmdQ').value.trim());const all=cmdAll();
   cmdItems=(q?all.filter(x=>norm(x.t+' '+(x.sub||'')+' '+x.k).includes(q)):all.filter(x=>x.k!=='Tarea'&&x.k!=='Cliente'&&x.k!=='Persona')).slice(0,40);cmdSel=Math.min(cmdSel,Math.max(0,cmdItems.length-1));
@@ -677,7 +679,7 @@ function renderBulk(){const s=P.V.sel||new Set(),sc=P.V.selC||new Set();[...s].f
 const bulkIds=()=>[...(P.V.sel||[])].filter(id=>P.S.cards[id]);
 $('#bulk').addEventListener('click',e=>{const a=e.target.closest('[data-bk]')?.dataset.bk;if(!a)return;const t=e.target.closest('[data-bk]'),ids=bulkIds();if(!ids.length)return;
   if(a==='st')P.menu(t,P.STATES.map(s=>({v:s.k,label:s.n,c:s.c,ink:s.ink})),v=>{let n=0;ids.forEach(id=>{const c=P.S.cards[id];if(c&&c.st!==v){if(v==='review'&&P.checklist(c.dept).length){return}P.setStatus(c,v,null,1);n++}});P.toast(n+' movidos a '+P.ST[v].n+(v==='review'?'. Los que piden checklist se envían uno a uno.':''),null);P.onChange()},'Estado');
-  if(a==='own')P.menu(t,P.members().map(m=>({v:m.id,html:`${P.av(m.id,'sm')} ${esc(m.name)} <small>${esc(m.area)}</small>`})),v=>{ids.forEach(id=>P.edit(P.S.cards[id],{owner:v,co:[]},'asignó a '+P.nm(v)));P.toast(ids.length+' asignados a '+P.first(v),null)},'Persona');
+  if(a==='own')P.menu(t,P.members().map(m=>({v:m.id,html:`${P.av(m.id,'sm')} ${esc(m.name)} <small>${esc(P.areaN(m.area))}</small>`})),v=>{ids.forEach(id=>P.edit(P.S.cards[id],{owner:v,co:[]},'asignó a '+P.nm(v)));P.toast(ids.length+' asignados a '+P.first(v),null)},'Persona');
   if(a==='prio')P.menu(t,P.PRIOS.map(p=>({v:p.k,label:p.n,c:p.c,ink:p.ink})),v=>{ids.forEach(id=>P.edit(P.S.cards[id],{prio:v},'cambió la prioridad a '+P.prioN(v)))},'Prioridad');
   if(a==='wk'){ids.forEach(id=>{const c=P.S.cards[id];P.edit(c,c.due?{due:P.addD(c.due,7),start:P.addD(c.start,7),grp:''}:P.nextWk(c),'movió la fecha una semana')});P.toast(ids.length+' pasaron a la semana siguiente',null)}
   if(a==='del'){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.querySelector('span').textContent='¿Seguro?';return}const keep=ids.map(id=>P.S.cards[id]);ids.forEach(id=>P.del('cards',id));P.V.sel.clear();renderBulk();P.toast(keep.length+' eliminados',()=>keep.forEach(c=>P.put('cards',c)))}

@@ -85,7 +85,8 @@ P.nm=id=>P.mem(id)?.name||'Alguien';
 P.first=id=>P.nm(id).split(' ')[0];
 P.ini=id=>P.nm(id).split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
 P.av=(id,cls='')=>id?(()=>{const f=P.focusOf(id);return `<span class="av ${cls}${f?' infocus':''}" title="${P.esc(P.nm(id))}${f?' · En foco hasta las '+P.hm(f.until):''}" style="--a:${P.areaCol(P.mem(id)?.area)}">${P.esc(P.ini(id))}</span>`})():`<span class="av empty ${cls}" title="Sin asignar"></span>`;
-const DORDER=['Comercial','Creativos','Digital'];
+const DORDER=['Creativos','Digital'];
+P.areaN=a=>a||'Sin departamento';
 /* ---------- foco ---------- */
 P.focusOf=id=>{const f=P.mem(id)?.focus;return f&&f.until>Date.now()?f:null};
 P.hm=ts=>new Date(ts).toLocaleTimeString('es-EC',{hour:'numeric',minute:'2-digit'});
@@ -99,7 +100,7 @@ P.members=a=>Object.values(P.S.team).filter(m=>!a||m.area===a).sort((x,y)=>x.nam
 P.handOf=c=>{
   if(c.st==='todo'){const j=P.boss(c.dept);return j?j.name:'jefe de área'}
   if(c.st==='review')return c.rev?P.nm(c.rev):'sin aprobador';
-  if(c.st==='client'){const k=P.kamOf(c);return k?P.nm(k)+' (KAM)':'Comercial'}
+  if(c.st==='client'){const k=P.kamOf(c);return k?P.nm(k)+' (KAM)':'el KAM del cliente'}
   if(c.st==='done')return '';
   return c.owner?P.nm(c.owner):'sin responsable'};
 P.board=a=>P.S.boards[a]||{id:a,formulas:[],cap:40};
@@ -138,7 +139,7 @@ P.notify=(to,txt,c)=>{if(!to)return;P.put('notes',{id:P.uid(),to,txt,card:c?.id|
 P.monthStart=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1).getTime()};
 P.totals=()=>{const m=P.monthStart(),t={};for(const e of Object.values(P.S.events))if(e.at>=m)t[e.who]=(t[e.who]||0)+e.pts;return t};
 P.WIP=3;P.CWAIT=72;
-P.kamOf=c=>{const cl=P.clientList().find(x=>x.name.toLowerCase()===(c.client||'').trim().toLowerCase());return (cl&&P.mem(cl.kam)&&cl.kam)||P.boss('Comercial')?.id||''};
+P.kamOf=c=>{const cl=P.clientList().find(x=>x.name.toLowerCase()===(c.client||'').trim().toLowerCase());return (cl&&P.mem(cl.kam)&&cl.kam)||''};
 P.wipOf=id=>P.cards().filter(c=>c.owner===id&&c.st==='doing').length;
 P.briefOk=c=>!!(c.brief&&String(c.brief.ent||'').trim());
 P.waitH=c=>c.st==='client'?P.bizH(c.since,Date.now()):0;
@@ -212,8 +213,8 @@ P.reminder=c=>{const d=Math.floor(P.waitH(c)/24);return `Hola, ¿cómo están? L
 /* ---------- automatizaciones ---------- */
 P.TRIG={status:'Cuando el estado cambie a',created:'Cuando se cree una tarea',assigned:'Cuando se asigne un responsable',duetoday:'Cuando llegue la fecha límite',overdue:'Cuando una tarea se venza sin entregarse',depdone:'Cuando se completen sus dependencias'};
 P.ACT={notify:'notificar a',owner:'asignar como responsable a',rev:'asignar como aprobador a',prio:'cambiar la prioridad a',status:'cambiar el estado a',update:'publicar el comentario'};
-P.WHO={'@owner':'el responsable','@rev':'el aprobador','@boss':'el jefe del departamento','@comercial':'el jefe de Comercial'};
-P.who=(w,c)=>w==='@owner'?c.owner:w==='@rev'?c.rev:w==='@boss'?P.boss(c.dept)?.id:w==='@comercial'?P.boss('Comercial')?.id:w;
+P.WHO={'@owner':'el responsable','@rev':'el aprobador','@boss':'el jefe del departamento','@comercial':'el KAM del cliente'};
+P.who=(w,c)=>w==='@owner'?c.owner:w==='@rev'?c.rev:w==='@boss'?P.boss(c.dept)?.id:w==='@comercial'?P.kamOf(c):w;
 P.autoText=r=>{const t=r.trig,a=r.act;
   const tt=P.TRIG[t.t]+(t.t==='status'?` «${P.ST[t.to]?.n||t.to}»`:'');
   const wn=w=>P.WHO[w]||P.nm(w);
