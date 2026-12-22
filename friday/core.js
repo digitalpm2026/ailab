@@ -276,6 +276,8 @@ P.start=async()=>{
     P.db.collection(col).onSnapshot(snap=>{const m={};snap.docs.forEach(x=>{const o={...x.data(),id:x.id};m[x.id]=o});P.S[col]=m;
       if(!snap.metadata?.fromCache)got.add(col);
       if(col==='cards'||col==='team')for(const id in P.S.cards)P.S.cards[id]=P.norm(P.S.cards[id]);
+      /* Creativos: sus tareas salen del tablero de planificación (puente.js) */
+      if(col==='cards')P.rawCards={...P.S.cards};if((col==='cards'||col==='team')&&P.bridge)P.bridge();
       if(COLS.every(k=>k==='checkins'||got.has(k))&&!P.live){clearTimeout(t);P.live=true;P.isDemo=false;P.status(true,'En vivo')}
       if(P.live&&!swept){swept=true;setTimeout(P.sweep,1500)}
       sched()},err=>{console.warn(err);P.status(false,'Sin conexión con los datos')});
