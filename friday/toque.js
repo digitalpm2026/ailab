@@ -32,6 +32,7 @@
     var t = ev.target;
     if (!t || !t.closest || t.closest('input,select,textarea,[contenteditable=""],[contenteditable=true]')) return;
     var e = t.closest(SI);
+    if (e && e.classList.contains('tt') && e.closest('.sem-t')) e = e.closest('.sem-t');   /* en la Semana se hunde la tarjeta entera */
     if (!e || e.disabled || e.getAttribute('aria-disabled') === 'true' || e.closest(NO)) return;
     el = e; baja = null; fac = factor(e); t0 = performance.now();
     clearTimeout(espera);

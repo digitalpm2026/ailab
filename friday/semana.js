@@ -33,10 +33,13 @@ const datos = () => { if (!E.lun) E.lun = lunes(P.today());
   const pool = cs.filter(c => !c.off && c.st !== 'approved' && !dentro(c) && (!c.due || c.due < hoyL || (finde(c.due) && c.due <= dom)));
   return { pool, sem: cs.filter(dentro) }; };
 
-const tarjeta = (c, C, enPool) => { const ok = c.st === 'approved', s0 = P.ST[c.st] || P.ST.none, s = ok && LISTO0.includes(s0.c.toLowerCase()) ? { ...s0, c: '#00a862', ink: '#fff' } : s0, a = areaDe(c), tarde = c.due && c.due < P.today() && !ok;
-  const nota = [enPool && a ? esc(a) : '', c.client ? esc(c.client) : ''].filter(Boolean).join(' · ');
+/* Tarjeta: se lee de arriba abajo, de lo más importante a lo menos: qué es, de quién y cómo va, y al final lo demás. */
+let vuelo = '';
+const tarjeta = (c, C, enPool) => { const ok = c.st === 'approved', s0 = P.ST[c.st] || P.ST.none, s = ok && LISTO0.includes(s0.c.toLowerCase()) ? { ...s0, c: '#00a862', ink: '#fff' } : s0, a = areaDe(c), tarde = c.due && c.due < P.today() && !ok, nada = c.st === 'none';
+  const sub = [enPool && a ? a : '', c.client || ''].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('');
   const fe = enPool && c.due ? (tarde ? 'Venció el ' : 'Para el ') + esc(P.fmtDate(c.due)) : !enPool && tarde ? 'Sin terminar' : '';
-  return `<div class="sem-t${ok ? ' ok' : ''}" data-id="${esc(c.id)}" style="--pc:${claro(C[c.owner] || '#8a8586')}"><button type="button" class="tt" data-act="open" data-id="${esc(c.id)}" title="${esc(c.t)}">${esc(c.t)}</button><button type="button" class="mas" data-sem="mas" aria-label="Mover ${esc(c.t)}" title="Mover">${PTS}</button>${nota || fe ? `<span class="nota">${nota}${nota && fe ? ' · ' : ''}${fe ? `<span class="nota${tarde ? ' v' : ''}">${fe}</span>` : ''}</span>` : ''}<span class="tb0"><button type="button" class="quien" data-sem="quien" title="Cambiar responsable">${c.owner ? esc(P.first(c.owner)) : 'Sin responsable'}</button><button type="button" class="est${c.st === 'none' ? ' nada' : ''}" data-act="pick-st" data-id="${esc(c.id)}" style="--c:${s.c};--i:${s.ink}" title="Cambiar estado">${esc(s.n)}</button></span></div>`; };
+  const est = nada ? `<button type="button" class="est nada" data-act="pick-st" data-id="${esc(c.id)}" aria-label="Sin estado. Poner estado" title="Poner estado"></button>` : `<button type="button" class="est" data-act="pick-st" data-id="${esc(c.id)}" style="--c:${s.c};--i:${s.ink}" title="Cambiar estado">${esc(s.n)}</button>`;
+  return `<div class="sem-t${ok ? ' ok' : ''}${c.id === vuelo ? ' vuelo' : ''}" data-id="${esc(c.id)}" style="--pc:${claro(C[c.owner] || '#8a8586')}"><button type="button" class="tt" data-act="open" data-id="${esc(c.id)}" title="${esc(c.t)}">${esc(c.t)}</button><button type="button" class="mas" data-sem="mas" aria-label="Mover ${esc(c.t)}" title="Mover">${PTS}</button><span class="tb0"><button type="button" class="quien${c.owner ? '' : ' sin'}" data-sem="quien" title="Cambiar responsable">${c.owner ? esc(P.first(c.owner)) : 'Sin responsable'}</button>${est}</span>${sub || fe ? `<span class="nota">${sub}${fe ? `<span${tarde ? ' class="v"' : ''}>${fe}</span>` : ''}</span>` : ''}</div>`; };
 
 P.views.semana = () => { const C = colores(), { pool, sem } = datos(), ms = P.members(), hoy = P.today(), dias = DIAS.map((n, i) => ({ n, k: P.addD(E.lun, i) }));
   const vie = dias[4].k, m1 = P.pd(E.lun), m2 = P.pd(vie), mes = d => d.toLocaleDateString('es', { month: 'long' });
@@ -82,19 +85,36 @@ document.addEventListener('submit', e => { if (e.target.id !== 'semNew') return;
 
 /* ---------- arrastre con mouse y con el dedo (mantener presionado) ---------- */
 let d = null, recien = false;
-const pintar = (x, y) => { d.x = x; d.y = y; d.g.style.transform = `translate(${x - d.ox}px,${y - d.oy}px) rotate(1.5deg)`; const z = document.elementFromPoint(x, y)?.closest('.sem [data-dia],.sem [data-pool]') || null;
+/* La tarjeta que se lleva flota en una capa propia: se levanta, se inclina según hacia dónde va y lo demás queda fuera de foco. */
+const QUIETO = matchMedia('(prefers-reduced-motion: reduce)'), lim = (v, m) => Math.max(-m, Math.min(m, v));
+const pose = () => { const g = d.g; g.style.transform = `translate3d(${(d.x - d.ox).toFixed(1)}px,${(d.y - d.oy).toFixed(1)}px,0) perspective(900px) rotateX(${d.rx.toFixed(2)}deg) rotateY(${d.ry.toFixed(2)}deg) rotate(${d.rz.toFixed(2)}deg) scale(${(1 + .05 * d.k).toFixed(3)})`; };
+const pintar = (x, y) => { d.x = x; d.y = y; const z = document.elementFromPoint(x, y)?.closest('.sem [data-dia],.sem [data-pool]') || null;
   if (z !== d.z) { d.z?.classList.remove('over'); z?.classList.add('over'); d.z = z; } };
 const rodar = () => { if (!d || !d.on) return; const { x, y } = d, l = document.elementFromPoint(x, y)?.closest('.sem-list'), cal = document.querySelector('.sem-cal');
   if (l) { const r = l.getBoundingClientRect(); if (y < r.top + 30) l.scrollTop -= 9; else if (y > r.bottom - 30) l.scrollTop += 9; }
   if (y < 80) scrollBy(0, -11); else if (y > innerHeight - 50) scrollBy(0, 11);
   if (cal && cal.scrollWidth > cal.clientWidth) { const r = cal.getBoundingClientRect(); if (y > r.top) { if (x < r.left + 34) cal.scrollLeft -= 9; else if (x > r.right - 34) cal.scrollLeft += 9; } }
-  pintar(x, y); d.raf = requestAnimationFrame(rodar); };
-const empezar = () => { d.on = true; P.dragging = true; getSelection()?.removeAllRanges(); const g = d.el.cloneNode(true); g.classList.add('fant'); g.style.width = d.w + 'px'; document.body.appendChild(g); d.g = g; d.el.classList.add('ph'); document.body.classList.add('sem-arr'); pintar(d.x, d.y); rodar(); };
-const acabar = no => { if (!d) return; clearTimeout(d.t); const q = d; d = null; if (!q.on) return; cancelAnimationFrame(q.raf); q.g.remove(); q.el.classList.remove('ph'); q.z?.classList.remove('over'); document.body.classList.remove('sem-arr'); P.dragging = false; recien = true; setTimeout(() => { recien = false; }, 80);
-  const c = P.S.cards[q.id]; if (no || !q.z || !c) { P.onChange(); return; }
-  if (q.z.dataset.pool) return mover(c, '');
-  mover(c, q.z.dataset.dia, q.z.dataset.per); 
-  if (q.z.dataset.per === undefined && !c.owner) setTimeout(() => { const el = tarj(c.id), x = P.S.cards[c.id]; if (el && x && !x.owner) elegir(el, x); }, 120); };
+  pintar(x, y);
+  if (QUIETO.matches) d.k = 1; else { const vx = x - d.px, vy = y - d.py; d.ry += (lim(vx * .9, 16) - d.ry) * .16; d.rx += (lim(-vy * .9, 13) - d.rx) * .16; d.rz += (lim(vx * .14, 3) - d.rz) * .16; d.k += (1 - d.k) * .22; }
+  d.px = x; d.py = y; pose(); d.raf = requestAnimationFrame(rodar); };
+const empezar = () => { d.on = true; P.dragging = true; getSelection()?.removeAllRanges(); const g = d.el.cloneNode(true); g.classList.add('fant'); g.style.width = d.w + 'px'; g.style.transformOrigin = `${d.ox}px ${d.oy}px`; document.body.appendChild(g); d.g = g; d.k = 0; d.rx = d.ry = d.rz = 0; d.px = d.x; d.py = d.y; d.el.classList.add('ph'); document.body.classList.add('sem-arr'); pintar(d.x, d.y); pose(); rodar(); };
+/* Al soltar, la tarjeta vuela a su sitio y se asienta; si no se movió a ningún lado, vuelve a donde estaba. */
+const SOMBRA = ['inset 3px 0 0 var(--pc),0 28px 60px rgba(0,0,0,.5),0 10px 20px rgba(0,0,0,.28)', 'inset 3px 0 0 var(--pc),0 2px 6px rgba(0,0,0,.2),0 0 0 rgba(0,0,0,0)'];
+const aterrizar = (q, pone) => { const g = q.g, B = document.body; B.classList.add('sem-sale'); setTimeout(() => B.classList.remove('sem-sale'), 360);
+  const fin = () => { g.remove(); vuelo = ''; const el = tarj(q.id); if (!el) return; el.classList.remove('vuelo'); if (pone && !QUIETO.matches) { el.classList.add('puesta'); setTimeout(() => el.classList.remove('puesta'), 700); } };
+  requestAnimationFrame(() => requestAnimationFrame(() => { const el = tarj(q.id);
+    if (QUIETO.matches || !g.animate) return fin();
+    if (!el) { vuelo = ''; g.animate({ opacity: [1, 0], scale: ['1', '.9'] }, { duration: 180, easing: 'ease-in' }).onfinish = () => g.remove(); return; }
+    if (el.closest('.sem-list')) el.scrollIntoView({ block: 'nearest' });
+    const r = el.getBoundingClientRect(), de = g.style.transform; g.className = el.className.replace(/\b(vuelo|ph)\b/g, '') + ' fant'; g.innerHTML = el.innerHTML; g.style.setProperty('--pc', el.style.getPropertyValue('--pc'));
+    let hecho = false; const una = () => { if (!hecho) { hecho = true; fin(); } };
+    const a = g.animate([{ transform: de, width: q.w + 'px', boxShadow: SOMBRA[0] }, { transform: `translate3d(${r.left.toFixed(1)}px,${r.top.toFixed(1)}px,0) perspective(900px) rotateX(0deg) rotateY(0deg) rotate(0deg) scale(1)`, width: r.width + 'px', boxShadow: SOMBRA[1] }], { duration: 440, easing: 'cubic-bezier(.22,1.2,.36,1)', fill: 'forwards' });
+    a.onfinish = una; a.oncancel = una; setTimeout(una, 700); })); };
+const acabar = no => { if (!d) return; clearTimeout(d.t); const q = d; d = null; if (!q.on) return; cancelAnimationFrame(q.raf); q.el.classList.remove('ph'); q.z?.classList.remove('over'); document.body.classList.remove('sem-arr'); P.dragging = false; recien = true; setTimeout(() => { recien = false; }, 80);
+  const c = P.S.cards[q.id], pone = !no && !!q.z && !!c; vuelo = q.id;
+  if (!pone) P.onChange(); else if (q.z.dataset.pool) mover(c, ''); else { mover(c, q.z.dataset.dia, q.z.dataset.per);
+    if (q.z.dataset.per === undefined && !c.owner) setTimeout(() => { const el = tarj(c.id), x = P.S.cards[c.id]; if (el && x && !x.owner) elegir(el, x); }, 520); }
+  aterrizar(q, pone); };
 document.addEventListener('pointerdown', e => { if (e.button > 0 || d) return; const el = e.target.closest('.sem .sem-t'); if (!el || e.target.closest('.est,.mas,.quien')) return; const r = el.getBoundingClientRect(), dedo = e.pointerType !== 'mouse';
   d = { id: el.dataset.id, el, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, w: r.width, dedo, on: false, z: null };
   if (dedo) d.t = setTimeout(() => { if (d && !d.on) { empezar(); navigator.vibrate?.(12); } }, 300); });
