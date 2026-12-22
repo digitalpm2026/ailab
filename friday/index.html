@@ -1764,6 +1764,47 @@ body.navmini #nav a .dic .sd{position:absolute!important;top:auto!important;righ
 .dico{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:rgba(127,127,127,.12);flex:none}
 .dni{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
 </style>
+<style id="matices">
+/* Matices del negro (solo modo noche): cada nivel de la pantalla tiene su tono.
+   n0 fondo · n1 menú y zonas hundidas · n2 filas y paneles · n3 encabezados y campos · n4 al pasar el cursor */
+:root:not([data-mode=day]){--n0:#0e0d0e;--n1:#171516;--n2:#201d1f;--n2b:#262325;--n3:#302c2e;--n4:#3d383b;--bg:var(--n0);--panel:var(--n2);--panel2:var(--n3);--line:rgba(255,255,255,.1)}
+:root:not([data-mode=day]) .stage{background:var(--n0)}
+:root:not([data-mode=day]) .side{background:var(--n1)}
+:root:not([data-mode=day]) .top{background:color-mix(in srgb,var(--n1) 92%,transparent)}
+/* tablas */
+:root:not([data-mode=day]) .cell{background:var(--n2)}
+:root:not([data-mode=day]) .trow>.cell:nth-child(even):not(.first):not(.ck0){background:var(--n2b)}
+:root:not([data-mode=day]) .cell.first{background:var(--n2)}
+:root:not([data-mode=day]) .thead>.cell,:root:not([data-mode=day]) .thead>.cell.first,:root:not([data-mode=day]) .thead>.cell:nth-child(even):not(.first):not(.ck0),:root:not([data-mode=day]) .ctbl .thead>.cell.ck0{background:var(--n3);color:#c9c5c1}
+:root:not([data-mode=day]) .tfoot>.cell,:root:not([data-mode=day]) .tfoot>.cell.first,:root:not([data-mode=day]) .tfoot>.cell:nth-child(even):not(.first):not(.ck0),:root:not([data-mode=day]) .addrow>.cell,:root:not([data-mode=day]) .addrow>.cell.first,:root:not([data-mode=day]) .addrow>.cell:nth-child(even):not(.first):not(.ck0),:root:not([data-mode=day]) .ctbl .addrow>.cell.ck0{background:var(--n1)}
+:root:not([data-mode=day]) .trow:not(.thead):not(.tfoot):not(.addrow):hover>.cell,:root:not([data-mode=day]) .trow:not(.thead):not(.tfoot):not(.addrow):hover>.cell.first,:root:not([data-mode=day]) .trow:not(.thead):not(.tfoot):not(.addrow):hover>.cell:nth-child(even):not(.first):not(.ck0){background:var(--n3)}
+:root:not([data-mode=day]) .ctbl{--opq:var(--n2);--strip:var(--n0)}
+:root:not([data-mode=day]) .ctbl .cell.ck0{background:var(--n2)}
+/* subelementos: zona hundida, con sus filas un tono arriba */
+:root:not([data-mode=day]) .csub{background:var(--n0)}
+:root:not([data-mode=day]) .cs-in{--sbg:#1a1819;background:#1a1819}
+:root:not([data-mode=day]) .cs-row.cs-head>*:not(.cs-l),:root:not([data-mode=day]) .cs-row.cs-head>span:nth-child(2),:root:not([data-mode=day]) .cs-row.cs-head>span:nth-child(3),:root:not([data-mode=day]) .cs-row.cs-head>.cs-ck{background-color:var(--n3)!important;color:#c9c5c1}
+:root:not([data-mode=day]) .cs-fill.empty{background:#232022}
+/* kanban, calendario, gantt y tarjetas */
+:root:not([data-mode=day]) .col{background:var(--n1);padding:10px 10px 14px}
+:root:not([data-mode=day]) .col.over{background:var(--n2b)}
+:root:not([data-mode=day]) .card{background:var(--n3);border-color:#443f42}
+:root:not([data-mode=day]) .card:hover{background:var(--n4)}
+:root:not([data-mode=day]) .cday.wk{background:var(--n1)}
+:root:not([data-mode=day]) .cday.out{background:var(--n0)}
+:root:not([data-mode=day]) .cchip{background:color-mix(in srgb,var(--c) 26%,var(--n3))}
+:root:not([data-mode=day]) .gleft{background:var(--n3)}
+:root:not([data-mode=day]) .av{background:var(--n4)}
+/* ventanas, panel lateral, menús y campos para escribir */
+:root:not([data-mode=day]) .panel,:root:not([data-mode=day]) dialog:not(.welcome){background:var(--n2)}
+:root:not([data-mode=day]) :is(.menu,.notes,.toast,.acres,.bulk,#dpick,#qhint,.cghost){background:var(--n3)}
+:root:not([data-mode=day]) :is(.fld input,.fld select,.builder select,.builder input,.row select,.row3 select,.row3 input,.addh input,.capin input,.upform textarea,.acpick input,.cibox textarea,.brief textarea,.ngrid textarea,.tmsel select,.ez-sel){background:var(--n3);border-color:rgba(255,255,255,.16)}
+:root:not([data-mode=day]) :is(.pbrief,.cibox){background:var(--n2b)}
+:root:not([data-mode=day]) :is(.wl,.dtable,.itable)>:first-child:is(.wlr,.wlh,.dh,.ih,.th,.hd,.dtr,.irow,[class*=head]){background:var(--n3);color:#c9c5c1}
+/* rojo un poco más claro solo en textos, para que se lea sobre los tonos nuevos */
+:root:not([data-mode=day]) :is(main,.panel) :is(.bad,.cnt2,.wipw,.pbrief .warn,.pbrief .bneed){color:#ff5f57}
+:root:not([data-mode=day]) select option{background:var(--n3);color:var(--ink)}
+</style>
 <script src="servidor.js?v=1"></script>
 <script src="sample.js"></script>
 <script src="core.js?v=4"></script>
