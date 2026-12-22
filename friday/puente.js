@@ -90,6 +90,9 @@ const back = o => {
   if (ni !== undefined) { if (ni == null) delete n.v[SC]; else n.v[SC] = ni; ch = true; }
   if (ch) { R.items[n.id] = n; guardar('mi', n); } };
 
+/* Completa el elemento de una tarea recién creada: su grupo y las columnas que la tarea no lleva (prioridad, cliente, archivos…). */
+R.poner = (id, g, vals) => { const it = itemOf(id); if (!it) return false; const n = { ...it, v: { ...(it.v || {}), ...(vals || {}) } }; if (g && ((R.board && R.board.groups) || []).some(x => x.id === g)) n.g = g; R.items[n.id] = n; guardar('mi', n); return true; };
+
 const put0 = P.put, del0 = P.del;
 P.put = (c, o) => { if (c === 'cards' && o) { if (P.rawCards) P.rawCards[o.id] = o; try { back(o); } catch (e) { console.warn(e); } } return put0(c, o); };
 P.del = (c, id) => { if (c === 'cards') { if (P.rawCards) delete P.rawCards[id];

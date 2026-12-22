@@ -5,7 +5,7 @@
 (() => {
 const P = window.P2; if (!P) return;
 const esc = P.esc, LS = 'fr-semana', DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
-const E = { v: 'dia', area: '', per: '', lun: '', para: '', nuevo: false };
+const E = { v: 'dia', area: '', per: '', lun: '', para: '' };
 try { const g = JSON.parse(localStorage.getItem(LS)) || {}; E.v = g.v === 'per' ? 'per' : 'dia'; E.area = g.area || ''; } catch (e) {}
 const guardar = () => { try { localStorage.setItem(LS, JSON.stringify({ v: E.v, area: E.area })); } catch (e) {} };
 const lunes = s => { const d = P.pd(s).getDay(); return P.addD(s, d === 0 ? 1 : d === 6 ? 2 : 1 - d); };   // en fin de semana se muestra la semana que viene
@@ -62,7 +62,7 @@ P.views.semana = () => { const C = colores(), { pool, sem } = datos(), ms = P.me
   return `<section class="sem"><div class="sem-h"><h1>Semana del equipo</h1><div class="sem-seg" role="group" aria-label="Forma de ver la semana"><button type="button" data-sem="v" data-v="dia" aria-pressed="${E.v === 'dia'}">Por día</button><button type="button" data-sem="v" data-v="per" aria-pressed="${E.v === 'per'}">Por persona</button></div><div class="sem-nav"><button type="button" class="sem-ib" data-sem="ir" data-n="-7" aria-label="Semana anterior" title="Semana anterior">${FL('M10 3.5L5.5 8l4.5 4.5')}</button><b>${rot}</b><button type="button" class="sem-ib" data-sem="ir" data-n="7" aria-label="Semana siguiente" title="Semana siguiente">${FL('M6 3.5L10.5 8 6 12.5')}</button><button type="button" class="hoy" data-sem="hoy">Hoy</button></div></div>
   <div class="sem-g" role="group" aria-label="Filtrar por persona">${ms.map(m => `<button type="button" data-sem="per" data-v="${esc(m.id)}" aria-pressed="${E.per === m.id}" style="--pc:${claro(C[m.id])}" title="${esc(m.name)} · ${esc(P.areaN(m.area))}"><i></i>${esc(ms.filter(x => P.first(x.id) === P.first(m.id)).length > 1 ? m.name : P.first(m.id))}<em>${cuenta(m.id) || ''}</em></button>`).join('')}</div>
   <div class="sem-b"><aside class="sem-pool" data-pool="1" aria-label="Pool de responsabilidades"><header><h2>Pool <span>${lista.length}</span></h2><div class="sem-pf" role="group" aria-label="Filtrar el pool">${['', ...areas].map(a => `<button type="button" data-sem="area" data-v="${esc(a)}" aria-pressed="${E.area === a}">${esc(a || 'Todas')}</button>`).join('')}</div></header>
-  ${E.nuevo ? `<form class="sem-new" id="semNew"><input id="semT" maxlength="160" placeholder="¿Qué hay que hacer?" aria-label="Nombre de la tarea" autocomplete="off"><select id="semA" aria-label="De quién es">${areas.map(a => `<option value="a:${esc(a)}"${'a:' + a === (E.para || 'a:' + E.area) ? ' selected' : ''}>${esc(a)}, sin responsable</option>`).join('')}${ms.map(m => `<option value="p:${esc(m.id)}"${'p:' + m.id === E.para ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select><div><button type="button" class="no" data-sem="nuevo">Cancelar</button><button class="si">Añadir</button></div></form>` : `<button type="button" class="sem-add" data-sem="nuevo">${FL('M8 3v10M3 8h10')}Añadir tarea</button>`}
+  <button type="button" class="sem-add" data-sem="nuevo">${FL('M8 3v10M3 8h10')}Añadir tarea</button>
   <div class="sem-list">${lista.map(c => tarjeta(c, C, true)).join('') || '<p class="sem-vacio">No hay nada por repartir.</p>'}</div></aside>${cal}</div></section>`; };
 
 /* ---------- mover ---------- */
@@ -77,15 +77,42 @@ const tarj = id => document.querySelector(`.sem .sem-t[data-id="${CSS.escape(id)
 
 document.addEventListener('click', e => { const t = e.target.closest('.sem [data-sem]'); if (!t) return; const k = t.dataset.sem, el = t.closest('.sem-t'), c = el && P.S.cards[el.dataset.id];
   if (k === 'v') { E.v = t.dataset.v; guardar(); } else if (k === 'ir') E.lun = P.addD(E.lun, +t.dataset.n); else if (k === 'hoy') E.lun = lunes(P.today());
-  else if (k === 'per') E.per = E.per === t.dataset.v ? '' : t.dataset.v; else if (k === 'nuevo') E.nuevo = !E.nuevo; else if (k === 'area') { E.area = t.dataset.v; E.para = ''; guardar(); }
+  else if (k === 'per') E.per = E.per === t.dataset.v ? '' : t.dataset.v; else if (k === 'nuevo') { abrir(); return; } else if (k === 'area') { E.area = t.dataset.v; E.para = ''; guardar(); }
   else if (k === 'quien') { if (c) elegir(t, c); return; }
   else if (k === 'mas') { if (c) P.menu(t, [...DIAS.map((n, i) => ({ v: P.addD(E.lun, i), label: n + ' ' + P.pd(P.addD(E.lun, i)).getDate(), on: c.due === P.addD(E.lun, i) })), { sep: true }, { v: 'quien', label: 'Cambiar responsable' }, ...(c.due ? [{ v: '', label: 'Devolver al pool' }] : [])], v => { const x = P.S.cards[c.id]; if (!x) return; if (v === 'quien') elegir(tarj(x.id) || t, x); else mover(x, v); }, 'Mover a'); return; }
-  if (document.activeElement?.closest?.('#semNew')) document.activeElement.blur();
-  P.onChange(); if (k === 'nuevo' && E.nuevo) setTimeout(() => document.getElementById('semT')?.focus(), 40); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && e.target.closest?.('#semNew')) { E.nuevo = false; e.target.blur(); P.onChange(); } });
-document.addEventListener('submit', e => { if (e.target.id !== 'semNew') return; e.preventDefault(); const i = document.getElementById('semT'), t = i.value.trim(), v = document.getElementById('semA').value; if (!t) { i.focus(); return; } E.para = v;
-  const de = v.startsWith('p:') ? { owner: v.slice(2) } : { owner: '', area: v.slice(2) }; i.value = ''; i.blur();
-  const n = P.create({ t, dept: P.TAB, due: '', start: '', st: 'none', ...de }); P.toast('Tarea añadida al pool', () => P.del('cards', n.id)); setTimeout(() => document.getElementById('semT')?.focus(), 40); });
+  P.onChange(); });
+/* ---------- Añadir tarea: una ventana con los mismos campos que «Agregar elemento» del tablero de planificación ---------- */
+const SV = d => `<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const ICO = { g: SV('M8 4.2a3.8 3.8 0 100 7.6 3.8 3.8 0 000-7.6z'), status: SV('M3.5 5h9M3.5 8h9M3.5 11h9'), date: SV('M3.5 5.5h9v7h-9zM3.5 8h9M6 3.5v2M10 3.5v2'), long: SV('M3.5 4.5h9M3.5 7.5h9M3.5 10.5h5'), file: SV('M5 3.5h4l2.5 2.5v6.5H5zM9 3.5V6h2.5'), id: SV('M6.5 3.5l-1 9M10.5 3.5l-1 9M3.8 6.3h9M3.2 9.7h9'), text: SV('M4 4.5h8M8 4.5v7') };
+const KC = { status: '#00c875', date: '#a25ddc', long: '#ffcb00', file: '#e2445c', id: '#a9a5f0', text: '#579bfc', num: '#579bfc', link: '#579bfc' };
+const SIN_TABLERO = [{ id: 'status', k: 'status', t: 'Responsable' }, { id: 'date5', k: 'date', t: 'Fecha' }, { id: 'long_text', k: 'long', t: 'Descripción breve' }];
+const campo = (id, c, nombre, html) => `<div class="sm-r"><label for="${id}" title="${esc(nombre)}"><i style="--k:${KC[c] || '#ffcb00'}">${ICO[c] || ICO.text}</i><span>${esc(nombre)}</span></label><div class="sm-c">${html}</div></div>`;
+const abrir = () => { const R = P.puente, b = R && R.ready && R.board ? R.board : null, ms = P.members(), C = colores(); let dl = document.getElementById('dSem');
+  if (!dl) { dl = document.createElement('dialog'); dl.id = 'dSem'; dl.className = 'sem-dlg'; document.body.appendChild(dl); }
+  const op = (v, t, c, on) => `<option value="${esc(v)}"${c ? ` data-c="${esc(c)}"` : ''}${on ? ' selected' : ''}>${esc(t)}</option>`, filas = [];
+  if (b && (b.groups || []).length) filas.push(campo('smG', 'g', 'Grupo', `<span class="pt"></span><select id="smG">${b.groups.map(g => op(g.id, g.t, g.c)).join('')}</select>`));
+  (b ? b.cols || [] : SIN_TABLERO).forEach(c => { const id = 'smc-' + c.id, col = ` data-col="${esc(c.id)}"`;
+    if (c.id === 'status') filas.push(campo(id, 'status', c.t, `<span class="pt"></span><select id="${id}" data-k="owner">${op('', 'Sin responsable')}${ms.map(m => op(m.id, m.name, claro(C[m.id]), m.id === E.per)).join('')}</select>`));
+    else if (c.k === 'status') { const L = c.L || {}, o = (c.o || []).map(String), ks = [...o.filter(k => L[k]), ...Object.keys(L).filter(k => !o.includes(k))].filter(k => String(L[k][0] || '').trim());
+      filas.push(campo(id, 'status', c.t, `<span class="pt"></span><select id="${id}" data-k="lab" data-t="${esc(c.t)}"${col}>${op('', '')}${ks.map(k => op(k, L[k][0], L[k][1])).join('')}</select>`)); }
+    else if (c.k === 'date') filas.push(campo(id, 'date', c.t, `<input type="date" id="${id}" data-k="due"><input type="time" data-k="hr" aria-label="Hora" title="Hora (opcional)">`));
+    else if (c.k === 'long') filas.push(campo(id, 'long', c.t, `<textarea id="${id}" data-k="desc"${col} rows="2" maxlength="2000"></textarea>`));
+    else if (c.k === 'file') filas.push(campo(id, 'file', c.t, `<input type="file" id="${id}" data-k="file"${col} multiple><small>Se guarda el nombre de cada archivo</small>`));
+    else if (c.k === 'id') filas.push(campo(id, 'id', c.t, `<small id="${id}">Se asigna al crear la tarea</small>`));
+    else if (c.k === 'text' || c.k === 'num') filas.push(campo(id, c.k, c.t, `<input id="${id}" data-k="val" data-n="${c.k === 'num' ? 1 : ''}"${col} ${c.k === 'num' ? 'type="number" step="any"' : 'maxlength="300"'}>`)); });
+  dl.innerHTML = `<form class="dlg" id="fSem" novalidate><div class="dhead"><input id="smT" class="sm-t" maxlength="160" placeholder="Nombre de la tarea" aria-label="Nombre de la tarea" autocomplete="off"><button type="button" class="x" data-act="close" aria-label="Cerrar">×</button></div><div class="sm-rows">${filas.join('')}</div><div class="sm-f"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn sm-ok">Crear tarea</button></div></form>`;
+  const q = x => dl.querySelector(x), punto = se => { const p = se.previousElementSibling, c = se.selectedOptions[0] && se.selectedOptions[0].dataset.c; if (p && p.classList.contains('pt')) p.style.background = c || 'transparent'; };
+  dl.querySelectorAll('select').forEach(se => { punto(se); se.onchange = () => punto(se); });
+  q('form').onsubmit = e => { e.preventDefault(); const t = q('#smT').value.trim(); if (!t) { q('#smT').focus(); return; }
+    const owner = q('[data-k=owner]') ? q('[data-k=owner]').value : '', due = q('[data-k=due]') ? q('[data-k=due]').value : '', hr = due && q('[data-k=hr]') ? q('[data-k=hr]').value : '', dE = q('[data-k=desc]'), desc = dE ? dE.value.trim() : '', fE = q('[data-k=file]'), vals = {}; let client = '', prio = '';
+    dl.querySelectorAll('[data-k=lab]').forEach(se => { if (se.value === '') return; vals[se.dataset.col] = +se.value; const tx = se.selectedOptions[0].textContent; if (/^cliente/i.test(se.dataset.t)) client = tx; else if (/^prioridad/i.test(se.dataset.t) && P.PR[tx]) prio = tx; });
+    dl.querySelectorAll('[data-k=val]').forEach(i => { const v = i.value.trim(); if (v !== '') vals[i.dataset.col] = i.dataset.n ? +v : v; });
+    if (desc && dE.dataset.col) vals[dE.dataset.col] = desc;
+    if (fE && fE.files.length) vals[fE.dataset.col] = [...fE.files].map(f => ({ n: f.name }));
+    const n = P.create({ t, dept: P.TAB, due, start: due, hr, st: 'none', client, ...(prio ? { prio } : {}), brief: desc ? { obj: desc } : {}, ...(owner ? { owner } : { owner: '', area: E.area || '' }) });
+    if (R && R.poner) R.poner(n.id, q('#smG') ? q('#smG').value : '', vals);
+    dl.close(); P.toast(due ? 'Tarea creada para el ' + P.fmtDate(due) : 'Tarea añadida al pool', () => P.del('cards', n.id)); };
+  dl.showModal(); setTimeout(() => q('#smT').focus(), 60); };
 
 /* ---------- arrastre con mouse y con el dedo (mantener presionado) ---------- */
 let d = null, recien = false;
