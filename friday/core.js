@@ -84,7 +84,7 @@ P.mem=id=>P.S.team[id];
 P.nm=id=>P.mem(id)?.name||'Alguien';
 P.first=id=>P.nm(id).split(' ')[0];
 P.ini=id=>P.nm(id).split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
-P.av=(id,cls='')=>id?(()=>{const f=P.focusOf(id);return `<span class="av ${cls}${f?' infocus':''}" title="${P.esc(P.nm(id))}${f?' · En foco hasta las '+P.hm(f.until):''}" style="--a:${P.areaCol(P.mem(id)?.area)}">${P.esc(P.ini(id))}</span>`})():`<span class="av empty ${cls}" title="Sin asignar"></span>`;
+P.av=(id,cls='')=>id?(()=>{const f=P.focusOf(id);return `<span class="av ${cls}${f?' infocus':''}"${window.Fotos?Fotos.attr(id,P.mem(id)):''} title=""${P.esc(P.nm(id))}${f?' · En foco hasta las '+P.hm(f.until):''}" style="--a:${P.areaCol(P.mem(id)?.area)}">${P.esc(P.ini(id))}</span>`})():`<span class="av empty ${cls}" title="Sin asignar"></span>`;
 const DORDER=['Creativos','Digital'];
 P.areaN=a=>a||'Sin departamento';
 /* ---------- foco ---------- */

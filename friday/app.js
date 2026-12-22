@@ -68,7 +68,7 @@ const renderPanel = () => {
         + `<div class="irow"><label>Creado</label><div class="dim">${it.at ? esc(F.fDate(String(it.at).slice(0, 10))) : '—'}${it.by ? ' · ' + esc(F.nm(it.by)) : ''}</div></div></div>`);
 };
 
-F.render = () => { renderSide(); renderMain(); renderPanel(); const m = F.S.team[F.me]; $('#meAv').innerHTML = m ? F.av(F.me) : ''; };
+F.render = () => { if (window.Fotos) Fotos.css(F.S.team); renderSide(); renderMain(); renderPanel(); const m = F.S.team[F.me]; $('#meAv').innerHTML = m ? F.av(F.me) : ''; };
 
 /* ---------- acciones sobre datos ---------- */
 const lastPos = (b, g) => Math.max(0, ...(F.ix.top[b] || []).filter(i => i.g === g).map(i => i.pos || 0));

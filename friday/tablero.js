@@ -43,7 +43,7 @@ const ACOL = ['#579bfc', '#a25ddc', '#00c875', '#fdab3d', '#ff5ac4', '#4eccc6', 
 F.mem = id => F.S.team[id];
 F.nm = id => F.S.team[id]?.name || 'Miembro eliminado';
 F.ini = n => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-F.av = (id, cls = '') => { const m = F.S.team[id], n = m ? m.name : 'Miembro eliminado'; const c = m ? ACOL[[...id].reduce((s, ch) => s + ch.charCodeAt(0), 0) % ACOL.length] : '#676879'; return `<span class="av ${cls}" style="background:${c}" title="${esc(n)}">${m ? esc(F.ini(n)) : '?'}</span>`; };
+F.av = (id, cls = '') => { const m = F.S.team[id], n = m ? m.name : 'Miembro eliminado'; const c = m ? ACOL[[...id].reduce((s, ch) => s + ch.charCodeAt(0), 0) % ACOL.length] : '#676879'; return `<span class="av ${cls}"${window.Fotos ? Fotos.attr(id, m) : ''} style="background:${c}" title="${esc(n)}">${m ? esc(F.ini(n)) : '?'}</span>`; };
 F.avs = (ids, max = 3) => !ids || !ids.length ? '<span class="av none">' + I.person + '</span>' : ids.slice(0, ids.length > max ? max - 1 : max).map(i => F.av(i)).join('') + (ids.length > max ? `<span class="av more">+${ids.length - max + 1}</span>` : '');
 F.team = () => Object.values(F.S.team).sort((a, b) => a.name.localeCompare(b.name));
 

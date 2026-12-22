@@ -28,14 +28,14 @@ const isCre=()=>P.V.board==='Creativos';
 /* «Todos los clientes» muestra su propio tablero, con el mismo formato que los meses del calendario */
 const isFr=()=>isCre()||isCli();
 function syncCre(){const m=$('#main');if(!m)return;
-  [['#cre',isCre(),'creativos.html?v=3','Creativos: tableros'],['#cli',isCli(),'creativos.html?ws=clientes&v=3','Todos los clientes']].forEach(([s,on,src,tt])=>{const c=$(s);if(!c)return;if(on&&!c.firstChild)c.innerHTML=`<iframe src="${src}" title="${tt}"></iframe>`;if(on)c.style.height=Math.max(320,innerHeight-($('.top')?$('.top').offsetHeight:66))+'px';c.hidden=!on});
+  [['#cre',isCre(),'creativos.html?v=4','Creativos: tableros'],['#cli',isCli(),'creativos.html?ws=clientes&v=4','Todos los clientes']].forEach(([s,on,src,tt])=>{const c=$(s);if(!c)return;if(on&&!c.firstChild)c.innerHTML=`<iframe src="${src}" title="${tt}"></iframe>`;if(on)c.style.height=Math.max(320,innerHeight-($('.top')?$('.top').offsetHeight:66))+'px';c.hidden=!on});
   m.hidden=isFr()}
 addEventListener('resize',()=>{if(isFr())syncCre()});
 /* departamento donde se ve la lista de clientes de Friday (Creativos muestra tableros) */
 const deptCli=cl=>{const ds=P.depts().filter(a=>a!=='Creativos');return (cl&&ds.find(a=>(cl.dst||{})[a]))||ds[0]||''};
 const isCli=()=>P.V.board==='clientes';const isMy=()=>P.V.board==='midia';const isEz=()=>P.V.board==='enfoque';
 const editing=()=>{const a=document.activeElement;return a&&$('#view')?.contains(a)&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT')&&a.type!=='checkbox'};
-P.onChange=()=>{P.applyLabels();if(P.dragging){pendingView=true;return}
+P.onChange=()=>{P.applyLabels();if(window.Fotos)Fotos.css(P.S.team);if(P.dragging){pendingView=true;return}
   const depts=P.depts();if(P.V.board!=='resumen'&&P.V.board!=='clientes'&&P.V.board!=='midia'&&P.V.board!=='enfoque'&&depts.length&&!depts.includes(P.V.board))P.V.board='resumen';
   renderSide();renderTop();
   syncCre();
@@ -54,7 +54,7 @@ function renderTop(){
   const sel=$('#who'),linked=P.uidMe&&P.live?P.members().find(m=>m.uid===P.uidMe):null;
   if(linked&&P.me!==linked.id){P.me=linked.id;lastMine=null;try{localStorage.setItem('p2m-me',P.me)}catch(x){}}
   const idMode=!!(P.uidMe&&P.live);document.body.classList.toggle('idmode',idMode);
-  if(idMode){const chip=$('#meChip');const h=linked?`${P.av(linked.id,'sm')}<span>${esc(linked.name.split(' ')[0])}</span>`:'<span class="nolink">Cuenta sin vincular</span>';if(chip.dataset.h!==h){chip.innerHTML=h;chip.dataset.h=h}chip.title=linked?`Entraste como ${linked.name} (${linked.area})`:'Tu cuenta aún no está en el equipo. Pide al administrador que te vincule en «Equipo».'}
+  if(idMode){const chip=$('#meChip');const h=linked?`${P.av(linked.id,'sm')}<span>${esc(linked.name.split(' ')[0])}</span>`:'<span class="nolink">Cuenta sin vincular</span>';if(chip.dataset.h!==h){chip.innerHTML=h;chip.dataset.h=h}chip.classList.toggle('can',!!linked&&canFoto(linked));chip.dataset.m=linked?linked.id:'';if(linked){chip.tabIndex=0;chip.setAttribute('role','button')}chip.title=linked?`Entraste como ${linked.name} (${P.areaN(linked.area)}). Clic para cambiar tu foto`:'Tu cuenta aún no está en el equipo. Pide al administrador que te vincule en «Equipo».'}
   if(idMode&&!linked&&P.canAdmin&&!askedWho&&!P.members().some(m=>m.uid)&&!document.querySelector('dialog[open]')){askedWho=true;renderTeam();$('#dTeam').showModal()}
   const opts=linked?`<option value="${esc(linked.id)}">${esc(linked.name)}</option>`:'<option value="">Elige tu nombre</option>'+P.members().filter(m=>!(P.uidMe&&P.live)||!m.uid).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
   if(sel.dataset.o!==opts){sel.innerHTML=opts;sel.dataset.o=opts}sel.disabled=!!linked;sel.title=linked?'Tu cuenta está vinculada a este nombre':'';sel.value=P.mem(P.me)?P.me:'';
@@ -498,10 +498,19 @@ const acctCell=m=>{const ad=isAdmin();
   if(m.uid)return `<div class="acct"><span class="acn" data-acct="${esc(m.uid)}">Cuenta vinculada</span><small class="ace" data-acmail="${esc(m.uid)}"></small></div>${ad?`<button type="button" data-unlink="${esc(m.id)}">Desvincular</button>`:''}`;
   if(!P.user)return '<div class="acct"><small>Se vincula cuando el tablero está en vivo</small></div>';
   return ad?`<div class="acpick"><input data-acin="${esc(m.id)}" placeholder="Buscar su cuenta por nombre o correo" aria-label="Cuenta de ${esc(m.name)}" autocomplete="off"><ul class="acres" data-acres="${esc(m.id)}" hidden></ul></div>`:'<div class="acct"><small class="warnc">Sin cuenta vinculada</small></div>'};
+/* ---------- foto de perfil: cada quien la suya; quien administra, la de cualquiera ---------- */
+const canFoto=m=>!!m&&!!window.Fotos&&(isAdmin()||(P.live&&P.uidMe?m.uid===P.uidMe:m.id===P.me));
+const avFoto=m=>canFoto(m)?P.av(m.id).replace('<span class="av ',`<span role="button" tabindex="0" data-foto="${esc(m.id)}" aria-label="Cambiar la foto de ${esc(m.name)}" class="av canfoto `):P.av(m.id);
+let fotoFor='';const fotoIn=document.createElement('input');fotoIn.type='file';fotoIn.accept='image/*';fotoIn.hidden=true;fotoIn.setAttribute('aria-label','Foto de perfil');document.body.append(fotoIn);
+const setFoto=(id,url)=>{const m=P.mem(id);if(!m||!canFoto(m))return;const prev=m.photo,x={...m};if(url)x.photo=url;else delete x.photo;P.put('team',x);
+  P.toast(url?'Foto de '+m.name.split(' ')[0]+' actualizada':'Foto de '+m.name.split(' ')[0]+' quitada',()=>{const y={...P.mem(id)};if(prev)y.photo=prev;else delete y.photo;P.put('team',y)})};
+fotoIn.addEventListener('change',async()=>{const f=fotoIn.files[0],id=fotoFor;fotoIn.value='';if(!f||!canFoto(P.mem(id)))return;
+  try{setFoto(id,await Fotos.leer(f))}catch(e){P.toast(e.message==='grande'?'Esa imagen pesa demasiado. Usa una de menos de 25 MB':'No pude leer esa imagen. Prueba con un JPG o PNG',null)}});
+const subirFoto=id=>{if(!canFoto(P.mem(id)))return;fotoFor=id;fotoIn.click()};
 function renderTeam(){const list=$('#teamList');if(list.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
   const ad=isAdmin(),ms=P.members().sort((a,b)=>(a.area||'~').localeCompare(b.area||'~')||a.name.localeCompare(b.name)),linked=ms.filter(m=>m.uid).length;
   $('#teamIntro').innerHTML=P.user&&P.live?`<p class="cap" style="margin:0 0 6px">${linked} de ${ms.length} personas tienen su cuenta vinculada. Cada una entra con su propia cuenta y el tablero sabe quién es: nadie puede actuar ni sumar puntos en nombre de otro.${ad?'':' Solo el administrador puede editar el equipo.'}</p>`:'<p class="cap" style="margin:0 0 6px">Cuando el tablero esté en vivo, aquí vinculas a cada persona con su cuenta.</p>';
-  list.innerHTML=ms.map(m=>`<div class="tm">${P.av(m.id)}<div class="tmn"><b>${esc(m.name)}</b>${ad?`<span class="tmsel"><select data-tarea="${esc(m.id)}" aria-label="Departamento de ${esc(m.name)}">${[...new Set(['Creativos','Digital',...P.depts()]),''].map(a=>`<option value="${esc(a)}" ${a===(m.area||'')?'selected':''}>${esc(P.areaN(a))}</option>`).join('')}</select><select data-trole="${esc(m.id)}" aria-label="Rol de ${esc(m.name)}"><option value="equipo">Equipo</option><option value="jefe" ${m.role==='jefe'?'selected':''}>Jefe de área</option></select></span>`:`<small>${esc(P.areaN(m.area))} · ${m.role==='jefe'?'Jefe de área':'Equipo'}</small>`}</div>${acctCell(m)}${ad?`<button type="button" class="tmx" data-rm="${esc(m.id)}" aria-label="Quitar a ${esc(m.name)}">Quitar</button>`:''}</div>`).join('')||'<p class="cap">Aún no hay nadie. Agrega a la primera persona abajo.</p>';
+  list.innerHTML=ms.map(m=>`<div class="tm">${avFoto(m)}<div class="tmn"><b>${esc(m.name)}</b>${ad?`<span class="tmsel"><select data-tarea="${esc(m.id)}" aria-label="Departamento de ${esc(m.name)}">${[...new Set(['Creativos','Digital',...P.depts()]),''].map(a=>`<option value="${esc(a)}" ${a===(m.area||'')?'selected':''}>${esc(P.areaN(a))}</option>`).join('')}</select><select data-trole="${esc(m.id)}" aria-label="Rol de ${esc(m.name)}"><option value="equipo">Equipo</option><option value="jefe" ${m.role==='jefe'?'selected':''}>Jefe de área</option></select></span>`:`<small>${esc(P.areaN(m.area))} · ${m.role==='jefe'?'Jefe de área':'Equipo'}</small>`}${canFoto(m)?`<span class="tmf"><button type="button" class="lnk" data-foto="${esc(m.id)}">${Fotos.ok(m)?'Cambiar foto':'Subir foto'}</button>${Fotos.ok(m)?`<button type="button" class="lnk" data-fotoq="${esc(m.id)}">Quitar foto</button>`:''}</span>`:''}</div>${acctCell(m)}${ad?`<button type="button" class="tmx" data-rm="${esc(m.id)}" aria-label="Quitar a ${esc(m.name)}">Quitar</button>`:''}</div>`).join('')||'<p class="cap">Aún no hay nadie. Agrega a la primera persona abajo.</p>';
   $('#fTeam').hidden=!ad;$('#bWipe').hidden=!ad;$('#welModeBox').hidden=!ad;$('#welMode').value=P.welcomeMode();$('#tAcctF').hidden=!(P.user&&P.live);
   $('#areas').innerHTML=[...new Set(['Creativos','Digital',...P.depts()])].map(a=>`<option value="${esc(a)}">`).join('');
   const ids=ms.filter(m=>m.uid).map(m=>m.uid);
@@ -517,7 +526,9 @@ $('#teamList').addEventListener('focusout',e=>{const i=e.target.closest('[data-a
 let pendingTeam=false;
 /* Cambiar de departamento o de rol sin perder las tareas de la persona */
 $('#teamList').addEventListener('change',e=>{const s=e.target,id=s.dataset.tarea||s.dataset.trole,m=id&&P.mem(id);if(!m||!isAdmin())return;const p=s.dataset.tarea?{area:s.value}:{role:s.value};s.blur();P.put('team',{...m,...p});P.toast(m.name+': '+(s.dataset.tarea?P.areaN(s.value):s.value==='jefe'?'jefe de área':'equipo'),()=>P.put('team',m))});
-$('#teamList').addEventListener('click',e=>{const pk=e.target.closest('[data-pick]');if(pk){assign(pk.closest('.acres').dataset.acres,pk.dataset.pick);return}
+$('#teamList').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('span[data-foto]')){e.preventDefault();subirFoto(e.target.dataset.foto)}});
+$('#teamList').addEventListener('click',e=>{const fq=e.target.closest('[data-fotoq]');if(fq){setFoto(fq.dataset.fotoq,'');return}const ft=e.target.closest('[data-foto]');if(ft){subirFoto(ft.dataset.foto);return}
+  const pk=e.target.closest('[data-pick]');if(pk){assign(pk.closest('.acres').dataset.acres,pk.dataset.pick);return}
   const ul=e.target.dataset?.unlink;if(ul){const m=P.mem(ul);if(m){const {uid,...rest}=m;P.put('team',rest);P.toast(m.name+' quedó sin cuenta vinculada',null)}return}
   const id=e.target.dataset?.rm;if(!id)return;if(e.target.textContent!=='¿Seguro?'){e.target.textContent='¿Seguro?';return}P.del('team',id)});
 /* cuenta al agregar una persona nueva */
@@ -527,6 +538,9 @@ $('#tAcct').addEventListener('blur',()=>setTimeout(()=>{$('#tAcctR').hidden=true
 $('#tAcctR').addEventListener('click',e=>{const pk=e.target.closest('[data-pick]');if(!pk)return;const nm=pk.querySelector('b').textContent;$('#tAcct').dataset.uid=pk.dataset.pick;$('#tAcct').value=nm;if(!$('#tN').value.trim())$('#tN').value=nm;$('#tAcctR').hidden=true});
 $('#fTeam').addEventListener('submit',e=>{e.preventDefault();if(!isAdmin())return;const m={id:P.uid(),name:$('#tN').value.trim(),area:$('#tA').value.trim(),role:$('#tR').value};if(!m.name||!m.area)return;const u=$('#tAcct').dataset.uid;if(u){const prev=P.members().find(x=>x.uid===u);if(prev){const {uid:_,...r}=prev;P.put('team',r)}m.uid=u}P.put('team',m);$('#tN').value='';$('#tAcct').value='';$('#tAcct').dataset.uid='';P.toast(m.name+' agregado al equipo',null)});
 $('#bWipe').addEventListener('click',e=>{const b=e.currentTarget;if(b.textContent!=='Sí, borrar todo'){b.textContent='Sí, borrar todo';return}P.wiping=true;for(const col of ['cards','events','team','updates','acts','notes'])for(const id of Object.keys(P.S[col]))P.del(col,id);P.wiping=false;P.me='';try{localStorage.removeItem('p2m-me')}catch(x){}b.textContent='Borrado';P.toast('Tablero vacío: agrega a tu equipo',null)});
+{const chipFoto=()=>{const ch=$('#meChip'),m=P.mem(ch.dataset.m);if(!m||!canFoto(m))return;
+  P.menu(ch,[{v:'c',html:Fotos.ok(m)?'Cambiar mi foto':'Subir mi foto'},...(Fotos.ok(m)?[{v:'q',html:'Quitar mi foto'}]:[])],v=>{if(v==='c')subirFoto(m.id);else if(v==='q')setFoto(m.id,'')})};
+  $('#meChip').addEventListener('click',chipFoto);$('#meChip').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();chipFoto()}})}
 $('#who').addEventListener('change',e=>{if(P.uidMe&&P.live)return;P.me=e.target.value;lastMine=null;try{localStorage.setItem('p2m-me',P.me)}catch(x){}P.onChange()});
 $('#toastU').addEventListener('click',P.undo);
 document.addEventListener('submit',e=>{if(e.target.id!=='fCheck')return;e.preventDefault();if(!P.me)return;const day=P.today(),id=P.me+'_'+day;
