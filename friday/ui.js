@@ -655,7 +655,7 @@ function openWelcome(must){welMust=must;const d=$('#dWelcome'),go=$('#welGo'),v=
   if(!d.open)d.showModal()}
 $('#dWelcome').addEventListener('cancel',e=>{if(welMust)e.preventDefault()});
 /* El video de las reglas se detiene al cerrar la ventana. */
-$('#dRules').addEventListener('close',()=>$('#rulVid').pause());
+{const d=$('#dRules'),parar=()=>{if(!d.open)$('#rulVid').pause()};d.addEventListener('close',parar);new MutationObserver(parar).observe(d,{attributes:true,attributeFilter:['open']})}
 $('#welGo').addEventListener('click',()=>{if($('#welGo').disabled)return;if(welMust)markWelcomed();$('#welVid').pause();$('#dWelcome').close();clearInterval(welT)});
 $('#welSkip').addEventListener('click',()=>{$('#welVid').pause();$('#dWelcome').close()});
 /* Cuándo sale: 'always' = en cada visita (por ahora), 'new' = solo a quien no lo ha visto. Lo cambia el administrador en «Equipo». */
