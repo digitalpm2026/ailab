@@ -27,7 +27,9 @@ P.prioN=k=>P.PR[k]?.n||k||'';P.tipoN=k=>P.TP?.[k]?.n||k||'';
 P.TP=Object.fromEntries(P.TIPO_DEF.map(t=>[t.k,{...t,n:t.k,ink:'#fff'}]));P.TIPOS=P.TIPO_DEF.map(t=>({...t,n:t.k,ink:'#fff'}));
 /* Semanas de lunes a domingo, para agrupar como en monday */
 P.weekStart=d=>{const x=P.pd(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return P.ymd(x)};
-P.SIZE={S:1,M:3,L:5};P.LEN={S:1,M:3,L:6};P.EST={S:3,M:8,L:20};
+P.SIZE={S:1,M:3,L:5};
+/* Puntos: las cantidades las fija el sistema; nadie las elige ni las escribe. */
+P.PTS={ok:3,antes:1,limpia:1,rev:1,ayuda:2,equipo:5};P.LEN={S:1,M:3,L:6};P.EST={S:3,M:8,L:20};
 P.applyMode();
 P.areaCol=a=>P.ACOLS[a]||P.PALS.at([...(a||'x')].reduce((s,c)=>s+c.charCodeAt(0),0)%P.PALS.length);
 P.esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -170,8 +172,13 @@ P.wipOf=id=>P.cards().filter(c=>c.owner===id&&c.st==='doing').length;
 P.briefOk=c=>!!(c.brief&&String(c.brief.ent||'').trim());
 P.waitH=c=>c.st==='client'?P.bizH(c.since,Date.now()):0;
 /* Bono de equipo: si el departamento entrega a tiempo el 80% (con al menos 3 entregas), cada integrante suma +5. */
-P.teamBonus=a=>{const o=a&&P.onTime(c=>P.areaOf(c)===a);return o&&o.n>=3&&o.r>=.8?5:0};
+P.teamBonus=a=>{const o=a&&P.onTime(c=>P.areaOf(c)===a);return o&&o.n>=3&&o.r>=.8?P.PTS.equipo:0};
 P.score=id=>{const m=P.mem(id);return (P.totals()[id]||0)+(m&&m.role!=='jefe'?P.teamBonus(m.area):0)};
+/* Puntos por ayudar: los da quien está en la tarea, a un compañero, una sola vez por persona y tarea. La cantidad es fija. */
+P.helpId=(c,h)=>('ay-'+c.id+'-'+h).replace(/[^A-Za-z0-9_-]/g,'_').slice(0,64);
+P.canHelp=c=>!!c&&!!P.me&&P.isOf(c,P.me);
+P.helped=(c,h)=>!!P.S.events[P.helpId(c,h)];
+P.giveHelp=(c,h)=>{if(!P.canHelp(c)||!h||h===P.me||!P.mem(h)||P.helped(c,h))return null;const e={id:P.helpId(c,h),at:Date.now(),who:h,pts:P.PTS.ayuda,why:'Ayudó a '+P.first(P.me),card:c.t};P.put('events',e);return e};
 P.stolenWeek=who=>Object.values(P.S.events).filter(e=>e.who===who&&e.at>Date.now()-7*24*H&&e.why.startsWith('Le robaron')).reduce((s,e)=>s+e.pts,0);
 P.onTime=f=>{const m=P.monthStart();const cs=P.cards().filter(c=>c.scored&&c.okAt>=m&&f(c));return cs.length?{r:cs.filter(c=>c.ok).length/cs.length,n:cs.length}:null};
 P.ranked=()=>{const t=P.totals();return Object.values(P.S.team).filter(m=>m.role!=='jefe').map(m=>{const bo=P.teamBonus(m.area);return {m,p:(t[m.id]||0)+bo,bo,ot:P.onTime(c=>c.owner===m.id)}}).sort((a,b)=>b.p-a.p||a.m.name.localeCompare(b.m.name))};
@@ -196,10 +203,15 @@ P.setStatus=(c,to,pt,depth=0,opt={})=>{
   const lead0=P.ranked()[0]?.m.id;
   const add=(who,pts,why)=>{if(who&&pts)out.push({id:P.uid(),at:now,who,pts,why,card:c.t})};
   if(c.st==='review'&&c.rev&&to!=='review'){const h=P.bizH(c.since,now);
-    if(h<=24)add(c.rev,1,'Revisó a tiempo')}
+    if(h<=24)add(c.rev,P.PTS.rev,'Revisó a tiempo')}
+  if(to==='review')n.revd=true;
   if(to==='changes'){n.chg=true;n.rounds=(+c.rounds||0)+1;n.check=null}
   if(to==='approved'&&!c.scored){n.scored=true;n.okAt=now;n.ok=!c.due||P.today()<=c.due;
-    if(n.ok)add(c.owner,P.SIZE[c.size]||1,'Entrega a tiempo')}
+    /* Entrega a tiempo: puntos fijos. Bonos que calcula el sistema: entregar al menos un día antes de la fecha
+       y pasar por revisión sin que pidan cambios (cuenta solo si la aprueba otra persona). */
+    if(n.ok){add(c.owner,P.PTS.ok,'Entrega a tiempo');
+      if(c.due&&P.today()<c.due)add(c.owner,P.PTS.antes,'Entregó antes de la fecha');
+      if((c.revd||c.st==='review')&&!(+c.rounds)&&P.me&&P.me!==c.owner)add(c.owner,P.PTS.limpia,'Aprobada sin cambios')}}
   if(n.time?.run&&(to==='approved'||to==='done'||to==='client')){n.time={ms:P.tracked(c)}}
   P.put('cards',n);out.forEach(e=>P.put('events',e));
   P.log(n,'cambió el estado a '+P.ST[to].n);

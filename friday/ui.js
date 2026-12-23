@@ -202,7 +202,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
   case 'gmenu':groupMenu(t,t.dataset.g);break;
   case 'gcolor':{const g=P.weekGroups().find(x=>x.k===t.dataset.g);if(g)colorMenu(t,g);break}
   case 'gfold':{const f=P.V.gFold||(P.V.gFold=new Set()),k=t.dataset.g,folded=t.getAttribute('aria-expanded')==='false';f.delete(k);f.delete('!'+k);f.add(folded?'!'+k:k);renderView();break}
-  case 'pick-size':P.menu(t,['S','M','L'].map(s=>({v:s,label:`${s} · ${P.SIZE[s]} pts`,on:s===c.size})),v=>P.edit(P.S.cards[id],{size:v},'cambió el tamaño a '+v),'Tamaño');break;
+  case 'pick-size':P.menu(t,['S','M','L'].map(s=>({v:s,label:`${s} · ${P.EST[s]} h`,on:s===c.size})),v=>P.edit(P.S.cards[id],{size:v},'cambió el tamaño a '+v),'Tamaño');break;
   case 'pick-owner':{const items=()=>{const x=P.S.cards[id];return people(x.dept,'').map(it=>({...it,on:P.isOf(x,it.v),html:`<span class="ck">${P.isOf(x,it.v)?'✓':''}</span>${it.html}`}))};
     const pick=v=>{const x=P.S.cards[id],l=P.people(x),had=l.includes(v),n=had?l.filter(y=>y!==v):[...l,v];P.edit(x,{owner:n[0]||'',co:n.slice(1)},(had?'quitó a ':'asignó a ')+P.nm(v));
       if(!l.length)return;setTimeout(()=>{const a=t.isConnected?t:document.querySelector(`[data-act="pick-owner"][data-id="${CSS.escape(id)}"]`);if(a)P.menu(a,items(),pick,'Personas (una o varias)')},0)};
@@ -226,7 +226,6 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
   case 'wl':{const ids=t.dataset.ids.split(',').filter(Boolean);P.menu(t,ids.map(i=>({v:i,html:`<span class="dotc" style="--c:${P.ST[P.S.cards[i].st].c}"></span> ${esc(P.S.cards[i].t)}`})),v=>P.openPanel(v),'Tareas de la semana');break}
   case 'autos':openAutos();break;
   case 'columns':openCols();break;
-  case 'points':openPoints();break;
   case 'team':renderTeam();wipeCerrar();$('#dTeam').showModal();break;
   case 'rules':$('#dRules').showModal();break;
   case 'welcome':openWelcome(false);break;
@@ -413,7 +412,7 @@ function renderPanel(){const c=P.S.cards[panelId];if(!c){closePanel();return}
         ${row('Inicio',`<input id="dStart" class="ie dt" type="date" data-f="start" value="${esc(c.start)}" aria-label="Inicio">`)}
         ${row('Cliente',`<input id="dCli" class="ie" data-f="client" maxlength="50" list="cliList" value="${esc(c.client)}" placeholder="Sin cliente" aria-label="Cliente"><datalist id="cliList">${P.clientList().map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist>`)}
         ${row('El cliente lo espera',`<input id="bFcli" class="ie dt" type="date" data-b="fcli" value="${esc(br.fcli||'')}" aria-label="Fecha que espera el cliente">`)}
-        ${row('Tamaño',`<div class="seg mini">${['S','M','L'].map(s=>`<label><input type="radio" name="dsz" data-f="size" value="${s}" ${c.size===s?'checked':''}><span>${s} <small>${P.SIZE[s]} ${P.SIZE[s]===1?'punto':'puntos'}</small></span></label>`).join('')}</div>`)}
+        ${row('Tamaño',`<div class="seg mini">${['S','M','L'].map(s=>`<label><input type="radio" name="dsz" data-f="size" value="${s}" ${c.size===s?'checked':''}><span>${s} <small>${P.EST[s]} h</small></span></label>`).join('')}</div>`)}
         ${row('Departamento',`<span class="ie">${esc(c.owner?P.areaN(P.areaOf(c)):'—')}</span>`)}
         ${row('Rondas de cambios',`<span class="mono${(c.rounds||0)>=2?' warnc':''}">${c.rounds||0}</span>`)}
         ${row('Depende de',`<div class="deplist">${ds.map(d=>`<span class="dchip" style="--c:${P.ST[d.st].c}"><i></i><button type="button" class="lnk" data-act="open" data-id="${esc(d.id)}" data-tab="det">${esc(d.t)}</button>${d.req?` <small>${esc(d.dept)}</small>`:''}<button type="button" data-rmdep="${esc(d.id)}" aria-label="Quitar dependencia">×</button></span>`).join('')}<select id="dAddDep" class="ie add" aria-label="Agregar dependencia"><option value="">+ Agregar</option>${others.filter(x=>!c.deps.includes(x.id)).map(x=>`<option value="${esc(x.id)}">${esc(x.t)}</option>`).join('')}</select></div>`)}
@@ -424,7 +423,7 @@ function renderPanel(){const c=P.S.cards[panelId];if(!c){closePanel();return}
       <details class="pmore"><summary>Más opciones</summary>
         <label class="chk"><input type="checkbox" data-f="blk" ${c.blk?'checked':''}> Está bloqueada</label>
         <label class="chk"><input type="checkbox" data-f="ms" ${c.ms?'checked':''}> Es un hito (rombo en el Gantt)</label>
-        <div class="row" style="margin-top:6px"><select id="dHelp" aria-label="Quién te ayudó"><option value="">¿Alguien de otra área te desbloqueó?</option>${P.members().filter(m=>m.area!==P.areaOf(c)).map(m=>`<option value="${esc(m.id)}">${esc(m.name)} · ${esc(P.areaN(m.area))}</option>`).join('')}</select><button type="button" class="btn" id="bHelp">Dar +2</button></div>
+        ${P.canHelp(c)?`<div class="row" style="margin-top:6px"><select id="dHelp" aria-label="Quién te ayudó con esta tarea"><option value="">¿Quién te ayudó con esta tarea?</option>${P.members().filter(m=>m.id!==P.me).map(m=>`<option value="${esc(m.id)}"${P.helped(c,m.id)?' disabled':''}>${esc(m.name)} · ${esc(P.areaN(m.area))}${P.helped(c,m.id)?' · ya recibió':''}</option>`).join('')}</select><button type="button" class="btn" id="bHelp">Dar +${P.PTS.ayuda}</button></div><p class="cap" style="margin:6px 0 0;font-size:12.5px">Una vez por persona en cada tarea. La cantidad la pone Friday.</p>`:''}
         <div class="acts"><button type="button" class="btn warn" id="bDel">Eliminar tarea</button></div></details></div>`;
     const grow=el=>{el.style.height='auto';el.style.height=el.scrollHeight+'px'};body.querySelectorAll('textarea.grow').forEach(el=>{grow(el);el.addEventListener('input',()=>grow(el))});
     body.querySelectorAll('details.pmore')[0].addEventListener('toggle',e=>panelMore=e.target.open);
@@ -438,7 +437,7 @@ function renderPanel(){const c=P.S.cards[panelId];if(!c){closePanel();return}
       body.dataset.id='';P.edit(cur,patch,lbl)}));
     $('#dAddDep').addEventListener('change',e=>{if(!e.target.value)return;const cur=P.S.cards[c.id];body.dataset.id='';P.edit(cur,{deps:[...cur.deps,e.target.value]},'agregó la dependencia «'+P.S.cards[e.target.value].t+'»')});
     body.querySelectorAll('[data-rmdep]').forEach(b=>b.addEventListener('click',()=>{const cur=P.S.cards[c.id];body.dataset.id='';P.edit(cur,{deps:cur.deps.filter(d=>d!==b.dataset.rmdep)},'quitó una dependencia')}));
-    $('#bHelp').addEventListener('click',()=>{const h=$('#dHelp').value;if(!h)return;const e={id:P.uid(),at:Date.now(),who:h,pts:2,why:'Desbloqueó a otro departamento',card:c.t};P.put('events',e);P.fx([e],ptOf($('#bHelp')));P.ding();P.toast('+2 '+P.first(h)+' por desbloquear',()=>P.del('events',e.id))});
+    $('#bHelp')?.addEventListener('click',()=>{const h=$('#dHelp').value;if(!h)return;const e=P.giveHelp(c,h);if(!e){P.toast(P.first(h)+' ya recibió puntos por ayudar en esta tarea',null);return}P.fx([e],ptOf($('#bHelp')));P.ding();const o=$('#dHelp').selectedOptions[0];if(o){o.disabled=true;o.textContent+=' · ya recibió'}$('#dHelp').value='';P.toast(`+${e.pts} ${P.first(h)} por ayudar`,()=>{P.del('events',e.id);if(o&&o.isConnected){o.disabled=false;o.textContent=o.textContent.replace(' · ya recibió','')}})});
     $('#bDel').addEventListener('click',e=>{const b=e.currentTarget;if(b.textContent!=='¿Seguro? Eliminar'){b.textContent='¿Seguro? Eliminar';return}const cur=P.S.cards[c.id];closePanel();P.del('cards',cur.id);P.toast('Tarea eliminada',()=>P.put('cards',cur))})}}
 $('#ptabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;panelTab=b.dataset.t;$('#pBody').dataset.id='';renderPanel()});
 $('#pTitle').addEventListener('change',e=>{const c=P.S.cards[panelId];const v=e.target.value.trim();if(c&&v&&v!==c.t)P.edit(c,{t:v},'cambió el nombre')});
@@ -514,8 +513,6 @@ function openTag(id){tagCtx=id;$('#tagIn').value='';$('#dTag').showModal();setTi
 $('#fTag').addEventListener('submit',e=>{e.preventDefault();const v=$('#tagIn').value.trim();if(!v)return;const cl=P.clientById(tagCtx);if(!cl.ch.includes(v))P.saveClient(cl,{ch:[...cl.ch,v]});$('#dTag').close()});
 
 /* ---------- puntos, equipo ---------- */
-function openPoints(){$('#pWho').innerHTML='<option value="">Elige</option>'+P.members().map(m=>`<option value="${esc(m.id)}">${esc(m.name)} · ${esc(P.areaN(m.area))}</option>`).join('');$('#dPts').showModal()}
-$('#fPts').addEventListener('submit',e=>{e.preventDefault();const w=$('#pWho').value;if(!w)return;const [p,why]=$('#pWhy').value.split('|');const ev={id:P.uid(),at:Date.now(),who:w,pts:+p,why,card:'Puntos del jefe'};const r=$('#dPts').getBoundingClientRect();$('#dPts').close();P.put('events',ev);P.fx([ev],{x:r.left+r.width/2,y:r.top+r.height/3});ev.pts>0?P.ding():P.thud();P.toast(`${ev.pts>0?'+':''}${ev.pts} ${P.first(w)}`,()=>P.del('events',ev.id))});
 /* Equipo: cada persona se vincula con su cuenta de la organización (búsqueda por nombre o correo). Solo el administrador lo edita. */
 const isAdmin=()=>!(P.live&&P.uidMe)||!!P.canAdmin;
 const acctCell=m=>{const ad=isAdmin();

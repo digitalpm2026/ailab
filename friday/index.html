@@ -547,17 +547,6 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
   </form>
 </div></dialog>
 
-<dialog id="dPts"><form class="dlg" method="dialog" id="fPts">
-  <div class="dhead"><h2>Dar puntos</h2><button type="button" class="x" data-act="close" aria-label="Cerrar">×</button></div>
-  <p class="cap" style="margin:0 0 12px">Para jefes de área y Operaciones. Queda registrado en la actividad.</p>
-  <div class="fld"><label for="pWho">Para</label><select id="pWho" required></select></div>
-  <div class="fld" style="margin-top:10px"><label for="pWhy">Motivo</label><select id="pWhy">
-    <option value="2|Tablero al día toda la semana">Tablero al día toda la semana · +2</option>
-    <option value="5|Mejora adoptada por el equipo">Mejora adoptada por el equipo · +5</option>
-    <option value="2|Desbloqueó a otro departamento">Desbloqueó a otro departamento · +2</option>
-    <option value="-1|Devuelta por error del checklist">Devuelta por error del checklist · −1</option></select></div>
-  <div class="acts"><span class="sp"></span><button class="btn main">Dar puntos</button></div>
-</form></dialog>
 
 <dialog id="dTeam"><div class="dlg">
   <div class="dhead"><h2>Equipo</h2><button class="x" data-act="close" aria-label="Cerrar">×</button></div>
@@ -625,12 +614,14 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 <dialog id="dRules"><div class="dlg">
   <div class="dhead"><h2>Reglas del juego</h2><button class="x" data-act="close" aria-label="Cerrar">×</button></div>
   <table class="rules"><tbody>
-    <tr><td>Entregar a tiempo (llega a Aprobado en o antes de la fecha límite)</td><td>S 1 · M 3 · L 5</td></tr>
+    <tr><td>Entregar a tiempo (la tarea queda lista en su fecha o antes)</td><td>+3</td></tr>
+    <tr><td>Entregarla al menos un día antes de la fecha</td><td>+1</td></tr>
+    <tr><td>Pasar la revisión sin que pidan cambios (la aprueba otra persona)</td><td>+1</td></tr>
     <tr><td>Revisar dentro de 24 horas hábiles</td><td>+1</td></tr>
-    <tr><td>Desbloquear a alguien de otro departamento (lo da quien recibió la ayuda)</td><td>+2</td></tr>
+    <tr><td>Ayudar a un compañero en su tarea (lo da quien recibió la ayuda, una vez por persona y tarea)</td><td>+2</td></tr>
     <tr><td>Bono de equipo: si tu departamento entrega a tiempo el 80% del mes (mínimo 3 entregas)</td><td>+5 a cada uno</td></tr>
   </tbody></table>
-  <p class="cap" style="margin:0 0 8px">Gana el día libre quien más puntos sume en el mes y haya entregado a tiempo al menos el 80% de sus tareas. Los jefes compiten aparte, por el porcentaje a tiempo de su departamento.</p>
+  <p class="cap" style="margin:0 0 8px">Las cantidades las pone Friday; nadie las elige. Gana el día libre quien más puntos sume en el mes y haya entregado a tiempo al menos el 80% de sus tareas. Los jefes compiten aparte, por el porcentaje a tiempo de su departamento.</p>
   <h3>Acuerdos de flujo</h3>
   <ul class="pacts"><li>Ninguna tarea empieza sin brief: objetivo y entregable.</li><li>Máximo 3 tareas en curso por persona. Primero se termina, después se empieza.</li><li>Las revisiones se hacen dentro de 24 horas hábiles.</li><li>Si el cliente no responde en 3 días hábiles, el KAM envía un recordatorio.</li><li>Lo que necesites de otra área se pide desde la tarea, con fecha.</li><li>Cada día, un check-in de tres líneas en «Mi día».</li></ul>
 </div></dialog>
@@ -646,7 +637,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
     <div class="fld"><label for="nOwn">Responsable</label><select id="nOwn"></select></div>
     <div class="fld"><label for="nDue">Fecha límite</label><input id="nDue" type="date"></div>
     <div class="fld"><label for="nFcli">Fecha que espera el cliente (opcional)</label><input id="nFcli" type="date"></div>
-    <div class="fld span2"><span class="lbl">Tamaño (puntos si se entrega a tiempo)</span><div class="seg"><label><input type="radio" name="nsz" value="S"><span>S · 1</span></label><label><input type="radio" name="nsz" value="M" checked><span>M · 3</span></label><label><input type="radio" name="nsz" value="L"><span>L · 5</span></label></div></div>
+    <div class="fld span2"><span class="lbl">Tamaño (horas estimadas)</span><div class="seg"><label><input type="radio" name="nsz" value="S"><span>S · 3 h</span></label><label><input type="radio" name="nsz" value="M" checked><span>M · 8 h</span></label><label><input type="radio" name="nsz" value="L"><span>L · 20 h</span></label></div></div>
   </div>
   <div class="nfoot"><p id="nErr" class="bad" role="alert"></p><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn main">Crear tarea</button></div>
 </form></dialog>
@@ -1839,11 +1830,11 @@ dialog .x:focus:not(:focus-visible){outline:none!important;box-shadow:none!impor
 <script src="servidor.js?v=5"></script>
 <script src="sample.js"></script>
 <script src="fotos.js?v=1"></script>
-<script src="core.js?v=14"></script>
+<script src="core.js?v=15"></script>
 <script src="puente.js?v=8"></script>
 <script src="views.js?v=11"></script>
 <script src="semana.js?v=10"></script>
-<script>window.P2_WELCOME_VIDEO="bienvenida.mp4";</script><script src="ui.js?v=22"></script><script src="toque.js?v=2"></script>
+<script>window.P2_WELCOME_VIDEO="bienvenida.mp4";</script><script src="ui.js?v=23"></script><script src="toque.js?v=2"></script>
 <style id="p2m-movil">
 /* Ajustes para celular (menú lateral, pestañas, calendario, barras) */
 #scrim{display:none}
