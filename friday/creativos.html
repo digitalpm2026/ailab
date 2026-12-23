@@ -176,6 +176,14 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(6px
 :focus-visible{outline:2px solid color-mix(in srgb,var(--pri) 80%,transparent);outline-offset:1px}
 .cal,.gan,.wl,.upd{border-radius:12px}
 @media(prefers-reduced-motion:no-preference){dialog#dlg[open]{animation:fr-sheet .38s var(--ease)}.pop,.smenu{animation:fr-pop .16s var(--ease)}@keyframes fr-sheet{from{opacity:0;transform:translateY(14px) scale(.97)}}@keyframes fr-pop{from{opacity:0;transform:scale(.98)}}}
+/* Selección sin azul: el foco, el paso del cursor y lo elegido se marcan con un gris neutro */
+:root{--foco:color-mix(in srgb,var(--ink) 40%,transparent)}
+:focus-visible{outline:2px solid var(--foco);outline-offset:1px}
+.kcard:hover,.fcard:hover,.kcard:focus-visible,.fcard:focus-visible{border-color:var(--foco)}
+.kcard:focus-visible,.fcard:focus-visible{outline:0}
+.srch:focus-within,.addrow input:focus{box-shadow:inset 0 0 0 1px var(--foco)}
+.inl,textarea:focus,.ask input:focus,.ppick input:focus,.calp input.act,.calp input:focus,.fpan input:focus,.fpan select:focus,.chip.on,.fop.on{border-color:var(--foco)}
+.pcara.on .av{box-shadow:0 0 0 2px var(--foco)}.fcols>.foco{box-shadow:0 0 0 1px var(--foco)}
 </style>
 </head>
 <body class="only">

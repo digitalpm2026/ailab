@@ -38,7 +38,15 @@ P.today=()=>P.ymd(new Date());
 P.pd=s=>{const [y,m,d]=(s||P.today()).split('-').map(Number);return new Date(y,m-1,d)};
 P.addD=(s,n)=>{const d=P.pd(s);d.setDate(d.getDate()+n);return P.ymd(d)};
 P.diffD=(a,b)=>Math.round((P.pd(b)-P.pd(a))/D);
-P.bizH=(a,b)=>{let t=a,s=0;while(t<b){const d=new Date(t);const nx=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime();const e=Math.min(nx,b);const w=d.getDay();if(w>0&&w<6)s+=e-t;t=e}return s/H};
+/* Horas hábiles (lunes a viernes) entre dos momentos. Antes recorría día por día en cada llamada (cientos de veces por repintado);
+   ahora guarda el acumulado de cada medianoche local y solo resta. Da exactamente el mismo resultado. */
+const bizLento=(a,b)=>{let t=a,s=0;while(t<b){const d=new Date(t);const nx=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime();const e=Math.min(nx,b);const w=d.getDay();if(w>0&&w<6)s+=e-t;t=e}return s/H};
+let BZ0=null,BZM=[],BZC=[];
+const bizEn=t=>{const d=new Date(t),m=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();if(BZ0===null||m<BZ0){BZ0=m;BZM=[m];BZC=[0]}
+  const i=Math.round((m-BZ0)/864e5);if(i>60000)return NaN;
+  while(BZM.length<=i){const k=BZM.length-1,x=new Date(BZM[k]),nx=new Date(x.getFullYear(),x.getMonth(),x.getDate()+1).getTime(),w=x.getDay();BZM.push(nx);BZC.push(BZC[k]+(w>0&&w<6?nx-BZM[k]:0))}
+  if(BZM[i]!==m)return NaN;const w=d.getDay();return BZC[i]+(w>0&&w<6?t-m:0)};
+P.bizH=(a,b)=>{if(!(a<b))return 0;if(!Number.isFinite(a)||!Number.isFinite(b))return bizLento(a,b);const x=bizEn(a),y=bizEn(b),r=(y-x)/H;return Number.isNaN(r)?bizLento(a,b):r};P.bizLento=bizLento;
 P.fmtDur=ms=>{const m=Math.floor(ms/6e4);const h=Math.floor(m/60);return h+':'+String(m%60).padStart(2,'0')};
 P.fmtDate=s=>s?P.pd(s).toLocaleDateString('es',{day:'numeric',month:'short'}):'';
 P.reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
