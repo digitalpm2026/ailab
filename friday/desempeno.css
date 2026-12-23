@@ -1,0 +1,173 @@
+/* Friday · Desempeño. Los gráficos usan pocos colores: tinta neutra para las cantidades,
+   magenta para la serie que importa y verde / ámbar / rojo solo cuando el color significa estado (siempre con su texto). */
+.dz{padding:26px 0 40px;display:grid;gap:16px;--s1:var(--acct);--s2:var(--soft);--ok:var(--good);--mid:#ff9f0a;--bad:var(--red);--nd:var(--soft);--okt:var(--good);--barra:color-mix(in srgb,var(--ink) 46%,transparent);--sup:var(--panel)}
+:root[data-mode=day] .dz{--mid:#e08600;--okt:#1c7431}
+.dz .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.dz h1{font:700 clamp(28px,2.5vw,34px)/1.12 var(--sans);letter-spacing:-.026em;margin:0}
+.dz h2{font:600 17px/1.25 var(--sans);letter-spacing:-.015em;margin:0;text-transform:none}
+.dz .cap{margin:3px 0 0;color:var(--soft);font-size:13.5px;line-height:1.4;text-transform:none;max-width:62ch}
+.dz-top{display:flex;align-items:flex-end;justify-content:space-between;gap:14px 24px;flex-wrap:wrap}
+.dz-top .cap{font-size:14.5px}
+.dz-card{background:var(--sup);border-radius:var(--r-card,16px);padding:18px 20px;min-width:0}
+.dz-no{padding:28px 24px}.dz-no p{margin:6px 0 0;color:var(--soft);max-width:60ch}
+.dz-vac{margin:18px 0 6px;color:var(--soft);font-size:14px}
+.dz-okm{margin:16px 0 4px;color:var(--okt);font-size:14.5px}
+.dz .neg{color:var(--bad)}.dz .dim{color:var(--soft)}
+.dz-c{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--fill);font-size:12.5px;font-weight:600;line-height:20px;text-align:center;vertical-align:2px}
+
+/* Filtros: una sola fila sobre todo lo que filtran */
+.dz-fil{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dz-seg{display:flex;gap:2px;padding:3px;border-radius:10px;background:rgba(127,127,127,.12)}
+.dz-seg button{border:0;background:none;border-radius:8px;height:28px;padding:0 12px;font:inherit;font-size:13.5px;color:var(--soft);cursor:pointer;white-space:nowrap}
+.dz-seg button:hover{color:var(--ink)}
+.dz-seg [aria-pressed=true]{background:var(--sup);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+:root[data-mode=day] .dz-seg [aria-pressed=true]{background:#fff}
+.dz-sel select{appearance:none;-webkit-appearance:none;height:34px;max-width:210px;padding:0 30px 0 12px;border:0;border-radius:10px;background:rgba(127,127,127,.12) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.5l4 4 4-4' fill='none' stroke='%238e8e93' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 9px center/14px no-repeat;color:var(--ink);font:inherit;font-size:13.5px;cursor:pointer;text-overflow:ellipsis}
+.dz-x,.dz-mas{border:0;background:none;color:var(--acct);font:inherit;font-size:13.5px;cursor:pointer;height:34px;padding:0 8px;border-radius:8px}
+.dz-x:hover,.dz-mas:hover{background:rgba(127,127,127,.12)}
+.dz :is(button,select,[tabindex]):focus-visible{outline:2px solid var(--acct);outline-offset:2px}
+
+/* Indicadores */
+.dz-ks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.dz-k{display:flex;flex-direction:column;gap:2px;padding:16px 16px 14px;position:relative;overflow:hidden}
+.dz-k .lb{font-size:13px;color:var(--soft);line-height:1.3;min-height:34px}
+.dz-k .vl{font:600 32px/1.1 var(--sans);letter-spacing:-.03em}
+.dz-k .dl{font-size:12.5px;line-height:1.35;color:var(--soft);margin-top:4px}
+.dz .dl.up b{color:var(--okt);font-weight:600}.dz .dl.dn b{color:var(--bad);font-weight:600}
+.dz-sp{display:block;width:100%;height:26px;margin-top:10px;overflow:visible}
+.dz-sp .ln{fill:none;stroke:var(--s1);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.dz-sp .ar{fill:var(--s1);opacity:.1}
+
+/* Lecturas clave */
+.dz-le ul{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px 28px}
+.dz-le li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.45}
+.dz-le li i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:7px;background:var(--c)}
+.dz-le b{font-weight:600}
+.h-ok{--c:var(--ok)}.h-mid{--c:var(--mid)}.h-bad{--c:var(--bad)}.h-nd{--c:var(--nd)}
+
+.dz-2{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px}
+.dz-sec{display:grid;gap:14px;margin-top:6px}
+.dz-sh{display:flex;align-items:flex-end;justify-content:space-between;gap:10px 20px;flex-wrap:wrap}
+
+/* Líneas: creadas y entregadas */
+.dz-plot{position:relative;height:190px;margin:22px 0 0 30px}
+.dz-plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dz-plot path{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.dz-plot .l1{stroke:var(--s1)}.dz-plot .l2{stroke:var(--s2)}.dz-plot .a1{fill:var(--s1);opacity:.1;stroke:none}
+.dz-plot .yg span{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
+.dz-plot .yg em{position:absolute;right:calc(100% + 8px);top:-8px;font-style:normal;font-size:11.5px;color:var(--soft);font-variant-numeric:tabular-nums}
+.dz-plot .bd{position:absolute;top:-6px;bottom:0;cursor:default;border-radius:6px}
+.dz-plot .bd::before{content:"";position:absolute;left:50%;top:6px;bottom:0;width:1px;background:var(--soft);opacity:0}
+.dz-plot .bd i{position:absolute;left:50%;width:8px;height:8px;margin:0 0 -4px -4px;border-radius:50%;box-shadow:0 0 0 2px var(--sup);opacity:0}
+.dz-plot .d1{background:var(--s1)}.dz-plot .d2{background:var(--s2)}
+.dz-plot .bd:last-of-type i,.dz-plot .bd:is(:hover,:focus-visible) i{opacity:1}
+.dz-plot .bd:is(:hover,:focus-visible)::before{opacity:.5}
+.dz-plot .bd:focus-visible{outline-offset:-2px}
+.xg{display:flex;margin:6px 0 0 30px}.xg span{flex:1;text-align:center;font-size:11.5px;color:var(--soft);white-space:nowrap}
+.dz-lg{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:14px;font-size:13px;color:var(--soft)}
+.dz-lg b{color:var(--ink);font-weight:600}
+.dz-lg span{display:inline-flex;align-items:center;gap:7px}
+.dz-lg .k1,.dz-lg .k2{width:14px;height:2px;border-radius:2px;background:var(--s1)}.dz-lg .k2{background:var(--s2)}
+.dz-lg .q{width:10px;height:10px;border-radius:3px;background:var(--barra)}.dz-lg .q.bad{background:var(--bad)}
+.dz-lg.sm{margin:0}
+
+/* Listas con barra: estados y carga */
+.dz-ml,.dz-cg{display:grid;gap:9px;margin-top:18px}
+.dz-ml .r,.dz-cg .r{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 30px;align-items:center;gap:12px;font-size:13.5px;border-radius:6px}
+.dz-cg .r{grid-template-columns:minmax(0,124px) minmax(0,1fr) 30px}
+.dz-ml .n,.dz-cg .n{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dz-ml .n i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--c,#8e8e93)}
+.e-doing{--c:#ff6b00}.e-review{--c:#ffb155}.e-changes{--c:var(--red)}.e-client{--c:#b9a594}.e-hold{--c:#a2727f}
+.dz-ml .n .e-none{background:none;box-shadow:inset 0 0 0 1.5px var(--soft)}
+.dz-ml .t,.dz-cg .t{display:flex;gap:2px;height:14px}
+.dz-ml .t i,.dz-cg .t i{display:block;height:100%;width:var(--w);min-width:3px;background:var(--barra);border-radius:0 4px 4px 0;transform-origin:left}
+.dz-cg .t i.ok:not(:last-child){border-radius:0}.dz-cg .t i.bad{background:var(--bad)}
+.dz-ml b,.dz-cg b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.dz-cg .av{flex:none;width:22px;height:22px;font-size:9.5px}
+.dz-ml .r:hover .t i,.dz-cg .r:is(:hover,:focus-visible) .t i{filter:brightness(1.25)}
+
+/* Medidor */
+.dz-m{display:block;height:6px;border-radius:3px;background:color-mix(in srgb,var(--c) 20%,transparent);overflow:hidden}
+.dz-m i{display:block;height:100%;width:var(--w);border-radius:3px;background:var(--c);transform-origin:left}
+.m-ok{--c:var(--ok)}.m-mid{--c:var(--mid)}.m-bad{--c:var(--bad)}.m-nd{--c:var(--nd)}
+.dz-m.mini{width:54px;height:4px;flex:none}
+.dz-h{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px 0 8px;border-radius:11px;background:var(--fill);font-size:12.5px;font-weight:500;white-space:nowrap;color:var(--ink)}
+.dz-h i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.dz-h.h-bad i{border-radius:1.5px;transform:rotate(45deg)}.dz-h.h-nd i{background:none;box-shadow:inset 0 0 0 1.5px var(--soft)}
+
+/* Una tarjeta por persona */
+.dz-ps{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:12px}
+.dz-p{display:flex;flex-direction:column;gap:12px;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:16px 16px 14px;transition:transform .28s var(--ease,ease),box-shadow .28s var(--ease,ease),background .2s}
+.dz-p:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.28)}
+:root[data-mode=day] .dz-p:hover{box-shadow:0 12px 26px rgba(0,0,0,.1)}
+.dz-p:active{transform:scale(.985)}
+.dz-p.on{box-shadow:0 0 0 2px var(--acct)}
+.dz-p .hd{display:flex;align-items:center;gap:10px;min-width:0}
+.dz-p .hd .av{flex:none;width:36px;height:36px;font-size:13px}
+.dz-p .nm{display:grid;min-width:0;flex:1}
+.dz-p .nm b{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dz-p .nm small,.dz-p .big small,.dz-p .st4 small,.dz-p .cap2{font-size:12px;color:var(--soft);line-height:1.3}
+.dz-p .pos{flex:none;min-width:22px;height:22px;border-radius:11px;background:var(--fill);font-size:12px;font-weight:600;line-height:22px;text-align:center;color:var(--soft)}
+.dz-p .big{display:grid;gap:1px}
+.dz-p .big b{font:600 30px/1.1 var(--sans);letter-spacing:-.03em}
+.dz-p .st4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.dz-p .st4 span{display:grid;gap:1px;min-width:0}
+.dz-p .st4 b{font:600 17px/1.2 var(--sans)}
+.dz-p .st4 small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dz-p .dz-sp{margin:0;height:22px}.dz-p .cap2{margin-top:-8px;font-size:11px}
+.dz-p .chs{display:flex;gap:6px;flex-wrap:wrap}
+
+/* Piden atención */
+.dz-at{display:grid;gap:2px;margin-top:12px}
+.dz-at .r{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:8px;margin:0 -8px;border-radius:10px;cursor:pointer}
+.dz-at .r:hover{background:rgba(127,127,127,.1)}
+.dz-at .tg{font-size:12px;font-weight:500;padding:3px 8px;border-radius:7px;background:var(--fill);white-space:nowrap;width:138px;text-align:center}
+.dz-at .tg.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);box-shadow:inset 2px 0 0 var(--bad)}
+.dz-at .tg.mid{background:color-mix(in srgb,var(--mid) 18%,transparent);box-shadow:inset 2px 0 0 var(--mid)}
+.dz-at .tx{display:grid;min-width:0}
+.dz-at .tx b{font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dz-at .tx small{font-size:12.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dz-at .av{width:26px;height:26px;font-size:10.5px}
+
+/* Clientes */
+.dz-tw{overflow-x:auto;margin:14px -8px 0;padding:0 8px}
+.dz-t{width:100%;border-collapse:collapse;font-size:13.5px;min-width:760px}
+.dz-t th,.dz-t td{padding:10px 10px;text-align:left;vertical-align:middle;border-top:1px solid var(--line)}
+.dz-t thead th{border-top:0;font-size:12px;font-weight:500;color:var(--soft);padding-bottom:8px;white-space:nowrap}
+.dz-t .nu{text-align:right;font-variant-numeric:tabular-nums}
+.dz-t tbody th{font-weight:500;position:sticky;left:0;background:var(--sup);max-width:220px}
+.dz-t tbody th button{border:0;background:none;color:inherit;font:inherit;font-weight:500;cursor:pointer;padding:4px 6px;margin:-4px -6px;border-radius:7px;text-align:left}
+.dz-t tbody th button:hover{color:var(--acct)}
+.dz-t tr.on th button{color:var(--acct)}
+.dz-t .sl{display:flex;align-items:center;gap:9px}
+.dz-t .sl em{font-style:normal;font-size:12.5px;color:var(--soft);font-variant-numeric:tabular-nums}
+.dz-t td small{display:block;margin-top:3px;font-size:12px;color:var(--soft)}
+.dz-t .av{width:24px;height:24px;font-size:10px}
+.dz-mas{margin-top:8px}
+
+/* Globo con el dato */
+.dz-tip{position:fixed;z-index:80;display:grid;gap:1px;padding:8px 11px;border-radius:10px;background:var(--pop,rgba(44,44,46,.92));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:var(--shadow-pop,0 8px 30px rgba(0,0,0,.4));font-size:12.5px;line-height:1.35;color:var(--ink);pointer-events:none;max-width:260px}
+.dz-tip b{font-size:14px;font-weight:600}.dz-tip small{color:var(--soft);font-size:11.5px;margin-top:2px}
+.dz-tip[hidden]{display:none}
+
+/* Entrada: solo al abrir la vista o cambiar un filtro */
+@media (prefers-reduced-motion:no-preference){
+  .dz-in .dz-ks>*,.dz-in .dz-p,.dz-in .dz-le li,.dz-in .dz-2>*,.dz-in .dz-cl,.dz-in .dz-le{animation:dz-sube .55s var(--ease,ease) both;animation-delay:calc(var(--i,0)*45ms)}
+  .dz-in .dz-ks>:nth-child(2){--i:1}.dz-in .dz-ks>:nth-child(3){--i:2}.dz-in .dz-ks>:nth-child(4){--i:3}.dz-in .dz-ks>:nth-child(5){--i:4}.dz-in .dz-ks>:nth-child(6){--i:5}
+  .dz-in .dz-m i,.dz-in .dz-ml .t i,.dz-in .dz-cg .t i{animation:dz-crece .8s var(--ease,ease) both;animation-delay:calc(var(--i,0)*45ms + .18s)}
+  .dz-in .dz-sp,.dz-in .dz-plot svg{animation:dz-traza 1s var(--ease,ease) both;animation-delay:.2s}
+  .dz-in .dz-t tbody tr{animation:dz-sube .45s var(--ease,ease) both;animation-delay:calc(var(--i,0)*35ms + .1s)}
+}
+@keyframes dz-sube{from{opacity:0;transform:translateY(10px)}}
+@keyframes dz-crece{from{transform:scaleX(0)}}
+@keyframes dz-traza{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -4% 0 0)}}
+
+@media(max-width:1240px){.dz-ks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:980px){.dz-2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+  .dz{padding-top:16px}.dz-ks{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dz-card{padding:16px}
+  .dz-k .vl{font-size:28px}.dz-fil{width:100%}.dz-sel{flex:1 1 46%}.dz-sel select{width:100%;max-width:none;height:44px}
+  .dz-seg{width:100%}.dz-seg button{flex:1;height:40px;padding:0 6px}.dz-x,.dz-mas{height:44px}
+  .dz-ps{grid-template-columns:minmax(0,1fr)}.dz-at .tg{width:auto;max-width:120px;white-space:normal;text-align:left}
+  .dz-ml .r{grid-template-columns:minmax(0,128px) minmax(0,1fr) 26px}.dz-cg .r{grid-template-columns:minmax(0,104px) minmax(0,1fr) 26px}
+}

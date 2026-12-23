@@ -26,10 +26,10 @@ function syncCre(){const m=$('#main');if(!m)return;
   [['#cre',isCre(),'creativos.html?v=10'+(irA?'#'+irA:''),'Tableros'],['#cli',isCli(),'creativos.html?ws=clientes&v=10','Todos los clientes']].forEach(([s,on,src,tt])=>{const c=$(s);if(!c)return;if(on&&!c.firstChild)c.innerHTML=`<iframe src="${src}" title="${tt}"></iframe>`;if(on)c.style.height=Math.max(320,innerHeight-($('.top')?$('.top').offsetHeight:66))+'px';c.hidden=!on});
   if(isCre())irA='';m.hidden=isFr()}
 addEventListener('resize',()=>{if(isFr())syncCre()});
-const isCli=()=>P.V.board==='clientes';const isMy=()=>P.V.board==='midia';const isEz=()=>P.V.board==='enfoque';const isSem=()=>P.V.board==='semana';
+const isCli=()=>P.V.board==='clientes';const isMy=()=>P.V.board==='midia';const isEz=()=>P.V.board==='enfoque';const isSem=()=>P.V.board==='semana';const isDz=()=>P.V.board==='desempeno';
 const editing=()=>{const a=document.activeElement;return a&&$('#view')?.contains(a)&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT')&&a.type!=='checkbox'};
 P.onChange=()=>{P.applyLabels();if(window.Fotos)Fotos.css(P.S.team);if(P.dragging){pendingView=true;return}
-  if(!['resumen','clientes','midia','enfoque','semana',P.TAB].includes(P.V.board))P.V.board='resumen';
+  if(!['resumen','clientes','midia','enfoque','semana','desempeno',P.TAB].includes(P.V.board))P.V.board='resumen';
   renderSide();renderTop();
   syncCre();
   if(isFr()){shellKey=isCre()?'cre':'cli'}else{
@@ -41,7 +41,7 @@ P.onChange=()=>{P.applyLabels();if(window.Fotos)Fotos.css(P.S.team);if(P.draggin
 addEventListener('focusout',()=>setTimeout(()=>{if(pendingView&&!editing()&&!P.dragging){pendingView=false;renderView()}},0));
 function renderSide(){
   const mine=P.me?P.cards().filter(c=>c.st!=='approved'&&((P.isOf(c,P.me)&&c.st!=='client'&&c.st!=='review'&&c.due&&c.due<=P.today())||(c.st==='review'&&c.rev===P.me))).length:0;
-  const nav=$('#nav'),h=`<a href="#mi-dia" title="Mi día" class="${isMy()?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg>Mi día<span class="riskb">${mine||''}</span></a><a href="#enfoque" title="Enfoque" class="${isEz()?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="9" r="5.5"/><path d="M8 6v3l2 1.5M6.5 1.5h3"/></svg>Enfoque${P.me&&P.focusOf(P.me)?'<i class="sd ezdot"></i>':''}</a><p class="navcap">General</p><a href="#semana" title="Semana del equipo" class="${isSem()?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="1.6"/><path d="M2 6.5h12M5.2 1.6v2.6M10.8 1.6v2.6M6 6.5V14M10 6.5V14"/></svg>Semana del equipo</a><a href="#resumen" title="Resumen general" class="${P.V.board==='resumen'?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1.2"/><rect x="9" y="2" width="5" height="5" rx="1.2"/><rect x="2" y="9" width="5" height="5" rx="1.2"/><rect x="9" y="9" width="5" height="5" rx="1.2"/></svg>Resumen general</a><a href="#clientes" title="Todos los clientes" class="${isCli()?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="5" width="12" height="8.5" rx="1.6"/><path d="M5.8 5V3.6c0-.6.5-1.1 1.1-1.1h2.2c.6 0 1.1.5 1.1 1.1V5M2 8.8h12"/></svg>Todos los clientes</a>${menuTab()}`;
+  const nav=$('#nav'),h=`<a href="#mi-dia" title="Mi día" class="${isMy()?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg>Mi día<span class="riskb">${mine||''}</span></a><a href="#enfoque" title="Enfoque" class="${isEz()?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="9" r="5.5"/><path d="M8 6v3l2 1.5M6.5 1.5h3"/></svg>Enfoque${P.me&&P.focusOf(P.me)?'<i class="sd ezdot"></i>':''}</a><p class="navcap">General</p><a href="#semana" title="Semana del equipo" class="${isSem()?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="1.6"/><path d="M2 6.5h12M5.2 1.6v2.6M10.8 1.6v2.6M6 6.5V14M10 6.5V14"/></svg>Semana del equipo</a><a href="#resumen" title="Resumen general" class="${P.V.board==='resumen'?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1.2"/><rect x="9" y="2" width="5" height="5" rx="1.2"/><rect x="2" y="9" width="5" height="5" rx="1.2"/><rect x="9" y="9" width="5" height="5" rx="1.2"/></svg>Resumen general</a>${P.esAdmin&&P.esAdmin()?`<a href="#desempeno" title="Desempeño" class="${isDz()?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5h11M4.5 11V8M8 11V3.5M11.5 11V6"/></svg>Desempeño</a>`:''}<a href="#clientes" title="Todos los clientes" class="${isCli()?'on':''}"><svg class="ni" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="5" width="12" height="8.5" rx="1.6"/><path d="M5.8 5V3.6c0-.6.5-1.1 1.1-1.1h2.2c.6 0 1.1.5 1.1 1.1V5M2 8.8h12"/></svg>Todos los clientes</a>${menuTab()}`;
   if(nav.dataset.h===h)return;nav.dataset.h=h;const y=$('.ntree',nav)?.scrollTop||0;nav.innerHTML=h;
   const t=$('.ntree',nav),on=$('.ntree .on',nav);if(t){t.scrollTop=y;if(on&&nav.dataset.tab!==P.V.tab){nav.dataset.tab=P.V.tab;on.scrollIntoView({block:'nearest'})}}}
 /* ---------- tableros en el menú principal ---------- */
@@ -81,7 +81,7 @@ function renderTop(){
   if(lastMine===null||P.reduce||lastMine===v){el.textContent=v}else{const from=lastMine,t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/800);el.textContent=Math.round(from+(v-from)*k);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);const p=$('#purse');p.classList.remove('bump');void p.offsetWidth;p.classList.add('bump')}
   lastMine=v;{const r=P.ranked(),i=r.findIndex(x=>x.m.id===P.me);$('#purse').title=!P.me?'Tus puntos del mes':i===0?`${v} puntos: vas primero en el mes`:i>0?`${v} puntos: te faltan ${r[0].p-v+1} para el primer lugar`:`${v} puntos este mes`}
   const un=Object.values(P.S.notes).filter(n=>n.to===P.me&&!n.read).length;$('#bellN').textContent=un||'';$('#bell').classList.toggle('has',!!un);
-  $('#crumb').innerHTML='<span>Pra2media</span><i>/</i>'+esc(isBoard()?((P.arbol||P.puente?.S)?.mb[P.V.tab]?.name||'Tableros'):isCli()?'Todos los clientes':isMy()?'Mi día':isEz()?'Enfoque':isSem()?'Semana del equipo':'Resumen general');
+  $('#crumb').innerHTML='<span>Pra2media</span><i>/</i>'+esc(isBoard()?((P.arbol||P.puente?.S)?.mb[P.V.tab]?.name||'Tableros'):isCli()?'Todos los clientes':isMy()?'Mi día':isEz()?'Enfoque':isSem()?'Semana del equipo':isDz()?'Desempeño':'Resumen general');
   if($('#notes').classList.contains('on'))renderNotes()}
 function renderShell(){
   const m=$('#main');
@@ -138,7 +138,7 @@ document.addEventListener('dblclick',e=>{const h=e.target.closest?.('.colrs');if
 function renderView(){const v=$('#view');if(!v||isFr())return;
   if(isCli()){const tl=hx();v.innerHTML=P.views.clients();hset(tl);return}
   if(!isBoard()){if(isSem()){const c0=$('.sem-cal'),y=$('.sem-list')?.scrollTop||0,x=c0?.scrollLeft||0,g=$('.sem-g')?.scrollLeft||0;v.innerHTML=P.views.semana();const c1=$('.sem-cal'),h1=$('.sem-th.hoy');{const l1=$('.sem-list');if(l1)l1.scrollTop=y}c1.scrollLeft=c0&&c0.firstElementChild.className===c1.firstElementChild.className?x:h1?h1.offsetLeft-c1.offsetLeft-(c1.querySelector('.sem-who')?.offsetWidth||0):0;$('.sem-g').scrollLeft=g;return}
-  v.innerHTML=isEz()?P.views.enfoque():isMy()?P.views.myday():P.views.resumen();popRender();return}
+  v.innerHTML=isEz()?P.views.enfoque():isMy()?P.views.myday():isDz()?P.views.desempeno():P.views.resumen();popRender();return}
   const bw=$('#bw'),sl=bw?bw.scrollLeft:0,gr=$('#gright'),gl=gr?gr.scrollLeft:null;
   const tl=hx();
   v.innerHTML=P.V.view==='clients'?P.views.deptClients(P.V.board):P.views[P.V.view](P.V.board);
@@ -148,7 +148,7 @@ function renderView(){const v=$('#view');if(!v||isFr())return;
 P.render=()=>{shellKey='';P.onChange()};
 
 /* ---------- rutas ---------- */
-const route=()=>{const h=location.hash.slice(1);if(!h||h==='resumen'){P.V.board='resumen'}else if(h==='mi-dia'){P.V.board='midia'}else if(h==='enfoque'||h==='semana'){P.V.board=h}else if(h==='clientes'){P.V.board='clientes'}else if(!rutaTab(decodeURIComponent(h))){if(P.depts().length)P.V.board='resumen';else P.V.pendingHash=h}
+const route=()=>{const h=location.hash.slice(1);if(!h||h==='resumen'){P.V.board='resumen'}else if(h==='mi-dia'){P.V.board='midia'}else if(h==='enfoque'||h==='semana'||h==='desempeno'){P.V.board=h}else if(h==='clientes'){P.V.board='clientes'}else if(!rutaTab(decodeURIComponent(h))){if(P.depts().length)P.V.board='resumen';else P.V.pendingHash=h}
   P.V.person='';P.saveV();closePanel();P.onChange();scrollTo({top:0})};
 addEventListener('hashchange',route);
 
@@ -813,7 +813,7 @@ try{P.V.hideCnt=localStorage.getItem('p2m-hidecnt')==='1'}catch(x){}
 /* ---------- arranque ---------- */
 P.kanbanDrag($('#main'));P.clientDrag($('#main'));P.ganttDrag($('#main'));
 const h0=location.hash.slice(1);
-const firstRoute=()=>{const h=P.V.pendingHash||h0;if(h==='clientes'){P.V.board='clientes';return}if(h==='mi-dia'){P.V.board='midia';return}if(h==='enfoque'||h==='semana'){P.V.board=h;return}if(h&&rutaTab(decodeURIComponent(h)))P.V.pendingHash=''};
+const firstRoute=()=>{const h=P.V.pendingHash||h0;if(h==='clientes'){P.V.board='clientes';return}if(h==='mi-dia'){P.V.board='midia';return}if(h==='enfoque'||h==='semana'||h==='desempeno'){P.V.board=h;return}if(h&&rutaTab(decodeURIComponent(h)))P.V.pendingHash=''};
 const origOn=P.onChange;let routed=false;P.onChange=()=>{if(!routed&&P.depts().length){routed=true;if(h0&&h0!=='resumen')firstRoute();else P.V.board=!h0&&P.mem(P.me)&&P.mem(P.me).role!=='jefe'?'midia':'resumen'}origOn();maybeWelcome()};
 setInterval(()=>{if(!P.dragging&&!document.querySelector('dialog[open]')&&!editing()&&isBoard()&&P.V.view!=='table')renderView()},60000);
 P.start();
