@@ -137,7 +137,7 @@ document.addEventListener('pointerdown',e=>{const h=e.target.closest?.('.colrs')
 document.addEventListener('dblclick',e=>{const h=e.target.closest?.('.colrs');if(!h)return;delete P.colw[h.dataset.ck];P.saveColw();pendingView=false;renderView()});
 function renderView(){const v=$('#view');if(!v||isFr())return;
   if(isCli()){const tl=hx();v.innerHTML=P.views.clients();hset(tl);return}
-  if(!isBoard()){if(isSem()){const c0=$('.sem-cal'),y=$('.sem-list')?.scrollTop||0,x=c0?.scrollLeft||0,g=$('.sem-g')?.scrollLeft||0;v.innerHTML=P.views.semana();const c1=$('.sem-cal'),h1=$('.sem-th.hoy');$('.sem-list').scrollTop=y;c1.scrollLeft=c0&&c0.firstElementChild.className===c1.firstElementChild.className?x:h1?h1.offsetLeft-c1.offsetLeft-(c1.querySelector('.sem-who')?.offsetWidth||0):0;$('.sem-g').scrollLeft=g;return}
+  if(!isBoard()){if(isSem()){const c0=$('.sem-cal'),y=$('.sem-list')?.scrollTop||0,x=c0?.scrollLeft||0,g=$('.sem-g')?.scrollLeft||0;v.innerHTML=P.views.semana();const c1=$('.sem-cal'),h1=$('.sem-th.hoy');{const l1=$('.sem-list');if(l1)l1.scrollTop=y}c1.scrollLeft=c0&&c0.firstElementChild.className===c1.firstElementChild.className?x:h1?h1.offsetLeft-c1.offsetLeft-(c1.querySelector('.sem-who')?.offsetWidth||0):0;$('.sem-g').scrollLeft=g;return}
   v.innerHTML=isEz()?P.views.enfoque():isMy()?P.views.myday():P.views.resumen();popRender();return}
   const bw=$('#bw'),sl=bw?bw.scrollLeft:0,gr=$('#gright'),gl=gr?gr.scrollLeft:null;
   const tl=hx();

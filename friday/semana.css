@@ -107,3 +107,33 @@ body.sem-arr,body.sem-arr *{cursor:grabbing!important}
 @media(max-width:900px){.sem-b{grid-template-columns:minmax(0,1fr)}.sem-pool{position:static;max-height:52vh}.sem-h h1{width:100%}.sem-seg{flex:1}.sem-seg button{flex:1}.sem-nav{flex:1 1 100%}.sem-nav b{flex:1;min-width:0;font-size:14px;white-space:nowrap}
  .sem-cal{overflow-x:auto;overscroll-behavior-x:contain}.sem-d{grid-template-columns:repeat(var(--n,5),minmax(190px,1fr))}.sem-p{grid-template-columns:104px repeat(var(--n,5),minmax(170px,1fr))}.sem-th{position:static}.sem-who{position:sticky;left:0;z-index:1;background:var(--sup)}.sem-d .sem-c{min-height:240px}.sem-hoy .sem-d .sem-c{min-height:96px}.sem-hoy .sem-th b{font-size:15px}.sem-p>.sem-th:first-child{position:sticky;top:auto;left:0;z-index:3}
  .sem-g{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.sem-g button{flex:none}}
+
+/* ---------- Vista general: una fila por persona y las tareas en una línea ---------- */
+.sem-b.gen{grid-template-columns:minmax(0,1fr);gap:12px}
+.sem-res{display:flex;align-items:center;gap:10px 14px;padding:9px 10px 9px 14px;border:1px solid var(--line);border-radius:12px;background:var(--sup);font-size:13px;color:var(--soft)}
+.sem-res .tot{font-size:14px;font-weight:600;color:var(--ink);margin-right:4px}
+.sem-res .rs{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.sem-res .rs b,.sem-res .rp b{color:var(--ink);font-weight:600}
+.sem-res .rs i{width:8px;height:8px;border-radius:50%;background:var(--c)}.sem-res .rs i.nada{background:none;box-shadow:inset 0 0 0 1.5px currentColor}
+.sem-res .atr,.sem-res .atr b{color:var(--red)}
+.sem-res .izq{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}.sem-res .der{flex:none;display:flex;align-items:center;gap:8px}
+.sem-res .rp{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:99px;background:none;font-size:13px;color:var(--soft);cursor:pointer}.sem-res .rp:hover{color:var(--ink);background:rgba(127,127,127,.12)}
+.sem-res .sem-add{margin:0;height:32px;padding:0 14px;border-radius:10px;font-size:13px;box-shadow:none}.sem-res .sem-add svg{width:15px;height:15px}
+.sem-gen .sem-p{grid-template-columns:164px repeat(var(--n,5),minmax(0,1fr))}
+.sem-gen .sem-c{min-height:40px;padding:6px;gap:4px}
+.sem-gen .sem-who{padding:9px 10px 8px;font-size:13px}.sem-gen .sem-who>span{flex:1;overflow-wrap:normal}
+.sem-who .wn{display:flex;align-items:baseline;gap:8px}.sem-who .wn b{flex:1;min-width:0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sem-who .wn em{flex:none;font-style:normal;font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums}
+.sem-who.libre>span{color:var(--soft)}.sem-who.libre i{opacity:.35}
+.sem-av{display:block;height:3px;margin-top:6px;border-radius:3px;background:linear-gradient(90deg,#34c759 var(--p),color-mix(in srgb,var(--ink) 16%,transparent) 0)}
+.sem-dep{grid-column:1/-1;border-top:1px solid var(--line);background:color-mix(in srgb,var(--ink) 4%,transparent);font-size:12px;color:var(--soft)}
+.sem-dep>span{position:sticky;left:0;display:inline-flex;gap:10px;align-items:baseline;padding:6px 12px}.sem-dep b{font-size:12.5px;font-weight:600;color:var(--ink)}
+.sem-t.cmp{display:flex;align-items:stretch;gap:0;min-height:26px;padding:5px 8px 5px 0;border-radius:8px;box-shadow:0 1px 2px rgba(0,0,0,.26)}
+.sem-t.cmp .ms{flex:none;width:24px;margin:-5px 0;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;border-radius:8px 0 0 8px}
+.sem-t.cmp .ms i{width:7px;height:7px;border-radius:50%;background:var(--c)}.sem-t.cmp .ms.nada i{background:none;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.75;width:9px;height:9px}
+.sem-t.cmp .ms:hover{background:color-mix(in srgb,var(--pi,#fff) 14%,transparent)}.sem-t.cmp .ck{margin:0}
+.sem-t.cmp .tt{display:block;flex:1;min-width:0;align-self:center;padding:0;font-size:12px;font-weight:500;line-height:1.3;letter-spacing:0;overflow:visible}.sem-t.cmp .tt span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word}.sem-t.cmp.ok .tt{text-decoration:none}.sem-t.cmp.ok .tt span{text-decoration:line-through}
+.sem-t.cmp .tt b{display:block;font-size:9.5px;font-weight:700;line-height:1.35;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sem-t.cmp .mas{top:1px;right:1px;background:var(--bg,var(--pc))}.sem-t.cmp .mas:hover{background:color-mix(in srgb,var(--pi,#fff) 16%,var(--bg,var(--pc)))}
+@media(hover:hover){.sem .sem-t.cmp:hover{translate:0 -1px;box-shadow:0 2px 8px rgba(0,0,0,.3)}:root[data-mode=day] .sem .sem-t.cmp:hover{box-shadow:0 2px 8px rgba(0,0,0,.16)}}
+@media(hover:none){.sem-t.cmp{min-height:40px;padding-right:32px}.sem-t.cmp .tt{font-size:13px}.sem-t.cmp .ms{width:36px}.sem-t.cmp .mas{top:3px;right:2px;background:none}}
+@container (max-width:860px){.sem-gen .sem-p{grid-template-columns:132px repeat(var(--n,5),minmax(0,1fr))}.sem-gen .sem-c{padding:5px 4px}.sem-t.cmp{padding-right:6px}.sem-t.cmp .ms{width:20px}}
+@media(max-width:900px){.sem-gen .sem-p{grid-template-columns:112px repeat(var(--n,5),minmax(168px,1fr))}.sem-who .wn{flex-wrap:wrap;gap:0 8px}.sem-who .wn b{flex:1 1 100%;white-space:normal}.sem-res{flex-wrap:wrap}.sem-res .izq{flex:1 1 100%}.sem-res .der{flex:1 1 100%}.sem-res .sem-add{flex:1;height:40px}.sem-res .rp{height:40px}}
