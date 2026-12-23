@@ -95,8 +95,24 @@ F.grupos = (b, items) => {
   const m = {}; items.forEach(i => (m[i.g] = m[i.g] || []).push(i));
   const gs = b.groups.map(g => ({ ...g, items: m[g.id] || [] })); const known = new Set(b.groups.map(g => g.id)); const rest = items.filter(i => !known.has(i.g));
   if (rest.length) gs.push({ id: '?', t: 'Sin grupo', c: '#c4c4c4', items: rest, virtual: true });
-  return gs;
+  /* Lo activo primero: los grupos «Listo» van al final y cerrados. Lo que hay dentro de uno sin la etiqueta
+     de terminado se muestra antes, en una sección aparte. Solo cambia la vista: ningún elemento se mueve. */
+  const dc = F.colListo(b), antes = [], fin = [];
+  gs.forEach(g => { if (g.virtual || !F.esListo(g)) return antes.push(g);
+    const act = dc ? g.items.filter(i => !F.hecho(dc, i)) : [];
+    if (act.length) antes.push({ id: 'A' + g.id, t: b.groups.length === 1 ? 'Activo' : 'Sin marcar como listo', c: '#579bfc', items: act, virtual: true, de: g.id });
+    fin.push({ ...g, items: act.length ? g.items.filter(i => F.hecho(dc, i)) : g.items }); });
+  return antes.concat(fin);
 };
+F.esListo = g => !!g && /^listos?[^a-z0-9]*$/.test(String(g.t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase());
+const esHecho = (c, i) => i != null && i !== '' && ((c.done || []).includes(+i) || /^listo/i.test(((c.L || {})[i] || [''])[0] || ''));
+F.colListo = b => b.cols.find(c => c.k === 'status' && Object.keys(c.L || {}).some(i => esHecho(c, i)));
+F.hecho = (c, it) => esHecho(c, (it.v || {})[c.id]);
+F.filtrando = () => { const s = F.vs(), t = F.vt(); return !!(t.q || s.per.length || F.nFil(s)); };
+/* Un grupo «Listo» nace cerrado; al buscar o filtrar se abre para no esconder resultados. Lo que la persona elija manda. */
+F.cerrado = id => { const v = F.vs().shut[id]; return v != null ? !!v : F.esListo((F.board()?.groups || []).find(g => g.id === id)) && !F.filtrando(); };
+/* Al cerrar un «Listo» sin estar filtrando se vuelve a lo normal, para que la próxima búsqueda lo abra sola. */
+F.alternar = id => { const s = F.vs(), c = F.cerrado(id); if (!c && !F.filtrando() && F.esListo((F.board()?.groups || []).find(g => g.id === id))) delete s.shut[id]; else s.shut[id] = c ? 0 : 1; F.saveVs(); };
 
 /* ---------- avisos, menús y ventanas flotantes ---------- */
 F.toast = (t, undo) => { const el = $('#toast'); el.innerHTML = `<span>${esc(t)}</span>` + (undo ? '<button type="button">Deshacer</button>' : ''); el.hidden = false; clearTimeout(F.toast.t); F.toast.t = setTimeout(() => { el.hidden = true; }, undo ? 7000 : 3500); const b = $('button', el); if (b) b.onclick = () => { el.hidden = true; undo(); }; };

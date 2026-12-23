@@ -177,7 +177,7 @@ document.addEventListener('click', e => {
   if ((x = q('[data-act]'))) { const a = x.dataset.act;
     if (a === 'addgroup') return addGroup(b);
     if (a === 'addmenu') return F.addMenu(x);
-    if (a === 'additem') { if (!b.groups.length) return addGroup(b); const it = addItem(b, b.groups[0].id, 'Nuevo ' + (b.nick || ['elemento'])[0].toLowerCase(), true); F.vs().shut[b.groups[0].id] = 0; F.renderView(); const n = $(`[data-name="${it.id}"]`); if (n) rename(n, it.n, v => F.put('mi', { ...F.S.mi[it.id], n: v })); return; } }
+    if (a === 'additem') { if (!b.groups.length) return addGroup(b); const g0 = b.groups.find(g => !F.esListo(g)) || b.groups[0], it = addItem(b, g0.id, 'Nuevo ' + (b.nick || ['elemento'])[0].toLowerCase(), true); F.vs().shut[F.esListo(g0) ? 'A' + g0.id : g0.id] = 0; F.renderView(); const n = $(`[data-name="${it.id}"]`); if (n) rename(n, it.n, v => F.put('mi', { ...F.S.mi[it.id], n: v })); return; } }
   if ((x = q('[data-selact]'))) return F.selAct(x, x.dataset.selact);
   if ((x = q('[data-rmenu]'))) return F.filaMenu(x, F.S.mi[x.dataset.rmenu]);
   if ((x = q('[data-mini]'))) { const s = F.vs(); s.mini = s.mini.filter(y => y !== x.dataset.mini); F.saveVs(); return F.renderView(); }
@@ -186,7 +186,7 @@ document.addEventListener('click', e => {
   if ((x = q('[data-ptab]'))) { ptab = x.dataset.ptab; return renderPanel(); }
   if ((x = q('[data-prename]'))) { const it = F.S.mi[x.dataset.prename]; return rename(x, it.n, v => F.put('mi', { ...F.S.mi[it.id], n: v })); }
   if ((x = q('[data-udel]'))) { const u = { ...F.S.mu[x.dataset.udel] }; F.del('mu', u.id); renderPanel(); return F.toast('Actualización eliminada', () => F.put('mu', u)); }
-  if ((x = q('[data-gtog]'))) { const s = F.vs(); s.shut[x.dataset.gtog] = s.shut[x.dataset.gtog] ? 0 : 1; F.saveVs(); return F.renderView(); }
+  if ((x = q('[data-gtog]'))) { F.alternar(x.dataset.gtog); return F.renderView(); }
   if ((x = q('[data-gmenu]')) && x.dataset.gmenu) return F.groupMenu(x, b, b.groups.find(g => g.id === x.dataset.gmenu));
   if ((x = q('[data-gname]')) && x.dataset.gname) { const g = b.groups.find(y => y.id === x.dataset.gname); return rename(x, g.t, v => saveGroup(F.board(), g.id, { t: v })); }
   if ((x = q('[data-more]'))) { const t2 = F.vt(), k = x.dataset.more; t2.lim[k] = (t2.lim[k] || (k[0] === 'k' ? 40 : k === 'tl' ? 150 : 120)) + (k[0] === 'k' ? 80 : k === 'tl' ? 300 : 480); return F.renderView(); }
