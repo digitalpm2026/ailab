@@ -31,3 +31,7 @@ FileETag None
     Header set Cache-Control "public, max-age=0, stale-while-revalidate=2592000" env=FVER
   </FilesMatch>
 </IfModule>
+# Subtítulos de los videos
+<IfModule mod_mime.c>
+  AddType text/vtt .vtt
+</IfModule>
