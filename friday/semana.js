@@ -46,6 +46,7 @@ P.semPinta = { pinta, par, cr, punto };   // para medir el contraste en las prue
 const colores = () => { const c = ((P.puente && P.puente.board && P.puente.board.cols) || []).find(x => x.id === 'status'), L = c ? Object.values(c.L || {}) : [], out = {}, us = new Set(L.map(l => String(l[1]).toLowerCase()));
   const ms = P.members(), pr = m => llano(m.name).split(/\s+/)[0];
   ms.forEach(m => { const l = L.find(l => llano(l[0]) === llano(m.name)) || (ms.filter(x => pr(x) === pr(m)).length === 1 && L.find(l => llano(l[0]) === pr(m))); if (l) out[m.id] = l[1]; });
+  ms.forEach(m => { if (!out[m.id] && /^#[0-9a-f]{6}$/i.test(m.color || '')) { out[m.id] = m.color; us.add(m.color.toLowerCase()); } });
   const li = LIBRES.filter(x => !us.has(x)); let k = 0; ms.filter(m => !out[m.id]).sort((a, b) => a.id.localeCompare(b.id)).forEach(m => { out[m.id] = li[k++ % li.length]; }); return out; };
 P.colorDe = id => colores()[id] || '';
 
