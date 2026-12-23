@@ -225,7 +225,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
   case 'autos':openAutos();break;
   case 'columns':openCols();break;
   case 'points':openPoints();break;
-  case 'team':renderTeam();$('#bWipe').textContent='Borrar todo y empezar de cero';$('#dTeam').showModal();break;
+  case 'team':renderTeam();wipeCerrar();$('#dTeam').showModal();break;
   case 'rules':$('#dRules').showModal();break;
   case 'welcome':openWelcome(false);break;
   case 'cmd':openCmd();break;
@@ -533,7 +533,7 @@ function renderTeam(){const list=$('#teamList');if(list.contains(document.active
   const ad=isAdmin(),ms=P.members().sort((a,b)=>(a.area||'~').localeCompare(b.area||'~')||a.name.localeCompare(b.name)),linked=ms.filter(m=>m.uid).length;
   $('#teamIntro').innerHTML=P.user&&P.live?`<p class="cap" style="margin:0 0 6px">${linked} de ${ms.length} personas tienen su cuenta vinculada. Cada una entra con su propia cuenta y el tablero sabe quién es: nadie puede actuar ni sumar puntos en nombre de otro.${ad?'':' Solo el administrador puede editar el equipo.'}</p>`:'<p class="cap" style="margin:0 0 6px">Cuando el tablero esté en vivo, aquí vinculas a cada persona con su cuenta.</p>';
   list.innerHTML=ms.map(m=>`<div class="tm">${avFoto(m)}<div class="tmn"><b>${esc(m.name)}</b>${ad?`<span class="tmsel"><select data-tarea="${esc(m.id)}" aria-label="Departamento de ${esc(m.name)}">${[...new Set([...P.DEPTS0,...P.depts()]),''].map(a=>`<option value="${esc(a)}" ${a===(m.area||'')?'selected':''}>${esc(P.areaN(a))}</option>`).join('')}</select><select data-trole="${esc(m.id)}" aria-label="Rol de ${esc(m.name)}"><option value="equipo">Equipo</option><option value="jefe" ${m.role==='jefe'?'selected':''}>Jefe de área</option></select></span>`:`<small>${esc(P.areaN(m.area))} · ${m.role==='jefe'?'Jefe de área':'Equipo'}</small>`}${canFoto(m)?`<span class="tmf"><button type="button" class="lnk" data-foto="${esc(m.id)}">${Fotos.ok(m)?'Cambiar foto':'Subir foto'}</button>${Fotos.ok(m)?`<button type="button" class="lnk" data-fotoq="${esc(m.id)}">Quitar foto</button>`:''}</span>`:''}</div>${acctCell(m)}${ad?`<button type="button" class="tmx" data-rm="${esc(m.id)}" aria-label="Quitar a ${esc(m.name)}">Quitar</button>`:''}</div>`).join('')||'<p class="cap">Aún no hay nadie. Agrega a la primera persona abajo.</p>';
-  $('#fTeam').hidden=!ad;$('#bWipe').hidden=!ad;$('#welModeBox').hidden=!ad;$('#welMode').value=P.welcomeMode();$('#tAcctF').hidden=!(P.user&&P.live);
+  $('#fTeam').hidden=!ad;$('#bWipe').hidden=!ad||!$('#wipeBox').hidden;if(!ad)$('#wipeBox').hidden=true;$('#welModeBox').hidden=!ad;$('#welMode').value=P.welcomeMode();$('#tAcctF').hidden=!(P.user&&P.live);
   $('#areas').innerHTML=[...new Set([...P.DEPTS0,...P.depts()])].map(a=>`<option value="${esc(a)}">`).join('');
   const ids=ms.filter(m=>m.uid).map(m=>m.uid);
   if(P.user&&ids.length)P.user.profiles(ids).then(ps=>{ids.forEach(id=>{const p=ps[id];if(!p)return;list.querySelectorAll(`[data-acct="${CSS.escape(id)}"]`).forEach(el=>el.textContent=p.name||'Cuenta vinculada');list.querySelectorAll(`[data-acmail="${CSS.escape(id)}"]`).forEach(el=>el.textContent=p.email||'')})})}
@@ -559,7 +559,13 @@ $('#tAcct').addEventListener('input',e=>{$('#tAcct').dataset.uid='';runSearch(e.
 $('#tAcct').addEventListener('blur',()=>setTimeout(()=>{$('#tAcctR').hidden=true},150));
 $('#tAcctR').addEventListener('click',e=>{const pk=e.target.closest('[data-pick]');if(!pk)return;const nm=pk.querySelector('b').textContent;$('#tAcct').dataset.uid=pk.dataset.pick;$('#tAcct').value=nm;if(!$('#tN').value.trim())$('#tN').value=nm;$('#tAcctR').hidden=true});
 $('#fTeam').addEventListener('submit',e=>{e.preventDefault();if(!isAdmin())return;const m={id:P.uid(),name:$('#tN').value.trim(),area:$('#tA').value.trim(),role:$('#tR').value};if(!m.name||!m.area)return;const u=$('#tAcct').dataset.uid;if(u){const prev=P.members().find(x=>x.uid===u);if(prev){const {uid:_,...r}=prev;P.put('team',r)}m.uid=u}P.put('team',m);$('#tN').value='';$('#tAcct').value='';$('#tAcct').dataset.uid='';P.toast(m.name+' agregado al equipo',null)});
-$('#bWipe').addEventListener('click',e=>{const b=e.currentTarget;if(b.textContent!=='Sí, borrar todo'){b.textContent='Sí, borrar todo';return}P.wiping=true;for(const col of ['cards','events','team','updates','acts','notes'])for(const id of Object.keys(P.S[col]))P.del(col,id);P.wiping=false;P.me='';try{localStorage.removeItem('p2m-me')}catch(x){}b.textContent='Borrado';P.toast('Tablero vacío: agrega a tu equipo',null)});
+/* «Borrar todo» no se ejecuta con dos clics: hay que escribir BORRAR, tal cual, para que el botón se active. */
+const wipeCerrar=()=>{$('#wipeBox').hidden=true;$('#wipeTxt').value='';$('#wipeOk').disabled=true;$('#bWipe').hidden=!isAdmin();$('#bWipe').setAttribute('aria-expanded','false')};
+const wipeVale=()=>$('#wipeTxt').value.trim()==='BORRAR';
+$('#bWipe').addEventListener('click',e=>{e.currentTarget.hidden=true;e.currentTarget.setAttribute('aria-expanded','true');$('#wipeBox').hidden=false;$('#wipeTxt').focus()});
+$('#wipeTxt').addEventListener('input',()=>{$('#wipeOk').disabled=!wipeVale()});
+$('#wipeNo').addEventListener('click',()=>{wipeCerrar();$('#bWipe').focus()});
+$('#wipeBox').addEventListener('submit',e=>{e.preventDefault();if(!wipeVale()||!isAdmin())return;P.wiping=true;for(const col of ['cards','events','team','updates','acts','notes'])for(const id of Object.keys(P.S[col]))P.del(col,id);P.wiping=false;P.me='';try{localStorage.removeItem('p2m-me')}catch(x){}wipeCerrar();P.toast('Tablero vacío: agrega a tu equipo',null)});
 {const chipFoto=()=>{const ch=$('#meChip'),m=P.mem(ch.dataset.m);if(!m||!canFoto(m))return;
   P.menu(ch,[{v:'c',html:Fotos.ok(m)?'Cambiar mi foto':'Subir mi foto'},...(Fotos.ok(m)?[{v:'q',html:'Quitar mi foto'}]:[])],v=>{if(v==='c')subirFoto(m.id);else if(v==='q')setFoto(m.id,'')})};
   $('#meChip').addEventListener('click',chipFoto);$('#meChip').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();chipFoto()}})}

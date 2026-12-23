@@ -15,8 +15,28 @@ const finde = s => [0, 6].includes(P.pd(s).getDay());
 const LIBRES = ['#ffcb00', '#579bfc', '#ff6d3b', '#b884f5', '#2fc6a4', '#d98a9e', '#c4a484', '#7bc8ff', '#e8e07a', '#8f9bff'];
 const llano = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
 const claro = h => { const n = parseInt(h.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255; return (r * .3 + g * .59 + b * .11) < 95 && !P.isDay() ? '#' + [r, g, b].map(x => Math.round(x + (255 - x) * .35).toString(16).padStart(2, '0')).join('') : h; };
-/* Texto oscuro sobre los colores claros (amarillo, celeste) y blanco sobre el resto, para que siempre se lea. */
-const tinta = h => { const n = parseInt(String(h).slice(1), 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) > 165 ? '#1d1d1f' : '#fff'; };
+/* Colores de cada tarjeta, calculados para que todo su texto se lea con un contraste de 4,5:1 o más (WCAG AA):
+   - la tinta es oscura o blanca, la que el color admita; si ninguna llega, el fondo se oscurece o aclara lo mínimo para llegar;
+   - el texto secundario (marca, «+ Urgencia», tarea ya lista) es la misma tinta atenuada solo hasta donde sigue llegando a 4,5:1. */
+const AA = 4.5, OSC = '#1d1d1f', BLA = '#ffffff';
+const rgb = h => { h = String(h || '').trim().replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); const n = parseInt(h, 16) || 0; return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const hex = c => '#' + c.map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join('');
+const mez = (a, b, t) => { const x = rgb(a), y = rgb(b); return hex(x.map((v, i) => v * t + y[i] * (1 - t))); };   // t partes de a, el resto de b
+const lum = h => { const [r, g, b] = rgb(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+/* Cuánto hay que mover un fondo (hacia negro si la tinta es blanca, hacia blanco si es oscura) para que esa tinta llegue a 4,5:1. */
+const ajuste = (bg, ink) => { const a = lum(ink) > .5 ? '#000000' : BLA; for (let k = 0; k <= 100; k += 2) { const b = mez(a, bg, k / 100); if (cr(b, ink) >= AA) return { bg: b, k }; } return { bg: a, k: 100 }; };
+/* Fondo y tinta que se leen. Se conserva la tinta de siempre (blanca, salvo sobre colores claros) mientras baste un retoque pequeño del fondo. */
+const par = bg => { const pref = (r => r[0] * .299 + r[1] * .587 + r[2] * .114 > 165)(rgb(bg)) ? OSC : BLA, otra = pref === OSC ? BLA : OSC;
+  const a = ajuste(bg, pref); if (a.k <= 20) return { bg: a.bg, ink: pref }; const b = ajuste(bg, otra); return b.k < a.k ? { bg: b.bg, ink: otra } : { bg: a.bg, ink: pref }; };
+const suave = (bg, ink, t0) => { for (let t = t0; t < 1; t += .04) { const c = mez(ink, bg, t); if (cr(c, bg) >= AA) return c; } return ink; };
+const PINTA = {};
+const pinta = (pc, ok) => { const day = P.isDay(), k = pc + (ok ? '|ok|' : '|') + (day ? 'd' : 'n'); if (PINTA[k]) return PINTA[k];
+  let bg, ink;
+  if (ok) { const sup = day ? BLA : (getComputedStyle(document.documentElement).getPropertyValue('--n2').trim().match(/^#[0-9a-f]{6}$/i) || ['#1c1a1b'])[0]; ({ bg, ink } = { ...ajuste(mez(pc, sup, day ? .26 : .34), day ? OSC : '#f5f5f7'), ink: day ? OSC : '#f5f5f7' }); }
+  else ({ bg, ink } = par(day ? pc : mez(pc, '#000000', .88)));
+  return PINTA[k] = { bg, ink, soft: suave(bg, ink, ok ? .55 : .7) }; };
+P.semPinta = { pinta, par, cr };   // para medir el contraste en las pruebas
 const colores = () => { const c = ((P.puente && P.puente.board && P.puente.board.cols) || []).find(x => x.id === 'status'), L = c ? Object.values(c.L || {}) : [], out = {}, us = new Set(L.map(l => String(l[1]).toLowerCase()));
   const ms = P.members(), pr = m => llano(m.name).split(/\s+/)[0];
   ms.forEach(m => { const l = L.find(l => llano(l[0]) === llano(m.name)) || (ms.filter(x => pr(x) === pr(m)).length === 1 && L.find(l => llano(l[0]) === pr(m))); if (l) out[m.id] = l[1]; });
@@ -43,15 +63,12 @@ let vuelo = '';
 const URG = { 'Critical ⚠️': 'Crítica', High: 'Alta', Medium: 'Media', Low: 'Baja' };
 const urgN = p => URG[p.n] || p.n || p.k;
 const prioDe = t => { t = llano(t); const k = /^crit/.test(t) ? 'Critica' : /^(alt|high)/.test(t) ? 'Alta' : /^med/.test(t) ? 'Media' : /^(baj|low)/.test(t) ? 'Baja' : ''; return P.PR[k] ? k : ''; };
-const partes = c => { const t = String(c.t || '').trim(), cl = String(c.client || '').trim();
-  const m = t.match(/^(.{2,24}?)\s*(?:\s[-–—]\s|:\s|_)\s*(\S.*)$/), pre = m && m[1].trim().split(/\s+/).length <= 3 && !(m[0].includes('_') && /\s/.test(m[1])) ? m : null;
-  if (cl) return { marca: cl, tarea: pre && llano(pre[1]) === llano(cl) ? pre[2] : t };
-  return pre ? { marca: pre[1].trim(), tarea: pre[2] } : { marca: '', tarea: t }; };
+const partes = P.partes;   // la misma detección que usan el Resumen y Mi día (core.js)
 const tarjeta = (c, C) => { const ok = c.st === 'approved', s0 = P.ST[c.st] || P.ST.none, s = ok && LISTO0.includes(s0.c.toLowerCase()) ? { ...s0, c: '#00a862', ink: '#fff' } : s0, nada = c.st === 'none', pc = c.owner && C[c.owner] ? claro(C[c.owner]) : SIN();
-  const { marca, tarea } = partes(c), pr = c.prio && P.PR[c.prio], quien = c.owner ? P.nm(c.owner) : 'Sin responsable';
-  const est = nada ? `<button type="button" class="est nada" data-act="pick-st" data-id="${esc(c.id)}" aria-label="Sin estado. Poner estado" title="Poner estado"></button>` : `<button type="button" class="est" data-act="pick-st" data-id="${esc(c.id)}" style="--c:${s.c};--i:${s.ink}" title="Cambiar estado">${esc(s.n)}</button>`;
-  const urg = pr ? `<button type="button" class="urg" data-sem="urg" style="--c:${pr.c};--i:${pr.ink}" title="Cambiar urgencia" aria-label="Urgencia ${esc(urgN(pr))}. Cambiar">${esc(urgN(pr))}</button>` : `<button type="button" class="urg nada" data-sem="urg" title="Poner nivel de urgencia">Urgencia</button>`;
-  return `<div class="sem-t${ok ? ' ok' : ''}${c.id === vuelo ? ' vuelo' : ''}" data-id="${esc(c.id)}" style="--pc:${pc};--pi:${tinta(pc)}" title="${esc(quien)}"><span class="marca${marca ? '' : ' sin'}">${marca ? esc(marca) : 'Sin marca'}</span><button type="button" class="tt" data-act="open" data-id="${esc(c.id)}" title="${esc(c.t)} · ${esc(quien)}">${esc(tarea)}</button><button type="button" class="mas" data-sem="mas" aria-label="Mover ${esc(c.t)}" title="Mover o cambiar responsable">${PTS}</button><span class="tb0">${urg}${est}</span></div>`; };
+  const { marca, tarea } = partes(c), pt = pinta(pc, ok), pr = c.prio && P.PR[c.prio], quien = c.owner ? P.nm(c.owner) : 'Sin responsable';
+  const est = nada ? `<button type="button" class="est nada" data-act="pick-st" data-id="${esc(c.id)}" aria-label="Sin estado. Poner estado" title="Poner estado"></button>` : (pe => `<button type="button" class="est" data-act="pick-st" data-id="${esc(c.id)}" style="--c:${pe.bg};--i:${pe.ink}" title="Cambiar estado">${esc(s.n)}</button>`)(par(s.c));
+  const pu = pr && par(pr.c), urg = pr ? `<button type="button" class="urg" data-sem="urg" style="--c:${pu.bg};--i:${pu.ink}" title="Cambiar urgencia" aria-label="Urgencia ${esc(urgN(pr))}. Cambiar">${esc(urgN(pr))}</button>` : `<button type="button" class="urg nada" data-sem="urg" title="Poner nivel de urgencia" aria-label="Poner nivel de urgencia">+ Urgencia</button>`;
+  return `<div class="sem-t${ok ? ' ok' : ''}${c.id === vuelo ? ' vuelo' : ''}" data-id="${esc(c.id)}" style="--pc:${pc};--bg:${pt.bg};--pi:${pt.ink};--ps:${pt.soft}" title="${esc(quien)}"><span class="marca${marca ? '' : ' sin'}">${marca ? esc(marca) : 'Sin marca'}</span><button type="button" class="tt" data-act="open" data-id="${esc(c.id)}" title="${esc(c.t)} · ${esc(quien)}">${esc(tarea)}</button><button type="button" class="mas" data-sem="mas" aria-label="Mover ${esc(c.t)}" title="Mover o cambiar responsable">${PTS}</button><span class="tb0">${urg}${est}</span></div>`; };
 
 P.views.semana = () => { const C = colores(), { pool, sem } = datos(), ms = P.members(), hoy = P.today(), dias = DIAS.map((n, i) => ({ n, k: P.addD(E.lun, i) }));
   const vie = dias[4].k, m1 = P.pd(E.lun), m2 = P.pd(vie), mes = d => d.toLocaleDateString('es', { month: 'long' });
@@ -100,7 +117,7 @@ const campo = (id, c, nombre, html) => `<div class="sm-r"><label for="${id}" tit
 const abrir = () => { const R = P.puente, b = R && R.ready && R.board ? R.board : null, ms = P.members(), C = colores(); let dl = document.getElementById('dSem');
   if (!dl) { dl = document.createElement('dialog'); dl.id = 'dSem'; dl.className = 'sem-dlg'; document.body.appendChild(dl); }
   const op = (v, t, c, on) => `<option value="${esc(v)}"${c ? ` data-c="${esc(c)}"` : ''}${on ? ' selected' : ''}>${esc(t)}</option>`, filas = [];
-  if (b && (b.groups || []).length) filas.push(campo('smG', 'g', 'Grupo', `<span class="pt"></span><select id="smG">${b.groups.map(g => op(g.id, g.t, g.c)).join('')}</select>`));
+  if (b && (b.groups || []).length) filas.push(campo('smG', 'g', 'Grupo', `<span class="pt"></span><select id="smG">${(g0 => b.groups.map(g => op(g.id, g.t, g.c, g === g0)).join(''))(b.groups.find(g => !(R.grupoListo && R.grupoListo(g.id))))}</select>`));
   (b ? b.cols || [] : SIN_TABLERO).forEach(c => { const id = 'smc-' + c.id, col = ` data-col="${esc(c.id)}"`;
     if (c.id === 'status') filas.push(campo(id, 'status', c.t, `<span class="pt"></span><select id="${id}" data-k="owner">${op('', 'Sin responsable')}${ms.map(m => op(m.id, m.name, claro(C[m.id]), m.id === E.per)).join('')}</select>`));
     else if (c.k === 'status' && /^cliente/i.test(c.t || '') && R.clientes) { const L = R.clientes(), og = (t, l, f) => l.length ? `<optgroup label="${t}">${l.map(f).join('')}</optgroup>` : '', cl = x => op('c:' + x.n, x.n, x.c);
@@ -150,7 +167,7 @@ const aterrizar = (q, pone) => { const g = q.g, B = document.body; B.classList.a
     if (QUIETO.matches || !g.animate) return fin();
     if (!el) { vuelo = ''; g.animate({ opacity: [1, 0], scale: ['1', '.9'] }, { duration: 180, easing: 'ease-in' }).onfinish = () => g.remove(); return; }
     if (el.closest('.sem-list')) el.scrollIntoView({ block: 'nearest' });
-    const r = el.getBoundingClientRect(), de = g.style.transform; g.className = el.className.replace(/\b(vuelo|ph)\b/g, '') + ' fant'; g.innerHTML = el.innerHTML; g.style.setProperty('--pc', el.style.getPropertyValue('--pc')); g.style.setProperty('--pi', el.style.getPropertyValue('--pi'));
+    const r = el.getBoundingClientRect(), de = g.style.transform; g.className = el.className.replace(/\b(vuelo|ph)\b/g, '') + ' fant'; g.innerHTML = el.innerHTML; ['--pc', '--bg', '--pi', '--ps'].forEach(v => g.style.setProperty(v, el.style.getPropertyValue(v)));
     let hecho = false; const una = () => { if (!hecho) { hecho = true; fin(); } };
     const a = g.animate([{ transform: de, width: q.w + 'px', boxShadow: SOMBRA[0] }, { transform: `translate3d(${r.left.toFixed(1)}px,${r.top.toFixed(1)}px,0) perspective(900px) rotateX(0deg) rotateY(0deg) rotate(0deg) scale(1)`, width: r.width + 'px', boxShadow: SOMBRA[1] }], { duration: 440, easing: 'cubic-bezier(.22,1.2,.36,1)', fill: 'forwards' });
     a.onfinish = una; a.oncancel = una; setTimeout(una, 700); })); };

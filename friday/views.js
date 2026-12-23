@@ -44,7 +44,7 @@ P.views.resumen=()=>{
   const KIND={4:['Revisión atrasada','bad'],3:['Bloqueada','bad'],2.5:['Cliente sin responder','mid'],2:['Vencida','mid'],1:['Sin movimiento','mid']};
   allProbs.sort((x,y)=>y.i.s-x.i.s||P.byDue(x.c,y.c));
   const detail=x=>x.i.s===2.5?x.i.why:x.i.s===3?(x.c.blkBy||'sin detalle'):x.i.s===4?x.i.why.replace('revisión atrasada ','')+' de atraso':x.i.s===2?(x.c.st==='client'?'esperando al cliente desde ':'')+'venció el '+P.fmtDate(x.c.due):x.i.why.replace('quieta ','')+' sin cambios';
-  const issues=allProbs.slice(0,8).map(x=>`<div class="irow"><span class="st ${KIND[x.i.s][1]}">${KIND[x.i.s][0]}</span><button class="lnk itask" data-act="open" data-id="${esc(x.c.id)}"><b>${esc(x.c.t)}</b><small>${esc(x.c.client||'Sin cliente')}</small></button><span class="idet">${esc(detail(x))}</span><span class="iwho">${esc(x.i.who||'—')}</span></div>`).join('');
+  const issues=allProbs.slice(0,8).map(x=>`<div class="irow"><span class="st ${KIND[x.i.s][1]}">${KIND[x.i.s][0]}</span><button class="lnk itask" data-act="open" data-id="${esc(x.c.id)}"><b>${esc(P.partes(x.c).tarea)}</b><small>${esc(P.partes(x.c).marca||'Sin marca')}</small></button><span class="idet">${esc(detail(x))}</span><span class="iwho">${esc(x.i.who||'—')}</span></div>`).join('');
   const ot0=P.onTime(()=>true);
   const deps=`<section class="ov"><div class="ovh"><h1>Así vamos hoy</h1><p class="cap">${esc(new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'}))}</p></div>
     <div class="kpis4"><div><b>${tA}</b><span>tareas activas</span></div><div><b>${tW}</b><span>esperando revisión o cliente</span></div><div><b class="${allProbs.length?'bad':''}">${allProbs.length}</b><span>trabadas</span></div><div><b>${ot0?Math.round(ot0.r*100)+'%':'—'}</b><span>entregas a tiempo en ${esc(mon)}</span></div></div>
@@ -325,7 +325,7 @@ P.views.charts=dept=>{
 P.views.myday=()=>{const me=P.me,m=P.mem(me);
   if(!m)return `<section class="ov"><div class="ovh"><h1>Mi día</h1></div><p class="okmsg" style="color:var(--soft)">${P.uidMe&&P.live?'Tu cuenta aún no está vinculada a nadie del equipo. Pide al administrador que te vincule en «Equipo».':'Elige tu nombre arriba para ver lo que te toca hoy.'}</p></section>`;
   const t=P.today(),all=P.cards().filter(c=>c.st!=='approved'),mine=all.filter(c=>P.isOf(c,me));
-  const row=c=>{const [dt,dc]=dueTxt(c);return `<button class="mrow" data-act="open" data-id="${esc(c.id)}"><span class="cellfill sm" style="--c:${P.ST[c.st].c};--i:${P.ST[c.st].ink}">${P.ST[c.st].n}</span><span class="mt"><b>${esc(c.t)}</b><small>${esc(c.client||'Sin cliente')}${c.req?' · pedido de '+esc(c.req.dept):''}</small></span><span class="mdue ${dc}">${esc(dt||P.fmtDate(c.due))}</span></button>`};
+  const row=c=>{const [dt,dc]=dueTxt(c);return `<button class="mrow" data-act="open" data-id="${esc(c.id)}"><span class="cellfill sm" style="--c:${P.ST[c.st].c};--i:${P.ST[c.st].ink}">${P.ST[c.st].n}</span><span class="mt"><b>${esc(P.partes(c).tarea)}</b><small>${esc(P.partes(c).marca||'Sin marca')}${c.req?' · pedido de '+esc(c.req.dept):''}</small></span><span class="mdue ${dc}">${esc(dt||P.fmtDate(c.due))}</span></button>`};
   const sec=(title,list,empty,extra='')=>`<section class="msec"><h2>${title}${list.length?` <span class="cnt3">${list.length}</span>`:''}</h2>${extra}${list.length?`<div class="mlist">${list.map(row).join('')}</div>`:`<p class="cap">${empty}</p>`}</section>`;
   const byDue=(a,b)=>P.byDue(a,b);
   const today=mine.filter(c=>c.st!=='client'&&c.st!=='review'&&c.due&&c.due<=t).sort(byDue);

@@ -1,5 +1,6 @@
 /* Puente entre las tareas de Friday y el tablero «PLANIFICACIÓN GENERAL PM».
    - Cada elemento del tablero que no está en «LISTO» es una tarea en Resumen, Mi día y el resto de Friday.
+   - Lo que está en el grupo «Listo» cuenta como terminado aunque su etiqueta no lo diga (sin puntos ni fecha de entrega).
    - Lo que se cambia en la tarea (nombre, fecha, responsable, aprobarla) se escribe en el elemento, y al revés.
    - Los datos propios de Friday (estado, puntos, tiempos, brief) siguen guardados en la tarea. */
 (() => {
@@ -16,6 +17,10 @@ const txt = i => { const c = col(); return i == null || !c || !c.L || !c.L[i] ? 
 const isDone = i => { const c = col(); return i != null && !!c && ((c.done || []).includes(+i) || /^listo/i.test(txt(i))); };
 const isOff = i => /^(feriado|vacaci)/i.test(txt(i));
 const llano = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+/* Grupos «Listo» del tablero («Listo», «Listos», «LISTO! :)»…): lo que está en ellos cuenta como terminado aunque su etiqueta no diga LISTO.
+   Solo valen si el tablero tiene además otro grupo: cuando «Listo» es el único grupo, estar en él no distingue lo terminado de lo pendiente. */
+const gListo = () => { const gs = (R.board && R.board.groups) || [], l = gs.filter(g => /^listos?[^a-z0-9]*$/.test(llano(g.t))); return new Set(gs.length > l.length ? l.map(g => g.id) : []); };
+R.grupoListo = g => gListo().has(g);
 /* Persona a la que corresponde una etiqueta: por nombre completo o, si es única, por su primer nombre. */
 const memOf = i => { const t = llano(txt(i)); if (!t) return '';
   const ms = Object.values(P.S.team).map(m => ({ id: m.id, n: llano(m.name) }));
@@ -27,13 +32,13 @@ const sinId = o => { const { id, ...r } = o; return JSON.parse(JSON.stringify(r)
 const guardar = (c, o) => { if (R.db) R.db.doc(c + '/' + o.id).set(sinId(o)).catch(e => console.warn(e)); };
 
 /* ---------- del tablero a las tareas ---------- */
-const make = (it, s, k) => {
-  s = s || {}; const v = it.v || {}, idx = v[SC], done = isDone(idx), off = !done && isOff(idx);
+const make = (it, s, k, grp) => {
+  s = s || {}; const v = it.v || {}, idx = v[SC], lab = isDone(idx), done = lab || !!grp, off = !done && isOff(idx);
   const d = String(v[DC] || ''), due = d.slice(0, 10), hr = d.length > 10 ? d.slice(11, 16) : '';
   const since = s.since || Date.parse(it.at || '') || T0;
   const c = { ...BASE, since, created: since, ...s, id: cid(it), t: it.n || '', dept: DEPT, grp: s.grp || GRP, pos: k,
     due, start: due ? (s.due === due && s.start ? s.start : due) : '', hr,
-    owner: done ? (s.owner || '') : off ? '' : memOf(idx),
+    owner: lab ? (s.owner || '') : off ? '' : memOf(idx),
     st: done ? 'approved' : (s.st && s.st !== 'approved' ? s.st : (s.prevSt || 'none')),
     tipo: off ? 'Feriado' : (s.tipo === 'Feriado' ? '' : s.tipo || ''),
     brief: s.brief && Object.keys(s.brief).length ? s.brief : (v[LC] ? { obj: v[LC] } : {}) };
@@ -42,19 +47,24 @@ const make = (it, s, k) => {
 
 const merge = () => {
   if (!R.ready) return;
-  const raw = P.rawCards || {}, out = {}, have = new Set(), prev = {}; R.byCard = {};
+  const raw = P.rawCards || {}, out = {}, have = new Set(), prev = {}, GL = gListo(); R.byCard = {};
   Object.values(R.items).sort((a, b) => (a.pos || 0) - (b.pos || 0)).forEach((it, k) => {
-    const id = cid(it), done = isDone((it.v || {})[SC]); let s = raw[id]; R.byCard[id] = it.id; have.add(id);
+    const id = cid(it), lab = isDone((it.v || {})[SC]), grp = !lab && GL.has(it.g), done = lab || grp; let s = raw[id]; R.byCard[id] = it.id; have.add(id);
     if (P.live) {
-      /* Se marcó LISTO en el tablero: la tarea queda aprobada, con su fecha de entrega registrada. */
-      if (done && ((s && s.st !== 'approved') || (!s && R.prev[id]))) {
-        const b0 = s || R.prev[id]; s = { ...b0, prevSt: b0.st === 'approved' ? 'none' : b0.st, st: 'approved', ...(b0.scored && b0.okAt ? {} : { scored: true, okAt: Date.now(), ok: !b0.due || P.today() <= b0.due }) };
+      /* Se marcó LISTO en el tablero: la tarea queda aprobada, con su fecha de entrega registrada.
+         Vale también para la que estaba terminada solo por su grupo (gl): al marcarla LISTO recibe su entrega. */
+      if (lab && ((s && (s.st !== 'approved' || s.gl)) || (!s && R.prev[id]))) {
+        const b0 = s || R.prev[id]; s = { ...b0, prevSt: b0.st === 'approved' ? (b0.prevSt || 'none') : b0.st, st: 'approved', ...(b0.scored && b0.okAt ? {} : { scored: true, okAt: Date.now(), ok: !b0.due || P.today() <= b0.due }) };
+        delete s.gl; raw[id] = s; guardar('cards', s); }
+      /* Está en el grupo «Listo» sin la etiqueta: cuenta como terminada, pero no recibe puntos ni fecha de entrega por eso. */
+      else if (grp && ((s && s.st !== 'approved') || (!s && R.prev[id]))) {
+        const b0 = s || R.prev[id]; s = { ...b0, prevSt: b0.st, st: 'approved', gl: true };
         raw[id] = s; guardar('cards', s); }
-      /* Se quitó LISTO en el tablero: la tarea vuelve al estado que tenía. */
-      else if (!done && s && s.st === 'approved') { s = { ...s, st: s.prevSt || 'none', scored: false }; delete s.okAt; delete s.ok; raw[id] = s; guardar('cards', s); }
+      /* Se quitó LISTO en el tablero, o salió del grupo «Listo»: la tarea vuelve al estado que tenía. */
+      else if (!done && s && s.st === 'approved') { const g0 = s.gl; s = { ...s, st: s.prevSt || 'none' }; delete s.gl; if (!g0) { s.scored = false; delete s.okAt; delete s.ok; } raw[id] = s; guardar('cards', s); }
     }
     if (done && !s) return;
-    out[id] = make(it, s, k); if (!done) prev[id] = out[id]; });
+    out[id] = make(it, s, k, grp); if (!done) prev[id] = out[id]; });
   for (const id in raw) { if (have.has(id)) continue; const c = raw[id]; if (P.oculto(c.dept)) continue;
     if (c.grp === GRP && c.dept === DEPT && /^(mon-|cr-)/.test(id) && !(R.arch[id] && c.st === 'approved')) continue;   // su elemento ya no está en el tablero (lo aprobado y archivado sí cuenta)
     out[id] = c; }
@@ -75,7 +85,7 @@ const back = o => {
   let it = itemOf(o.id), ch = false;
   if (!it) { if (o.dept !== DEPT || R.arch[o.id]) return;
     if (R.trash[o.id]) { it = R.trash[o.id]; delete R.trash[o.id]; }   // se deshizo una eliminación
-    else { const g = ((R.board.groups || [])[0] || {}).id || 'new_group', min = Math.min(0, ...Object.values(R.items).map(i => i.pos || 0));
+    else { const GL = gListo(), g = ((R.board.groups || []).find(x => !GL.has(x.id)) || (R.board.groups || [])[0] || {}).id || 'new_group', min = Math.min(0, ...Object.values(R.items).map(i => i.pos || 0));
       it = { id: 'i' + P.uid(), b: B, g, n: o.t || 'Tarea', pos: min - 65536, v: {}, at: new Date().toISOString(), by: P.me || '', c: o.id }; }
     ch = true; R.byCard[o.id] = it.id; }
   else if (o.dept !== DEPT) {   // la tarea pasó a otro departamento: sale del tablero de Creativos
@@ -84,9 +94,12 @@ const back = o => {
   if ((o.t || '') !== (n.n || '')) { n.n = o.t || ''; ch = true; }
   const d = String(n.v[DC] || ''), want = o.due ? o.due + (o.hr ? 'T' + o.hr : '') : '';
   if (d.slice(0, 10) !== (o.due || '') || (o.due && (d.length > 10 ? d.slice(11, 16) : '') !== (o.hr || ''))) { if (want) n.v[DC] = want; else delete n.v[DC]; ch = true; }
-  const idx = n.v[SC], cd = isDone(idx), co = isOff(idx); let ni;
-  if (o.st === 'approved') { if (!cd) ni = doneIdx(); }
-  else if (cd || (co ? !!o.owner : memOf(idx) !== (o.owner || ''))) ni = o.owner ? labFor(o.owner) : (o.off ? offIdx() : null);
+  const idx = n.v[SC], cd = isDone(idx), co = isOff(idx), GL = gListo(), gd = !cd && GL.has(n.g); let ni;
+  if (o.st === 'approved') { if (!cd && !gd) ni = doneIdx(); }   // la que ya está terminada por su grupo conserva su etiqueta
+  else {
+    /* Se reabrió en Friday una tarea que estaba terminada solo por su grupo: su elemento sale del grupo «Listo». */
+    if (gd && o.gl) { const g2 = (R.board.groups || []).find(x => !GL.has(x.id)); if (g2) { n.g = g2.id; ch = true; } delete o.gl; }
+    if (cd || (co ? !!o.owner : memOf(idx) !== (o.owner || ''))) ni = o.owner ? labFor(o.owner) : (o.off ? offIdx() : null); }
   if (ni !== undefined) { if (ni == null) delete n.v[SC]; else n.v[SC] = ni; ch = true; }
   if (ch) { R.items[n.id] = n; guardar('mi', n); } };
 

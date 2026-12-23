@@ -56,20 +56,21 @@ dialog.sem-dlg{--mag:#e6127d;width:min(580px,calc(100vw - 24px))}
 .sem-who{padding:10px;display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.3;min-width:0}.sem-who i{width:4px;align-self:stretch;border-radius:4px;background:var(--pc);flex:none}
 .sem-who>span{min-width:0;overflow-wrap:anywhere}.sem-who small{display:block;color:var(--soft);font-size:12px}
 /* Tarjeta: color plano de su responsable y sombra, como una tarjeta de monday. Título primero, después de quién es y cómo va, y al final el contexto en pequeño */
-.sem-t{position:relative;display:grid;gap:6px;padding:11px 12px;border-radius:10px;background:var(--pc);background:color-mix(in srgb,var(--pc) 88%,#000);box-shadow:0 1px 2px rgba(0,0,0,.34),0 5px 14px rgba(0,0,0,.3);cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;min-width:0;color:var(--pi,#fff)}
-:root[data-mode=day] .sem-t{background:var(--pc);box-shadow:0 1px 2px rgba(0,0,0,.14),0 5px 14px rgba(0,0,0,.13)}
+/* --bg, --pi y --ps los calcula semana.js para que el texto llegue siempre a 4,5:1 sobre su fondo. */
+.sem-t{position:relative;display:grid;gap:6px;padding:11px 12px;border-radius:10px;background:var(--bg,var(--pc));box-shadow:0 1px 2px rgba(0,0,0,.34),0 5px 14px rgba(0,0,0,.3);cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;min-width:0;color:var(--pi,#fff)}
+:root[data-mode=day] .sem-t{box-shadow:0 1px 2px rgba(0,0,0,.14),0 5px 14px rgba(0,0,0,.13)}
 .sem-t button{font-family:inherit;color:inherit}
-.sem-t .marca{padding-right:20px;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;line-height:1.25;opacity:.82;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sem-t .marca.sin{font-weight:500;opacity:.5;text-transform:none;letter-spacing:0;font-size:11.5px}
+.sem-t .marca{padding-right:20px;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;line-height:1.25;color:var(--ps,inherit);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sem-t .marca.sin{font-weight:400;text-transform:none;letter-spacing:0;font-size:11.5px}
 .sem-t .tt{border:0;background:none;padding:0;text-align:left;font-size:14.5px;font-weight:600;line-height:1.28;letter-spacing:-.008em;cursor:inherit;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .sem-t .tb0{display:flex;align-items:center;gap:8px;min-width:0;min-height:20px;margin-top:2px}
 .sem-t .urg{flex:0 1 auto;min-width:0;border:0;border-radius:99px;height:20px;padding:0 9px;font-size:11.5px;font-weight:600;background:var(--c);color:var(--i)!important;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--pi,#fff) 60%,transparent);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sem-t .urg.nada{background:none;color:inherit!important;font-weight:500;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.5;transition:opacity .2s}.sem-t .urg.nada:hover{opacity:1}.sem-t.ok .urg{opacity:.6}
+.sem-t .urg.nada,.sem-t.ok .urg{background:none;color:var(--ps,inherit)!important;font-weight:500;box-shadow:inset 0 0 0 1px currentColor;transition:color .2s}.sem-t .urg.nada:hover{color:var(--pi,inherit)!important}
 .sem-t .est{flex:none;margin-left:auto;max-width:48%;border:0;border-radius:99px;height:20px;padding:0 9px;font-size:11.5px;font-weight:500;background:var(--c);color:var(--i)!important;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--pi,#fff) 60%,transparent);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sem-t .est.nada{width:18px;height:18px;padding:0;background:none;color:inherit!important;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.55;transition:opacity .2s}
-.sem-t .est.nada:hover{opacity:1}
+.sem-t .est.nada{width:18px;height:18px;padding:0;background:none;color:var(--ps,inherit)!important;box-shadow:inset 0 0 0 1.5px currentColor;transition:color .2s}
+.sem-t .est.nada:hover{color:var(--pi,inherit)!important}
 .sem-t .mas{position:absolute;right:3px;top:5px;width:24px;height:24px;border:0;background:none;border-radius:6px;display:grid;place-items:center;opacity:0;cursor:pointer}.sem-t:hover .mas,.sem-t .mas:focus-visible{opacity:.8}.sem-t .mas:hover{background:rgba(127,127,127,.25)}.sem-t .mas svg{fill:currentColor}
-.sem-t.ok{background:color-mix(in srgb,var(--pc) 34%,var(--sup));color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.2)}:root[data-mode=day] .sem-t.ok{background:color-mix(in srgb,var(--pc) 26%,#fff)}
-.sem-t.ok .tt{text-decoration:line-through;font-weight:500;opacity:.55}
+.sem-t.ok{box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.sem-t.ok .tt{text-decoration:line-through;font-weight:500;color:var(--ps,inherit)}
 .sem-t.vuelo{visibility:hidden}
 .sem-off{padding:6px 9px;border-radius:8px;border:1px dashed var(--line);color:var(--soft);font-size:12.5px}
 .sem-t.ph{opacity:.22}.sem .over{background:color-mix(in srgb,var(--ink) 6%,transparent)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 42%,transparent)}

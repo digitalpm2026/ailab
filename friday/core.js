@@ -114,6 +114,12 @@ P.hm=ts=>new Date(ts).toLocaleTimeString('es-EC',{hour:'numeric',minute:'2-digit
 P.CHECK_DEF={Creativos:['Ortografía y textos revisados','Medidas y formatos correctos para cada red','Logo, colores y tipografías de la marca','Legales y condiciones incluidos','Archivos fuente guardados en la carpeta del cliente'],Digital:['Enlaces y UTM probados','Segmentación y público revisados','Presupuesto y fechas correctos','Copys revisados','Píxel y conversiones funcionando'],Comercial:['Montos y condiciones revisados','Datos del cliente correctos','Alcance y entregables claros','Fechas comprometidas realistas','Ortografía y formato revisados']};
 P.checklist=a=>{const b=P.S.boards[a];return Array.isArray(b?.checklist)?b.checklist:(P.CHECK_DEF[a]||[])};
 P.depts=()=>[...new Set(Object.values(P.S.team).map(m=>m.area).filter(Boolean))].sort((x,y)=>{const i=DORDER.indexOf(x),j=DORDER.indexOf(y);return (i<0?99:i)-(j<0?99:j)||x.localeCompare(y)});
+/* Marca y tarea de una tarjeta, iguales en la Semana, el Resumen y Mi día. La marca es el cliente de la tarea;
+   si no lo tiene y el nombre empieza por «MARCA - …» o «Marca_…», se toma de ahí. Solo cambia lo que se muestra: el nombre guardado no se toca. */
+P.partes=c=>{const ll=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase(),t=String(c.t||'').trim(),cl=String(c.client||'').trim();
+  const m=t.match(/^(.{2,24}?)\s*(?:\s[-–—]\s|:\s|_)\s*(\S.*)$/),pre=m&&m[1].trim().split(/\s+/).length<=3&&!(m[0].includes('_')&&/\s/.test(m[1]))?m:null;
+  if(cl)return{marca:cl,tarea:pre&&ll(pre[1])===ll(cl)?pre[2]:t};
+  return pre?{marca:pre[1].trim(),tarea:pre[2]}:{marca:'',tarea:t}};
 P.slug=a=>String(a).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'tablero';
 P.boss=a=>Object.values(P.S.team).find(m=>m.area===a&&m.role==='jefe');
 P.members=a=>Object.values(P.S.team).filter(m=>!a||m.area===a).sort((x,y)=>x.name.localeCompare(y.name));
