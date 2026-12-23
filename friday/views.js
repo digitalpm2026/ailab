@@ -344,20 +344,26 @@ P.views.myday=()=>{const me=P.me,m=P.mem(me);
   const ci=P.S.checkins[me+'_'+t]||{};
   const fz=P.focusOf(me),fmin=ci.focusMin||0;
   const focusBox=`<div class="cibox fbox"><h2>Enfoque</h2>${fz?`<p class="fnow">En foco hasta las ${esc(P.hm(fz.until))}</p>`:'<p class="cap">Temporizador de foco, Mis 3 de hoy y tu tiempo concentrado tienen su propia pestaña.</p>'}<div class="row"><a class="btn" href="#enfoque">Ir a Enfoque</a><button class="btn" data-act="ezpop">Ventana aparte</button></div><p class="cap fsum">Hoy: ${fmin} min de foco</p></div>`;
-  return `<section class="ov myday"><div class="ovh"><h1>Mi día</h1><p class="cap">${esc(new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'}))}</p></div>
-    <div class="mgrid"><div class="mcol">
-      ${sec('Para hoy o atrasado',today,'Nada vence hoy. Buen momento para adelantar lo próximo.')}
-      ${sec('Me toca revisar',review,'Nada que revisar. Buen momento para adelantar algo de la semana.','<p class="cap">Revisa dentro de 24 horas hábiles y suma +1.</p>')}
-      ${sec('En curso',doing,'No tienes tareas en curso.',`<p class="cap ${w>P.WIP?'bad':''}">${w} de ${P.WIP} como máximo${w>P.WIP?': termina una antes de empezar otra':''}.</p>`)}
-      ${asked.length?sec('Pedidos que te hicieron',asked,''):''}
-      ${sec('Esperando al cliente',wait,'Nada esperando al cliente.')}
-      ${sec('Próximos 7 días',next,'Nada más en la semana.')}
-      ${nodate.length?sec('Sin fecha',nodate,''):''}
-    </div><aside class="mside">${focusBox}<form id="fCheck" class="cibox"><h2>Check-in de hoy</h2><p class="cap">Tres líneas, sin reunión. Tu jefe lo ve en el resumen.</p>
+  /* Las secciones vacías no ocupan una sección cada una: se resumen en una sola línea al final. «Para hoy» siempre se muestra, y «En curso» también si se pasó del límite. */
+  const vac=[],plegar=(title,list,empty,extra,fija)=>list.length||fija?sec(title,list,empty,extra):(vac.push(title),'');
+  const sHoy=sec('Para hoy o atrasado',today,'Nada vence hoy. Buen momento para adelantar lo próximo.');
+  const resto=[plegar('Me toca revisar',review,'','<p class="cap">Revisa dentro de 24 horas hábiles y suma +1.</p>'),
+    doing.length||w>P.WIP?sec('En curso',doing,'Tus tareas en curso están arriba, en «Para hoy o atrasado».',`<p class="cap ${w>P.WIP?'bad':''}">${w} de ${P.WIP} como máximo${w>P.WIP?': termina una antes de empezar otra':''}.</p>`):(w||vac.push('En curso'),''),
+    asked.length?sec('Pedidos que te hicieron',asked,''):'',
+    plegar('Esperando al cliente',wait,''),plegar('Próximos 7 días',next,''),
+    nodate.length?sec('Sin fecha',nodate,''):''].join('');
+  const q=vac.map(x=>'«'+x+'»'),enCurso=w&&!doing.length&&w<=P.WIP?`En curso: ${w} de ${P.WIP} como máximo.`:'',nada=q.length?`Nada en ${q.length>1?q.slice(0,-1).join(', ')+' ni '+q[q.length-1]:q[0]}.`:'',vacias=nada||enCurso?`<p class="cap mvac">${[enCurso,nada].filter(Boolean).join(' ')}</p>`:'';
+  const form=`<form id="fCheck" class="cibox"><h2>Check-in de hoy</h2><p class="cap">Tres líneas, sin reunión. Tu jefe lo ve en el resumen.</p>
       <label>¿Qué terminaste ayer?<textarea id="ciDid" rows="2" maxlength="240">${esc(ci.did||'')}</textarea></label>
       <label>¿Qué harás hoy?<textarea id="ciWill" rows="2" maxlength="240">${esc(ci.will||'')}</textarea></label>
       <label>¿Algo te frena?<textarea id="ciBlock" rows="2" maxlength="240" placeholder="Si no, déjalo vacío">${esc(ci.block||'')}</textarea></label>
-      <button class="btn main">${ci.at?'Actualizar check-in':'Guardar check-in'}</button>${ci.at?`<p class="cap okc">Hecho ${esc(P.ago?P.ago(ci.at):'')}</p>`:''}</form></aside></div></section>`};
+      <button class="btn main">${ci.at?'Actualizar check-in':'Guardar check-in'}</button>${ci.at?`<p class="cap okc">Hecho ${esc(P.ago?P.ago(ci.at):'')}</p>`:''}</form>`;
+  const cab=`<section class="ov myday"><div class="ovh"><h1>Mi día</h1><p class="cap">${esc(new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'}))}</p></div>`;
+  /* En una columna (celular) el orden del documento es el que se ve: lo de hoy, el check-in y después lo demás. Hecho el check-in, queda en una línea. */
+  if(UNACOL.matches){const hecho=ci.at&&!P.V.ciEd?`<div class="cibox cidone"><p><b>Check-in hecho</b> <span class="cap okc">${esc(P.ago?P.ago(ci.at):'')}</span></p><button type="button" class="btn" data-act="ci-ed">Editar</button></div>`:form;
+    return `${cab}<div class="mgrid"><div class="mcol">${sHoy}<div class="msec">${hecho}</div>${resto}${vacias}<div class="msec mfoco">${focusBox}</div></div></div></section>`}
+  return `${cab}<div class="mgrid"><div class="mcol">${sHoy}${resto}${vacias}</div><aside class="mside">${form}${focusBox}</aside></div></section>`};
+const UNACOL=matchMedia('(max-width:1100px)');UNACOL.addEventListener('change',()=>{if(P.V.board==='midia')P.render()});
 
 /* ===================== CARGA DE TRABAJO ===================== */
 P.views.workload=dept=>{
