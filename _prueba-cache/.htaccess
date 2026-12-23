@@ -1,4 +1,5 @@
 # Prueba temporal de compresión y caché (se borra enseguida)
+FileETag None
 <IfModule mod_deflate.c>
   <IfModule mod_filter.c>
     AddOutputFilterByType DEFLATE text/css application/javascript text/javascript
@@ -10,10 +11,11 @@
   RewriteRule \.(js|css)$ - [E=FVER:1]
 </IfModule>
 <IfModule mod_headers.c>
+  Header unset ETag
   <FilesMatch "\.(html|js)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
   <FilesMatch "\.(js|css)$">
-    Header set Cache-Control "public, max-age=31536000, immutable" env=FVER
+    Header set Cache-Control "public, max-age=0, stale-while-revalidate=2592000" env=FVER
   </FilesMatch>
 </IfModule>

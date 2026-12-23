@@ -5,21 +5,6 @@ const VIEWS=[['clients','Clientes'],['kanban','Kanban'],['workload','Carga de tr
 const MORE=[['table','Tabla'],['calendar','Calendario'],['gantt','Gantt']];
 let askedWho=false,shellKey='',pendingView=false,panelId=null,panelTab='upd',lastMine=null;
 
-/* ---------- escenario cinematográfico ---------- */
-const far=$('#far'),mid=$('#mid'),iso=$('#isoImg');
-const paintIso=(ctx,x,y,h,rot,grad,alpha)=>{const w=h*iso.naturalWidth/iso.naturalHeight;const o=document.createElement('canvas');o.width=Math.max(2,Math.round(w));o.height=Math.max(2,Math.round(h));const g=o.getContext('2d');g.drawImage(iso,0,0,o.width,o.height);g.globalCompositeOperation='source-in';const gr=g.createLinearGradient(0,o.height,o.width,0);grad.forEach(([p,c])=>gr.addColorStop(p,c));g.fillStyle=gr;g.fillRect(0,0,o.width,o.height);ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);ctx.rotate(rot);ctx.drawImage(o,-w/2,-h/2);ctx.restore()};
-const soft=(ctx,x,y,r,c)=>{const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)};
-const layer=(cv,div,draw)=>{const W=Math.max(40,Math.round(innerWidth/div)),Hh=Math.max(30,Math.round(innerHeight/div));const t=document.createElement('canvas');t.width=W;t.height=Hh;draw(t.getContext('2d'),W,Hh);cv.width=W*2;cv.height=Hh*2;const c=cv.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(t,0,0,W*2,Hh*2)};
-const ASC=[[0,'#F61919'],[.55,'#F61919'],[.82,'#ff6b00'],[1,'#ffead6']];
-const paintStage=()=>{if(!iso.complete||!iso.naturalWidth)return;
-  layer(far,22,(c,W,Hh)=>{c.fillStyle='#050405';c.fillRect(0,0,W,Hh);soft(c,W*.10,Hh*1.1,W*.5,'rgba(246,25,25,.34)');soft(c,W*.95,0,W*.3,'rgba(255,107,0,.2)');paintIso(c,W*.84,Hh*.62,Hh*1.3,-.08,ASC,.36)});
-  layer(mid,7,(c,W,Hh)=>{soft(c,W*.32,Hh*.3,W*.08,'rgba(255,234,214,.08)');soft(c,W*.6,Hh*.85,W*.06,'rgba(246,25,25,.18)')})};
-/* fondo negro sólido: las capas de luz quedan desactivadas */
-
-const bok=$$('.bok');let px=0,py=0,tx=0,ty=0,sy=0,raf=null;
-const frame=()=>{px+=(tx-px)*.08;py+=(ty-py)*.08;far.style.transform=`translate3d(${px*-10}px,${py*-8-sy*.03}px,0)`;mid.style.transform=`translate3d(${px*-24}px,${py*-18-sy*.1}px,0)`;$('#beam').style.transform=`translate3d(${px*-16}px,${-sy*.06}px,0)`;bok.forEach(b=>{const d=+b.dataset.d;b.style.transform=`translate3d(${px*d}px,${py*d*.8+sy*.2}px,0)`});raf=Math.abs(tx-px)+Math.abs(ty-py)>.002?requestAnimationFrame(frame):null};
-const kick=()=>{if(!raf&&!P.reduce)raf=requestAnimationFrame(frame)};
-
 
 /* ---------- render principal ---------- */
 const isBoard=()=>P.V.board===P.TAB;
