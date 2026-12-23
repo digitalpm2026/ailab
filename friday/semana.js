@@ -30,13 +30,19 @@ const ajuste = (bg, ink) => { const a = lum(ink) > .5 ? '#000000' : BLA; for (le
 const par = bg => { const pref = (r => r[0] * .299 + r[1] * .587 + r[2] * .114 > 165)(rgb(bg)) ? OSC : BLA, otra = pref === OSC ? BLA : OSC;
   const a = ajuste(bg, pref); if (a.k <= 20) return { bg: a.bg, ink: pref }; const b = ajuste(bg, otra); return b.k < a.k ? { bg: b.bg, ink: otra } : { bg: a.bg, ink: pref }; };
 const suave = (bg, ink, t0) => { for (let t = t0; t < 1; t += .04) { const c = mez(ink, bg, t); if (cr(c, bg) >= AA) return c; } return ink; };
+/* Relleno de las etiquetas: un velo sobre el color de la tarjeta, como los rellenos de iOS. Se aleja de la tinta (más claro bajo texto
+   oscuro, más oscuro bajo texto blanco), así el texto gana contraste; si casi no se distingue del fondo, se acerca un poco a la tinta. */
+const velo = (bg, ink) => { const bl = lum(ink) > .5, lejos = mez(bl ? '#000000' : BLA, bg, bl ? .24 : .46); if (cr(lejos, bg) >= 1.14) return lejos; const cerca = mez(ink, bg, .1); return cr(cerca, ink) >= AA ? cerca : lejos; };
+/* El punto lleva el color del estado o de la urgencia; si se pierde sobre el relleno, se acerca a la tinta. */
+const punto = (c, ch, ink) => cr(c, ch) >= 1.6 ? c : mez(ink, c, .5);
 const PINTA = {};
 const pinta = (pc, ok) => { const day = P.isDay(), k = pc + (ok ? '|ok|' : '|') + (day ? 'd' : 'n'); if (PINTA[k]) return PINTA[k];
   let bg, ink;
   if (ok) { const sup = day ? BLA : (getComputedStyle(document.documentElement).getPropertyValue('--n2').trim().match(/^#[0-9a-f]{6}$/i) || ['#1c1a1b'])[0]; ({ bg, ink } = { ...ajuste(mez(pc, sup, day ? .26 : .34), day ? OSC : '#f5f5f7'), ink: day ? OSC : '#f5f5f7' }); }
   else ({ bg, ink } = par(day ? pc : mez(pc, '#000000', .88)));
-  return PINTA[k] = { bg, ink, soft: suave(bg, ink, ok ? .55 : .7) }; };
-P.semPinta = { pinta, par, cr };   // para medir el contraste en las pruebas
+  const chip = velo(bg, ink), base = cr(chip, ink) < cr(bg, ink) ? chip : bg;
+  return PINTA[k] = { bg, ink, chip, soft: suave(base, ink, ok ? .55 : .7) }; };
+P.semPinta = { pinta, par, cr, punto };   // para medir el contraste en las pruebas
 const colores = () => { const c = ((P.puente && P.puente.board && P.puente.board.cols) || []).find(x => x.id === 'status'), L = c ? Object.values(c.L || {}) : [], out = {}, us = new Set(L.map(l => String(l[1]).toLowerCase()));
   const ms = P.members(), pr = m => llano(m.name).split(/\s+/)[0];
   ms.forEach(m => { const l = L.find(l => llano(l[0]) === llano(m.name)) || (ms.filter(x => pr(x) === pr(m)).length === 1 && L.find(l => llano(l[0]) === pr(m))); if (l) out[m.id] = l[1]; });
@@ -66,9 +72,9 @@ const prioDe = t => { t = llano(t); const k = /^crit/.test(t) ? 'Critica' : /^(a
 const partes = P.partes;   // la misma detección que usan el Resumen y Mi día (core.js)
 const tarjeta = (c, C) => { const ok = c.st === 'approved', s0 = P.ST[c.st] || P.ST.none, s = ok && LISTO0.includes(s0.c.toLowerCase()) ? { ...s0, c: '#00a862', ink: '#fff' } : s0, nada = c.st === 'none', pc = c.owner && C[c.owner] ? claro(C[c.owner]) : SIN();
   const { marca, tarea } = partes(c), pt = pinta(pc, ok), pr = c.prio && P.PR[c.prio], quien = c.owner ? P.nm(c.owner) : 'Sin responsable';
-  const est = nada ? `<button type="button" class="est nada" data-act="pick-st" data-id="${esc(c.id)}" aria-label="Sin estado. Poner estado" title="Poner estado"></button>` : (pe => `<button type="button" class="est" data-act="pick-st" data-id="${esc(c.id)}" style="--c:${pe.bg};--i:${pe.ink}" title="Cambiar estado">${esc(s.n)}</button>`)(par(s.c));
-  const pu = pr && par(pr.c), urg = pr ? `<button type="button" class="urg" data-sem="urg" style="--c:${pu.bg};--i:${pu.ink}" title="Cambiar urgencia" aria-label="Urgencia ${esc(urgN(pr))}. Cambiar">${esc(urgN(pr))}</button>` : `<button type="button" class="urg nada" data-sem="urg" title="Poner nivel de urgencia" aria-label="Poner nivel de urgencia">+ Urgencia</button>`;
-  return `<div class="sem-t${ok ? ' ok' : ''}${c.id === vuelo ? ' vuelo' : ''}" data-id="${esc(c.id)}" style="--pc:${pc};--bg:${pt.bg};--pi:${pt.ink};--ps:${pt.soft}" title="${esc(quien)}"><span class="marca${marca ? '' : ' sin'}">${marca ? esc(marca) : 'Sin marca'}</span><button type="button" class="tt" data-act="open" data-id="${esc(c.id)}" title="${esc(c.t)} · ${esc(quien)}">${esc(tarea)}</button><button type="button" class="mas" data-sem="mas" aria-label="Mover ${esc(c.t)}" title="Mover o cambiar responsable">${PTS}</button><span class="tb0">${urg}${est}</span></div>`; };
+  const est = nada ? `<button type="button" class="est nada" data-act="pick-st" data-id="${esc(c.id)}" aria-label="Sin estado. Poner estado" title="Poner estado"></button>` : `<button type="button" class="est" data-act="pick-st" data-id="${esc(c.id)}" style="--c:${punto(s.c, pt.chip, pt.ink)}" title="Cambiar estado"><span class="pt"></span><span class="tx">${esc(s.n)}</span></button>`;
+  const urg = pr ? `<button type="button" class="urg" data-sem="urg" style="--c:${punto(pr.c, pt.chip, pt.ink)}" title="Cambiar urgencia" aria-label="Urgencia ${esc(urgN(pr))}. Cambiar"><span class="pt"></span><span class="tx">${esc(urgN(pr))}</span></button>` : `<button type="button" class="urg nada" data-sem="urg" title="Poner nivel de urgencia" aria-label="Poner nivel de urgencia"><span class="tx">+ Urgencia</span></button>`;
+  return `<div class="sem-t${ok ? ' ok' : ''}${c.id === vuelo ? ' vuelo' : ''}" data-id="${esc(c.id)}" style="--pc:${pc};--bg:${pt.bg};--pi:${pt.ink};--ps:${pt.soft};--ch:${pt.chip}" title="${esc(quien)}"><span class="marca${marca ? '' : ' sin'}">${marca ? esc(marca) : 'Sin marca'}</span><button type="button" class="tt" data-act="open" data-id="${esc(c.id)}" title="${esc(c.t)} · ${esc(quien)}">${esc(tarea)}</button><button type="button" class="mas" data-sem="mas" aria-label="Mover ${esc(c.t)}" title="Mover o cambiar responsable">${PTS}</button><span class="tb0">${urg}${est}</span></div>`; };
 
 const MOVIL = matchMedia('(max-width:900px)');
 MOVIL.addEventListener('change', () => { if (P.V.board === 'semana') P.render(); });
