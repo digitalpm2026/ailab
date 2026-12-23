@@ -64,10 +64,10 @@ dialog.sem-dlg{--mag:var(--acc,#d81076);width:min(580px,calc(100vw - 24px))}
 .sem-t .tt{border:0;background:none;padding:0;text-align:left;font-size:14.5px;font-weight:600;line-height:1.28;letter-spacing:-.008em;cursor:inherit;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 /* Urgencia y estado se leen enteros: si no caben juntos, el estado baja a su propia línea. */
 .sem-t .tb0{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px;min-width:0;min-height:20px;margin-top:2px}
-.sem-t .urg{flex:0 1 auto;min-width:0;max-width:100%;border:0;border-radius:99px;height:20px;padding:0 9px;font-size:11.5px;font-weight:600;background:var(--c);color:var(--i)!important;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--pi,#fff) 60%,transparent);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sem-t .urg{flex:0 1 auto;min-width:0;max-width:100%;border:0;border-radius:99px;height:24px;padding:0 9px;font-size:11.5px;font-weight:600;background:var(--c);color:var(--i)!important;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--pi,#fff) 60%,transparent);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sem-t .urg.nada,.sem-t.ok .urg{background:none;color:var(--ps,inherit)!important;font-weight:500;box-shadow:inset 0 0 0 1px currentColor;transition:color .2s}.sem-t .urg.nada:hover{color:var(--pi,inherit)!important}
-.sem-t .est{flex:0 1 auto;min-width:0;max-width:100%;border:0;border-radius:99px;height:20px;padding:0 9px;font-size:11.5px;font-weight:500;background:var(--c);color:var(--i)!important;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--pi,#fff) 60%,transparent);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sem-t .est.nada{flex:none;margin-left:auto;width:18px;height:18px;padding:0;background:none;color:var(--ps,inherit)!important;box-shadow:inset 0 0 0 1.5px currentColor;transition:color .2s}
+.sem-t .est{flex:0 1 auto;min-width:0;max-width:100%;border:0;border-radius:99px;height:24px;padding:0 9px;font-size:11.5px;font-weight:500;background:var(--c);color:var(--i)!important;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--pi,#fff) 60%,transparent);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sem-t .est.nada{flex:none;margin-left:auto;width:24px;height:24px;padding:0;background:none;color:var(--ps,inherit)!important;box-shadow:inset 0 0 0 1.5px currentColor;transition:color .2s}
 .sem-t .est.nada:hover{color:var(--pi,inherit)!important}
 .sem-t .mas{position:absolute;right:3px;top:5px;width:24px;height:24px;border:0;background:none;border-radius:6px;display:grid;place-items:center;opacity:0;cursor:pointer}.sem-t:hover .mas,.sem-t .mas:focus-visible{opacity:.8}.sem-t .mas:hover{background:rgba(127,127,127,.25)}.sem-t .mas svg{fill:currentColor}
 .sem-t.ok{box-shadow:0 1px 2px rgba(0,0,0,.2)}
@@ -90,7 +90,12 @@ dialog.sem-dlg{--mag:var(--acc,#d81076);width:min(580px,calc(100vw - 24px))}
   @keyframes sem-puesta{0%{box-shadow:0 1px 2px rgba(0,0,0,.34),0 5px 14px rgba(0,0,0,.3),0 0 0 0 color-mix(in srgb,var(--pc) 80%,transparent)}100%{box-shadow:0 1px 2px rgba(0,0,0,.34),0 5px 14px rgba(0,0,0,.3),0 0 0 11px transparent}}
 }
 body.sem-arr,body.sem-arr *{cursor:grabbing!important}
-@media(hover:none){.sem-t .mas{opacity:.7;width:30px;height:30px;top:2px;right:1px}.sem-t .est,.sem-t .urg{height:28px;padding:0 11px;font-size:12px}.sem-t .est.nada{width:28px;height:28px;padding:0}.sem-t .marca{padding-right:28px}}
+@media(hover:none){.sem-t .mas{opacity:.7;width:30px;height:30px;top:2px;right:1px}
+ /* Al tacto: 32 px a la vista y 44 px de zona de toque. El borde transparente amplía la zona sin cambiar el dibujo ni el alto de la tarjeta. */
+ .sem-t .est,.sem-t .urg{box-sizing:border-box;height:44px;margin:-6px 0;border:solid transparent;border-width:6px 0;background-clip:padding-box;padding:0 12px;font-size:12.5px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--pi,#fff) 60%,transparent)}
+ .sem-t .urg.nada,.sem-t.ok .urg{box-shadow:inset 0 0 0 1px currentColor}
+ .sem-t .est.nada{width:44px;height:44px;margin:-6px -6px -6px auto;border-width:6px;padding:0;box-shadow:inset 0 0 0 1.5px currentColor}
+ .sem-t .marca{padding-right:28px}}
 @media(max-width:1180px){.sem-b{grid-template-columns:minmax(0,1fr) 256px}.sem-c{padding:6px}.sem-pf button{padding:0 6px;font-size:12px}}
 /* El calendario mide su propio ancho: si las columnas quedarían demasiado angostas (menú abierto, ventana mediana), mantienen un mínimo y se desliza de lado. */
 .sem-cal{container-type:inline-size}
