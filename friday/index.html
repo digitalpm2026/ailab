@@ -29,9 +29,9 @@ select option{background:#0d0a0b;color:var(--ink)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="semana.css?v=8">
-<link rel="stylesheet" href="menu.css?v=2">
-<link rel="stylesheet" href="apple.css?v=4">
+<link rel="stylesheet" href="semana.css?v=13">
+<link rel="stylesheet" href="menu.css?v=3">
+<link rel="stylesheet" href="apple.css?v=5">
 </head>
 <body>
 
@@ -447,6 +447,7 @@ body.dragging{cursor:grabbing}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row select{flex:1;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#141011;padding:0 10px}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.wipe{margin-top:12px;padding:14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--red) 45%,transparent)}.wipe p{font-size:14px;line-height:1.45;margin:0 0 12px}.wipe .btn[disabled]{opacity:.45;cursor:not-allowed}
 .acts .sp{flex:1}
 body.pan::after{content:'';position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.35)}
 @media(max-width:600px){}
@@ -571,7 +572,12 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
     <div class="fld acpick" id="tAcctF" style="margin-top:10px"><label for="tAcct">Su cuenta (nombre o correo)</label><input id="tAcct" autocomplete="off" placeholder="Escribe su correo para darle acceso"><ul class="acres" id="tAcctR" hidden></ul></div>
     <div class="acts"><button class="btn main">Agregar</button></div>
   </form>
-  <div class="acts"><button type="button" class="btn warn" id="bWipe">Borrar todo y empezar de cero</button></div>
+  <div class="acts"><button type="button" class="btn warn" id="bWipe" aria-expanded="false" aria-controls="wipeBox">Borrar todo y empezar de cero</button></div>
+  <form id="wipeBox" class="wipe" hidden autocomplete="off">
+    <p id="wipeMsg">Se borran todas las tareas, el equipo, las notas y el historial de Friday. No se puede deshacer.</p>
+    <div class="fld"><label for="wipeTxt">Para confirmar, escribe BORRAR</label><input id="wipeTxt" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" aria-describedby="wipeMsg"></div>
+    <div class="acts"><button class="btn warn" id="wipeOk" disabled>Borrar todo</button><button type="button" class="btn" id="wipeNo">Cancelar</button></div>
+  </form>
 </div></dialog>
 
 <dialog id="dCmd" class="cmd"><div class="cmdbox"><div class="cmdin"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><input id="cmdQ" placeholder="Busca una tarea, cliente, persona o escribe a dónde ir" aria-label="Buscar" autocomplete="off"><kbd>Esc</kbd></div><ul id="cmdL" class="cmdl" role="listbox"></ul></div></dialog>
@@ -1021,6 +1027,18 @@ dialog{border-radius:14px;box-shadow:0 24px 80px rgba(0,0,0,.5)}
 .idet{color:var(--soft);font-size:13.5px}
 .iwho{font-size:13.5px}
 .okmsg{color:var(--good);font-size:15px}
+.vjs{margin-top:18px}
+.vjb{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;width:100%;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.vjb:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.vjb b{font-weight:600;font-size:15px}
+.vjb small{flex:1 1 320px;color:var(--soft);font-size:13.5px;font-weight:400}
+.vjc{flex:none;width:7px;height:7px;margin:0 3px 0 1px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;rotate:-45deg;transition:rotate .18s}
+.vjb[aria-expanded=true] .vjc{rotate:45deg}
+.cnt4{font:600 12px var(--sans);color:var(--soft);background:color-mix(in srgb,var(--ink) 10%,transparent);border-radius:999px;padding:2px 9px}
+#vjList{margin-top:10px}#vjList .cap{margin:10px 2px 0}
+.vjt{max-height:520px;overflow:auto;overscroll-behavior:contain}
+.st.vj{color:var(--soft)}
+@media(prefers-reduced-motion:reduce){.vjc{transition:none}}
 @media(max-width:1100px){
 
 
@@ -1103,6 +1121,8 @@ button.hb:hover .hl{color:var(--ink);text-decoration:underline}
 .cibox textarea,.brief textarea,.ngrid textarea{width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg,#0b0b0b);padding:10px;font-size:14.5px;resize:vertical;outline:none;color:var(--ink)}
 .cibox textarea:focus,.brief textarea:focus,.ngrid textarea:focus{border-color:var(--soft)}
 .okc{color:var(--good)!important}
+.mvac{margin:0 0 30px}.cidone{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px}.cidone p{margin:0;font-size:15px}.cidone .btn{flex:none;min-height:44px}.myday .mfoco{margin:30px 0 0}
+@media(hover:none){.myday .cibox .btn{min-height:44px}}
 .brief{display:grid;grid-template-columns:1fr 1fr;gap:12px;border:1px solid var(--line);border-radius:12px;padding:14px}
 .lbl2{grid-column:1/-1;margin:0;font-weight:600;font-size:14.5px}.need{font-weight:400;font-size:12.5px;color:var(--red);margin-left:6px}
 .reqban{font-size:14px;border-left:3px solid var(--soft);padding:8px 12px;background:rgba(127,127,127,.06);border-radius:0 8px 8px 0}
@@ -1815,15 +1835,15 @@ dialog .x:focus:not(:focus-visible){outline:none!important;box-shadow:none!impor
 :root:not([data-mode=day]) :is(main,.panel) :is(.bad,.cnt2,.wipw,.pbrief .warn,.pbrief .bneed){color:#ff5f57}
 :root:not([data-mode=day]) select option{background:var(--n3);color:var(--ink)}
 </style>
-<link rel="stylesheet" href="apple.css?v=4">
+<link rel="stylesheet" href="apple.css?v=5">
 <script src="servidor.js?v=5"></script>
 <script src="sample.js"></script>
 <script src="fotos.js?v=1"></script>
-<script src="core.js?v=12"></script>
+<script src="core.js?v=14"></script>
 <script src="puente.js?v=8"></script>
-<script src="views.js?v=6"></script>
-<script src="semana.js?v=8"></script>
-<script>window.P2_WELCOME_VIDEO="bienvenida.mp4";</script><script src="ui.js?v=19"></script><script src="toque.js?v=2"></script>
+<script src="views.js?v=11"></script>
+<script src="semana.js?v=10"></script>
+<script>window.P2_WELCOME_VIDEO="bienvenida.mp4";</script><script src="ui.js?v=22"></script><script src="toque.js?v=2"></script>
 <style id="p2m-movil">
 /* Ajustes para celular (menú lateral, pestañas, calendario, barras) */
 #scrim{display:none}

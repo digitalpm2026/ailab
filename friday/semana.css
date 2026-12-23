@@ -1,5 +1,5 @@
 /* Semana del equipo: pool de responsabilidades y calendario de lunes a viernes */
-.sem{padding-top:26px;--mag:#e6127d;--sup:var(--n2,#1c1a1b);--cab:var(--n3,#262324)}
+.sem{padding-top:26px;--mag:var(--acc,#d81076);--sup:var(--n2,#1c1a1b);--cab:var(--n3,#262324)}
 :root[data-mode=day] .sem{--sup:#fff;--cab:#f5f5f5}
 .sem-h{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;margin-bottom:14px}
 .sem-h h1{font:400 clamp(26px,2.6vw,34px)/1.1 var(--mono);letter-spacing:-.025em;margin:0 auto 0 0}
@@ -14,7 +14,7 @@
 .sem-g button{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 11px 0 9px;border:1px solid var(--line);border-radius:99px;background:none;font-size:13px;color:var(--soft);cursor:pointer}
 .sem-g button i{width:10px;height:10px;border-radius:50%;background:var(--pc)}.sem-g button em{font:400 12px var(--mono);opacity:.8}
 .sem-g button:hover,.sem-g [aria-pressed=true]{color:var(--ink);border-color:var(--pc)}.sem-g [aria-pressed=true]{background:color-mix(in srgb,var(--pc) 20%,transparent)}
-.sem-b{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}.sem-pool{order:2}
+.sem-b{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
 .sem-pool{position:sticky;top:72px;display:flex;flex-direction:column;max-height:calc(100vh - 96px);border:1px solid var(--line);border-radius:12px;background:var(--sup);overflow:hidden}
 .sem-pool>header{padding:12px 12px 10px;background:var(--cab);display:grid;gap:9px}
 .sem-pool h2{margin:0;font-size:15px;font-weight:500;display:flex;justify-content:space-between}.sem-pool h2 span{font:400 13px var(--mono);color:var(--soft)}
@@ -22,18 +22,18 @@
 .sem-pf button{flex:1 0 auto;padding:0 7px;font-size:12.5px;white-space:nowrap}
 /* Añadir tarea: un botón que se ve; al tocarlo aparece el formulario */
 .sem-add{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 12px 6px;height:42px;border:0;border-radius:12px;background:var(--mag);color:#fff!important;font:600 14.5px var(--sans);letter-spacing:-.005em;cursor:pointer;box-shadow:0 6px 18px color-mix(in srgb,var(--mag) 38%,transparent);transition:filter .2s,box-shadow .2s}
-.sem-add:hover{filter:brightness(1.08);box-shadow:0 8px 24px color-mix(in srgb,var(--mag) 52%,transparent)}.sem-add svg{width:17px;height:17px}.sem-add svg path{stroke-width:2}
+.sem-add:hover{background:var(--acch,#c40e6b);box-shadow:0 8px 24px color-mix(in srgb,var(--mag) 52%,transparent)}.sem-add svg{width:17px;height:17px}.sem-add svg path{stroke-width:2}
 /* Ventana «Añadir tarea»: los campos del tablero, uno por fila */
-dialog.sem-dlg{--mag:#e6127d;width:min(580px,calc(100vw - 24px))}
+dialog.sem-dlg{--mag:var(--acc,#d81076);width:min(580px,calc(100vw - 24px))}
 .sem-dlg .dhead{align-items:center}
 .sm-t{flex:1;min-width:0;height:48px;margin-left:-9px;padding:0 9px;border:1px solid transparent!important;border-radius:10px;background:none!important;box-shadow:none!important;color:var(--ink);font:700 24px var(--sans);letter-spacing:-.02em}
-.sm-t:hover{border-color:var(--line)!important}.sm-t:focus{outline:0;border-color:var(--mag)!important}
+.sm-t:hover{border-color:var(--line)!important}.sm-t:focus{outline:0;border-color:var(--acct,var(--mag))!important}
 .sm-rows{display:grid;gap:8px;margin:18px 0 4px}
 .sm-r{display:grid;grid-template-columns:200px minmax(0,1fr);align-items:center;gap:12px}
 .sm-r>label{display:flex;align-items:center;gap:10px;min-width:0;font:500 14.5px var(--sans);color:var(--ink)}.sm-r>label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sm-r>label i{flex:none;width:24px;height:24px;border-radius:7px;background:var(--k);color:#fff;display:grid;place-items:center}
 .sm-c{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;min-height:42px;padding:0 11px;border-radius:10px;background:rgba(127,127,127,.16);transition:box-shadow .15s}
-.sm-c:focus-within{box-shadow:0 0 0 2px var(--mag)}
+.sm-c:focus-within{box-shadow:0 0 0 2px var(--acct,var(--mag))}
 .sm-c select,.sm-c input,.sm-c textarea{flex:1;min-width:0;height:42px;padding:0;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;outline:0!important;color:var(--ink);font:400 14.5px var(--sans)}
 .sm-c input[type=time]{flex:none;width:104px}.sm-c input[type=file]{flex:1 1 100%;height:auto;padding:9px 0 4px;font-size:13px}.sm-c input[type=file]::file-selector-button{margin-right:10px;height:28px;padding:0 12px;border:0;border-radius:8px;background:rgba(127,127,127,.28);color:var(--ink);font:500 12.5px var(--sans);cursor:pointer}
 .sm-c textarea{height:auto;min-height:62px;padding:11px 0;line-height:1.4;resize:vertical}
@@ -46,30 +46,32 @@ dialog.sem-dlg{--mag:#e6127d;width:min(580px,calc(100vw - 24px))}
 .sem-list{overflow-y:auto;padding:10px;display:grid;gap:7px;align-content:start;min-height:120px;scrollbar-width:thin}
 .sem-vacio{margin:0;padding:14px 6px;color:var(--soft);font-size:13px;line-height:1.5}
 .sem-cal{border:1px solid var(--line);border-radius:12px;background:var(--sup);overflow:clip}
-.sem-d,.sem-p{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.sem-p{grid-template-columns:132px repeat(5,minmax(0,1fr))}
+.sem-d,.sem-p{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr))}.sem-p{grid-template-columns:132px repeat(var(--n,5),minmax(0,1fr))}
 .sem-th{position:sticky;top:56px;z-index:2;background:var(--cab);padding:11px 12px;font-size:13.5px;border-left:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:6px}
 .sem-th b{font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sem-th span{flex:none;color:var(--soft);font:400 12px var(--mono)}.sem-th.hoy b{color:var(--red)}
-.sem-d>:nth-child(5n+1),.sem-p>:nth-child(6n+1){border-left:0}
+.sem-d>.d0,.sem-p>.sem-who,.sem-p>.sem-th:first-child{border-left:0}
 .sem-c{min-height:96px;padding:8px;border-left:1px solid var(--line);display:grid;gap:7px;align-content:start;min-width:0}
 .sem-d .sem-c{min-height:min(56vh,520px)}.sem-p .sem-c,.sem-who{border-top:1px solid var(--line)}.sem-p .sem-c{min-height:64px}
 .sem-c.hoy{background:rgba(127,127,127,.05)}
 .sem-who{padding:10px;display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.3;min-width:0}.sem-who i{width:4px;align-self:stretch;border-radius:4px;background:var(--pc);flex:none}
 .sem-who>span{min-width:0;overflow-wrap:anywhere}.sem-who small{display:block;color:var(--soft);font-size:12px}
 /* Tarjeta: color plano de su responsable y sombra, como una tarjeta de monday. Título primero, después de quién es y cómo va, y al final el contexto en pequeño */
-.sem-t{position:relative;display:grid;gap:6px;padding:11px 12px;border-radius:10px;background:var(--pc);background:color-mix(in srgb,var(--pc) 88%,#000);box-shadow:0 1px 2px rgba(0,0,0,.34),0 5px 14px rgba(0,0,0,.3);cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;min-width:0;color:var(--pi,#fff)}
-:root[data-mode=day] .sem-t{background:var(--pc);box-shadow:0 1px 2px rgba(0,0,0,.14),0 5px 14px rgba(0,0,0,.13)}
+/* --bg, --pi y --ps los calcula semana.js para que el texto llegue siempre a 4,5:1 sobre su fondo. */
+.sem-t{position:relative;display:grid;gap:6px;padding:11px 12px;border-radius:10px;background:var(--bg,var(--pc));box-shadow:0 1px 2px rgba(0,0,0,.34),0 5px 14px rgba(0,0,0,.3);cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;min-width:0;color:var(--pi,#fff)}
+:root[data-mode=day] .sem-t{box-shadow:0 1px 2px rgba(0,0,0,.14),0 5px 14px rgba(0,0,0,.13)}
 .sem-t button{font-family:inherit;color:inherit}
-.sem-t .marca{padding-right:20px;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;line-height:1.25;opacity:.82;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sem-t .marca.sin{font-weight:500;opacity:.5;text-transform:none;letter-spacing:0;font-size:11.5px}
+.sem-t .marca{padding-right:20px;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;line-height:1.25;color:var(--ps,inherit);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.sem-t .marca.sin{font-weight:400;text-transform:none;letter-spacing:0;font-size:11.5px}
 .sem-t .tt{border:0;background:none;padding:0;text-align:left;font-size:14.5px;font-weight:600;line-height:1.28;letter-spacing:-.008em;cursor:inherit;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.sem-t .tb0{display:flex;align-items:center;gap:8px;min-width:0;min-height:20px;margin-top:2px}
-.sem-t .urg{flex:0 1 auto;min-width:0;border:0;border-radius:99px;height:20px;padding:0 9px;font-size:11.5px;font-weight:600;background:var(--c);color:var(--i)!important;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--pi,#fff) 60%,transparent);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sem-t .urg.nada{background:none;color:inherit!important;font-weight:500;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.5;transition:opacity .2s}.sem-t .urg.nada:hover{opacity:1}.sem-t.ok .urg{opacity:.6}
-.sem-t .est{flex:none;margin-left:auto;max-width:48%;border:0;border-radius:99px;height:20px;padding:0 9px;font-size:11.5px;font-weight:500;background:var(--c);color:var(--i)!important;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--pi,#fff) 60%,transparent);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sem-t .est.nada{width:18px;height:18px;padding:0;background:none;color:inherit!important;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.55;transition:opacity .2s}
-.sem-t .est.nada:hover{opacity:1}
+/* Urgencia y estado se leen enteros: si no caben juntos, el estado baja a su propia línea. */
+.sem-t .tb0{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px;min-width:0;min-height:20px;margin-top:2px}
+.sem-t .urg{flex:0 1 auto;min-width:0;max-width:100%;border:0;border-radius:99px;height:24px;padding:0 9px;font-size:11.5px;font-weight:600;background:var(--c);color:var(--i)!important;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--pi,#fff) 60%,transparent);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sem-t .urg.nada,.sem-t.ok .urg{background:none;color:var(--ps,inherit)!important;font-weight:500;box-shadow:inset 0 0 0 1px currentColor;transition:color .2s}.sem-t .urg.nada:hover{color:var(--pi,inherit)!important}
+.sem-t .est{flex:0 1 auto;min-width:0;max-width:100%;border:0;border-radius:99px;height:24px;padding:0 9px;font-size:11.5px;font-weight:500;background:var(--c);color:var(--i)!important;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--pi,#fff) 60%,transparent);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sem-t .est.nada{flex:none;margin-left:auto;width:24px;height:24px;padding:0;background:none;color:var(--ps,inherit)!important;box-shadow:inset 0 0 0 1.5px currentColor;transition:color .2s}
+.sem-t .est.nada:hover{color:var(--pi,inherit)!important}
 .sem-t .mas{position:absolute;right:3px;top:5px;width:24px;height:24px;border:0;background:none;border-radius:6px;display:grid;place-items:center;opacity:0;cursor:pointer}.sem-t:hover .mas,.sem-t .mas:focus-visible{opacity:.8}.sem-t .mas:hover{background:rgba(127,127,127,.25)}.sem-t .mas svg{fill:currentColor}
-.sem-t.ok{background:color-mix(in srgb,var(--pc) 34%,var(--sup));color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.2)}:root[data-mode=day] .sem-t.ok{background:color-mix(in srgb,var(--pc) 26%,#fff)}
-.sem-t.ok .tt{text-decoration:line-through;font-weight:500;opacity:.55}
+.sem-t.ok{box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.sem-t.ok .tt{text-decoration:line-through;font-weight:500;color:var(--ps,inherit)}
 .sem-t.vuelo{visibility:hidden}
 .sem-off{padding:6px 9px;border-radius:8px;border:1px dashed var(--line);color:var(--soft);font-size:12.5px}
 .sem-t.ph{opacity:.22}.sem .over{background:color-mix(in srgb,var(--ink) 6%,transparent)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 42%,transparent)}
@@ -88,12 +90,17 @@ dialog.sem-dlg{--mag:#e6127d;width:min(580px,calc(100vw - 24px))}
   @keyframes sem-puesta{0%{box-shadow:0 1px 2px rgba(0,0,0,.34),0 5px 14px rgba(0,0,0,.3),0 0 0 0 color-mix(in srgb,var(--pc) 80%,transparent)}100%{box-shadow:0 1px 2px rgba(0,0,0,.34),0 5px 14px rgba(0,0,0,.3),0 0 0 11px transparent}}
 }
 body.sem-arr,body.sem-arr *{cursor:grabbing!important}
-@media(hover:none){.sem-t .mas{opacity:.7;width:30px;height:30px;top:2px;right:1px}.sem-t .est,.sem-t .urg{height:28px;padding:0 11px;font-size:12px}.sem-t .est.nada{width:28px;height:28px;padding:0}.sem-t .marca{padding-right:28px}}
+@media(hover:none){.sem-t .mas{opacity:.7;width:30px;height:30px;top:2px;right:1px}
+ /* Al tacto: 32 px a la vista y 44 px de zona de toque. El borde transparente amplía la zona sin cambiar el dibujo ni el alto de la tarjeta. */
+ .sem-t .est,.sem-t .urg{box-sizing:border-box;height:44px;margin:-6px 0;border:solid transparent;border-width:6px 0;background-clip:padding-box;padding:0 12px;font-size:12.5px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--pi,#fff) 60%,transparent)}
+ .sem-t .urg.nada,.sem-t.ok .urg{box-shadow:inset 0 0 0 1px currentColor}
+ .sem-t .est.nada{width:44px;height:44px;margin:-6px -6px -6px auto;border-width:6px;padding:0;box-shadow:inset 0 0 0 1.5px currentColor}
+ .sem-t .marca{padding-right:28px}}
 @media(max-width:1180px){.sem-b{grid-template-columns:minmax(0,1fr) 256px}.sem-c{padding:6px}.sem-pf button{padding:0 6px;font-size:12px}}
 /* El calendario mide su propio ancho: si las columnas quedarían demasiado angostas (menú abierto, ventana mediana), mantienen un mínimo y se desliza de lado. */
 .sem-cal{container-type:inline-size}
-@container (max-width:680px){.sem-d{overflow-x:auto;overscroll-behavior-x:contain;grid-template-columns:repeat(5,minmax(150px,1fr))}.sem-d .sem-th{position:static}}
-@container (max-width:800px){.sem-p{overflow-x:auto;overscroll-behavior-x:contain;grid-template-columns:104px repeat(5,minmax(150px,1fr))}.sem-p .sem-th{position:static}.sem-p .sem-who{position:sticky;left:0;z-index:1;background:var(--sup)}.sem-p>.sem-th:first-child{position:sticky;left:0;z-index:3}}
-@media(max-width:900px){.sem-b{grid-template-columns:minmax(0,1fr)}.sem-pool{position:static;max-height:52vh;order:0}.sem-h h1{width:100%}.sem-seg{flex:1}.sem-seg button{flex:1}.sem-nav{flex:1 1 100%}.sem-nav b{flex:1;min-width:0;font-size:14px;white-space:nowrap}
- .sem-cal{overflow-x:auto;overscroll-behavior-x:contain}.sem-d{grid-template-columns:repeat(5,minmax(190px,1fr))}.sem-p{grid-template-columns:104px repeat(5,minmax(170px,1fr))}.sem-th{position:static}.sem-who{position:sticky;left:0;z-index:1;background:var(--sup)}.sem-d .sem-c{min-height:240px}.sem-p>.sem-th:first-child{position:sticky;left:0;z-index:3}
+@container (max-width:680px){.sem-d{overflow-x:auto;overscroll-behavior-x:contain;grid-template-columns:repeat(var(--n,5),minmax(150px,1fr))}.sem-d .sem-th{position:static}}
+@container (max-width:800px){.sem-p{overflow-x:auto;overscroll-behavior-x:contain;grid-template-columns:104px repeat(var(--n,5),minmax(150px,1fr))}.sem-p .sem-th{position:static}.sem-p .sem-who{position:sticky;left:0;z-index:1;background:var(--sup)}.sem-p>.sem-th:first-child{position:sticky;top:auto;left:0;z-index:3}}
+@media(max-width:900px){.sem-b{grid-template-columns:minmax(0,1fr)}.sem-pool{position:static;max-height:52vh}.sem-h h1{width:100%}.sem-seg{flex:1}.sem-seg button{flex:1}.sem-nav{flex:1 1 100%}.sem-nav b{flex:1;min-width:0;font-size:14px;white-space:nowrap}
+ .sem-cal{overflow-x:auto;overscroll-behavior-x:contain}.sem-d{grid-template-columns:repeat(var(--n,5),minmax(190px,1fr))}.sem-p{grid-template-columns:104px repeat(var(--n,5),minmax(170px,1fr))}.sem-th{position:static}.sem-who{position:sticky;left:0;z-index:1;background:var(--sup)}.sem-d .sem-c{min-height:240px}.sem-hoy .sem-d .sem-c{min-height:96px}.sem-hoy .sem-th b{font-size:15px}.sem-p>.sem-th:first-child{position:sticky;top:auto;left:0;z-index:3}
  .sem-g{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.sem-g button{flex:none}}

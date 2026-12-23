@@ -61,17 +61,17 @@ const subHtml = (it, kids, b, gc) => {
 };
 F.vTable = b => {
   const s = F.vs(), t = F.vt(), cols = b.cols.filter(c => !(s.hide || []).includes(c.id)), nameW = b.nameW || 360, nick = b.nick || ['Elemento', 'Elementos'];
-  const items = F.visibles(b), gs = F.grupos(b, items), filtering = !!(t.q || s.per.length || F.nFil(s));
+  const items = F.visibles(b), gs = F.grupos(b, items), filtering = F.filtrando();
   if (!b.groups.length && !items.length) return '<div class="empty"><h3>Este tablero está vacío</h3><p>Agrega un grupo para empezar.</p><button type="button" class="btn pri" data-act="addgroup">Agregar grupo nuevo</button></div>';
   return gs.filter(g => !filtering || g.items.length).map(g => {
-    const shut = !!s.shut[g.id], lim = t.lim[g.id] || PAGE, shown = g.items.slice(0, lim), nk = g.items.reduce((a, i) => a + (F.ix.kids[i.id] || []).length, 0);
+    const shut = F.cerrado(g.id), lim = t.lim[g.id] || PAGE, shown = g.items.slice(0, lim), nk = g.items.reduce((a, i) => a + (F.ix.kids[i.id] || []).length, 0);
     const count = b.nc ? '' : `${g.items.length} ${esc(g.items.length === 1 ? nick[0] : nick[1])}${nk ? ` / ${nk} Subelementos` : ''}`;
     if (shut) return `<section class="grp shut" style="--gc:${g.c}" data-g="${g.id}"><div class="gshut"><button type="button" class="gtog" data-gtog="${g.id}">${I.chev}</button><div><h3 data-gname="${g.virtual ? '' : g.id}">${esc(g.t)}</h3><small>${count}</small></div>`
       + cols.filter(c => !c.nf && !esMini(c)).filter(c => c.k === 'status' || c.k === 'timeline' || c.k === 'num').slice(0, 6).map(c => `<div class="gsum" style="width:${F.cw(c)}px"><label>${esc(c.t)}</label>${foot(c, g.items, g.c)}</div>`).join('') + '</div></section>';
     return `<section class="grp" style="--gc:${g.c}" data-g="${g.id}"><div class="ghead"><button type="button" class="gdots" data-gmenu="${g.virtual ? '' : g.id}"${g.virtual ? ' hidden' : ''}>${I.dots}</button><button type="button" class="gtog open" data-gtog="${g.id}">${I.chev}</button><h3 data-gname="${g.virtual ? '' : g.id}">${esc(g.t)}</h3><small>${count}</small></div>`
       + `<div class="gtable">${headHtml(cols, nameW, nick[0])}` + shown.map(i => rowHtml(i, cols, nameW, g.c, false, b)).join('')
       + (g.items.length > lim ? `<div class="row more"><div class="c cfix" style="width:${nameW}px"><button type="button" data-more="${g.id}">Mostrar ${Math.min(PAGE * 4, g.items.length - lim)} más · faltan ${(g.items.length - lim).toLocaleString('es')}</button></div><div class="c cend"></div></div>` : '')
-      + (g.virtual ? '' : `<div class="row addrow"><div class="c cfix" style="width:${nameW}px"><input placeholder="+ Agregar ${esc(nick[0].toLowerCase())}" data-additem="${g.id}" maxlength="200"></div><div class="c cend"></div></div>`)
+      + (g.virtual && !g.de ? '' : `<div class="row addrow"><div class="c cfix" style="width:${nameW}px"><input placeholder="+ Agregar ${esc(nick[0].toLowerCase())}" data-additem="${g.de || g.id}" maxlength="200"></div><div class="c cend"></div></div>`)
       + `<div class="row frow"><div class="c cfix" style="width:${nameW}px"></div>` + cols.map(c => `<div class="c" style="width:${F.cw(c)}px">${foot(c, g.items, g.c)}</div>`).join('') + '<div class="c cend"></div></div></div></section>';
   }).join('') + (filtering && !items.length ? '<div class="empty"><h3>No se encontraron resultados</h3><p>Prueba con otra búsqueda o quita los filtros.</p></div>' : '')
     + (filtering || s.gb ? '' : `<button type="button" class="btn ghost addg" data-act="addgroup">${I.plus} Agregar grupo nuevo</button>`);

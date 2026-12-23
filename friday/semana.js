@@ -15,8 +15,28 @@ const finde = s => [0, 6].includes(P.pd(s).getDay());
 const LIBRES = ['#ffcb00', '#579bfc', '#ff6d3b', '#b884f5', '#2fc6a4', '#d98a9e', '#c4a484', '#7bc8ff', '#e8e07a', '#8f9bff'];
 const llano = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
 const claro = h => { const n = parseInt(h.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255; return (r * .3 + g * .59 + b * .11) < 95 && !P.isDay() ? '#' + [r, g, b].map(x => Math.round(x + (255 - x) * .35).toString(16).padStart(2, '0')).join('') : h; };
-/* Texto oscuro sobre los colores claros (amarillo, celeste) y blanco sobre el resto, para que siempre se lea. */
-const tinta = h => { const n = parseInt(String(h).slice(1), 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) > 165 ? '#1d1d1f' : '#fff'; };
+/* Colores de cada tarjeta, calculados para que todo su texto se lea con un contraste de 4,5:1 o más (WCAG AA):
+   - la tinta es oscura o blanca, la que el color admita; si ninguna llega, el fondo se oscurece o aclara lo mínimo para llegar;
+   - el texto secundario (marca, «+ Urgencia», tarea ya lista) es la misma tinta atenuada solo hasta donde sigue llegando a 4,5:1. */
+const AA = 4.5, OSC = '#1d1d1f', BLA = '#ffffff';
+const rgb = h => { h = String(h || '').trim().replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); const n = parseInt(h, 16) || 0; return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const hex = c => '#' + c.map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join('');
+const mez = (a, b, t) => { const x = rgb(a), y = rgb(b); return hex(x.map((v, i) => v * t + y[i] * (1 - t))); };   // t partes de a, el resto de b
+const lum = h => { const [r, g, b] = rgb(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+/* Cuánto hay que mover un fondo (hacia negro si la tinta es blanca, hacia blanco si es oscura) para que esa tinta llegue a 4,5:1. */
+const ajuste = (bg, ink) => { const a = lum(ink) > .5 ? '#000000' : BLA; for (let k = 0; k <= 100; k += 2) { const b = mez(a, bg, k / 100); if (cr(b, ink) >= AA) return { bg: b, k }; } return { bg: a, k: 100 }; };
+/* Fondo y tinta que se leen. Se conserva la tinta de siempre (blanca, salvo sobre colores claros) mientras baste un retoque pequeño del fondo. */
+const par = bg => { const pref = (r => r[0] * .299 + r[1] * .587 + r[2] * .114 > 165)(rgb(bg)) ? OSC : BLA, otra = pref === OSC ? BLA : OSC;
+  const a = ajuste(bg, pref); if (a.k <= 20) return { bg: a.bg, ink: pref }; const b = ajuste(bg, otra); return b.k < a.k ? { bg: b.bg, ink: otra } : { bg: a.bg, ink: pref }; };
+const suave = (bg, ink, t0) => { for (let t = t0; t < 1; t += .04) { const c = mez(ink, bg, t); if (cr(c, bg) >= AA) return c; } return ink; };
+const PINTA = {};
+const pinta = (pc, ok) => { const day = P.isDay(), k = pc + (ok ? '|ok|' : '|') + (day ? 'd' : 'n'); if (PINTA[k]) return PINTA[k];
+  let bg, ink;
+  if (ok) { const sup = day ? BLA : (getComputedStyle(document.documentElement).getPropertyValue('--n2').trim().match(/^#[0-9a-f]{6}$/i) || ['#1c1a1b'])[0]; ({ bg, ink } = { ...ajuste(mez(pc, sup, day ? .26 : .34), day ? OSC : '#f5f5f7'), ink: day ? OSC : '#f5f5f7' }); }
+  else ({ bg, ink } = par(day ? pc : mez(pc, '#000000', .88)));
+  return PINTA[k] = { bg, ink, soft: suave(bg, ink, ok ? .55 : .7) }; };
+P.semPinta = { pinta, par, cr };   // para medir el contraste en las pruebas
 const colores = () => { const c = ((P.puente && P.puente.board && P.puente.board.cols) || []).find(x => x.id === 'status'), L = c ? Object.values(c.L || {}) : [], out = {}, us = new Set(L.map(l => String(l[1]).toLowerCase()));
   const ms = P.members(), pr = m => llano(m.name).split(/\s+/)[0];
   ms.forEach(m => { const l = L.find(l => llano(l[0]) === llano(m.name)) || (ms.filter(x => pr(x) === pr(m)).length === 1 && L.find(l => llano(l[0]) === pr(m))); if (l) out[m.id] = l[1]; });
@@ -43,16 +63,15 @@ let vuelo = '';
 const URG = { 'Critical ⚠️': 'Crítica', High: 'Alta', Medium: 'Media', Low: 'Baja' };
 const urgN = p => URG[p.n] || p.n || p.k;
 const prioDe = t => { t = llano(t); const k = /^crit/.test(t) ? 'Critica' : /^(alt|high)/.test(t) ? 'Alta' : /^med/.test(t) ? 'Media' : /^(baj|low)/.test(t) ? 'Baja' : ''; return P.PR[k] ? k : ''; };
-const partes = c => { const t = String(c.t || '').trim(), cl = String(c.client || '').trim();
-  const m = t.match(/^(.{2,24}?)\s*(?:\s[-–—]\s|:\s|_)\s*(\S.*)$/), pre = m && m[1].trim().split(/\s+/).length <= 3 && !(m[0].includes('_') && /\s/.test(m[1])) ? m : null;
-  if (cl) return { marca: cl, tarea: pre && llano(pre[1]) === llano(cl) ? pre[2] : t };
-  return pre ? { marca: pre[1].trim(), tarea: pre[2] } : { marca: '', tarea: t }; };
+const partes = P.partes;   // la misma detección que usan el Resumen y Mi día (core.js)
 const tarjeta = (c, C) => { const ok = c.st === 'approved', s0 = P.ST[c.st] || P.ST.none, s = ok && LISTO0.includes(s0.c.toLowerCase()) ? { ...s0, c: '#00a862', ink: '#fff' } : s0, nada = c.st === 'none', pc = c.owner && C[c.owner] ? claro(C[c.owner]) : SIN();
-  const { marca, tarea } = partes(c), pr = c.prio && P.PR[c.prio], quien = c.owner ? P.nm(c.owner) : 'Sin responsable';
-  const est = nada ? `<button type="button" class="est nada" data-act="pick-st" data-id="${esc(c.id)}" aria-label="Sin estado. Poner estado" title="Poner estado"></button>` : `<button type="button" class="est" data-act="pick-st" data-id="${esc(c.id)}" style="--c:${s.c};--i:${s.ink}" title="Cambiar estado">${esc(s.n)}</button>`;
-  const urg = pr ? `<button type="button" class="urg" data-sem="urg" style="--c:${pr.c};--i:${pr.ink}" title="Cambiar urgencia" aria-label="Urgencia ${esc(urgN(pr))}. Cambiar">${esc(urgN(pr))}</button>` : `<button type="button" class="urg nada" data-sem="urg" title="Poner nivel de urgencia">Urgencia</button>`;
-  return `<div class="sem-t${ok ? ' ok' : ''}${c.id === vuelo ? ' vuelo' : ''}" data-id="${esc(c.id)}" style="--pc:${pc};--pi:${tinta(pc)}" title="${esc(quien)}"><span class="marca${marca ? '' : ' sin'}">${marca ? esc(marca) : 'Sin marca'}</span><button type="button" class="tt" data-act="open" data-id="${esc(c.id)}" title="${esc(c.t)} · ${esc(quien)}">${esc(tarea)}</button><button type="button" class="mas" data-sem="mas" aria-label="Mover ${esc(c.t)}" title="Mover o cambiar responsable">${PTS}</button><span class="tb0">${urg}${est}</span></div>`; };
+  const { marca, tarea } = partes(c), pt = pinta(pc, ok), pr = c.prio && P.PR[c.prio], quien = c.owner ? P.nm(c.owner) : 'Sin responsable';
+  const est = nada ? `<button type="button" class="est nada" data-act="pick-st" data-id="${esc(c.id)}" aria-label="Sin estado. Poner estado" title="Poner estado"></button>` : (pe => `<button type="button" class="est" data-act="pick-st" data-id="${esc(c.id)}" style="--c:${pe.bg};--i:${pe.ink}" title="Cambiar estado">${esc(s.n)}</button>`)(par(s.c));
+  const pu = pr && par(pr.c), urg = pr ? `<button type="button" class="urg" data-sem="urg" style="--c:${pu.bg};--i:${pu.ink}" title="Cambiar urgencia" aria-label="Urgencia ${esc(urgN(pr))}. Cambiar">${esc(urgN(pr))}</button>` : `<button type="button" class="urg nada" data-sem="urg" title="Poner nivel de urgencia" aria-label="Poner nivel de urgencia">+ Urgencia</button>`;
+  return `<div class="sem-t${ok ? ' ok' : ''}${c.id === vuelo ? ' vuelo' : ''}" data-id="${esc(c.id)}" style="--pc:${pc};--bg:${pt.bg};--pi:${pt.ink};--ps:${pt.soft}" title="${esc(quien)}"><span class="marca${marca ? '' : ' sin'}">${marca ? esc(marca) : 'Sin marca'}</span><button type="button" class="tt" data-act="open" data-id="${esc(c.id)}" title="${esc(c.t)} · ${esc(quien)}">${esc(tarea)}</button><button type="button" class="mas" data-sem="mas" aria-label="Mover ${esc(c.t)}" title="Mover o cambiar responsable">${PTS}</button><span class="tb0">${urg}${est}</span></div>`; };
 
+const MOVIL = matchMedia('(max-width:900px)');
+MOVIL.addEventListener('change', () => { if (P.V.board === 'semana') P.render(); });
 P.views.semana = () => { const C = colores(), { pool, sem } = datos(), ms = P.members(), hoy = P.today(), dias = DIAS.map((n, i) => ({ n, k: P.addD(E.lun, i) }));
   const vie = dias[4].k, m1 = P.pd(E.lun), m2 = P.pd(vie), mes = d => d.toLocaleDateString('es', { month: 'long' });
   const rot = `${m1.getDate()}${m1.getMonth() !== m2.getMonth() ? ' de ' + mes(m1) : ''} al ${m2.getDate()} de ${mes(m2)}`;
@@ -61,18 +80,22 @@ P.views.semana = () => { const C = colores(), { pool, sem } = datos(), ms = P.me
   const visA = c => !E.area || areaDe(c) === E.area, lista = pool.filter(c => visA(c) && deQuien(c)).sort((a, b) => (a.due ? 1 : 0) - (b.due ? 1 : 0) || (b.due || '').localeCompare(a.due || '') || a.t.localeCompare(b.t));
   const vis = sem.filter(c => c.off || deQuien(c)), orden = (a, b) => (a.st === 'approved' ? 1 : 0) - (b.st === 'approved' ? 1 : 0) || P.nm(a.owner).localeCompare(P.nm(b.owner)) || (a.hr || '99').localeCompare(b.hr || '99');
   const de = f => vis.filter(f).sort(orden).map(c => tarjeta(c, C)).join(''), off = k => vis.filter(c => c.off && c.due === k).map(c => `<div class="sem-off">${esc(c.t)}</div>`).join('');
-  const cab = d => { const n = vis.filter(c => !c.off && c.due === d.k), l = n.filter(c => c.st === 'approved').length; return `<div class="sem-th${d.k === hoy ? ' hoy' : ''}"><b>${d.n} ${P.pd(d.k).getDate()}</b><span title="Listas de ${n.length}">${n.length ? l + '/' + n.length : ''}</span></div>`; };
-  let cal;
-  if (E.v === 'dia') cal = `<div class="sem-cal"><div class="sem-d">${dias.map(cab).join('')}${dias.map(d => `<div class="sem-c${d.k === hoy ? ' hoy' : ''}" data-dia="${d.k}">${off(d.k)}${de(c => !c.off && c.due === d.k)}</div>`).join('')}</div></div>`;
-  else { const filas = ms.filter(m => !E.per || m.id === E.per).sort((a, b) => (areas.indexOf(a.area) + 99) % 99 - (areas.indexOf(b.area) + 99) % 99 || a.name.localeCompare(b.name)), sin = vis.some(c => !c.off && !P.mem(c.owner));
-    const fila = (id, n, a) => `<div class="sem-who" style="--pc:${claro(C[id] || '#8a8586')}"><i></i><span>${esc(n)}<small>${esc(a)}</small></span></div>${dias.map(d => `<div class="sem-c${d.k === hoy ? ' hoy' : ''}" data-dia="${d.k}" data-per="${esc(id)}">${id ? '' : off(d.k)}${de(c => !c.off && c.due === d.k && (id ? c.owner === id : !P.mem(c.owner)))}</div>`).join('')}`;
-    cal = `<div class="sem-cal"><div class="sem-p"><div class="sem-th"></div>${dias.map(cab).join('')}${filas.map(m => fila(m.id, m.name, P.areaN(m.area))).join('')}${sin || vis.some(c => c.off) ? fila('', 'Sin responsable', '') : ''}</div></div>`; }
+  const cab = (d, i, solo) => { const n = vis.filter(c => !c.off && c.due === d.k), l = n.filter(c => c.st === 'approved').length; return `<div class="sem-th${d.k === hoy ? ' hoy' : ''}${i ? '' : ' d0'}"><b>${solo ? 'Hoy, ' + d.n.toLowerCase() : d.n} ${P.pd(d.k).getDate()}</b><span title="Listas de ${n.length}">${n.length ? l + '/' + n.length : ''}</span></div>`; };
+  /* El calendario se arma para los días que se le pidan: toda la semana, o en celular «hoy» por un lado y el resto por otro. */
+  const filas = ms.filter(m => !E.per || m.id === E.per).sort((a, b) => (areas.indexOf(a.area) + 99) % 99 - (areas.indexOf(b.area) + 99) % 99 || a.name.localeCompare(b.name)), sin = vis.some(c => !c.off && !P.mem(c.owner));
+  const calDe = (ds, solo) => { const cl = `sem-cal${solo ? ' sem-hoy' : ''}`, n = `style="--n:${ds.length}"`;
+    if (E.v === 'dia') return `<div class="${cl}"><div class="sem-d" ${n}>${ds.map((d, i) => cab(d, i, solo)).join('')}${ds.map((d, i) => `<div class="sem-c${d.k === hoy ? ' hoy' : ''}${i ? '' : ' d0'}" data-dia="${d.k}">${off(d.k)}${de(c => !c.off && c.due === d.k)}</div>`).join('')}</div></div>`;
+    const fila = (id, nom, a) => `<div class="sem-who" style="--pc:${claro(C[id] || '#8a8586')}"><i></i><span>${esc(nom)}<small>${esc(a)}</small></span></div>${ds.map(d => `<div class="sem-c${d.k === hoy ? ' hoy' : ''}" data-dia="${d.k}" data-per="${esc(id)}">${id ? '' : off(d.k)}${de(c => !c.off && c.due === d.k && (id ? c.owner === id : !P.mem(c.owner)))}</div>`).join('')}`;
+    return `<div class="${cl}"><div class="sem-p" ${n}><div class="sem-th"></div>${ds.map((d, i) => cab(d, 1, solo)).join('')}${filas.map(m => fila(m.id, m.name, P.areaN(m.area))).join('')}${sin || vis.some(c => c.off) ? fila('', 'Sin responsable', '') : ''}</div></div>`; };
   const cuenta = id => sem.filter(c => !c.off && c.owner === id).length;
+  const poolH = `<aside class="sem-pool" data-pool="1" aria-label="Pool de responsabilidades"><header><h2>Pool <span>${lista.length}</span></h2><div class="sem-pf" role="group" aria-label="Filtrar el pool">${['', ...areas].map(a => `<button type="button" data-sem="area" data-v="${esc(a)}" aria-pressed="${E.area === a}">${esc(a || 'Todas')}</button>`).join('')}</div></header>
+  <button type="button" class="sem-add" data-sem="nuevo">${FL('M8 3v10M3 8h10')}Añadir tarea</button>
+  <div class="sem-list">${lista.map(c => tarjeta(c, C, true)).join('') || '<p class="sem-vacio">No hay nada por repartir.</p>'}</div></aside>`;
+  /* En celular el orden del documento es el que se ve: hoy, el Pool y después el resto de la semana. */
+  const hoyD = dias.find(d => d.k === hoy), cuerpo = !MOVIL.matches ? calDe(dias) + poolH : hoyD ? calDe([hoyD], true) + poolH + calDe(dias.filter(d => d !== hoyD)) : poolH + calDe(dias);
   return `<section class="sem"><div class="sem-h"><h1>Semana del equipo</h1><div class="sem-seg" role="group" aria-label="Forma de ver la semana"><button type="button" data-sem="v" data-v="dia" aria-pressed="${E.v === 'dia'}">Por día</button><button type="button" data-sem="v" data-v="per" aria-pressed="${E.v === 'per'}">Por persona</button></div><div class="sem-nav"><button type="button" class="sem-ib" data-sem="ir" data-n="-7" aria-label="Semana anterior" title="Semana anterior">${FL('M10 3.5L5.5 8l4.5 4.5')}</button><b>${rot}</b><button type="button" class="sem-ib" data-sem="ir" data-n="7" aria-label="Semana siguiente" title="Semana siguiente">${FL('M6 3.5L10.5 8 6 12.5')}</button><button type="button" class="hoy" data-sem="hoy">Hoy</button></div></div>
   <div class="sem-g" role="group" aria-label="Filtrar por persona">${ms.map(m => `<button type="button" data-sem="per" data-v="${esc(m.id)}" aria-pressed="${E.per === m.id}" style="--pc:${claro(C[m.id])}" title="${esc(m.name)} · ${esc(P.areaN(m.area))}"><i></i>${esc(ms.filter(x => P.first(x.id) === P.first(m.id)).length > 1 ? m.name : P.first(m.id))}<em>${cuenta(m.id) || ''}</em></button>`).join('')}</div>
-  <div class="sem-b"><aside class="sem-pool" data-pool="1" aria-label="Pool de responsabilidades"><header><h2>Pool <span>${lista.length}</span></h2><div class="sem-pf" role="group" aria-label="Filtrar el pool">${['', ...areas].map(a => `<button type="button" data-sem="area" data-v="${esc(a)}" aria-pressed="${E.area === a}">${esc(a || 'Todas')}</button>`).join('')}</div></header>
-  <button type="button" class="sem-add" data-sem="nuevo">${FL('M8 3v10M3 8h10')}Añadir tarea</button>
-  <div class="sem-list">${lista.map(c => tarjeta(c, C, true)).join('') || '<p class="sem-vacio">No hay nada por repartir.</p>'}</div></aside>${cal}</div></section>`; };
+  <div class="sem-b">${cuerpo}</div></section>`; };
 
 /* ---------- mover ---------- */
 const mover = (c, dia, per) => { if (!c) return; const antes = c, p = {}; let txt = [];
@@ -134,7 +157,7 @@ const QUIETO = matchMedia('(prefers-reduced-motion: reduce)'), lim = (v, m) => M
 const pose = () => { const g = d.g; g.style.transform = `translate3d(${(d.x - d.ox).toFixed(1)}px,${(d.y - d.oy).toFixed(1)}px,0) perspective(900px) rotateX(${d.rx.toFixed(2)}deg) rotateY(${d.ry.toFixed(2)}deg) rotate(${d.rz.toFixed(2)}deg) scale(${(1 + .05 * d.k).toFixed(3)})`; };
 const pintar = (x, y) => { d.x = x; d.y = y; const z = document.elementFromPoint(x, y)?.closest('.sem [data-dia],.sem [data-pool]') || null;
   if (z !== d.z) { d.z?.classList.remove('over'); z?.classList.add('over'); d.z = z; } };
-const rodar = () => { if (!d || !d.on) return; const { x, y } = d, l = document.elementFromPoint(x, y)?.closest('.sem-list'), cal = document.querySelector('.sem-cal');
+const rodar = () => { if (!d || !d.on) return; const { x, y } = d, l = document.elementFromPoint(x, y)?.closest('.sem-list'), cal = [...document.querySelectorAll('.sem-cal')].find(c => c.scrollWidth > c.clientWidth && y > c.getBoundingClientRect().top && y < c.getBoundingClientRect().bottom);
   if (l) { const r = l.getBoundingClientRect(); if (y < r.top + 30) l.scrollTop -= 9; else if (y > r.bottom - 30) l.scrollTop += 9; }
   if (y < 80) scrollBy(0, -11); else if (y > innerHeight - 50) scrollBy(0, 11);
   if (cal && cal.scrollWidth > cal.clientWidth) { const r = cal.getBoundingClientRect(); if (y > r.top) { if (x < r.left + 34) cal.scrollLeft -= 9; else if (x > r.right - 34) cal.scrollLeft += 9; } }
@@ -150,7 +173,7 @@ const aterrizar = (q, pone) => { const g = q.g, B = document.body; B.classList.a
     if (QUIETO.matches || !g.animate) return fin();
     if (!el) { vuelo = ''; g.animate({ opacity: [1, 0], scale: ['1', '.9'] }, { duration: 180, easing: 'ease-in' }).onfinish = () => g.remove(); return; }
     if (el.closest('.sem-list')) el.scrollIntoView({ block: 'nearest' });
-    const r = el.getBoundingClientRect(), de = g.style.transform; g.className = el.className.replace(/\b(vuelo|ph)\b/g, '') + ' fant'; g.innerHTML = el.innerHTML; g.style.setProperty('--pc', el.style.getPropertyValue('--pc')); g.style.setProperty('--pi', el.style.getPropertyValue('--pi'));
+    const r = el.getBoundingClientRect(), de = g.style.transform; g.className = el.className.replace(/\b(vuelo|ph)\b/g, '') + ' fant'; g.innerHTML = el.innerHTML; ['--pc', '--bg', '--pi', '--ps'].forEach(v => g.style.setProperty(v, el.style.getPropertyValue(v)));
     let hecho = false; const una = () => { if (!hecho) { hecho = true; fin(); } };
     const a = g.animate([{ transform: de, width: q.w + 'px', boxShadow: SOMBRA[0] }, { transform: `translate3d(${r.left.toFixed(1)}px,${r.top.toFixed(1)}px,0) perspective(900px) rotateX(0deg) rotateY(0deg) rotate(0deg) scale(1)`, width: r.width + 'px', boxShadow: SOMBRA[1] }], { duration: 440, easing: 'cubic-bezier(.22,1.2,.36,1)', fill: 'forwards' });
     a.onfinish = una; a.oncancel = una; setTimeout(una, 700); })); };

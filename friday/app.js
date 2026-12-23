@@ -31,7 +31,7 @@ const renderMain = () => {
   const ppl = new Set(); (F.ix.top[b.id] || []).slice(0, 400).forEach(i => b.cols.filter(c => c.k === 'people').forEach(c => (i.v[c.id] || []).forEach(p => F.S.team[p] && ppl.add(p))));
   el.innerHTML = `<div class="bhead"><h1 data-brename="${b.id}" title="Cambiar nombre">${esc(b.name)}</h1><div class="bright">${ppl.size ? `<div class="pp">${F.avs([...ppl], 4)}</div>` : ''}<button type="button" class="ic" data-bmenu="${b.id}" title="Opciones del tablero">${I.dots}</button></div></div>`
     + (b.desc ? `<p class="bdesc">${esc(b.desc)}</p>` : '')
-    + `<nav class="tabs">${b.views.map(x => `<a class="tab${x.id === v.id ? ' on' : ''}" href="#b/${b.id}/${x.id}"><span>${esc(x.n)}</span>${x.id === v.id ? `<button type="button" class="tdots" data-vmenu="${x.id}">${I.dots}</button>` : ''}</a>`).join('')}<button type="button" class="ic" data-addview title="Agregar vista">${I.plus}</button></nav>`
+    + `<nav class="tabs">${b.views.map(x => `<a class="tab${x.id === v.id ? ' on' : ''}" href="#b/${b.id}/${x.id}"><span>${esc(F.vn(x.n))}</span>${x.id === v.id ? `<button type="button" class="tdots" data-vmenu="${x.id}">${I.dots}</button>` : ''}</a>`).join('')}<button type="button" class="ic" data-addview title="Agregar vista">${I.plus}</button></nav>`
     + `<div class="tools"><div class="addw"><button type="button" class="btn pri" data-act="additem">Agregar ${esc(nick[0].toLowerCase())}</button><button type="button" class="btn pri sq" data-act="addmenu">${I.folder}</button></div>`
     + `<label class="tb srch${t.q ? ' on' : ''}">${I.search}<input id="q" placeholder="Buscar" value="${esc(t.q || '')}" autocomplete="off"></label>`
     + herr(b, s).filter(h => v.k === 'table' || h[0] === 'per' || h[0] === 'fil').map(h => tool(...h)).join('') + '</div>'
@@ -177,7 +177,7 @@ document.addEventListener('click', e => {
   if ((x = q('[data-act]'))) { const a = x.dataset.act;
     if (a === 'addgroup') return addGroup(b);
     if (a === 'addmenu') return F.addMenu(x);
-    if (a === 'additem') { if (!b.groups.length) return addGroup(b); const it = addItem(b, b.groups[0].id, 'Nuevo ' + (b.nick || ['elemento'])[0].toLowerCase(), true); F.vs().shut[b.groups[0].id] = 0; F.renderView(); const n = $(`[data-name="${it.id}"]`); if (n) rename(n, it.n, v => F.put('mi', { ...F.S.mi[it.id], n: v })); return; } }
+    if (a === 'additem') { if (!b.groups.length) return addGroup(b); const g0 = b.groups.find(g => !F.esListo(g)) || b.groups[0], it = addItem(b, g0.id, 'Nuevo ' + (b.nick || ['elemento'])[0].toLowerCase(), true); F.vs().shut[F.esListo(g0) ? 'A' + g0.id : g0.id] = 0; F.renderView(); const n = $(`[data-name="${it.id}"]`); if (n) rename(n, it.n, v => F.put('mi', { ...F.S.mi[it.id], n: v })); return; } }
   if ((x = q('[data-selact]'))) return F.selAct(x, x.dataset.selact);
   if ((x = q('[data-rmenu]'))) return F.filaMenu(x, F.S.mi[x.dataset.rmenu]);
   if ((x = q('[data-mini]'))) { const s = F.vs(); s.mini = s.mini.filter(y => y !== x.dataset.mini); F.saveVs(); return F.renderView(); }
@@ -186,7 +186,7 @@ document.addEventListener('click', e => {
   if ((x = q('[data-ptab]'))) { ptab = x.dataset.ptab; return renderPanel(); }
   if ((x = q('[data-prename]'))) { const it = F.S.mi[x.dataset.prename]; return rename(x, it.n, v => F.put('mi', { ...F.S.mi[it.id], n: v })); }
   if ((x = q('[data-udel]'))) { const u = { ...F.S.mu[x.dataset.udel] }; F.del('mu', u.id); renderPanel(); return F.toast('Actualización eliminada', () => F.put('mu', u)); }
-  if ((x = q('[data-gtog]'))) { const s = F.vs(); s.shut[x.dataset.gtog] = s.shut[x.dataset.gtog] ? 0 : 1; F.saveVs(); return F.renderView(); }
+  if ((x = q('[data-gtog]'))) { F.alternar(x.dataset.gtog); return F.renderView(); }
   if ((x = q('[data-gmenu]')) && x.dataset.gmenu) return F.groupMenu(x, b, b.groups.find(g => g.id === x.dataset.gmenu));
   if ((x = q('[data-gname]')) && x.dataset.gname) { const g = b.groups.find(y => y.id === x.dataset.gname); return rename(x, g.t, v => saveGroup(F.board(), g.id, { t: v })); }
   if ((x = q('[data-more]'))) { const t2 = F.vt(), k = x.dataset.more; t2.lim[k] = (t2.lim[k] || (k[0] === 'k' ? 40 : k === 'tl' ? 150 : 120)) + (k[0] === 'k' ? 80 : k === 'tl' ? 300 : 480); return F.renderView(); }

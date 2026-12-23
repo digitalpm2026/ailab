@@ -114,6 +114,12 @@ P.hm=ts=>new Date(ts).toLocaleTimeString('es-EC',{hour:'numeric',minute:'2-digit
 P.CHECK_DEF={Creativos:['Ortografía y textos revisados','Medidas y formatos correctos para cada red','Logo, colores y tipografías de la marca','Legales y condiciones incluidos','Archivos fuente guardados en la carpeta del cliente'],Digital:['Enlaces y UTM probados','Segmentación y público revisados','Presupuesto y fechas correctos','Copys revisados','Píxel y conversiones funcionando'],Comercial:['Montos y condiciones revisados','Datos del cliente correctos','Alcance y entregables claros','Fechas comprometidas realistas','Ortografía y formato revisados']};
 P.checklist=a=>{const b=P.S.boards[a];return Array.isArray(b?.checklist)?b.checklist:(P.CHECK_DEF[a]||[])};
 P.depts=()=>[...new Set(Object.values(P.S.team).map(m=>m.area).filter(Boolean))].sort((x,y)=>{const i=DORDER.indexOf(x),j=DORDER.indexOf(y);return (i<0?99:i)-(j<0?99:j)||x.localeCompare(y)});
+/* Marca y tarea de una tarjeta, iguales en la Semana, el Resumen y Mi día. La marca es el cliente de la tarea;
+   si no lo tiene y el nombre empieza por «MARCA - …» o «Marca_…», se toma de ahí. Solo cambia lo que se muestra: el nombre guardado no se toca. */
+P.partes=c=>{const ll=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase(),t=String(c.t||'').trim(),cl=String(c.client||'').trim();
+  const m=t.match(/^(.{2,24}?)\s*(?:\s[-–—]\s|:\s|_)\s*(\S.*)$/),pre=m&&m[1].trim().split(/\s+/).length<=3&&!(m[0].includes('_')&&/\s/.test(m[1]))?m:null;
+  if(cl)return{marca:cl,tarea:pre&&ll(pre[1])===ll(cl)?pre[2]:t};
+  return pre?{marca:pre[1].trim(),tarea:pre[2]}:{marca:'',tarea:t}};
 P.slug=a=>String(a).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'tablero';
 P.boss=a=>Object.values(P.S.team).find(m=>m.area===a&&m.role==='jefe');
 P.members=a=>Object.values(P.S.team).filter(m=>!a||m.area===a).sort((x,y)=>x.name.localeCompare(y.name));
@@ -169,12 +175,16 @@ P.score=id=>{const m=P.mem(id);return (P.totals()[id]||0)+(m&&m.role!=='jefe'?P.
 P.stolenWeek=who=>Object.values(P.S.events).filter(e=>e.who===who&&e.at>Date.now()-7*24*H&&e.why.startsWith('Le robaron')).reduce((s,e)=>s+e.pts,0);
 P.onTime=f=>{const m=P.monthStart();const cs=P.cards().filter(c=>c.scored&&c.okAt>=m&&f(c));return cs.length?{r:cs.filter(c=>c.ok).length/cs.length,n:cs.length}:null};
 P.ranked=()=>{const t=P.totals();return Object.values(P.S.team).filter(m=>m.role!=='jefe').map(m=>{const bo=P.teamBonus(m.area);return {m,p:(t[m.id]||0)+bo,bo,ot:P.onTime(c=>c.owner===m.id)}}).sort((a,b)=>b.p-a.p||a.m.name.localeCompare(b.m.name))};
-P.issue=(c,now=Date.now())=>{if(c.st==='approved'||c.st==='done'||c.off)return null;const idle=P.bizH(c.since,now);
+/* Venció hace más de P.VIEJA días y sigue abierta: casi siempre es trabajo hecho al que nadie marcó como listo.
+   No es un atraso de hoy: sale de «Vencida» y de «Sin movimiento», y el resumen la lista aparte para cerrarla. */
+P.VIEJA=30;
+P.sinCerrar=(c,now=Date.now())=>!!c.due&&c.st!=='approved'&&c.st!=='done'&&!c.off&&c.due<P.ymd(new Date(now-P.VIEJA*864e5));
+P.issue=(c,now=Date.now())=>{if(c.st==='approved'||c.st==='done'||c.off)return null;const idle=P.bizH(c.since,now),vieja=P.sinCerrar(c,now);
   if(c.st==='review'&&idle>24)return {s:4,why:`revisión atrasada ${Math.ceil((idle-24)/24)} día(s)`,who:c.rev?P.nm(c.rev):'sin aprobador'};
   if(c.blk)return {s:3,why:'bloqueada: '+(c.blkBy||'sin detalle'),who:P.handOf(c)};
   if(c.st==='client'&&idle>P.CWAIT)return {s:2.5,why:`${Math.floor(idle/24)} días hábiles sin respuesta`,who:P.handOf(c)};
-  if(c.due&&c.due<P.today())return {s:2,why:c.st==='client'?'vencida, esperando al cliente':'vencida',who:P.handOf(c)};
-  if(idle>=72&&!['client','hold','none'].includes(c.st))return {s:1,why:`quieta ${Math.floor(idle/24)} días hábiles`,who:P.handOf(c)};
+  if(!vieja&&c.due&&c.due<P.today())return {s:2,why:c.st==='client'?'vencida, esperando al cliente':'vencida',who:P.handOf(c)};
+  if(!vieja&&idle>=72&&!['client','hold','none'].includes(c.st))return {s:1,why:`quieta ${Math.floor(idle/24)} días hábiles`,who:P.handOf(c)};
   return null};
 
 /* Cambia el estado de una tarea: puntos, registro, automatizaciones y efectos. */

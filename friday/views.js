@@ -31,7 +31,7 @@ const updCount=id=>Object.values(P.S.updates).filter(u=>u.card===id).length;
 /* ===================== RESUMEN GENERAL ===================== */
 P.reqSection=()=>{const rq=P.requests().sort((a,b)=>P.byDue(a,b));if(!rq.length)return '';
   return `<div class="ovsec"><h2>Pedidos entre departamentos <span class="cnt3">${rq.length}</span></h2><div class="itable rtable"><div class="irow ihead"><span>De → Para</span><span>Qué se pidió</span><span>Estado</span><span>Para cuándo</span><span>En manos de</span></div>${rq.map(c=>{const [dt,dc]=dueTxt(c),f=P.S.cards[c.req.from];
-    return `<div class="irow"><span class="rflow"><span class="ichip" style="--a:${P.areaCol(c.req.dept)}">${esc(P.areaN(c.req.dept))}</span><i>→</i><span class="ichip" style="--a:${P.areaCol(c.req.to||P.areaOf(c))}">${esc(P.areaN(c.req.to||P.areaOf(c)))}</span></span><button class="lnk itask" data-act="open" data-id="${esc(c.id)}"><b>${esc(c.t)}</b><small>${f?'para «'+esc(f.t)+'»':esc(c.client||'')}</small></button><span><span class="cellfill sm" style="--c:${P.ST[c.st].c};--i:${P.ST[c.st].ink}">${P.ST[c.st].n}</span></span><span class="idet ${dc}">${esc(P.fmtDate(c.due))} · ${esc(dt)}</span><span class="iwho">${esc(c.owner?P.nm(c.owner):'Sin asignar')}</span></div>`}).join('')}</div></div>`};
+    return `<div class="irow"><span class="rflow"><span class="ichip" style="--a:${P.areaCol(c.req.dept)}">${esc(P.areaN(c.req.dept))}</span><i>→</i><span class="ichip" style="--a:${P.areaCol(c.req.to||P.areaOf(c))}">${esc(P.areaN(c.req.to||P.areaOf(c)))}</span></span><button class="lnk itask" data-act="open" data-id="${esc(c.id)}"><b>${esc(P.partes(c).tarea)}</b><small>${esc(P.partes(c).marca||'Sin marca')}${f?' · para «'+esc(P.partes(f).tarea)+'»':''}</small></button><span><span class="cellfill sm" style="--c:${P.ST[c.st].c};--i:${P.ST[c.st].ink}">${P.ST[c.st].n}</span></span><span class="idet ${dc}">${esc(P.fmtDate(c.due))} · ${esc(dt)}</span><span class="iwho">${esc(c.owner?P.nm(c.owner):'Sin asignar')}</span></div>`}).join('')}</div></div>`};
 P.checkSection=()=>{const t=P.today(),cis=Object.values(P.S.checkins).filter(x=>x.day===t),team=P.members().filter(m=>m.role!=='jefe');if(!team.length)return '';
   const did=new Set(cis.filter(x=>x.did||x.will||x.block).map(x=>x.who)),bl=cis.filter(x=>String(x.block||'').trim());
   return `<div class="ovsec"><h2>Check-in de hoy <span class="cnt3">${team.filter(m=>did.has(m.id)).length} de ${team.length}</span></h2>
@@ -44,12 +44,17 @@ P.views.resumen=()=>{
   const KIND={4:['Revisión atrasada','bad'],3:['Bloqueada','bad'],2.5:['Cliente sin responder','mid'],2:['Vencida','mid'],1:['Sin movimiento','mid']};
   allProbs.sort((x,y)=>y.i.s-x.i.s||P.byDue(x.c,y.c));
   const detail=x=>x.i.s===2.5?x.i.why:x.i.s===3?(x.c.blkBy||'sin detalle'):x.i.s===4?x.i.why.replace('revisión atrasada ','')+' de atraso':x.i.s===2?(x.c.st==='client'?'esperando al cliente desde ':'')+'venció el '+P.fmtDate(x.c.due):x.i.why.replace('quieta ','')+' sin cambios';
-  const issues=allProbs.slice(0,8).map(x=>`<div class="irow"><span class="st ${KIND[x.i.s][1]}">${KIND[x.i.s][0]}</span><button class="lnk itask" data-act="open" data-id="${esc(x.c.id)}"><b>${esc(x.c.t)}</b><small>${esc(x.c.client||'Sin cliente')}</small></button><span class="idet">${esc(detail(x))}</span><span class="iwho">${esc(x.i.who||'—')}</span></div>`).join('');
+  const issues=allProbs.slice(0,8).map(x=>`<div class="irow"><span class="st ${KIND[x.i.s][1]}">${KIND[x.i.s][0]}</span><button class="lnk itask" data-act="open" data-id="${esc(x.c.id)}"><b>${esc(P.partes(x.c).tarea)}</b><small>${esc(P.partes(x.c).marca||'Sin marca')}</small></button><span class="idet">${esc(detail(x))}</span><span class="iwho">${esc(x.i.who||'—')}</span></div>`).join('');
+  const viejas=all.filter(c=>P.sinCerrar(c,now)&&!P.issue(c,now)).sort(P.byDue),vjOn=!!P.V.viejas;
+  const conAnio=s=>P.pd(s).toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'});
+  const sinCerrar=viejas.length?`<div class="vjs"><button type="button" class="vjb" data-act="viejas" aria-expanded="${vjOn}" aria-controls="vjList"><i class="vjc" aria-hidden="true"></i><b>Sin cerrar en el tablero</b><span class="cnt4">${viejas.length}</span><small>Vencieron hace más de ${P.VIEJA} días y nadie las marcó como listas. No cuentan como atraso de hoy.</small></button>
+      <div id="vjList"${vjOn?'':' hidden'}><div class="itable itf vjt"><div class="irow ihead"><span>Situación</span><span>Tarea</span><span>Detalle</span><span>En manos de</span></div>${viejas.map(c=>`<div class="irow"><span class="st vj">Sin cerrar</span><button class="lnk itask" data-act="open" data-id="${esc(c.id)}"><b>${esc(P.partes(c).tarea)}</b><small>${esc(P.partes(c).marca||'Sin marca')}</small></button><span class="idet">venció el ${esc(conAnio(c.due))}</span><span class="iwho">${esc(P.handOf(c)||'—')}</span></div>`).join('')}</div>
+      <p class="cap">Abre cada una y márcala como lista, o ponle una fecha nueva si sigue pendiente.</p></div></div>`:'';
   const ot0=P.onTime(()=>true);
   const deps=`<section class="ov"><div class="ovh"><h1>Así vamos hoy</h1><p class="cap">${esc(new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'}))}</p></div>
     <div class="kpis4"><div><b>${tA}</b><span>tareas activas</span></div><div><b>${tW}</b><span>esperando revisión o cliente</span></div><div><b class="${allProbs.length?'bad':''}">${allProbs.length}</b><span>trabadas</span></div><div><b>${ot0?Math.round(ot0.r*100)+'%':'—'}</b><span>entregas a tiempo en ${esc(mon)}</span></div></div>
     <div class="ovsec"><h2>Lo que frena hoy${allProbs.length?` <span class="cnt2">${allProbs.length}</span>`:''}</h2>
-      ${issues?`<div class="itable itf"><div class="irow ihead"><span>Problema</span><span>Tarea</span><span>Detalle</span><span>En manos de</span></div>${issues}</div>${allProbs.length>8?`<p class="cap">Y ${allProbs.length-8} más por resolver.</p>`:''}`:'<p class="okmsg">Nada trabado. Todo fluye.</p>'}</div>${P.reqSection()}${P.checkSection()}</section>`;
+      ${issues?`<div class="itable itf"><div class="irow ihead"><span>Problema</span><span>Tarea</span><span>Detalle</span><span>En manos de</span></div>${issues}</div>${allProbs.length>8?`<p class="cap">Y ${allProbs.length-8} más por resolver.</p>`:''}`:'<p class="okmsg">Nada trabado. Todo fluye.</p>'}${sinCerrar}</div>${P.reqSection()}${P.checkSection()}</section>`;
   const ot=P.onTime(()=>true);
   const r=P.ranked(),max=Math.max(1,...r.map(x=>x.p)),top=r.slice(0,3),order=[1,0,2].filter(i=>top[i]);
   const rank=r.map((x,i)=>{const q=x.ot?(x.ot.r>=.8?`${Math.round(x.ot.r*100)}% a tiempo`:`${Math.round(x.ot.r*100)}% a tiempo · aún no califica`):'sin entregas aprobadas';
@@ -214,7 +219,7 @@ P.views.enfoque=(solo)=>{const me=P.me,m=P.mem(me);
   const score=c=>(!c.due?0:c.due<t?6:c.due===t?5:c.due===P.addD(t,1)?3:0)+(blocksOthers(c.id)?3:0)+(c.st==='review'&&c.rev===me?3:0)+(c.st==='doing'||c.st==='changes'?2:0)+(c.size==='L'?1:0);
   const pool=[...new Set([...mine.filter(c=>c.st!=='client'&&c.st!=='review'),...review])].filter(c=>!top.some(x=>x.id===c.id)).sort((a,b)=>score(b)-score(a)||byDue(a,b));
   const why=c=>c.due&&c.due<t?'atrasada':c.due===t?'vence hoy':c.due===P.addD(t,1)?'vence mañana':blocksOthers(c.id)?'otra tarea la espera':c.st==='review'?'te toca revisar':'';
-  const slot=(c,i)=>{const done=c.st==='approved'||(c.st==='review'&&c.owner===me)||c.st==='client';return `<div class="t3 ${done?'done':''}"><span class="t3n">${done?'✓':i+1}</span><button class="lnk t3t" data-act="open" data-id="${esc(c.id)}"><b>${esc(c.t)}</b><small>${esc(c.client||'Sin cliente')} · ${P.ST[c.st].n}</small></button>${done?'':`<button class="btn t3f" data-act="focus" data-id="${esc(c.id)}">${P.ICON.play||''} Foco</button>`}<button class="x t3x" data-act="top3-rm" data-id="${esc(c.id)}" aria-label="Quitar de Mis 3">×</button></div>`};
+  const slot=(c,i)=>{const done=c.st==='approved'||(c.st==='review'&&c.owner===me)||c.st==='client';return `<div class="t3 ${done?'done':''}"><span class="t3n">${done?'✓':i+1}</span><button class="lnk t3t" data-act="open" data-id="${esc(c.id)}"><b>${esc(P.partes(c).tarea)}</b><small>${esc(P.partes(c).marca||'Sin marca')} · ${P.ST[c.st].n}</small></button>${done?'':`<button class="btn t3f" data-act="focus" data-id="${esc(c.id)}">${P.ICON.play||''} Foco</button>`}<button class="x t3x" data-act="top3-rm" data-id="${esc(c.id)}" aria-label="Quitar de Mis 3">×</button></div>`};
   const top3=`<section class="msec t3sec"><h2>Mis 3 de hoy <span class="cnt3">${top.length} de 3</span></h2><p class="cap">Pocas prioridades claras rinden más que una lista larga.</p>
     <div class="t3list">${top.map(slot).join('')}${top.length<3?`<div class="t3empty"><p>${top.length?'Puedes sumar '+(3-top.length)+' más:':'Elige hasta 3 para hoy. Te sugerimos:'}</p><div class="t3sug">${pool.slice(0,4).map(c=>`<button class="t3s" data-act="top3-add" data-id="${esc(c.id)}"><span>+</span><b>${esc(c.t)}</b>${why(c)?`<small>${why(c)}</small>`:''}</button>`).join('')||'<span class="cap">No tienes tareas abiertas.</span>'}</div></div>`:''}</div></section>`;
   const f=P.focusOf(me),fmin=ci.focusMin||0;
@@ -325,7 +330,7 @@ P.views.charts=dept=>{
 P.views.myday=()=>{const me=P.me,m=P.mem(me);
   if(!m)return `<section class="ov"><div class="ovh"><h1>Mi día</h1></div><p class="okmsg" style="color:var(--soft)">${P.uidMe&&P.live?'Tu cuenta aún no está vinculada a nadie del equipo. Pide al administrador que te vincule en «Equipo».':'Elige tu nombre arriba para ver lo que te toca hoy.'}</p></section>`;
   const t=P.today(),all=P.cards().filter(c=>c.st!=='approved'),mine=all.filter(c=>P.isOf(c,me));
-  const row=c=>{const [dt,dc]=dueTxt(c);return `<button class="mrow" data-act="open" data-id="${esc(c.id)}"><span class="cellfill sm" style="--c:${P.ST[c.st].c};--i:${P.ST[c.st].ink}">${P.ST[c.st].n}</span><span class="mt"><b>${esc(c.t)}</b><small>${esc(c.client||'Sin cliente')}${c.req?' · pedido de '+esc(c.req.dept):''}</small></span><span class="mdue ${dc}">${esc(dt||P.fmtDate(c.due))}</span></button>`};
+  const row=c=>{const [dt,dc]=dueTxt(c);return `<button class="mrow" data-act="open" data-id="${esc(c.id)}"><span class="cellfill sm" style="--c:${P.ST[c.st].c};--i:${P.ST[c.st].ink}">${P.ST[c.st].n}</span><span class="mt"><b>${esc(P.partes(c).tarea)}</b><small>${esc(P.partes(c).marca||'Sin marca')}${c.req?' · pedido de '+esc(c.req.dept):''}</small></span><span class="mdue ${dc}">${esc(dt||P.fmtDate(c.due))}</span></button>`};
   const sec=(title,list,empty,extra='')=>`<section class="msec"><h2>${title}${list.length?` <span class="cnt3">${list.length}</span>`:''}</h2>${extra}${list.length?`<div class="mlist">${list.map(row).join('')}</div>`:`<p class="cap">${empty}</p>`}</section>`;
   const byDue=(a,b)=>P.byDue(a,b);
   const today=mine.filter(c=>c.st!=='client'&&c.st!=='review'&&c.due&&c.due<=t).sort(byDue);
@@ -338,21 +343,27 @@ P.views.myday=()=>{const me=P.me,m=P.mem(me);
   const nodate=mine.filter(c=>!c.due&&!c.req&&!['client','review','doing'].includes(c.st)).sort((a,b)=>P.posOf(a)-P.posOf(b));
   const ci=P.S.checkins[me+'_'+t]||{};
   const fz=P.focusOf(me),fmin=ci.focusMin||0;
-  const focusBox=`<div class="cibox fbox"><h2>Enfoque</h2>${fz?`<p class="fnow">En foco hasta las ${esc(P.hm(fz.until))}</p>`:'<p class="cap">Temporizador de foco, Mis 3 de hoy y tu tiempo concentrado tienen su propia pestaña.</p>'}<div class="row"><a class="btn main" href="#enfoque">Ir a Enfoque</a><button class="btn" data-act="ezpop">Ventana aparte</button></div><p class="cap fsum">Hoy: ${fmin} min de foco</p></div>`;
-  return `<section class="ov myday"><div class="ovh"><h1>Mi día</h1><p class="cap">${esc(new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'}))}</p></div>
-    <div class="mgrid"><div class="mcol">
-      ${sec('Para hoy o atrasado',today,'Nada vence hoy. Buen momento para adelantar lo próximo.')}
-      ${sec('Me toca revisar',review,'Nada que revisar. Buen momento para adelantar algo de la semana.','<p class="cap">Revisa dentro de 24 horas hábiles y suma +1.</p>')}
-      ${sec('En curso',doing,'No tienes tareas en curso.',`<p class="cap ${w>P.WIP?'bad':''}">${w} de ${P.WIP} como máximo${w>P.WIP?': termina una antes de empezar otra':''}.</p>`)}
-      ${asked.length?sec('Pedidos que te hicieron',asked,''):''}
-      ${sec('Esperando al cliente',wait,'Nada esperando al cliente.')}
-      ${sec('Próximos 7 días',next,'Nada más en la semana.')}
-      ${nodate.length?sec('Sin fecha',nodate,''):''}
-    </div><aside class="mside">${focusBox}<form id="fCheck" class="cibox"><h2>Check-in de hoy</h2><p class="cap">Tres líneas, sin reunión. Tu jefe lo ve en el resumen.</p>
+  const focusBox=`<div class="cibox fbox"><h2>Enfoque</h2>${fz?`<p class="fnow">En foco hasta las ${esc(P.hm(fz.until))}</p>`:'<p class="cap">Temporizador de foco, Mis 3 de hoy y tu tiempo concentrado tienen su propia pestaña.</p>'}<div class="row"><a class="btn" href="#enfoque">Ir a Enfoque</a><button class="btn" data-act="ezpop">Ventana aparte</button></div><p class="cap fsum">Hoy: ${fmin} min de foco</p></div>`;
+  /* Las secciones vacías no ocupan una sección cada una: se resumen en una sola línea al final. «Para hoy» siempre se muestra, y «En curso» también si se pasó del límite. */
+  const vac=[],plegar=(title,list,empty,extra,fija)=>list.length||fija?sec(title,list,empty,extra):(vac.push(title),'');
+  const sHoy=sec('Para hoy o atrasado',today,'Nada vence hoy. Buen momento para adelantar lo próximo.');
+  const resto=[plegar('Me toca revisar',review,'','<p class="cap">Revisa dentro de 24 horas hábiles y suma +1.</p>'),
+    doing.length||w>P.WIP?sec('En curso',doing,'Tus tareas en curso están arriba, en «Para hoy o atrasado».',`<p class="cap ${w>P.WIP?'bad':''}">${w} de ${P.WIP} como máximo${w>P.WIP?': termina una antes de empezar otra':''}.</p>`):(w||vac.push('En curso'),''),
+    asked.length?sec('Pedidos que te hicieron',asked,''):'',
+    plegar('Esperando al cliente',wait,''),plegar('Próximos 7 días',next,''),
+    nodate.length?sec('Sin fecha',nodate,''):''].join('');
+  const q=vac.map(x=>'«'+x+'»'),enCurso=w&&!doing.length&&w<=P.WIP?`En curso: ${w} de ${P.WIP} como máximo.`:'',nada=q.length?`Nada en ${q.length>1?q.slice(0,-1).join(', ')+' ni '+q[q.length-1]:q[0]}.`:'',vacias=nada||enCurso?`<p class="cap mvac">${[enCurso,nada].filter(Boolean).join(' ')}</p>`:'';
+  const form=`<form id="fCheck" class="cibox"><h2>Check-in de hoy</h2><p class="cap">Tres líneas, sin reunión. Tu jefe lo ve en el resumen.</p>
       <label>¿Qué terminaste ayer?<textarea id="ciDid" rows="2" maxlength="240">${esc(ci.did||'')}</textarea></label>
       <label>¿Qué harás hoy?<textarea id="ciWill" rows="2" maxlength="240">${esc(ci.will||'')}</textarea></label>
       <label>¿Algo te frena?<textarea id="ciBlock" rows="2" maxlength="240" placeholder="Si no, déjalo vacío">${esc(ci.block||'')}</textarea></label>
-      <button class="btn main">${ci.at?'Actualizar check-in':'Guardar check-in'}</button>${ci.at?`<p class="cap okc">Hecho ${esc(P.ago?P.ago(ci.at):'')}</p>`:''}</form></aside></div></section>`};
+      <button class="btn main">${ci.at?'Actualizar check-in':'Guardar check-in'}</button>${ci.at?`<p class="cap okc">Hecho ${esc(P.ago?P.ago(ci.at):'')}</p>`:''}</form>`;
+  const cab=`<section class="ov myday"><div class="ovh"><h1>Mi día</h1><p class="cap">${esc(new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'}))}</p></div>`;
+  /* En una columna (celular) el orden del documento es el que se ve: lo de hoy, el check-in y después lo demás. Hecho el check-in, queda en una línea. */
+  if(UNACOL.matches){const hecho=ci.at&&!P.V.ciEd?`<div class="cibox cidone"><p><b>Check-in hecho</b> <span class="cap okc">${esc(P.ago?P.ago(ci.at):'')}</span></p><button type="button" class="btn" data-act="ci-ed">Editar</button></div>`:form;
+    return `${cab}<div class="mgrid"><div class="mcol">${sHoy}<div class="msec">${hecho}</div>${resto}${vacias}<div class="msec mfoco">${focusBox}</div></div></div></section>`}
+  return `${cab}<div class="mgrid"><div class="mcol">${sHoy}${resto}${vacias}</div><aside class="mside">${form}${focusBox}</aside></div></section>`};
+const UNACOL=matchMedia('(max-width:1100px)');UNACOL.addEventListener('change',()=>{if(P.V.board==='midia')P.render()});
 
 /* ===================== CARGA DE TRABAJO ===================== */
 P.views.workload=dept=>{
