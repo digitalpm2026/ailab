@@ -73,7 +73,7 @@ dialog.sem-dlg{--mag:var(--acc,#d81076);width:min(580px,calc(100vw - 24px))}
 .sem-t .est.nada::before{inset:-2px}.sem-t .urg.nada:hover,.sem-t .est.nada:hover{color:var(--pi,inherit)!important}
 @media(hover:hover){.sem-t .urg:hover,.sem-t .est:not(.nada):hover{background:color-mix(in srgb,var(--pi,#fff) 12%,var(--ch))}}
 .sem-t .mas{position:absolute;right:3px;top:5px;width:24px;height:24px;border:0;background:none;border-radius:6px;display:grid;place-items:center;opacity:0;cursor:pointer}.sem-t:hover .mas,.sem-t .mas:focus-visible{opacity:.8}.sem-t .mas:hover{background:rgba(127,127,127,.25)}.sem-t .mas svg{fill:currentColor}
-.sem-t.ok{box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.sem-t.ok{box-shadow:0 1px 2px rgba(0,0,0,.2)}.sem-t .de{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:.5px;box-shadow:0 0 0 1.5px var(--pi,#fff)}.sem-t .ck{flex:none;margin-left:-1px}
 .sem-t.ok .tt{text-decoration:line-through;font-weight:500;color:var(--ps,inherit)}
 .sem-t.vuelo{visibility:hidden}
 .sem-off{padding:6px 9px;border-radius:8px;border:1px dashed var(--line);color:var(--soft);font-size:12.5px}

@@ -38,7 +38,7 @@ const punto = (c, ch, ink) => cr(c, ch) >= 1.6 ? c : mez(ink, c, .5);
 const PINTA = {};
 const pinta = (pc, ok) => { const day = P.isDay(), k = pc + (ok ? '|ok|' : '|') + (day ? 'd' : 'n'); if (PINTA[k]) return PINTA[k];
   let bg, ink;
-  if (ok) { const sup = day ? BLA : (getComputedStyle(document.documentElement).getPropertyValue('--n2').trim().match(/^#[0-9a-f]{6}$/i) || ['#1c1a1b'])[0]; ({ bg, ink } = { ...ajuste(mez(pc, sup, day ? .26 : .34), day ? OSC : '#f5f5f7'), ink: day ? OSC : '#f5f5f7' }); }
+  if (ok) ({ bg, ink } = par(day ? VERDE : mez(VERDE, '#000000', .9)));   // terminada: verde, sea de quien sea
   else ({ bg, ink } = par(day ? pc : mez(pc, '#000000', .88)));
   const chip = velo(bg, ink), base = cr(chip, ink) < cr(bg, ink) ? chip : bg;
   return PINTA[k] = { bg, ink, chip, soft: suave(base, ink, ok ? .55 : .7) }; };
@@ -51,6 +51,7 @@ const colores = () => { const c = ((P.puente && P.puente.board && P.puente.board
 P.colorDe = id => colores()[id] || '';
 
 /* «Listo» se ve verde, como en monday, mientras nadie le ponga otro color en «Editar etiquetas». */
+const VERDE = '#34c759';   // tarea terminada
 const SIN = () => P.isDay() ? '#8e8e93' : '#48484a';   // tarjeta sin responsable: gris
 const LISTO0 = ['#ffd9bd', '#ffead6'];
 const areaDe = c => P.areaOf(c) || (c.owner ? '' : c.area || '');
@@ -71,11 +72,12 @@ const URG = { 'Critical ⚠️': 'Crítica', High: 'Alta', Medium: 'Media', Low:
 const urgN = p => URG[p.n] || p.n || p.k;
 const prioDe = t => { t = llano(t); const k = /^crit/.test(t) ? 'Critica' : /^(alt|high)/.test(t) ? 'Alta' : /^med/.test(t) ? 'Media' : /^(baj|low)/.test(t) ? 'Baja' : ''; return P.PR[k] ? k : ''; };
 const partes = P.partes;   // la misma detección que usan el Resumen y Mi día (core.js)
+const VISTO = '<svg class="ck" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.4 6.5l2.3 2.3 4.9-5.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const tarjeta = (c, C) => { const ok = c.st === 'approved', s0 = P.ST[c.st] || P.ST.none, s = ok && LISTO0.includes(s0.c.toLowerCase()) ? { ...s0, c: '#00a862', ink: '#fff' } : s0, nada = c.st === 'none', pc = c.owner && C[c.owner] ? claro(C[c.owner]) : SIN();
   const { marca, tarea } = partes(c), pt = pinta(pc, ok), pr = c.prio && P.PR[c.prio], quien = c.owner ? P.nm(c.owner) : 'Sin responsable';
-  const est = nada ? `<button type="button" class="est nada" data-act="pick-st" data-id="${esc(c.id)}" aria-label="Sin estado. Poner estado" title="Poner estado"></button>` : `<button type="button" class="est" data-act="pick-st" data-id="${esc(c.id)}" style="--c:${punto(s.c, pt.chip, pt.ink)}" title="Cambiar estado"><span class="pt"></span><span class="tx">${esc(s.n)}</span></button>`;
+  const est = nada ? `<button type="button" class="est nada" data-act="pick-st" data-id="${esc(c.id)}" aria-label="Sin estado. Poner estado" title="Poner estado"></button>` : `<button type="button" class="est" data-act="pick-st" data-id="${esc(c.id)}" style="--c:${punto(s.c, pt.chip, pt.ink)}" title="Cambiar estado">${ok ? VISTO : '<span class="pt"></span>'}<span class="tx">${esc(s.n)}</span></button>`;
   const urg = pr ? `<button type="button" class="urg" data-sem="urg" style="--c:${punto(pr.c, pt.chip, pt.ink)}" title="Cambiar urgencia" aria-label="Urgencia ${esc(urgN(pr))}. Cambiar"><span class="pt"></span><span class="tx">${esc(urgN(pr))}</span></button>` : `<button type="button" class="urg nada" data-sem="urg" title="Poner nivel de urgencia" aria-label="Poner nivel de urgencia"><span class="tx">+ Urgencia</span></button>`;
-  return `<div class="sem-t${ok ? ' ok' : ''}${c.id === vuelo ? ' vuelo' : ''}" data-id="${esc(c.id)}" style="--pc:${pc};--bg:${pt.bg};--pi:${pt.ink};--ps:${pt.soft};--ch:${pt.chip}" title="${esc(quien)}"><span class="marca${marca ? '' : ' sin'}">${marca ? esc(marca) : 'Sin marca'}</span><button type="button" class="tt" data-act="open" data-id="${esc(c.id)}" title="${esc(c.t)} · ${esc(quien)}">${esc(tarea)}</button><button type="button" class="mas" data-sem="mas" aria-label="Mover ${esc(c.t)}" title="Mover o cambiar responsable">${PTS}</button><span class="tb0">${urg}${est}</span></div>`; };
+  return `<div class="sem-t${ok ? ' ok' : ''}${c.id === vuelo ? ' vuelo' : ''}" data-id="${esc(c.id)}" style="--pc:${pc};--bg:${pt.bg};--pi:${pt.ink};--ps:${pt.soft};--ch:${pt.chip}" title="${esc(quien)}"><span class="marca${marca ? '' : ' sin'}">${ok && c.owner ? `<i class="de" style="background:${pc}" aria-hidden="true"></i>` : ''}${marca ? esc(marca) : 'Sin marca'}</span><button type="button" class="tt" data-act="open" data-id="${esc(c.id)}" title="${esc(c.t)} · ${esc(quien)}">${esc(tarea)}</button><button type="button" class="mas" data-sem="mas" aria-label="Mover ${esc(c.t)}" title="Mover o cambiar responsable">${PTS}</button><span class="tb0">${urg}${est}</span></div>`; };
 
 const MOVIL = matchMedia('(max-width:900px)');
 MOVIL.addEventListener('change', () => { if (P.V.board === 'semana') P.render(); });
