@@ -184,6 +184,13 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(6px
 .srch:focus-within,.addrow input:focus{box-shadow:inset 0 0 0 1px var(--foco)}
 .inl,textarea:focus,.ask input:focus,.ppick input:focus,.calp input.act,.calp input:focus,.fpan input:focus,.fpan select:focus,.chip.on,.fop.on{border-color:var(--foco)}
 .pcara.on .av{box-shadow:0 0 0 2px var(--foco)}.fcols>.foco{box-shadow:0 0 0 1px var(--foco)}
+/* Un solo color de acción, el mismo de Friday: --pri rellena (texto blanco, 4,9:1) y --prit es el tono para texto y líneas finas. */
+:root,:root:not([data-mode=day]),:root[data-mode=day]{--pri:#d81076;--prih:#c40e6b}
+:root{--prit:#ff69b0}:root[data-mode=day]{--prit:#c80e6e;--sel:rgba(120,120,128,.16)}
+.tab.on{border-color:var(--prit)}.chat.has,.prow2 b{color:var(--prit)}.more button,.kmore,.cmore{color:var(--prit)}
+/* Las burbujas de carga son datos, no una acción: van en gris para que el magenta siga significando «aquí se actúa». */
+.wb{background:color-mix(in srgb,var(--ink) 30%,var(--cell));color:var(--ink)}
+.gnow{background:var(--prit)}.colln{background:var(--prit);box-shadow:0 0 12px var(--prit)}
 </style>
 </head>
 <body class="only">
@@ -202,10 +209,10 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(6px
 <div id="pop" class="pop" hidden></div><div id="toast" hidden role="status"></div><dialog id="dlg"></dialog>
 <script src="servidor.js?v=3"></script>
 <script src="fotos.js?v=1"></script>
-<script src="tablero.js?v=6"></script>
+<script src="tablero.js?v=7"></script>
 <script src="vistas.js?v=4"></script>
-<script src="acciones.js?v=3"></script>
-<script src="app.js?v=6"></script>
+<script src="acciones.js?v=4"></script>
+<script src="app.js?v=7"></script>
 <script src="columnas.js?v=1"></script>
 <script src="toque.js?v=2"></script>
 </body>

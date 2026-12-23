@@ -1,10 +1,12 @@
 /* Friday · sistema visual
-   Una sola voz tipográfica (la del sistema), grises neutros por niveles, rojo solo para la marca y lo urgente,
-   botones principales en tinta, superficies sin borde y ventanas translúcidas. Va al final para ganar la cascada. */
+   Una sola voz tipográfica (la del sistema), grises neutros por niveles, rojo solo para lo urgente,
+   un único color de acción (magenta) para lo que se puede hacer y para dónde se está, superficies sin borde y ventanas translúcidas. Va al final para ganar la cascada. */
 
 /* ---------- 1. Tokens ---------- */
 :root{
-  --tint:#0a84ff;
+  /* Acción: --acc rellena botones (texto blanco, 4,9:1); --acct es el mismo tono para texto, íconos y líneas sobre el fondo. */
+  --acc:#d81076;--acch:#c40e6b;--acct:#ff69b0;
+  --tint:var(--acct);
   --fill:rgba(120,120,128,.2);--fill2:rgba(120,120,128,.3);
   --hair:rgba(255,255,255,.08);
   --r-ctl:10px;--r-card:16px;--r-pop:14px;--r-sheet:22px;
@@ -22,7 +24,7 @@
 :root[data-mode=day]{
   --bg:#fff;--panel:#f5f5f7;--panel2:#fff;
   --ink:#1d1d1f;--soft:#6e6e73;--line:rgba(0,0,0,.08);--hair:rgba(0,0,0,.08);
-  --accent:#d70015;--red:#e30000;--good:#248a3d;--tint:#0071e3;
+  --accent:#d70015;--red:#e30000;--good:#248a3d;--acct:#c80e6e;
   --fill:rgba(120,120,128,.12);--fill2:rgba(120,120,128,.2);
   --pop:rgba(255,255,255,.88);--shadow-pop:0 0 0 .5px rgba(0,0,0,.12),0 18px 50px rgba(0,0,0,.16);
 }
@@ -59,8 +61,11 @@ kbd{font:500 11px var(--sans);border:0;border-radius:5px;padding:2px 6px;backgro
 .btn{height:34px;padding:0 14px;border-radius:var(--r-ctl);border:0;background:var(--fill);color:var(--ink);font:500 14px var(--sans);letter-spacing:-.01em;transition:background .2s,opacity .2s,transform .2s var(--ease)}
 .btn:hover,:where(:root[data-mode=day]) .btn:hover{background:var(--fill2);color:var(--ink)}
 .btn:active{filter:brightness(.92)}
-.btn.main,.toast button{background:var(--ink);color:var(--bg);font-weight:600;padding:0 16px;box-shadow:none}
-.btn.main:hover,.toast button:hover{background:var(--ink);color:var(--bg);opacity:.86}
+.btn.main,:root[data-mode=day] .btn.main{background:var(--acc);color:#fff;font-weight:600;padding:0 16px;box-shadow:none}
+.btn.main:hover{background:var(--acch);color:#fff}
+.toast button{background:var(--ink);color:var(--bg);font-weight:600;padding:0 16px;box-shadow:none}
+.toast button:hover{background:var(--ink);color:var(--bg);opacity:.86}
+.fab{background:var(--acc)}.chk input,.chk2 input,.cs-ck input{accent-color:var(--acc)}
 .btn.auto,:where(:root[data-mode=day]) .btn.auto{border:0}
 .btn.auto b,:root[data-mode=day] .btn.auto b{font:500 12.5px var(--sans);color:var(--soft)}
 .btn.warn,.btn.rec,:root[data-mode=day] .btn.warn,:root[data-mode=day] .btn.rec{border:0;color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}
@@ -181,7 +186,7 @@ dialog.cmd::backdrop{background:rgba(0,0,0,.3);-webkit-backdrop-filter:none;back
 }
 
 /* ---------- 12. Semana del equipo ---------- */
-.sem-th.hoy b{color:var(--red)}
+.sem-th.hoy b{color:var(--acct)}
 a.btn{text-decoration:none}
 .tm{padding:10px 0}
 .tm button{height:34px;border:0;border-radius:var(--r-ctl);background:var(--fill);padding:0 12px;font:500 13.5px var(--sans);transition:background .2s}
@@ -210,7 +215,7 @@ button,.btn,.mrow,.sem-t,a[href]{-webkit-tap-highlight-color:transparent}
   @keyframes fr-campana{0%{transform:rotate(0)}20%{transform:rotate(16deg)}40%{transform:rotate(-13deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}100%{transform:rotate(0)}}
   @keyframes fr-icono{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
   @keyframes fr-cuarto{from{transform:rotate(-90deg)}}
-  @keyframes fr-brillo{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ink) 35%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+  @keyframes fr-brillo{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 45%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
 }
 /* 14. Dedos: controles pequeños de Equipo con alto cómodo en pantallas táctiles */
 @media(hover:none){.tmsel select{min-height:34px;padding:4px 8px;font-size:13px}#teamList .tmf .lnk{padding:9px 0}#teamList .tmf{margin-top:0}}

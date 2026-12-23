@@ -140,8 +140,8 @@ const GV = '<button type="button" class="btn gv" data-gv>Guardar como vista nuev
 const conGV = (p, el) => { const g = $('[data-gv]', p); if (g) g.onclick = e => { e.stopPropagation(); F.closePop(); nuevaVista(el); }; };
 F.vMenu = (el, id) => { const b = F.board(), i = b.views.findIndex(v => v.id === id), v = b.views[i], main = i === 0, put = views => F.put('mb', { ...F.board(), views });
   const mv = n => { const l = [...F.board().views], [x] = l.splice(i, 1); l.splice(i + n, 0, x); put(l); };
-  F.menus(el, [{ t: 'Renombrar vista', off: main, fn: () => F.ask(el, 'Nombre de la vista', v.n, n => put(F.board().views.map(y => y.id === id ? { ...y, n } : y))) },
-    { t: 'Duplicar vista', fn: () => { const nid = 'v' + uid(), l = [...F.board().views]; l.splice(i + 1, 0, { ...copia(v), id: nid, n: v.n + ' (copia)', set: ajustes(F.vs()) }); put(l); F.go(b.id, nid); } },
+  F.menus(el, [{ t: 'Renombrar vista', off: main, fn: () => F.ask(el, 'Nombre de la vista', F.vn(v.n), n => put(F.board().views.map(y => y.id === id ? { ...y, n } : y))) },
+    { t: 'Duplicar vista', fn: () => { const nid = 'v' + uid(), l = [...F.board().views]; l.splice(i + 1, 0, { ...copia(v), id: nid, n: F.vn(v.n) + ' (copia)', set: ajustes(F.vs()) }); put(l); F.go(b.id, nid); } },
     { t: 'Compartir vista', fn: () => copiar(enlace(b.id, id)) },
     { t: 'Guardar filtros y orden en esta vista', off: main, fn: () => { put(F.board().views.map(y => y.id === id ? { ...y, set: ajustes(F.vs()) } : y)); F.toast('Vista guardada para todo el equipo'); } }, '-',
     { t: 'Reordenar', off: main, sub: main ? null : [{ t: 'Mover a la izquierda', off: i < 2, fn: () => mv(-1) }, { t: 'Mover a la derecha', off: i === b.views.length - 1, fn: () => mv(1) }] }, '-',

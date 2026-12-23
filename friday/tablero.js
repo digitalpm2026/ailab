@@ -104,6 +104,9 @@ F.grupos = (b, items) => {
     fin.push({ ...g, items: act.length ? g.items.filter(i => F.hecho(dc, i)) : g.items }); });
   return antes.concat(fin);
 };
+/* Nombres de vista que monday crea en inglés: se muestran en español sin tocar el dato guardado. */
+const VISTA_ES = { 'main table': 'Tabla principal', table: 'Tabla', 'asset files': 'Archivos', files: 'Archivos', 'file gallery': 'Archivos', 'timeline view': 'Cronograma', timeline: 'Cronograma', gantt: 'Gantt', 'team workload': 'Carga del equipo', workload: 'Carga de trabajo', 'progress snapshot': 'Avance', chart: 'Gráfico', calendar: 'Calendario', cards: 'Tarjetas', form: 'Formulario', dashboard: 'Panel', overview: 'Resumen' };
+F.vn = n => VISTA_ES[String(n ?? '').trim().toLowerCase()] || n;
 F.esListo = g => !!g && /^listos?[^a-z0-9]*$/.test(String(g.t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase());
 const esHecho = (c, i) => i != null && i !== '' && ((c.done || []).includes(+i) || /^listo/i.test(((c.L || {})[i] || [''])[0] || ''));
 F.colListo = b => b.cols.find(c => c.k === 'status' && Object.keys(c.L || {}).some(i => esHecho(c, i)));
