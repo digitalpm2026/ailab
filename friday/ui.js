@@ -640,6 +640,8 @@ function openWelcome(must){welMust=must;const d=$('#dWelcome'),go=$('#welGo'),v=
     $('#welLink').onclick=()=>{if(!must)return;let left=P.WELCOME_SECS;go.textContent=`Podrás continuar en ${left} s`;clearInterval(welT);welT=setInterval(()=>{left--;if(left<=0){clearInterval(welT);go.disabled=false;go.textContent='Ya lo vi: empezar'}else go.textContent=`Podrás continuar en ${left} s`},1000)}}
   if(!d.open)d.showModal()}
 $('#dWelcome').addEventListener('cancel',e=>{if(welMust)e.preventDefault()});
+/* El video de las reglas se detiene al cerrar la ventana. */
+$('#dRules').addEventListener('close',()=>$('#rulVid').pause());
 $('#welGo').addEventListener('click',()=>{if($('#welGo').disabled)return;if(welMust)markWelcomed();$('#welVid').pause();$('#dWelcome').close();clearInterval(welT)});
 $('#welSkip').addEventListener('click',()=>{$('#welVid').pause();$('#dWelcome').close()});
 /* Cuándo sale: 'always' = en cada visita (por ahora), 'new' = solo a quien no lo ha visto. Lo cambia el administrador en «Equipo». */
