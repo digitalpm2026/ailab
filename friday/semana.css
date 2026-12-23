@@ -57,20 +57,20 @@ dialog.sem-dlg{--mag:var(--acc,#d81076);width:min(580px,calc(100vw - 24px))}
 .sem-who>span{min-width:0;overflow-wrap:anywhere}.sem-who small{display:block;color:var(--soft);font-size:12px}
 /* Tarjeta: color plano de su responsable y sombra, como una tarjeta de monday. Título primero, después de quién es y cómo va, y al final el contexto en pequeño */
 /* --bg, --pi y --ps los calcula semana.js para que el texto llegue siempre a 4,5:1 sobre su fondo. */
-.sem-t{position:relative;display:grid;gap:6px;padding:12px 13px;border-radius:14px;background:var(--bg,var(--pc));box-shadow:0 1px 2px rgba(0,0,0,.34),0 5px 14px rgba(0,0,0,.3);cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;min-width:0;color:var(--pi,#fff)}
+.sem-t{position:relative;display:grid;gap:5px;padding:10px 11px 11px;border-radius:13px;background:var(--bg,var(--pc));box-shadow:0 1px 2px rgba(0,0,0,.34),0 5px 14px rgba(0,0,0,.3);cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;min-width:0;color:var(--pi,#fff)}
 :root[data-mode=day] .sem-t{box-shadow:0 1px 2px rgba(0,0,0,.14),0 5px 14px rgba(0,0,0,.13)}
 .sem-t button{font-family:inherit;color:inherit}
-.sem-t .marca{padding-right:20px;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;line-height:1.25;color:var(--ps,inherit);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.sem-t .marca.sin{font-weight:400;text-transform:none;letter-spacing:0;font-size:11.5px}
-.sem-t .tt{border:0;background:none;padding:0;text-align:left;font-size:14.5px;font-weight:600;line-height:1.28;letter-spacing:-.008em;cursor:inherit;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sem-t .marca{padding-right:20px;font-size:10px;font-weight:600;letter-spacing:.055em;text-transform:uppercase;line-height:1.3;color:var(--ps,inherit);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.sem-t .marca.sin{font-weight:400;text-transform:none;letter-spacing:0;font-size:10.5px}
+.sem-t .tt{border:0;background:none;padding:0;text-align:left;font-size:13px;font-weight:600;line-height:1.3;letter-spacing:-.006em;cursor:inherit;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 /* Urgencia y estado se leen enteros: si no caben juntos, el estado baja a su propia línea. */
-.sem-t .tb0{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px;min-width:0;min-height:20px;margin-top:2px}
+.sem-t .tb0{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 6px;min-width:0;min-height:20px;margin-top:3px}
 /* Etiquetas de urgencia y estado: una cápsula con un velo del color de la tarjeta y un punto con el color de la etiqueta, sin contornos. */
-.sem-t .urg,.sem-t .est{flex:0 1 auto;min-width:0;max-width:100%;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:99px;height:24px;padding:0 10px 0 8px;font-size:11.5px;font-weight:600;letter-spacing:-.003em;background:var(--ch);color:var(--pi,#fff)!important;cursor:pointer;transition:background-color .15s,color .15s}
+.sem-t .urg,.sem-t .est{flex:0 1 auto;min-width:0;max-width:100%;display:inline-flex;align-items:center;gap:4px;border:0;border-radius:99px;height:22px;padding:0 8px 0 7px;font-size:10.5px;font-weight:600;letter-spacing:0;position:relative;background:var(--ch);color:var(--pi,#fff)!important;cursor:pointer;transition:background-color .15s,color .15s}
 .sem-t .tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sem-t .pt{flex:none;width:7px;height:7px;border-radius:50%;background:var(--c)}
-.sem-t .urg.nada{padding:0 10px;font-weight:500;color:var(--ps,inherit)!important}.sem-t.ok .urg{color:var(--ps,inherit)!important}.sem-t.ok .pt{opacity:.75}
-.sem-t .est.nada{flex:none;margin-left:auto;width:24px;height:24px;padding:0;background:none;color:var(--ps,inherit)!important;box-shadow:inset 0 0 0 1.5px currentColor}
-.sem-t .urg.nada:hover,.sem-t .est.nada:hover{color:var(--pi,inherit)!important}
+.sem-t .pt{flex:none;width:6px;height:6px;border-radius:50%;background:var(--c)}.sem-t .urg::before,.sem-t .est::before{content:"";position:absolute;inset:-2px 0}
+.sem-t .urg.nada{padding:0 8px;font-weight:500;color:var(--ps,inherit)!important}.sem-t.ok .urg{color:var(--ps,inherit)!important}.sem-t.ok .pt{opacity:.75}
+.sem-t .est.nada{flex:none;margin-left:auto;width:22px;height:22px;padding:0;background:none;color:var(--ps,inherit)!important;box-shadow:inset 0 0 0 1.5px currentColor}
+.sem-t .est.nada::before{inset:-2px}.sem-t .urg.nada:hover,.sem-t .est.nada:hover{color:var(--pi,inherit)!important}
 @media(hover:hover){.sem-t .urg:hover,.sem-t .est:not(.nada):hover{background:color-mix(in srgb,var(--pi,#fff) 12%,var(--ch))}}
 .sem-t .mas{position:absolute;right:3px;top:5px;width:24px;height:24px;border:0;background:none;border-radius:6px;display:grid;place-items:center;opacity:0;cursor:pointer}.sem-t:hover .mas,.sem-t .mas:focus-visible{opacity:.8}.sem-t .mas:hover{background:rgba(127,127,127,.25)}.sem-t .mas svg{fill:currentColor}
 .sem-t.ok{box-shadow:0 1px 2px rgba(0,0,0,.2)}
@@ -95,8 +95,9 @@ dialog.sem-dlg{--mag:var(--acc,#d81076);width:min(580px,calc(100vw - 24px))}
 body.sem-arr,body.sem-arr *{cursor:grabbing!important}
 @media(hover:none){.sem-t .mas{opacity:.7;width:30px;height:30px;top:2px;right:1px}
  /* Al tacto: 32 px a la vista y 44 px de zona de toque. El borde transparente amplía la zona sin cambiar el dibujo ni el alto de la tarjeta. */
- .sem-t .est,.sem-t .urg{box-sizing:border-box;height:44px;margin:-6px 0;border:solid transparent;border-width:6px 0;background-clip:padding-box;padding:0 13px 0 11px;font-size:12.5px}.sem-t .urg.nada{padding:0 13px}.sem-t .pt{width:8px;height:8px}
- .sem-t .est.nada{width:44px;height:44px;margin:-6px -6px -6px auto;border-width:6px;padding:0;box-shadow:inset 0 0 0 1.5px currentColor}
+ .sem-t .est,.sem-t .urg{box-sizing:border-box;height:44px;margin:-8px 0;border:solid transparent;border-width:8px 0;background-clip:padding-box;padding:0 12px 0 10px;font-size:11.5px}.sem-t .urg.nada{padding:0 13px}.sem-t .pt{width:8px;height:8px}
+ .sem-t .est.nada{width:44px;height:44px;margin:-8px -8px -8px auto;border-width:8px;padding:0;box-shadow:inset 0 0 0 1.5px currentColor}
+ .sem-t .urg::before,.sem-t .est::before{content:none}.sem-t .tt{font-size:14px}
  .sem-t .marca{padding-right:28px}}
 @media(max-width:1180px){.sem-b{grid-template-columns:minmax(0,1fr) 256px}.sem-c{padding:6px}.sem-pf button{padding:0 6px;font-size:12px}}
 /* El calendario mide su propio ancho: si las columnas quedarían demasiado angostas (menú abierto, ventana mediana), mantienen un mínimo y se desliza de lado. */
