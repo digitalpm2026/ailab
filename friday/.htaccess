@@ -5,9 +5,29 @@ DirectoryIndex index.html
     Require all denied
   </Files>
 </IfModule>
-# El navegador pregunta siempre si hay una versión nueva de la página y de sus scripts
+# Los estilos y scripts viajan comprimidos (pesan cerca de un tercio)
+<IfModule mod_deflate.c>
+  <IfModule mod_filter.c>
+    AddOutputFilterByType DEFLATE text/css application/javascript text/javascript
+  </IfModule>
+</IfModule>
+# Sin ETag: con compresión este servidor no reconoce el suyo y volvería a enviar el archivo entero.
+# La comprobación de versión se hace por fecha de modificación, que sí responde «sin cambios».
+FileETag None
+# Estilos y scripts pedidos con ?v=N: el navegador usa enseguida la copia que guardó y comprueba
+# por detrás si cambió. La página (html) y lo que no lleva ?v= se comprueban siempre antes de usarse.
+# Al cambiar un archivo hay que subir su ?v= en index.html o creativos.html.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{QUERY_STRING} (^|&)v=[0-9]+
+  RewriteRule \.(js|css)$ - [E=FVER:1]
+</IfModule>
 <IfModule mod_headers.c>
+  Header unset ETag
   <FilesMatch "\.(html|js)$">
     Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(js|css)$">
+    Header set Cache-Control "public, max-age=0, stale-while-revalidate=2592000" env=FVER
   </FilesMatch>
 </IfModule>
