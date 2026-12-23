@@ -175,12 +175,16 @@ P.score=id=>{const m=P.mem(id);return (P.totals()[id]||0)+(m&&m.role!=='jefe'?P.
 P.stolenWeek=who=>Object.values(P.S.events).filter(e=>e.who===who&&e.at>Date.now()-7*24*H&&e.why.startsWith('Le robaron')).reduce((s,e)=>s+e.pts,0);
 P.onTime=f=>{const m=P.monthStart();const cs=P.cards().filter(c=>c.scored&&c.okAt>=m&&f(c));return cs.length?{r:cs.filter(c=>c.ok).length/cs.length,n:cs.length}:null};
 P.ranked=()=>{const t=P.totals();return Object.values(P.S.team).filter(m=>m.role!=='jefe').map(m=>{const bo=P.teamBonus(m.area);return {m,p:(t[m.id]||0)+bo,bo,ot:P.onTime(c=>c.owner===m.id)}}).sort((a,b)=>b.p-a.p||a.m.name.localeCompare(b.m.name))};
-P.issue=(c,now=Date.now())=>{if(c.st==='approved'||c.st==='done'||c.off)return null;const idle=P.bizH(c.since,now);
+/* Venció hace más de P.VIEJA días y sigue abierta: casi siempre es trabajo hecho al que nadie marcó como listo.
+   No es un atraso de hoy: sale de «Vencida» y de «Sin movimiento», y el resumen la lista aparte para cerrarla. */
+P.VIEJA=30;
+P.sinCerrar=(c,now=Date.now())=>!!c.due&&c.st!=='approved'&&c.st!=='done'&&!c.off&&c.due<P.ymd(new Date(now-P.VIEJA*864e5));
+P.issue=(c,now=Date.now())=>{if(c.st==='approved'||c.st==='done'||c.off)return null;const idle=P.bizH(c.since,now),vieja=P.sinCerrar(c,now);
   if(c.st==='review'&&idle>24)return {s:4,why:`revisión atrasada ${Math.ceil((idle-24)/24)} día(s)`,who:c.rev?P.nm(c.rev):'sin aprobador'};
   if(c.blk)return {s:3,why:'bloqueada: '+(c.blkBy||'sin detalle'),who:P.handOf(c)};
   if(c.st==='client'&&idle>P.CWAIT)return {s:2.5,why:`${Math.floor(idle/24)} días hábiles sin respuesta`,who:P.handOf(c)};
-  if(c.due&&c.due<P.today())return {s:2,why:c.st==='client'?'vencida, esperando al cliente':'vencida',who:P.handOf(c)};
-  if(idle>=72&&!['client','hold','none'].includes(c.st))return {s:1,why:`quieta ${Math.floor(idle/24)} días hábiles`,who:P.handOf(c)};
+  if(!vieja&&c.due&&c.due<P.today())return {s:2,why:c.st==='client'?'vencida, esperando al cliente':'vencida',who:P.handOf(c)};
+  if(!vieja&&idle>=72&&!['client','hold','none'].includes(c.st))return {s:1,why:`quieta ${Math.floor(idle/24)} días hábiles`,who:P.handOf(c)};
   return null};
 
 /* Cambia el estado de una tarea: puntos, registro, automatizaciones y efectos. */

@@ -179,6 +179,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
   if(t.tagName==='INPUT'&&t.type!=='checkbox'&&t.type!=='button')return;
   switch(act){
   case 'open':e.preventDefault();P.openPanel(id,t.dataset.tab);break;
+  case 'viejas':P.V.viejas=!P.V.viejas;P.render();document.querySelector('[data-act=viejas]')?.focus({preventScroll:true});break;
   case 'go':location.hash=P.TAREAS;break;
   case 'view':P.V.view=t.dataset.v;P.saveV();P.onChange();break;
   case 'more':P.menu(t,MORE.map(([k,n])=>({v:k,label:n,on:P.V.view===k})),v=>{P.V.view=v;P.saveV();P.onChange()},'Otras vistas');break;
