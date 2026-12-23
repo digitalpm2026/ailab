@@ -98,8 +98,8 @@ F.grupos = (b, items) => {
   /* Lo activo primero: los grupos «Listo» van al final y cerrados. Lo que hay dentro de uno sin la etiqueta
      de terminado se muestra antes, en una sección aparte. Solo cambia la vista: ningún elemento se mueve. */
   const dc = F.colListo(b), antes = [], fin = [];
-  gs.forEach(g => { if (g.virtual || !F.esListo(g)) return antes.push(g);
-    const act = dc ? g.items.filter(i => !F.hecho(dc, i)) : [];
+  gs.forEach(g => { if (g.virtual || !dc || !F.esListo(g)) return antes.push(g);
+    const act = g.items.filter(i => !F.hecho(dc, i));
     if (act.length) antes.push({ id: 'A' + g.id, t: b.groups.length === 1 ? 'Activo' : 'Sin marcar como listo', c: '#579bfc', items: act, virtual: true, de: g.id });
     fin.push({ ...g, items: act.length ? g.items.filter(i => F.hecho(dc, i)) : g.items }); });
   return antes.concat(fin);
@@ -108,14 +108,18 @@ F.grupos = (b, items) => {
 const VISTA_ES = { 'main table': 'Tabla principal', table: 'Tabla', 'asset files': 'Archivos', files: 'Archivos', 'file gallery': 'Archivos', 'timeline view': 'Cronograma', timeline: 'Cronograma', gantt: 'Gantt', 'team workload': 'Carga del equipo', workload: 'Carga de trabajo', 'progress snapshot': 'Avance', chart: 'Gráfico', calendar: 'Calendario', cards: 'Tarjetas', form: 'Formulario', dashboard: 'Panel', overview: 'Resumen' };
 F.vn = n => VISTA_ES[String(n ?? '').trim().toLowerCase()] || n;
 F.esListo = g => !!g && /^listos?[^a-z0-9]*$/.test(String(g.t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase());
-const esHecho = (c, i) => i != null && i !== '' && ((c.done || []).includes(+i) || /^listo/i.test(((c.L || {})[i] || [''])[0] || ''));
+/* Terminado es la etiqueta que se llama «Listo…». El índice `done` de monday no sirve para esto: viene puesto
+   por defecto en todas las columnas de estado (también en Prioridad o Cliente) y no dice que algo esté terminado. */
+const esHecho = (c, i) => i != null && i !== '' && /^listo/i.test(((c.L || {})[i] || [''])[0] || '');
 F.colListo = b => b.cols.find(c => c.k === 'status' && Object.keys(c.L || {}).some(i => esHecho(c, i)));
+/* Un grupo «Listo» solo se trata aparte si el tablero tiene esa etiqueta; si no, es un grupo como cualquier otro. */
+const grupoListo = id => { const b = F.board(); return !!b && !!F.colListo(b) && F.esListo((b.groups || []).find(g => g.id === id)); };
 F.hecho = (c, it) => esHecho(c, (it.v || {})[c.id]);
 F.filtrando = () => { const s = F.vs(), t = F.vt(); return !!(t.q || s.per.length || F.nFil(s)); };
 /* Un grupo «Listo» nace cerrado; al buscar o filtrar se abre para no esconder resultados. Lo que la persona elija manda. */
-F.cerrado = id => { const v = F.vs().shut[id]; return v != null ? !!v : F.esListo((F.board()?.groups || []).find(g => g.id === id)) && !F.filtrando(); };
+F.cerrado = id => { const v = F.vs().shut[id]; return v != null ? !!v : grupoListo(id) && !F.filtrando(); };
 /* Al cerrar un «Listo» sin estar filtrando se vuelve a lo normal, para que la próxima búsqueda lo abra sola. */
-F.alternar = id => { const s = F.vs(), c = F.cerrado(id); if (!c && !F.filtrando() && F.esListo((F.board()?.groups || []).find(g => g.id === id))) delete s.shut[id]; else s.shut[id] = c ? 0 : 1; F.saveVs(); };
+F.alternar = id => { const s = F.vs(), c = F.cerrado(id); if (!c && !F.filtrando() && grupoListo(id)) delete s.shut[id]; else s.shut[id] = c ? 0 : 1; F.saveVs(); };
 
 /* ---------- avisos, menús y ventanas flotantes ---------- */
 F.toast = (t, undo) => { const el = $('#toast'); el.innerHTML = `<span>${esc(t)}</span>` + (undo ? '<button type="button">Deshacer</button>' : ''); el.hidden = false; clearTimeout(F.toast.t); F.toast.t = setTimeout(() => { el.hidden = true; }, undo ? 7000 : 3500); const b = $('button', el); if (b) b.onclick = () => { el.hidden = true; undo(); }; };
