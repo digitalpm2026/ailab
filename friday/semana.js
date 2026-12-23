@@ -117,7 +117,7 @@ const campo = (id, c, nombre, html) => `<div class="sm-r"><label for="${id}" tit
 const abrir = () => { const R = P.puente, b = R && R.ready && R.board ? R.board : null, ms = P.members(), C = colores(); let dl = document.getElementById('dSem');
   if (!dl) { dl = document.createElement('dialog'); dl.id = 'dSem'; dl.className = 'sem-dlg'; document.body.appendChild(dl); }
   const op = (v, t, c, on) => `<option value="${esc(v)}"${c ? ` data-c="${esc(c)}"` : ''}${on ? ' selected' : ''}>${esc(t)}</option>`, filas = [];
-  if (b && (b.groups || []).length) filas.push(campo('smG', 'g', 'Grupo', `<span class="pt"></span><select id="smG">${(g0 => b.groups.map(g => op(g.id, g.t, g.c, g === g0)).join(''))(b.groups.find(g => !(R.grupoListo && R.grupoListo(g.id))))}</select>`));
+  if (b && (b.groups || []).length) filas.push(campo('smG', 'g', 'Grupo', `<span class="pt"></span><select id="smG">${b.groups.map(g => op(g.id, g.t, g.c)).join('')}</select>`));
   (b ? b.cols || [] : SIN_TABLERO).forEach(c => { const id = 'smc-' + c.id, col = ` data-col="${esc(c.id)}"`;
     if (c.id === 'status') filas.push(campo(id, 'status', c.t, `<span class="pt"></span><select id="${id}" data-k="owner">${op('', 'Sin responsable')}${ms.map(m => op(m.id, m.name, claro(C[m.id]), m.id === E.per)).join('')}</select>`));
     else if (c.k === 'status' && /^cliente/i.test(c.t || '') && R.clientes) { const L = R.clientes(), og = (t, l, f) => l.length ? `<optgroup label="${t}">${l.map(f).join('')}</optgroup>` : '', cl = x => op('c:' + x.n, x.n, x.c);
