@@ -201,6 +201,12 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(6px
 .subs .cfix{box-shadow:none}.subs .cfix::after{display:none}
 /* El título del grupo se queda a la vista: el grupo mide lo mismo que su tabla */
 .grp{width:max-content;min-width:100%}
+/* Mover filas: se toma del nombre, manteniendo presionado */
+.row[data-id]>.cfix{cursor:grab}
+.filafant{position:fixed;left:0;top:0;z-index:9998;pointer-events:none;height:36px;display:flex;align-items:center;padding:0 14px;border-radius:9px;border-left:6px solid var(--gc);background:var(--dlg);font:400 14px var(--f);color:var(--ink);box-shadow:0 18px 44px rgba(0,0,0,.45),0 0 0 1px var(--line);will-change:transform;transform-origin:left center}
+.filafant span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root[data-mode=day] .filafant{box-shadow:0 16px 38px rgba(0,0,0,.18),0 0 0 1px var(--line)}
+.filaln{position:fixed;z-index:9997;height:3px;border-radius:2px;background:var(--prit);box-shadow:0 0 12px var(--prit);pointer-events:none}.filaln[hidden]{display:none}
 </style>
 </head>
 <body class="only">
@@ -224,6 +230,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(6px
 <script src="acciones.js?v=4"></script>
 <script src="app.js?v=8"></script>
 <script src="columnas.js?v=1"></script>
+<script src="filas.js?v=1"></script>
 <script src="toque.js?v=2"></script>
 </body>
 </html>
