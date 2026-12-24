@@ -50,7 +50,7 @@ const rowHtml = (it, cols, nameW, gc, sub, b) => {
     + cols.map(c => esMini(c) ? `<div class="c mini" style="width:${F.cw(c)}px"></div>` : `<div class="c k-${c.k}" style="width:${F.cw(c)}px" data-cell="${c.id}">${F.cell(it, c, gc)}</div>`).join('') + '<div class="c cend"></div></div>'
     + (open && !sub ? subHtml(it, kids, b, gc) : '');
 };
-const headHtml = (cols, nameW, label, sub) => `<div class="row hrow"><div class="c cfix" style="width:${nameW}px"><label class="chk"><input type="checkbox" data-selall></label><div class="nm hn">${esc(label)}</div></div>`
+const headHtml = (cols, nameW, label, sub) => `<div class="row hrow"><div class="c cfix" style="width:${nameW}px"><label class="chk"><input type="checkbox" data-selall></label><div class="nm hn">${esc(label)}</div><b class="rz rzn" data-rzn="${sub ? 'sub' : 'main'}" title="Arrastra para cambiar el ancho"></b></div>`
   + cols.map(c => esMini(c) ? `<div class="c mini" style="width:${F.cw(c)}px" data-mini="${c.id}" title="Expandir ${esc(c.t)}">${I.chev}</div>` : `<div class="c" style="width:${F.cw(c)}px" data-col="${c.id}"${sub ? ' data-sub="1"' : ''} title="${esc(c.d || '')}"><span>${esc(c.t)}</span>${c.d ? '<i class="inf">i</i>' : ''}<i class="cdots">${I.dots}</i><b class="rz" data-rz="${c.id}"></b></div>`).join('')
   + `<div class="c cend"><button type="button" class="addcol" data-addcol="${sub ? 'sub' : 'main'}" title="Agregar columna">${I.plus}</button></div></div>`;
 const subHtml = (it, kids, b, gc) => {

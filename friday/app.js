@@ -224,6 +224,13 @@ document.addEventListener('submit', e => { const f = e.target;
 document.addEventListener('mousedown', e => { const h = e.target.closest('[data-rz]'); if (!h) return; e.preventDefault(); const cell = h.parentElement, b = F.board(), sub = !!cell.dataset.sub, c = F.colsOf(b, sub).find(x => x.id === h.dataset.rz), x0 = e.clientX, w0 = cell.offsetWidth, tbl = cell.closest('.gtable'), idx = [...cell.parentElement.children].indexOf(cell); let w = w0;
   const mv = ev => { w = Math.max(70, Math.min(700, w0 + ev.clientX - x0)); $$(':scope > .row', tbl).forEach(r => { const k = r.children[idx]; if (k && !k.classList.contains('cfix')) k.style.width = w + 'px'; }); };
   const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); if (w !== w0) F.saveCol(F.board(), sub, { ...c, w }); }; addEventListener('mousemove', mv); addEventListener('mouseup', up); });
+/* Ancho de la columna del nombre (la fija): mismo gesto, desde el borde derecho de su encabezado. Vale para todo el tablero. */
+document.addEventListener('pointerdown', e => { const h = e.target.closest?.('[data-rzn]'); if (!h || e.button > 0) return; e.preventDefault(); e.stopPropagation();
+  const sub = h.dataset.rzn === 'sub', key = sub ? 'subName' : 'nameW', cell = h.parentElement, x0 = e.clientX, w0 = cell.offsetWidth, celdas = () => $$(sub ? '.bview .subs > .gtable > .row > .cfix' : '.bview .grp > .gtable > .row > .cfix'); let w = w0;
+  const mv = ev => { w = Math.round(Math.max(160, Math.min(720, w0 + ev.clientX - x0))); celdas().forEach(k => { k.style.width = w + 'px'; }); };
+  const fin = ev => { ['pointermove', 'pointerup', 'pointercancel'].forEach((t, n) => window.removeEventListener(t, n ? fin : mv)); document.body.classList.remove('rzarr');
+    if (ev.type === 'pointercancel') return celdas().forEach(k => { k.style.width = w0 + 'px'; }); const b = F.board(); if (b && w !== w0) F.put('mb', { ...b, [key]: w }); };
+  document.body.classList.add('rzarr'); addEventListener('pointermove', mv); addEventListener('pointerup', fin); addEventListener('pointercancel', fin); });
 /* Kanban: arrastrar tarjetas entre columnas */
 document.addEventListener('dragstart', e => { const c = e.target.closest?.('[data-drag]'); if (c) { e.dataTransfer.setData('text/plain', c.dataset.drag); e.dataTransfer.effectAllowed = 'move'; } });
 document.addEventListener('dragover', e => { if (e.target.closest?.('[data-drop]')) e.preventDefault(); });

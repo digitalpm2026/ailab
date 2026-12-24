@@ -207,6 +207,9 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(6px
 .filafant span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :root[data-mode=day] .filafant{box-shadow:0 16px 38px rgba(0,0,0,.18),0 0 0 1px var(--line)}
 .filaln{position:fixed;z-index:9997;height:3px;border-radius:2px;background:var(--prit);box-shadow:0 0 12px var(--prit);pointer-events:none}.filaln[hidden]{display:none}
+/* Ajustar el ancho de la columna del nombre */
+.rzn{z-index:1;touch-action:none}.rzarr,body.rzarr *{cursor:col-resize!important;-webkit-user-select:none!important;user-select:none!important}
+@media(pointer:coarse){.rzn{width:18px;right:-9px}}
 </style>
 </head>
 <body class="only">
@@ -226,9 +229,9 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(6px
 <script src="servidor.js?v=3"></script>
 <script src="fotos.js?v=1"></script>
 <script src="tablero.js?v=8"></script>
-<script src="vistas.js?v=4"></script>
+<script src="vistas.js?v=5"></script>
 <script src="acciones.js?v=4"></script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 <script src="columnas.js?v=1"></script>
 <script src="filas.js?v=1"></script>
 <script src="toque.js?v=2"></script>
