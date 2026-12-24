@@ -65,6 +65,17 @@ F.board = () => F.S.mb[F.cur.b];
 F.setVal = (it, cid, val) => { const n = { ...it, v: { ...it.v } }; if (val == null || val === '' || (Array.isArray(val) && !val.length)) delete n.v[cid]; else n.v[cid] = val; return F.put('mi', n); };
 F.colsOf = (b, sub) => (sub ? b.sub : b.cols) || [];
 F.saveCol = (b, sub, col) => F.put('mb', { ...b, [sub ? 'sub' : 'cols']: F.colsOf(b, sub).map(c => c.id === col.id ? col : c) });
+/* Ancho de la columna del nombre. El del tablero está pensado para computadora: en una pantalla angosta (celular) taparía los datos,
+   así que ahí se usa uno propio de este dispositivo (por defecto, la mitad de la pantalla) y el del tablero no se toca. */
+{ const ANG = matchMedia('(max-width:640px)'), clave = (b, sub) => 'fr-nw:' + b.id + (sub ? ':s' : '');
+  F.angosta = () => ANG.matches;
+  F.nwLim = () => F.angosta() ? [104, Math.round(innerWidth * .72)] : [160, 720];
+  F.nameW = (b, sub) => { const w = (sub ? b.subName : b.nameW) || (sub ? 420 : 360); if (!F.angosta()) return w;
+    let m = 0; try { m = +localStorage.getItem(clave(b, sub)) || 0; } catch (_) {}
+    const [lo, hi] = F.nwLim(); return Math.max(lo, Math.min(hi, m || Math.min(w, Math.round(innerWidth * .52)))); };
+  F.setNameW = (b, sub, w) => { if (!F.angosta()) return F.put('mb', { ...b, [sub ? 'subName' : 'nameW']: w }); try { localStorage.setItem(clave(b, sub), w); } catch (_) {} };
+  const cambio = () => { if (F.renderView && F.board && F.board()) F.renderView(); };
+  if (ANG.addEventListener) ANG.addEventListener('change', cambio); else if (ANG.addListener) ANG.addListener(cambio); }
 F.lab = (col, v) => { const L = col.L?.[v ?? '5'] || col.L?.['5']; return L || ['', '#c4c4c4']; };
 
 /* Estado de cada vista (se guarda en este navegador) */

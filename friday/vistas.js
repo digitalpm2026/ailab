@@ -54,13 +54,13 @@ const headHtml = (cols, nameW, label, sub) => `<div class="row hrow"><div class=
   + cols.map(c => esMini(c) ? `<div class="c mini" style="width:${F.cw(c)}px" data-mini="${c.id}" title="Expandir ${esc(c.t)}">${I.chev}</div>` : `<div class="c" style="width:${F.cw(c)}px" data-col="${c.id}"${sub ? ' data-sub="1"' : ''} title="${esc(c.d || '')}"><span>${esc(c.t)}</span>${c.d ? '<i class="inf">i</i>' : ''}<i class="cdots">${I.dots}</i><b class="rz" data-rz="${c.id}"></b></div>`).join('')
   + `<div class="c cend"><button type="button" class="addcol" data-addcol="${sub ? 'sub' : 'main'}" title="Agregar columna">${I.plus}</button></div></div>`;
 const subHtml = (it, kids, b, gc) => {
-  const cols = b.sub || [], nameW = b.subName || 420;
+  const cols = b.sub || [], nameW = F.nameW(b, true);
   return `<div class="subs" data-parent="${it.id}"><div class="gtable">${headHtml(cols, nameW, (b.subNick || ['Subelemento'])[0], true)}`
     + kids.map(k => rowHtml(k, cols, nameW, gc, true, b)).join('')
     + `<div class="row addrow"><div class="c cfix" style="width:${nameW}px"><input placeholder="+ Agregar ${esc((b.subNick || ['subelemento'])[0].toLowerCase())}" data-addsub="${it.id}" maxlength="200"></div><div class="c cend"></div></div></div></div>`;
 };
 F.vTable = b => {
-  const s = F.vs(), t = F.vt(), cols = b.cols.filter(c => !(s.hide || []).includes(c.id)), nameW = b.nameW || 360, nick = b.nick || ['Elemento', 'Elementos'];
+  const s = F.vs(), t = F.vt(), cols = b.cols.filter(c => !(s.hide || []).includes(c.id)), nameW = F.nameW(b), nick = b.nick || ['Elemento', 'Elementos'];
   const items = F.visibles(b), gs = F.grupos(b, items), filtering = F.filtrando();
   if (!b.groups.length && !items.length) return '<div class="empty"><h3>Este tablero está vacío</h3><p>Agrega un grupo para empezar.</p><button type="button" class="btn pri" data-act="addgroup">Agregar grupo nuevo</button></div>';
   return gs.filter(g => !filtering || g.items.length).map(g => {
