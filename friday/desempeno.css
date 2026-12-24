@@ -130,12 +130,17 @@
 .dz-at .av{width:26px;height:26px;font-size:10.5px}
 
 /* Clientes */
-.dz-tw{overflow-x:auto;margin:14px -8px 0;padding:0 8px}
-.dz-t{width:100%;border-collapse:collapse;font-size:13.5px;min-width:760px}
+.dz-tw{overflow-x:auto;margin-top:14px}
+.dz-t{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;min-width:760px}
 .dz-t th,.dz-t td{padding:10px 10px;text-align:left;vertical-align:middle;border-top:1px solid var(--line)}
 .dz-t thead th{border-top:0;font-size:12px;font-weight:500;color:var(--soft);padding-bottom:8px;white-space:nowrap}
 .dz-t .nu{text-align:right;font-variant-numeric:tabular-nums}
-.dz-t tbody th{font-weight:500;position:sticky;left:0;background:var(--sup);max-width:220px}
+.dz-t tr>:first-child{position:sticky;left:0;z-index:2;background:var(--sup)}
+.dz-t tr>:first-child::after{content:"";position:absolute;top:0;bottom:0;left:100%;width:16px;pointer-events:none;opacity:0;transition:opacity .2s;background:linear-gradient(90deg,rgba(0,0,0,.26),transparent)}
+.dz-tw.mov .dz-t tr>:first-child::after{opacity:1}
+.dz-t tr>:first-child::before{content:"";position:absolute;top:0;bottom:0;left:-2px;width:3px;background:var(--sup);pointer-events:none}
+:root[data-mode=day] .dz-t tr>:first-child::after{background:linear-gradient(90deg,rgba(0,0,0,.1),transparent)}
+.dz-t tbody th{font-weight:500;max-width:220px}
 .dz-t tbody th button{border:0;background:none;color:inherit;font:inherit;font-weight:500;cursor:pointer;padding:4px 6px;margin:-4px -6px;border-radius:7px;text-align:left}
 .dz-t tbody th button:hover{color:var(--acct)}
 .dz-t tr.on th button{color:var(--acct)}
@@ -169,5 +174,6 @@
   .dz-k .vl{font-size:28px}.dz-fil{width:100%}.dz-sel{flex:1 1 46%}.dz-sel select{width:100%;max-width:none;height:44px}
   .dz-seg{width:100%}.dz-seg button{flex:1;height:40px;padding:0 6px}.dz-x,.dz-mas{height:44px}
   .dz-ps{grid-template-columns:minmax(0,1fr)}.dz-at .tg{width:auto;max-width:120px;white-space:normal;text-align:left}
+  .dz-t tbody th{max-width:136px;overflow-wrap:break-word}
   .dz-ml .r{grid-template-columns:minmax(0,128px) minmax(0,1fr) 26px}.dz-cg .r{grid-template-columns:minmax(0,104px) minmax(0,1fr) 26px}
 }

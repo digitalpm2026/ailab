@@ -193,5 +193,5 @@
   document.addEventListener('pointerover', e => { const t = e.target.closest?.('.dz [data-tip]'); if (t) mostrar(t); else ocultar(); });
   document.addEventListener('focusin', e => { const t = e.target.closest?.('.dz [data-tip]'); if (t) mostrar(t); else ocultar(); });
   // Al llegar con el teclado la página se desplaza sola: en ese instante el globo se recoloca en vez de cerrarse.
-  addEventListener('scroll', () => { if (!tip || tip.hidden) return; if (performance.now() - tMostrado < 400 && tip._el && tip._el.isConnected) mostrar(tip._el, true); else ocultar(); }, true); addEventListener('hashchange', ocultar);
+  addEventListener('scroll', e => { const w = e.target; if (w.classList && w.classList.contains('dz-tw')) w.classList.toggle('mov', w.scrollLeft > 2); if (!tip || tip.hidden) return; if (performance.now() - tMostrado < 400 && tip._el && tip._el.isConnected) mostrar(tip._el, true); else ocultar(); }, true); addEventListener('hashchange', ocultar);
 })();
