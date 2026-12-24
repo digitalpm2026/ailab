@@ -191,6 +191,14 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(6px
 /* Las burbujas de carga son datos, no una acción: van en gris para que el magenta siga significando «aquí se actúa». */
 .wb{background:color-mix(in srgb,var(--ink) 30%,var(--cell));color:var(--ink)}
 .gnow{background:var(--prit)}.colln{background:var(--prit);box-shadow:0 0 12px var(--prit)}
+/* Columna fija de los tableros: tapa el margen izquierdo y nada se ve por detrás al deslizar */
+.cfix{box-shadow:calc(-1*var(--gut)) 0 0 var(--bg)}
+.row.on>.cfix{background:linear-gradient(var(--sel),var(--sel)),var(--cell)}
+.frow .cfix,.frow:hover>.cfix{background:var(--bg)}
+.cfix::after{content:"";position:absolute;top:0;bottom:-1px;left:100%;width:14px;pointer-events:none;opacity:0;transition:opacity .2s;background:linear-gradient(90deg,rgba(0,0,0,.26),transparent)}
+:root[data-mode=day] .cfix::after{background:linear-gradient(90deg,rgba(0,0,0,.09),transparent)}
+.bview.mov .cfix::after{opacity:1}
+.subs .cfix{box-shadow:none}.subs .cfix::after{display:none}
 </style>
 </head>
 <body class="only">
@@ -212,7 +220,7 @@ dialog#dlg::backdrop{background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(6px
 <script src="tablero.js?v=8"></script>
 <script src="vistas.js?v=4"></script>
 <script src="acciones.js?v=4"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 <script src="columnas.js?v=1"></script>
 <script src="toque.js?v=2"></script>
 </body>

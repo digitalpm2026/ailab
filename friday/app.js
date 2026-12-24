@@ -232,3 +232,6 @@ document.addEventListener('click', e => { const x = e.target.closest('[data-wl]'
 
 F.boot().catch(e => { console.error(e); document.body.insertAdjacentHTML('beforeend', '<p class="fatal">Friday no pudo abrir. Recarga la página.</p>'); });
 })();
+
+/* Sombra en el borde de la columna fija solo mientras la tabla está deslizada de lado */
+document.addEventListener('scroll', e => { const v = e.target; if (v.classList && v.classList.contains('bview')) v.classList.toggle('mov', v.scrollLeft > 2); }, true);
