@@ -137,3 +137,6 @@ body.sem-arr,body.sem-arr *{cursor:grabbing!important}
 @media(hover:none){.sem-t.cmp{min-height:40px;padding-right:32px}.sem-t.cmp .tt{font-size:13px}.sem-t.cmp .ms{width:36px}.sem-t.cmp .mas{top:3px;right:2px;background:none}}
 @container (max-width:860px){.sem-gen .sem-p{grid-template-columns:132px repeat(var(--n,5),minmax(0,1fr))}.sem-gen .sem-c{padding:5px 4px}.sem-t.cmp{padding-right:6px}.sem-t.cmp .ms{width:20px}}
 @media(max-width:900px){.sem-gen .sem-p{grid-template-columns:112px repeat(var(--n,5),minmax(168px,1fr))}.sem-who .wn{flex-wrap:wrap;gap:0 8px}.sem-who .wn b{flex:1 1 100%;white-space:normal}.sem-res{flex-wrap:wrap}.sem-res .izq{flex:1 1 100%}.sem-res .der{flex:1 1 100%}.sem-res .sem-add{flex:1;height:40px}.sem-res .rp{height:40px}}
+
+/* Orden a mano: la línea que marca dónde va a quedar la tarjeta */
+.sem-ins{position:fixed;left:0;top:0;z-index:9998;height:3px;border-radius:2px;background:var(--acct,#ff69b0);box-shadow:0 0 0 3px color-mix(in srgb,var(--acct,#ff69b0) 20%,transparent);pointer-events:none}

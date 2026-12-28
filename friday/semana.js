@@ -85,6 +85,28 @@ const mini = (c, C) => { const ok = c.st === 'approved', s = P.ST[c.st] || P.ST.
   const det = [marca, tarea, quien, nada ? 'Sin estado' : s.n, pr ? 'Urgencia ' + urgN(pr) : ''].filter(Boolean).join(' · ');
   return `<div class="sem-t cmp${ok ? ' ok' : ''}${c.id === vuelo ? ' vuelo' : ''}" data-id="${esc(c.id)}" style="--pc:${pc};--bg:${pt.bg};--pi:${pt.ink};--ps:${pt.soft};--ch:${pt.chip}"><button type="button" class="ms${nada ? ' nada' : ''}" data-act="pick-st" data-id="${esc(c.id)}" style="--c:${punto(s.c, pt.bg, pt.ink)}" title="${nada ? 'Poner estado' : esc(s.n) + '. Cambiar estado'}" aria-label="${nada ? 'Sin estado. Poner estado' : 'Estado ' + esc(s.n) + '. Cambiar'}">${ok ? VISTO : '<i></i>'}</button><button type="button" class="tt" data-act="open" data-id="${esc(c.id)}" title="${esc(det)}">${marca ? `<b>${esc(marca)}</b> ` : ''}<span>${esc(tarea)}</span></button><button type="button" class="mas" data-sem="mas" aria-label="Mover ${esc(c.t)}" title="Mover o cambiar responsable">${PTS}</button></div>`; };
 
+/* ---------- orden a mano ---------- */
+/* Cada tarea puede guardar su puesto (so) entre las de la misma persona y el mismo día. Sin puesto sigue el orden de
+   siempre: primero lo pendiente, por hora, y al final lo terminado. */
+const so = c => typeof c.so === 'number' ? c.so : Infinity, hecha = c => c.st === 'approved' ? 1 : 0, hora = c => c.hr || '99', duen = c => P.mem(c.owner) ? c.owner : '';
+const ordenC = (a, b) => (so(a) - so(b)) || hecha(a) - hecha(b) || hora(a).localeCompare(hora(b));
+/* «Por día» junta a todos: sigue agrupado por persona y lo terminado baja, salvo lo que alguien acomodó a mano. */
+const baja = c => hecha(c) && so(c) === Infinity ? 1 : 0;
+const ordenD = (a, b) => baja(a) - baja(b) || P.nm(a.owner).localeCompare(P.nm(b.owner)) || (so(a) - so(b)) || hora(a).localeCompare(hora(b));
+const delDia = c => P.cards().filter(x => !x.off && x.due === c.due && duen(x) === duen(c)).sort(ordenC);
+/* Deja la tarea en el puesto p entre las demás de esa persona ese día. Solo guarda si el orden cambia. */
+const ponerEn = (id, p, avisa) => { const c = P.S.cards[id]; if (!c || !c.due) return false;
+  const sub = delDia(c), resto = sub.filter(x => x.id !== id), yo = sub.find(x => x.id === id); if (!yo) return false;
+  const fin = [...resto.slice(0, p), yo, ...resto.slice(p)];
+  if (fin.every((x, n) => x === sub[n])) return false;
+  const antes = [];
+  fin.forEach((x, n) => { const r = P.S.cards[x.id]; if (r && r.so !== n + 1) { antes.push(r); P.put('cards', { ...r, so: n + 1 }); } });
+  if (avisa) P.toast(c.t + ': ' + (fin.indexOf(yo) + 1) + '.º de ' + fin.length, () => antes.forEach(r => { const x = P.S.cards[r.id]; if (x) P.put('cards', { ...x, so: r.so }); }));
+  return true; };
+/* Antes de la tarjeta «antes» (o al final si no hay) */
+const colocar = (id, antes, avisa) => { const c = P.S.cards[id]; if (!c || !c.due) return false; const resto = delDia(c).filter(x => x.id !== id), n = antes ? resto.findIndex(x => x.id === antes) : -1; return ponerEn(id, n < 0 ? resto.length : n, avisa); };
+const subir = (id, paso) => { const c = P.S.cards[id]; if (!c || !c.due) return; const sub = delDia(c), n = sub.findIndex(x => x.id === id), p = n + paso; if (n >= 0 && p >= 0 && p < sub.length) ponerEn(id, p, true); };
+
 const MOVIL = matchMedia('(max-width:900px)');
 MOVIL.addEventListener('change', () => { if (P.V.board === 'semana') P.render(); });
 P.views.semana = () => { const C = colores(), { pool, sem } = datos(), ms = P.members(), hoy = P.today(), dias = DIAS.map((n, i) => ({ n, k: P.addD(E.lun, i) }));
@@ -93,7 +115,7 @@ P.views.semana = () => { const C = colores(), { pool, sem } = datos(), ms = P.me
   const areas = [...P.DEPTS0, ...P.depts().filter(a => !P.DEPTS0.includes(a))]; if (E.area && !areas.includes(E.area)) E.area = '';
   if (E.per && !P.mem(E.per)) E.per = '';
   const visA = c => !E.area || areaDe(c) === E.area, lista = pool.filter(c => visA(c) && deQuien(c)).sort((a, b) => (a.due ? 1 : 0) - (b.due ? 1 : 0) || (b.due || '').localeCompare(a.due || '') || a.t.localeCompare(b.t));
-  const vis = sem.filter(c => c.off || deQuien(c)), orden = (a, b) => (a.st === 'approved' ? 1 : 0) - (b.st === 'approved' ? 1 : 0) || P.nm(a.owner).localeCompare(P.nm(b.owner)) || (a.hr || '99').localeCompare(b.hr || '99');
+  const vis = sem.filter(c => c.off || deQuien(c)), orden = E.v === 'dia' ? ordenD : ordenC;
   const de = f => vis.filter(f).sort(orden).map(c => (E.v === 'gen' ? mini : tarjeta)(c, C)).join(''), off = k => vis.filter(c => c.off && c.due === k).map(c => `<div class="sem-off">${esc(c.t)}</div>`).join('');
   const cab = (d, i, solo) => { const n = vis.filter(c => !c.off && c.due === d.k), l = n.filter(c => c.st === 'approved').length; return `<div class="sem-th${d.k === hoy ? ' hoy' : ''}${i ? '' : ' d0'}"><b>${solo ? 'Hoy, ' + d.n.toLowerCase() : d.n} ${P.pd(d.k).getDate()}</b><span title="Listas de ${n.length}">${n.length ? l + '/' + n.length : ''}</span></div>`; };
   /* El calendario se arma para los días que se le pidan: toda la semana, o en celular «hoy» por un lado y el resto por otro. */
@@ -127,6 +149,7 @@ const mover = (c, dia, per) => { if (!c) return; const antes = c, p = {}; let tx
   if (dia !== undefined && dia !== (c.due || '')) { p.due = dia; const largo = c.start && c.due ? Math.max(0, P.diffD(c.start, c.due)) : 0; p.start = dia ? P.addD(dia, -largo) : ''; if (!dia) p.hr = ''; txt.push(dia ? P.pd(dia).toLocaleDateString('es', { weekday: 'long', day: 'numeric' }) : 'de vuelta en el pool'); }
   if (per !== undefined && per !== (c.owner || '')) { p.owner = per; if (!per && P.areaOf(c)) p.area = P.areaOf(c); txt.push(per ? P.first(per) : 'sin responsable'); }
   if (!txt.length) { P.onChange(); return; }
+  if (typeof c.so === 'number') p.so = undefined;
   P.edit(c, p, p.due !== undefined ? (p.due ? 'la puso para el ' + P.fmtDate(p.due) : 'la devolvió al pool') + (p.owner ? ' a cargo de ' + P.nm(p.owner) : '') : p.owner ? 'la asignó a ' + P.nm(p.owner) : 'quitó al responsable');
   P.toast(c.t + ': ' + txt.join(', '), () => P.put('cards', antes)); };
 const elegir = (ancla, c) => { const C = colores(); P.menu(ancla, [...P.members().map(m => ({ v: m.id, on: m.id === c.owner, html: `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:${claro(C[m.id])}"></span>${esc(m.name)} <small>${esc(P.areaN(m.area))}</small>` })), { sep: true }, { v: '', label: 'Sin responsable' }], v => mover(P.S.cards[c.id], undefined, v), 'Responsable'); };
@@ -137,7 +160,7 @@ document.addEventListener('click', e => { const t = e.target.closest('.sem [data
   else if (k === 'per') E.per = E.per === t.dataset.v ? '' : t.dataset.v; else if (k === 'nuevo') { abrir(); return; } else if (k === 'area') { E.area = t.dataset.v; E.para = ''; guardar(); }
   else if (k === 'quien') { if (c) elegir(t, c); return; }
   else if (k === 'urg') { if (c) P.menu(t, [...P.PRIOS.map(p => ({ v: p.k, label: urgN(p), c: p.c, ink: p.ink, on: c.prio === p.k })), { sep: true }, { v: '', label: 'Sin urgencia' }], v => { const x = P.S.cards[c.id]; if (!x || (x.prio || '') === v) return; P.edit(x, { prio: v }, v ? 'cambió la prioridad a ' + P.prioN(v) : 'quitó la prioridad'); if (P.puente && P.puente.urgencia) P.puente.urgencia(x.id, v); P.onChange(); }, 'Nivel de urgencia'); return; }
-  else if (k === 'mas') { if (c) P.menu(t, [...DIAS.map((n, i) => ({ v: P.addD(E.lun, i), label: n + ' ' + P.pd(P.addD(E.lun, i)).getDate(), on: c.due === P.addD(E.lun, i) })), { sep: true }, { v: 'quien', label: 'Cambiar responsable' }, ...(c.due ? [{ v: '', label: 'Devolver al pool' }] : [])], v => { const x = P.S.cards[c.id]; if (!x) return; if (v === 'quien') elegir(tarj(x.id) || t, x); else mover(x, v); }, 'Mover a'); return; }
+  else if (k === 'mas') { if (c) P.menu(t, [...DIAS.map((n, i) => ({ v: P.addD(E.lun, i), label: n + ' ' + P.pd(P.addD(E.lun, i)).getDate(), on: c.due === P.addD(E.lun, i) })), { sep: true }, ...(() => { const s = c.due && !c.off ? delDia(c) : [], n = s.findIndex(x => x.id === c.id); return [...(n > 0 ? [{ v: 'sube', label: 'Subir un puesto' }] : []), ...(n >= 0 && n < s.length - 1 ? [{ v: 'baja', label: 'Bajar un puesto' }] : [])]; })(), { v: 'quien', label: 'Cambiar responsable' }, ...(c.due ? [{ v: '', label: 'Devolver al pool' }] : [])], v => { const x = P.S.cards[c.id]; if (!x) return; if (v === 'quien') elegir(tarj(x.id) || t, x); else if (v === 'sube' || v === 'baja') subir(x.id, v === 'sube' ? -1 : 1); else mover(x, v); }, 'Mover a'); return; }
   P.onChange(); });
 /* ---------- Añadir tarea: una ventana con los mismos campos que «Agregar elemento» del tablero de planificación ---------- */
 const SV = d => `<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -181,7 +204,19 @@ let d = null, recien = false;
 const QUIETO = matchMedia('(prefers-reduced-motion: reduce)'), lim = (v, m) => Math.max(-m, Math.min(m, v));
 const pose = () => { const g = d.g; g.style.transform = `translate3d(${(d.x - d.ox).toFixed(1)}px,${(d.y - d.oy).toFixed(1)}px,0) perspective(900px) rotateX(${d.rx.toFixed(2)}deg) rotateY(${d.ry.toFixed(2)}deg) rotate(${d.rz.toFixed(2)}deg) scale(${(1 + .05 * d.k).toFixed(3)})`; };
 const pintar = (x, y) => { d.x = x; d.y = y; const z = document.elementFromPoint(x, y)?.closest('.sem [data-dia],.sem [data-pool]') || null;
-  if (z !== d.z) { d.z?.classList.remove('over'); z?.classList.add('over'); d.z = z; } };
+  if (z !== d.z) { d.z?.classList.remove('over'); z?.classList.add('over'); d.z = z; }
+  hueco(y); };
+/* Dentro de un día, una línea marca entre qué tarjetas va a quedar. Cuenta solo las de la misma persona, que es entre las que se ordena. */
+const hueco = y => { const z = d.z, c = P.S.cards[d.id]; d.ins = null; let top = null;
+  if (z && c && z.dataset.dia !== undefined) { const k = z.dataset.per !== undefined ? z.dataset.per : duen(c), mia = t => { const x = P.S.cards[t.dataset.id]; return !!x && duen(x) === k; };
+    const todas = [...z.querySelectorAll('.sem-t')].filter(mia), M = todas.filter(t => t !== d.el), j = todas.indexOf(d.el);
+    let p = M.findIndex(t => { const r = t.getBoundingClientRect(); return y < r.top + r.height / 2; }); if (p < 0) p = M.length;
+    d.ins = { antes: M[p] ? M[p].dataset.id : null, igual: j === p };
+    if (M.length && j !== p) { const g = (parseFloat(getComputedStyle(z).rowGap) || 6) / 2; top = M[p] ? M[p].getBoundingClientRect().top - g : M[M.length - 1].getBoundingClientRect().bottom + g; } }
+  const l = d.ln; if (!l) return;
+  if (top === null) { l.style.display = 'none'; return; }
+  const r = z.getBoundingClientRect(), cs = getComputedStyle(z), pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
+  l.style.display = 'block'; l.style.transform = `translate3d(${(r.left + pl).toFixed(1)}px,${(top - 1.5).toFixed(1)}px,0)`; l.style.width = Math.max(0, r.width - pl - pr).toFixed(1) + 'px'; };
 const rodar = () => { if (!d || !d.on) return; const { x, y } = d, l = document.elementFromPoint(x, y)?.closest('.sem-list'), cal = [...document.querySelectorAll('.sem-cal')].find(c => c.scrollWidth > c.clientWidth && y > c.getBoundingClientRect().top && y < c.getBoundingClientRect().bottom);
   if (l) { const r = l.getBoundingClientRect(); if (y < r.top + 30) l.scrollTop -= 9; else if (y > r.bottom - 30) l.scrollTop += 9; }
   if (y < 80) scrollBy(0, -11); else if (y > innerHeight - 50) scrollBy(0, 11);
@@ -189,7 +224,7 @@ const rodar = () => { if (!d || !d.on) return; const { x, y } = d, l = document.
   pintar(x, y);
   if (QUIETO.matches) d.k = 1; else { const vx = x - d.px, vy = y - d.py; d.ry += (lim(vx * .9, 16) - d.ry) * .16; d.rx += (lim(-vy * .9, 13) - d.rx) * .16; d.rz += (lim(vx * .14, 3) - d.rz) * .16; d.k += (1 - d.k) * .22; }
   d.px = x; d.py = y; pose(); d.raf = requestAnimationFrame(rodar); };
-const empezar = () => { d.on = true; P.dragging = true; getSelection()?.removeAllRanges(); const g = d.el.cloneNode(true); g.classList.add('fant'); g.style.width = d.w + 'px'; g.style.transformOrigin = `${d.ox}px ${d.oy}px`; document.body.appendChild(g); d.g = g; d.k = 0; d.rx = d.ry = d.rz = 0; d.px = d.x; d.py = d.y; d.el.classList.add('ph'); document.body.classList.add('sem-arr'); pintar(d.x, d.y); pose(); rodar(); };
+const empezar = () => { d.on = true; P.dragging = true; getSelection()?.removeAllRanges(); const g = d.el.cloneNode(true); g.classList.add('fant'); g.style.width = d.w + 'px'; g.style.transformOrigin = `${d.ox}px ${d.oy}px`; document.body.appendChild(g); d.g = g; d.ln = document.createElement('div'); d.ln.className = 'sem-ins'; d.ln.style.display = 'none'; document.body.appendChild(d.ln); d.k = 0; d.rx = d.ry = d.rz = 0; d.px = d.x; d.py = d.y; d.el.classList.add('ph'); document.body.classList.add('sem-arr'); pintar(d.x, d.y); pose(); rodar(); };
 /* Al soltar, la tarjeta vuela a su sitio y se asienta; si no se movió a ningún lado, vuelve a donde estaba. */
 const SOMBRA = ['0 28px 60px rgba(0,0,0,.5),0 10px 20px rgba(0,0,0,.3)', '0 5px 14px rgba(0,0,0,.3),0 1px 2px rgba(0,0,0,.34)'];
 const aterrizar = (q, pone) => { const g = q.g, B = document.body; B.classList.add('sem-sale'); setTimeout(() => B.classList.remove('sem-sale'), 360);
@@ -202,9 +237,9 @@ const aterrizar = (q, pone) => { const g = q.g, B = document.body; B.classList.a
     let hecho = false; const una = () => { if (!hecho) { hecho = true; fin(); } };
     const a = g.animate([{ transform: de, width: q.w + 'px', boxShadow: SOMBRA[0] }, { transform: `translate3d(${r.left.toFixed(1)}px,${r.top.toFixed(1)}px,0) perspective(900px) rotateX(0deg) rotateY(0deg) rotate(0deg) scale(1)`, width: r.width + 'px', boxShadow: SOMBRA[1] }], { duration: 440, easing: 'cubic-bezier(.22,1.2,.36,1)', fill: 'forwards' });
     a.onfinish = una; a.oncancel = una; setTimeout(una, 700); })); };
-const acabar = no => { if (!d) return; clearTimeout(d.t); const q = d; d = null; if (!q.on) return; cancelAnimationFrame(q.raf); q.el.classList.remove('ph'); q.z?.classList.remove('over'); document.body.classList.remove('sem-arr'); P.dragging = false; recien = true; setTimeout(() => { recien = false; }, 80);
+const acabar = no => { if (!d) return; clearTimeout(d.t); const q = d; d = null; if (!q.on) return; cancelAnimationFrame(q.raf); q.ln?.remove(); q.el.classList.remove('ph'); q.z?.classList.remove('over'); document.body.classList.remove('sem-arr'); P.dragging = false; recien = true; setTimeout(() => { recien = false; }, 80);
   const c = P.S.cards[q.id], pone = !no && !!q.z && !!c; vuelo = q.id;
-  if (!pone) P.onChange(); else if (q.z.dataset.pool) mover(c, ''); else { mover(c, q.z.dataset.dia, q.z.dataset.per);
+  if (!pone) P.onChange(); else if (q.z.dataset.pool) mover(c, ''); else { const d0 = c.due || '', o0 = c.owner || ''; mover(c, q.z.dataset.dia, q.z.dataset.per); const x = P.S.cards[c.id]; if (x && q.ins && !q.ins.igual) colocar(c.id, q.ins.antes, (x.due || '') === d0 && (x.owner || '') === o0);
     if (q.z.dataset.per === undefined && !c.owner) setTimeout(() => { const el = tarj(c.id), x = P.S.cards[c.id]; if (el && x && !x.owner) elegir(el, x); }, 520); }
   aterrizar(q, pone); };
 document.addEventListener('pointerdown', e => { if (e.button > 0 || d) return; const el = e.target.closest('.sem .sem-t'); if (!el || e.target.closest('.est,.mas,.urg,.ms')) return; const r = el.getBoundingClientRect(), dedo = e.pointerType !== 'mouse';
