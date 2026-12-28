@@ -251,7 +251,6 @@ P.views.kanban=dept=>{
       if(c.blk)tag=`<p class="tag bad">Bloqueada: ${esc(c.blkBy||'sin detalle')}</p>`;
       else if(c.st==='review'){const h=Math.floor(idle);tag=h>24?`<p class="tag bad">Revisión atrasada ${Math.ceil((h-24)/24)} día(s)</p>`:`<p class="tag info">En revisión ${h} h de 24</p>`}
       else if(c.st==='client'&&idle>P.CWAIT)tag=`<p class="tag bad">Cliente sin responder ${Math.floor(idle/24)} días</p>`;
-      else if(c.st==='todo'&&!P.briefOk(c))tag='<p class="tag info">Falta el brief</p>';
       else if(stale)tag=`<p class="tag bad">Quieta ${Math.floor(idle/24)} días hábiles</p>`;
       else if(c.scored)tag=c.ok?'<p class="tag ok">A tiempo</p>':'<p class="tag bad">Entregada tarde</p>';
       const hand=P.handOf(c);

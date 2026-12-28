@@ -635,16 +635,14 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
   </tbody></table>
   <p class="cap" style="margin:0 0 8px">Las cantidades las pone Friday; nadie las elige. Gana el día libre quien más puntos sume en el mes y haya entregado a tiempo al menos el 80% de sus tareas. Los jefes compiten aparte, por el porcentaje a tiempo de su departamento.</p>
   <h3>Acuerdos de flujo</h3>
-  <ul class="pacts"><li>Ninguna tarea empieza sin brief: objetivo y entregable.</li><li>Máximo 3 tareas en curso por persona. Primero se termina, después se empieza.</li><li>Las revisiones se hacen dentro de 24 horas hábiles.</li><li>Si el cliente no responde en 3 días hábiles, el KAM envía un recordatorio.</li><li>Lo que necesites de otra área se pide desde la tarea, con fecha.</li><li>Cada día, un check-in de tres líneas en «Mi día».</li></ul>
+  <ul class="pacts"><li>Máximo 3 tareas en curso por persona. Primero se termina, después se empieza.</li><li>Las revisiones se hacen dentro de 24 horas hábiles.</li><li>Si el cliente no responde en 3 días hábiles, el KAM envía un recordatorio.</li><li>Lo que necesites de otra área se pide desde la tarea, con fecha.</li><li>Cada día, un check-in de tres líneas en «Mi día».</li></ul>
 </div></dialog>
 
 <dialog id="dNew" class="wide"><form id="fNew" class="dlg" novalidate>
   <div class="dhead"><div><h2>Nueva tarea</h2><p class="cap" style="margin:0">En <b id="nDeptL"></b>. Solo el nombre es obligatorio; lo demás puedes completarlo después.</p></div><button type="button" class="x" data-act="close" aria-label="Cerrar">×</button></div>
   <div class="ngrid">
     <div class="fld span2"><label for="nT">Nombre de la tarea</label><input id="nT" maxlength="80" placeholder="Ej.: Carrusel de lanzamiento" autocomplete="off"></div>
-    <div class="fld span2"><label for="nObj">Objetivo (opcional): ¿para qué sirve esto?</label><textarea id="nObj" rows="2" maxlength="400" placeholder="Ej.: Generar inscripciones a la feria del 20 de diciembre"></textarea></div>
-    <div class="fld span2"><label for="nEnt">Entregable: ¿qué se entrega? <small class="dim">Se pide al empezar</small></label><textarea id="nEnt" rows="2" maxlength="400" placeholder="Ej.: 5 piezas 1080×1350 para Instagram, con copy"></textarea></div>
-    <div class="fld span2"><label for="nRef">Referencias o enlaces (opcional)</label><input id="nRef" maxlength="300" placeholder="Carpeta, ejemplos, manual de marca"></div>
+        <div class="fld span2"><label for="nObj">Descripción (opcional)</label><textarea id="nObj" rows="2" maxlength="400" placeholder="Detalles para quien la va a hacer"></textarea></div>
     <div class="fld"><label for="nCli">Cliente</label><input id="nCli" list="nCliL" maxlength="50"><datalist id="nCliL"></datalist></div>
     <div class="fld"><label for="nOwn">Responsable</label><select id="nOwn"></select></div>
     <div class="fld"><label for="nDue">Fecha límite</label><input id="nDue" type="date"></div>
@@ -1843,12 +1841,12 @@ dialog .x:focus:not(:focus-visible){outline:none!important;box-shadow:none!impor
 <script src="servidor.js?v=7"></script>
 <script src="sample.js"></script>
 <script src="fotos.js?v=1"></script>
-<script src="core.js?v=16"></script>
+<script src="core.js?v=17"></script>
 <script src="puente.js?v=9"></script>
-<script src="views.js?v=11"></script>
+<script src="views.js?v=12"></script>
 <script src="semana.js?v=16"></script>
 <script src="desempeno.js?v=2"></script>
-<script>window.P2_WELCOME_VIDEO="bienvenida.mp4";</script><script src="ui.js?v=35"></script><script src="toque.js?v=2"></script>
+<script>window.P2_WELCOME_VIDEO="bienvenida.mp4";</script><script src="ui.js?v=36"></script><script src="toque.js?v=2"></script>
 <style id="p2m-movil">
 /* Ajustes para celular (menú lateral, pestañas, calendario, barras) */
 #scrim{display:none}

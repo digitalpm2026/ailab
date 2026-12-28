@@ -175,7 +175,6 @@ P.totals=()=>{const m=P.monthStart(),t={};for(const e of Object.values(P.S.event
 P.WIP=3;P.CWAIT=72;
 P.kamOf=c=>{const cl=P.clientList().find(x=>x.name.toLowerCase()===(c.client||'').trim().toLowerCase());return (cl&&P.mem(cl.kam)&&cl.kam)||''};
 P.wipOf=id=>P.cards().filter(c=>c.owner===id&&c.st==='doing').length;
-P.briefOk=c=>!!(c.brief&&String(c.brief.ent||'').trim());
 P.waitH=c=>c.st==='client'?P.bizH(c.since,Date.now()):0;
 /* Bono de equipo: si el departamento entrega a tiempo el 80% (con al menos 3 entregas), cada integrante suma +5. */
 P.teamBonus=a=>{const o=a&&P.onTime(c=>P.areaOf(c)===a);return o&&o.n>=3&&o.r>=.8?P.PTS.equipo:0};
@@ -203,7 +202,6 @@ P.issue=(c,now=Date.now())=>{if(c.st==='approved'||c.st==='done'||c.off)return n
 /* Cambia el estado de una tarea: puntos, registro, automatizaciones y efectos. */
 P.setStatus=(c,to,pt,depth=0,opt={})=>{
   if(!c||c.st===to)return;
-  if(depth===0&&c.st==='todo'&&to!=='todo'&&!P.briefOk(c)){P.toast('Antes de empezar, escribe en una línea qué se entrega',null);P.thud();P.openPanel?.(c.id,'det');setTimeout(()=>document.getElementById('bEnt')?.focus(),80);return}
   if(depth===0&&to==='review'&&!opt.checked&&P.checklist(c.dept).length&&P.openCheck){P.openCheck(c,pt);return}
   const now=Date.now(),out=[],n={...c,st:to,since:now};if(opt.checked)n.check={at:now,by:P.me||''};
   const lead0=P.ranked()[0]?.m.id;

@@ -195,7 +195,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
   case 'selcall':{const s=P.V.selC||(P.V.selC=new Set());(P.V.sel||new Set()).clear();(t.dataset.ids||'').split(',').filter(Boolean).forEach(x=>t.checked?s.add(x):s.delete(x));P.V.selG=t.dataset.g;renderView();renderBulk();break}
   case 'showarch':P.V.showArch=!P.V.showArch;(P.V.selC||new Set()).clear();renderView();renderBulk();break;
   case 'selc':{const s=P.V.sel||(P.V.sel=new Set());const ids=(t.dataset.ids||'').split(',').filter(Boolean);ids.forEach(x=>t.checked?s.add(x):s.delete(x));renderView();renderBulk();break}
-  case 'newmenu':P.menu(t,[{v:'c',html:'Agregar cliente'},{v:'t',html:'Nueva tarea'},{v:'f',html:'Nueva tarea con brief…'}],v=>{if(v==='t')newItem();else if(v==='c')newClientRow();else if(v==='f')P.newTask()},'Agregar');break;
+  case 'newmenu':P.menu(t,[{v:'c',html:'Agregar cliente'},{v:'t',html:'Nueva tarea'},{v:'f',html:'Nueva tarea con detalles…'}],v=>{if(v==='t')newItem();else if(v==='c')newClientRow();else if(v==='f')P.newTask()},'Agregar');break;
   case 'tabmenu':tabMenu(t);break;
   case 'tabfold':{const f=pliegues(),k=t.dataset.t;f[k]=t.getAttribute('aria-expanded')==='true';try{localStorage.setItem('fr-folds',JSON.stringify(f))}catch(x){}renderSide();break}
   case 'navmini':{const on=!document.body.classList.contains('navmini');document.body.classList.toggle('navmini',on);try{localStorage.setItem('p2m-navmini',on?'1':'')}catch(x){}break}
@@ -299,15 +299,15 @@ document.addEventListener('drop',e=>{const d=e.target.closest?.('.cday');if(!d)r
 /* ---------- panel de tarea ---------- */
 /* Nueva tarea: nace con su brief para evitar rondas de cambios por pedidos mal explicados. */
 P.newTask=(pre={})=>{const a=P.TAB;if(!a){P.toast('Primero agrega a tu equipo en «Equipo»',null);return}
-  const d=$('#dNew');d.dataset.dept=a;d.dataset.open=pre.open||'';$('#nDeptL').textContent=P.puente?.board?.name||'Tareas';$('#nT').value='';$('#nObj').value='';$('#nEnt').value='';$('#nRef').value='';$('#nFcli').value='';$('#nErr').textContent='';
+  const d=$('#dNew');d.dataset.dept=a;d.dataset.open=pre.open||'';$('#nDeptL').textContent=P.puente?.board?.name||'Tareas';$('#nT').value='';$('#nObj').value='';$('#nFcli').value='';$('#nErr').textContent='';
   $('#nCli').value=pre.client||'';if(pre.t)setTimeout(()=>{$('#nT').value=pre.t;$('#nObj').focus()},40);$('#nCliL').innerHTML=P.clientList().map(x=>`<option value="${esc(x.name)}">`).join('');
   $('#nOwn').innerHTML='<option value="">Sin responsable</option>'+P.members().map(m=>`<option value="${esc(m.id)}">${esc(m.name)} · ${esc(P.areaN(m.area))}</option>`).join('');
   $('#nOwn').value=pre.owner||(P.mem(P.me)?P.me:'');$('#nDue').value=pre.due||P.addD(P.today(),3);d.querySelector('input[name=nsz][value=M]').checked=true;
   d.showModal();P.dateFx(d);setTimeout(()=>{if(!pre.t)$('#nT').focus()},30)};
-$('#fNew').addEventListener('submit',e=>{e.preventDefault();const d=$('#dNew'),t=$('#nT').value.trim(),obj=$('#nObj').value.trim(),ent=$('#nEnt').value.trim();
+$('#fNew').addEventListener('submit',e=>{e.preventDefault();const d=$('#dNew'),t=$('#nT').value.trim(),obj=$('#nObj').value.trim();
   if(!t){$('#nErr').textContent='Falta el nombre.';$('#nT').focus();return}
-  const n=P.create({t,dept:d.dataset.dept,client:$('#nCli').value.trim(),owner:$('#nOwn').value,due:$('#nDue').value||P.addD(P.today(),3),size:d.querySelector('input[name=nsz]:checked').value,brief:{obj,ent,ref:$('#nRef').value.trim(),fcli:$('#nFcli').value}});
-  if(d.dataset.open)(P.V.cOpen||(P.V.cOpen=new Set())).add(d.dataset.open);d.close();P.toast(ent?'Tarea creada con su brief':'Tarea creada. El entregable se pide al empezarla.',()=>P.del('cards',n.id))});
+  const n=P.create({t,dept:d.dataset.dept,client:$('#nCli').value.trim(),owner:$('#nOwn').value,due:$('#nDue').value||P.addD(P.today(),3),size:d.querySelector('input[name=nsz]:checked').value,brief:{obj,fcli:$('#nFcli').value}});
+  if(d.dataset.open)(P.V.cOpen||(P.V.cOpen=new Set())).add(d.dataset.open);d.close();P.toast('Tarea creada',()=>P.del('cards',n.id))});
 P.openPanel=(id,tab)=>{if(!P.S.cards[id])return;if(panelId!==id)panelMore=false;panelId=id;panelTab=tab||'det';$('#panel').hidden=false;document.body.classList.add('pan');renderPanel();requestAnimationFrame(()=>$('#panel').classList.add('on'))};
 const closePanel=()=>{if(!panelId)return;panelId=null;$('#panel').classList.remove('on');document.body.classList.remove('pan');setTimeout(()=>{if(!panelId)$('#panel').hidden=true},250)};
 $('#pClose').addEventListener('click',closePanel);
@@ -397,11 +397,8 @@ function renderPanel(){const c=P.S.cards[panelId];if(!c){closePanel();return}
       ${req?`<div class="reqban"><b>Pedido de ${esc(req.dept)}</b>${fromC?` para «<button type="button" class="lnk" data-act="open" data-id="${esc(fromC.id)}" data-tab="det">${esc(fromC.t)}</button>»`:''}${req.by?' · lo pidió '+esc(P.nm(req.by)):''}</div>`:''}
       ${c.st==='client'?`<div class="cwait${wh>P.CWAIT?' late':''}"><p><b>Esperando al cliente ${Math.floor(wh/24)<1?'desde hoy':'hace '+Math.floor(wh/24)+(Math.floor(wh/24)===1?' día hábil':' días hábiles')}.</b> ${wh>P.CWAIT?'Ya pasó el límite de 3 días: envía este recordatorio.':'A los 3 días hábiles se avisa al KAM.'}</p><textarea id="remTxt" rows="4" readonly>${esc(P.reminder(c))}</textarea><div class="row"><button type="button" class="btn" data-act="copyrem" data-id="${esc(c.id)}">Copiar recordatorio</button></div></div>`:''}
       ${c.blk?`<div class="blkban"><b>Bloqueada.</b> <input class="ie" id="dBlk" data-f="blkBy" maxlength="60" value="${esc(c.blkBy)}" placeholder="¿Quién o qué la frena?" aria-label="Qué la frena"></div>`:''}
-      <section class="pbrief${P.briefOk(c)?'':' need'}">
-        <div class="bq"><label for="bObj">Objetivo</label><textarea id="bObj" class="ie grow" rows="1" data-b="obj" maxlength="400" placeholder="¿Para qué sirve esto?">${esc(br.obj||'')}</textarea></div>
-        <div class="bq"><label for="bEnt">Entregable</label><textarea id="bEnt" class="ie grow" rows="1" data-b="ent" maxlength="400" placeholder="¿Qué se entrega exactamente?">${esc(br.ent||'')}</textarea></div>
-        <div class="bq"><label for="bRef">Referencias</label><input id="bRef" class="ie" data-b="ref" maxlength="300" value="${esc(br.ref||'')}" placeholder="Agregar enlace o referencia"></div>
-        ${P.briefOk(c)?'':'<p class="bneed">Completa objetivo y entregable para poder empezar.</p>'}
+      <section class="pbrief">
+        <div class="bq"><label for="bObj">Descripción</label><textarea id="bObj" class="ie grow" rows="1" data-b="obj" maxlength="400" placeholder="Agregar detalles (opcional)">${esc(br.obj||'')}</textarea></div>
       </section>
       <dl class="props">
         ${row('Responsable',`<button type="button" class="ib" data-act="pick-owner" data-id="${esc(c.id)}">${P.avs(c,'sm')} ${esc(P.names(c)||'Sin responsable')}</button>`)}
@@ -428,7 +425,7 @@ function renderPanel(){const c=P.S.cards[panelId];if(!c){closePanel();return}
     const grow=el=>{el.style.height='auto';el.style.height=el.scrollHeight+'px'};body.querySelectorAll('textarea.grow').forEach(el=>{grow(el);el.addEventListener('input',()=>grow(el))});
     body.querySelectorAll('details.pmore')[0].addEventListener('toggle',e=>panelMore=e.target.open);
     P.dateFx(body);
-    body.querySelectorAll('[data-b]').forEach(inp=>inp.addEventListener('change',()=>{const cur=P.S.cards[c.id];const k=inp.dataset.b;const v=inp.value.trim();if((cur.brief||{})[k]===v)return;body.dataset.id='';P.edit(cur,{brief:{...(cur.brief||{}),[k]:v}},{obj:'actualizó el objetivo',ent:'actualizó el entregable',ref:'actualizó las referencias',fcli:'cambió la fecha que espera el cliente'}[k])}));
+    body.querySelectorAll('[data-b]').forEach(inp=>inp.addEventListener('change',()=>{const cur=P.S.cards[c.id];const k=inp.dataset.b;const v=inp.value.trim();if((cur.brief||{})[k]===v)return;body.dataset.id='';P.edit(cur,{brief:{...(cur.brief||{}),[k]:v}},{obj:'actualizó la descripción',ent:'actualizó el entregable',ref:'actualizó las referencias',fcli:'cambió la fecha que espera el cliente'}[k])}));
     $('#bReq').addEventListener('click',()=>{const dept=$('#rqDept').value,what=$('#rqWhat').value.trim(),due=$('#rqDue').value||P.addD(P.today(),2);if(!dept)return;if(!what){$('#rqWhat').focus();return}body.dataset.id='';const n=P.request(P.S.cards[c.id],{dept,what,due});P.toast(`Pedido enviado a ${dept}`,()=>{P.del('cards',n.id);const cur=P.S.cards[c.id];P.put('cards',{...cur,deps:cur.deps.filter(d=>d!==n.id)})})});
     body.querySelectorAll('[data-f]').forEach(inp=>inp.addEventListener('change',()=>{const cur=P.S.cards[c.id];const f=inp.dataset.f;let v=inp.type==='checkbox'?inp.checked:inp.value;
       if((f==='start'||f==='due')&&!v)return;
@@ -752,7 +749,7 @@ function closeFocus(){$('#focus').hidden=true;document.body.classList.remove('fo
 function renderFocus(){const el=$('#focus');if(el.hidden)return;const f=P.focusOf(P.me);
   if(f){const c=P.S.cards[f.card]||{t:'Tarea',brief:{}},b=c.brief||{};el.classList.remove('end');
     $('#fK').textContent='En foco';$('#fT').textContent=c.t;$('#fSub').textContent=[c.client,c.dept].filter(Boolean).join(' · ');
-    $('#fBrief').innerHTML=(b.obj?`<p><span>Objetivo</span>${esc(b.obj)}</p>`:'')+(b.ent?`<p><span>Entregable</span>${esc(b.ent)}</p>`:'');
+    $('#fBrief').innerHTML=(b.obj?`<p><span>Descripción</span>${esc(b.obj)}</p>`:'')+(b.ent?`<p><span>Entregable</span>${esc(b.ent)}</p>`:'');
     $('#fActs').innerHTML=`<button class="btn" data-fa="plus">+5 min</button><button class="btn" data-fa="stop">Terminar el bloque</button><button class="btn" data-fa="open">Ver la tarea</button>`;tickFocus()}
   else if(fDone){el.classList.add('end');$('#fK').textContent='Bloque terminado';$('#fT').textContent=fDone.mins+' minutos de foco'+(fDone.c?' en «'+fDone.c.t+'»':'');$('#fSub').textContent='Toma 5 minutos lejos de la pantalla: estira, toma agua, mira lejos.';$('#fTime').textContent='';$('#fBar').style.width='100%';$('#fBrief').innerHTML='';
     $('#fActs').innerHTML=(fDone.c&&fDone.c.st!=='approved'?`<button class="btn main" data-fa="again">Otro bloque de 25 min</button>`:'')+`<button class="btn" data-fa="close">Cerrar</button>`}
