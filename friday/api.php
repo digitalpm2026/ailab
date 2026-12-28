@@ -72,7 +72,8 @@ try {
       $d = json_decode($raw);   // como objetos: un {} vacío debe seguir siendo {}
       $ops = is_object($d) ? ($d->ops ?? null) : null;
       if (!is_array($ops) || count($ops) > F_OPS_MAX) f_json(400, ['error' => 'formato']);
-      $rechazadas = f_escribir($c, $ops);
+      $avisos = [];
+      $rechazadas = f_escribir($c, $ops, $avisos);
       $r = f_delta((int) ($d->v ?? 0));
       // Lo que no se aceptó vuelve con el valor que tiene el servidor, para que el navegador lo corrija
       if ($rechazadas && !$r['completo']) {
@@ -87,6 +88,8 @@ try {
         }
       }
       $r['rechazadas'] = $rechazadas;
+      // Los avisos nuevos van también por correo. El guardado ya quedó hecho: un fallo aquí no lo deshace.
+      if ($avisos) { try { f_avisos_correo($c, $avisos); } catch (Throwable $e) { error_log('Friday avisos: ' . $e->getMessage()); } }
       f_mantenimiento();
       f_json(200, $r);
     }

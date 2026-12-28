@@ -57,10 +57,12 @@ class H(BaseHTTPRequestHandler):
         if self.headers.get('api-key') != 'clave-de-prueba':
             return self.responder(401, {'code': 'unauthorized', 'message': 'Key not found'})
         cuerpo = json.loads(self.rfile.read(int(self.headers.get('Content-Length') or 0)) or b'{}')
+        if urlparse(self.path).path == '/v3/smtp/email' and 'BREVO-CAIDO' in cuerpo.get('subject', ''):
+            return self.responder(500, {'message': 'caido'})   # para probar que un fallo de correo no rompe el guardado
         if urlparse(self.path).path == '/v3/smtp/email' and len(sys.argv) > 2:
             # Los correos «enviados» quedan en un archivo para que la prueba lea el código
             with open(sys.argv[2], 'a') as f:
-                f.write(json.dumps({'de': cuerpo['sender']['email'], 'para': cuerpo['to'][0]['email'], 'asunto': cuerpo['subject']}) + '\n')
+                f.write(json.dumps({'de': cuerpo['sender']['email'], 'para': cuerpo['to'][0]['email'], 'asunto': cuerpo['subject'], 'html': cuerpo.get('htmlContent', ''), 'tags': cuerpo.get('tags', [])}) + '\n')
             return self.responder(201, {'messageId': '<prueba@simulado>'})
         self.responder(404, {'message': 'not found'})
 

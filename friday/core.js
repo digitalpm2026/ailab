@@ -161,7 +161,13 @@ const report=e=>{console.warn(e);P.status(false,'No se pudo guardar el último c
 P.put=(col,o)=>{P.S[col][o.id]=o;if(P.db){const {id,...rest}=o;P.db.doc(col+'/'+id).set(JSON.parse(JSON.stringify(rest))).catch(report)}sched()};
 P.del=(col,id)=>{delete P.S[col][id];if(P.db)P.db.doc(col+'/'+id).delete().catch(report);sched()};
 P.log=(c,txt)=>P.put('acts',{id:P.uid(),card:c.id,who:P.me||'',at:Date.now(),txt});
-P.notify=(to,txt,c)=>{if(!to)return;P.put('notes',{id:P.uid(),to,txt,card:c?.id||'',at:Date.now(),read:false})};
+/* Aviso en la campana de una persona. El servidor lo manda también a su correo.
+   «by» dice quién lo causó (no se le escribe a sí mismo); los avisos automáticos (vencimientos, recordatorios) no lo llevan. */
+P.notify=(to,txt,c,o)=>{if(!to)return;P.put('notes',{id:P.uid(),to,txt:String(txt).slice(0,300),card:c?.id||'',at:Date.now(),read:false,...(o&&o.auto?{}:{by:P.me||''})})};
+/* Un comentario avisa a quienes llevan la tarea y a quienes ya comentaron en ella, menos a quien escribe. */
+P.comment=(c,text)=>{const a=new Set([c.owner,...(c.co||[]),c.rev,...Object.values(P.S.updates).filter(u=>u.card===c.id).map(u=>u.who)]);
+  const u=P.put('updates',{id:P.uid(),card:c.id,who:P.me||'',at:Date.now(),text}),t=String(text).replace(/\s+/g,' ').trim();
+  a.forEach(to=>{if(to&&to!==P.me&&P.mem(to))P.notify(to,`${P.me?P.first(P.me):'Alguien'} comentó en «${c.t}»: ${t.length>140?t.slice(0,139)+'…':t}`,c)});return u};
 
 /* ---------- juego ---------- */
 P.monthStart=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1).getTime()};
@@ -267,7 +273,7 @@ P.runAutos=(type,c,ctx,depth=0)=>{
   if(depth>2)return;
   Object.values(P.S.autos).filter(r=>r.on&&r.trig.t===type&&(r.dept==='*'||r.dept===c.dept)&&(type!=='status'||r.trig.to===ctx.to)).forEach(r=>{
     let cur=P.S.cards[c.id]||c;const a=r.act;const [tt]=P.autoText(r);
-    if(a.t==='notify')P.notify(P.who(a.who,cur),{status:`«${cur.t}» pasó a ${P.ST[ctx.to]?.n||''}`,created:`Nueva tarea: «${cur.t}»`,assigned:`«${cur.t}» tiene nuevo responsable: ${P.nm(cur.owner)}`,duetoday:`«${cur.t}» vence hoy`,overdue:`«${cur.t}» está vencida`,depdone:`Ya puedes avanzar con «${cur.t}»: sus dependencias están listas`}[type]||cur.t,cur);
+    if(a.t==='notify')P.notify(P.who(a.who,cur),{status:`«${cur.t}» pasó a ${P.ST[ctx.to]?.n||''}`,created:`Nueva tarea: «${cur.t}»`,assigned:`«${cur.t}» tiene nuevo responsable: ${P.nm(cur.owner)}`,duetoday:`«${cur.t}» vence hoy`,overdue:`«${cur.t}» está vencida`,depdone:`Ya puedes avanzar con «${cur.t}»: sus dependencias están listas`}[type]||cur.t,cur,{auto:type==='duetoday'||type==='overdue'});
     else if(a.t==='owner'){const w=P.who(a.who,cur);if(w&&w!==cur.owner){cur=P.edit(cur,{owner:w},'automatización: asignó a '+P.nm(w))}}
     else if(a.t==='rev'){const w=P.who(a.who,cur);if(w&&w!==cur.rev)P.edit(cur,{rev:w},'automatización: aprobador '+P.nm(w))}
     else if(a.t==='prio'){if(cur.prio!==a.v)P.edit(cur,{prio:a.v},'automatización: prioridad '+a.v)}
@@ -278,7 +284,7 @@ P.runAutos=(type,c,ctx,depth=0)=>{
 /* Disparadores por fecha: se revisan al abrir y cada minuto; cada regla corre una vez por tarea. */
 P.sweep=()=>{const t=P.today();
   P.cards().forEach(c=>{if(c.st==='approved')return;
-    if(c.st==='client'&&P.waitH(c)>P.CWAIT&&(c.fired||{}).cw!==c.since){const k=P.kamOf(c);P.put('cards',{...c,fired:{...(c.fired||{}),cw:c.since}});if(k)P.notify(k,`«${c.t}» lleva más de 3 días hábiles esperando al cliente. Envía un recordatorio.`,c);c=P.S.cards[c.id]}
+    if(c.st==='client'&&P.waitH(c)>P.CWAIT&&(c.fired||{}).cw!==c.since){const k=P.kamOf(c);P.put('cards',{...c,fired:{...(c.fired||{}),cw:c.since}});if(k)P.notify(k,`«${c.t}» lleva más de 3 días hábiles esperando al cliente. Envía un recordatorio.`,c,{auto:true});c=P.S.cards[c.id]}
     for(const [type,ok] of [['duetoday',c.due===t],['overdue',!!c.due&&c.due<t&&!c.off]]){if(!ok)continue;
       const rs=Object.values(P.S.autos).filter(r=>r.on&&r.trig.t===type&&(r.dept==='*'||r.dept===c.dept)&&!(c.fired||{})[r.id]);
       if(!rs.length)continue;const f={...(c.fired||{})};rs.forEach(r=>f[r.id]=1);P.put('cards',{...c,fired:f});P.runAutos(type,{...c,fired:f},{})}})};

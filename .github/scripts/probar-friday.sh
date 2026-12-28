@@ -125,6 +125,36 @@ curl -s -D "$TMP/h.txt" -o "$TMP/gz.bin" -b "$JA" -H "$XF" -H 'Accept-Encoding: 
 grep -qi '^content-encoding: gzip' "$TMP/h.txt" && python3 -c 'import gzip,json,sys; d=json.loads(gzip.open(sys.argv[1]).read()); assert d["completo"] and any(x[1]=="i1" for x in d["docs"]), d' "$TMP/gz.bin" && ok "comprime las respuestas grandes"
 curl -s -D "$TMP/h2.txt" -o /dev/null -b "$JA" -H "$XF" "$F?a=yo"; ! grep -qi '^content-encoding' "$TMP/h2.txt" && ok "y deja sin comprimir las pequeñas"
 
+# --- avisos por correo ---
+ultimo() { tail -1 "$CORREOS"; }
+post "$JA" escribir '{"v":0,"ops":[{"c":"team","i":"m7","o":"set","d":{"name":"Beto Ruiz","area":"Digital","role":"miembro","uid":"inv:beto@example.com"}}]}' >/dev/null
+JD="$TMP/beto.txt"; entrar "$JD" beto@example.com >/dev/null
+UD=$(get "$JD" yo | py 'print(d["cuenta"]["id"])')
+C0=$(correos)
+post "$JA" escribir '{"v":0,"ops":[{"c":"notes","i":"n1","o":"set","d":{"to":"m7","txt":"Te asignaron «Banner <b>uno</b>»","card":"t2","at":1,"read":false,"by":"m1"}}]}' | py 'assert d["rechazadas"]==[], d'
+test "$(correos)" = $((C0+1)) && ultimo | py 'assert d["para"]=="beto@example.com" and d["de"]=="contacto@pra2media.com" and d["asunto"]=="Te asignaron «Banner <b>uno</b>»" and d["tags"]==["friday-aviso"], d' && ok "un aviso nuevo llega también por correo"
+ultimo | py 'h=d["html"]; assert "&lt;b&gt;uno&lt;/b&gt;" in h and "<b>uno" not in h and "/friday/#aviso/n1" in h and "Hola, Beto:" in h and "De parte de Jefa" in h, h' && ok "el correo escapa el texto y enlaza al aviso"
+post "$JD" escribir '{"v":0,"ops":[{"c":"notes","i":"n1","o":"set","d":{"to":"m7","txt":"Te asignaron «Banner <b>uno</b>»","card":"t2","at":1,"read":true,"by":"m1"}}]}' >/dev/null
+test "$(correos)" = $((C0+1)) && ok "marcar un aviso como leído no envía otro correo"
+post "$JA" escribir '{"v":0,"ops":[{"c":"notes","i":"n2","o":"set","d":{"to":"m1","txt":"Nota propia","at":2,"read":false,"by":"m1"}}]}' >/dev/null
+test "$(correos)" = $((C0+1)) && ok "no le escribe a quien causó el aviso"
+post "$JA" escribir '{"v":0,"ops":[{"c":"notes","i":"n3","o":"set","d":{"to":"m1","txt":"«Banner» vence hoy","at":3,"read":false}}]}' >/dev/null
+test "$(correos)" = $((C0+2)) && ultimo | py 'assert d["para"]=="jefa@example.com" and "De parte de" not in d["html"], d' && ok "un aviso automático sí llega, sin remitente personal"
+post "$JA" escribir '{"v":0,"ops":[{"c":"notes","i":"n4","o":"set","d":{"to":"m2","txt":"Para alguien sin cuenta","at":4,"read":false,"by":"m1"}},{"c":"notes","i":"n5","o":"set","d":{"to":"no-existe","txt":"Para nadie","at":4,"read":false,"by":"m1"}},{"c":"notes","i":"n6","o":"set","d":{"to":"m7","txt":"","at":4,"read":false,"by":"m1"}}]}' | py 'assert d["rechazadas"]==[], d'
+test "$(correos)" = $((C0+2)) && ok "sin cuenta, sin destinatario o sin texto no hay correo, pero el aviso se guarda"
+python3 -c 'import json; print(json.dumps({"v":0,"ops":[{"c":"notes","i":"t%d"%i,"o":"set","d":{"to":"m7","txt":"Aviso %d"%i,"at":i,"read":False,"by":"m1"}} for i in range(8)]}))' > "$TMP/tanda.json"
+post "$JA" escribir "@$TMP/tanda.json" | py 'assert d["rechazadas"]==[], d'
+test "$(correos)" = $((C0+8)) && ok "como mucho seis correos por cada guardado"
+V0=$(get "$JA" 'sync&v=0' | py 'print(d["v"])')
+post "$JA" escribir '{"v":0,"ops":[{"c":"notes","i":"n7","o":"set","d":{"to":"m7","txt":"BREVO-CAIDO","at":5,"read":false,"by":"m1"}}]}' | py 'import sys; assert d["rechazadas"]==[] and d["v"]=='"$V0"'+1 and any(x[1]=="n7" for x in d["docs"]), d'
+test "$(correos)" = $((C0+8)) && curl -s -b "$JP" "$A/friday.php" | tiene 'El último aviso no se pudo enviar' && ok "si el correo falla, el aviso se guarda igual y el panel lo avisa"
+post "$JD" escribir '{"v":0,"ops":[{"c":"team","i":"m7","o":"set","d":{"name":"Beto Ruiz","area":"Digital","role":"miembro","uid":"'"$UD"'","mail":false}}]}' | py 'assert d["rechazadas"]==[], d'
+post "$JA" escribir '{"v":0,"ops":[{"c":"notes","i":"n8","o":"set","d":{"to":"m7","txt":"Con los correos apagados","at":6,"read":false,"by":"m1"}}]}' >/dev/null
+test "$(correos)" = $((C0+8)) && ok "quien apaga los correos deja de recibirlos"
+post "$JD" escribir '{"v":0,"ops":[{"c":"team","i":"m7","o":"set","d":{"name":"Beto Ruiz","area":"Digital","role":"miembro","uid":"'"$UD"'","mail":true}}]}' >/dev/null
+post "$JA" escribir '{"v":0,"ops":[{"c":"notes","i":"n9","o":"set","d":{"to":"m7","txt":"Con los correos encendidos","at":7,"read":false,"by":"m1"}}]}' >/dev/null
+test "$(correos)" = $((C0+9)) && ! curl -s -b "$JP" "$A/friday.php" | tiene 'El último aviso no se pudo enviar' && ok "y vuelve a recibirlos al encenderlos"
+
 ESPERADOS=$(grep -cE '&& ok "[[:alpha:]]' "$0")
 if [ "$N" != "$ESPERADOS" ]; then echo "✗ Pasaron $N de $ESPERADOS pruebas"; exit 1; fi
 echo "Friday OK ($N pruebas)"

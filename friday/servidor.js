@@ -117,9 +117,10 @@
   };
 
   /* Ritmo: cada 4 s mientras alguien trabaja; más lento si la pestaña lleva rato quieta o está oculta. */
+  const avisosNav = () => { try { return window.top === window && localStorage.getItem('fr-push') === '1'; } catch (e) { return false; } };
   const ritmo = () => {
     if (fallos) return Math.min(30000, 4000 * Math.pow(2, Math.min(fallos, 3)));
-    if (document.hidden) return 60000;
+    if (document.hidden) return avisosNav() ? 20000 : 60000;
     const quieto = Date.now() - actividad;
     return quieto < 120000 ? 4000 : quieto < 900000 ? 12000 : 30000;
   };

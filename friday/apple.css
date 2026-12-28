@@ -219,3 +219,21 @@ button,.btn,.mrow,.sem-t,a[href]{-webkit-tap-highlight-color:transparent}
 }
 /* 14. Dedos: controles pequeños de Equipo con alto cómodo en pantallas táctiles */
 @media(hover:none){.tmsel select{min-height:34px;padding:4px 8px;font-size:13px}#teamList .tmf .lnk{padding:9px 0}#teamList .tmf{margin-top:0}}
+/* 15. Campana: cómo recibir los avisos (correo y navegador) */
+.notes.on{display:flex;flex-direction:column;overflow:hidden}
+.notes #notesL{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.nprefs{flex:none;display:grid;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.nsw{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:48px;padding:6px 10px;border-radius:10px;cursor:pointer}
+.nsw>span{display:grid;gap:2px;min-width:0}
+.nsw b{font:500 14px var(--sans);color:var(--ink)}
+.nsw small{font:400 12px/1.35 var(--sans);color:var(--soft)}
+.nsw input{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:42px;height:26px;margin:0;border:0;border-radius:13px;background:rgba(120,120,128,.4);cursor:pointer;transition:background .2s}
+.nsw input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .22s var(--ease)}
+.nsw input:checked{background:var(--acc,#d81076)}
+.nsw input:checked::after{transform:translateX(16px)}
+.nsw input:disabled{opacity:.45;cursor:not-allowed}
+.nsw input:focus-visible{outline:2px solid var(--acc,#d81076);outline-offset:2px}
+@media(hover:hover){.nsw:hover{background:rgba(120,120,128,.12)}}
+#bell.ring svg{transform-origin:50% 10%;animation:fr-campana .7s var(--ease)}
+@keyframes fr-campana{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(11deg)}60%{transform:rotate(-7deg)}80%{transform:rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){.nsw input,.nsw input::after{transition:none}#bell.ring svg{animation:none}}

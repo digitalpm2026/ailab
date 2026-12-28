@@ -153,6 +153,19 @@ F.only = window.F_ONLY || ''; F.lastK = 'fr-last' + (F.only && F.only !== 'creat
 F.ruta = () => { const h = decodeURIComponent(location.hash.slice(1)).split('/'), okb = id => F.S.mb[id] && !F.S.mb[id].z && (!F.only || F.S.mb[id].ws === F.only); let b = h[0] === 'b' && okb(h[1]) ? h[1] : ''; if (!b) { const last = LS.get(F.lastK, ''); b = okb(last) ? last : ''; } if (!b) { const ws = Object.entries(F.S.mw).filter(w => !F.only || w[0] === F.only).sort((a, z) => (a[1].pos || 0) - (z[1].pos || 0))[0]; const t = ws?.[1].tree || []; b = (t.find(n => n.b) || {}).b || t.find(n => n.kids?.length)?.kids[0] || Object.keys(F.S.mb).filter(okb)[0] || ''; }
   const bd = F.S.mb[b]; F.cur.b = b; F.cur.ws = bd ? bd.ws : (F.only || Object.keys(F.S.mw)[0] || ''); F.cur.v = bd && bd.views.some(v => v.id === h[2]) ? h[2] : 'main'; F.cur.item = h[3] && F.S.mi[h[3]] && !F.S.mi[h[3]].z ? h[3] : ''; if (b) LS.set(F.lastK, b); };
 F.go = (b, v = 'main', item = '') => { F.sel.clear(); location.hash = 'b/' + b + '/' + v + (item ? '/' + item : ''); };
+/* Avisos: llegan a la campana de Friday de cada persona, y el servidor los manda también a su correo.
+   Nunca a quien escribe, y una sola vez por persona y texto mientras la página esté abierta. */
+{ const ya = new Set(), corto = F.corto = (s, n) => { s = String(s ?? '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+  F.avisa = (to, txt, it) => { if (!to || to === F.me || !F.S.team[to] || !F.db) return; const k = to + '|' + txt; if (ya.has(k)) return; ya.add(k);
+    const h = it ? 'b/' + it.b + '/main/' + it.id : '';
+    F.db.doc('notes/n' + uid()).set({ to, txt: corto(txt, 300), card: '', ref: h && F.only === 'clientes' ? 'clientes>' + h : h, at: Date.now(), read: false, by: F.me || '' }).catch(() => {}); };
+  /* Persona nombrada en una etiqueta de estado (la columna «Responsable»), igual que la lee el puente con las tareas. */
+  F.deEtiqueta = t => { t = F.llano(t); if (!t) return ''; const l = F.team(), a = l.find(m => F.llano(m.name) === t); if (a) return a.id; const f = l.filter(m => F.llano(m.name).split(/\s+/)[0] === t); return f.length === 1 ? f[0].id : ''; };
+  /* Quienes llevan un elemento: sus columnas de personas y las etiquetas con nombre de alguien del equipo. */
+  F.deItem = it => { const b = F.S.mb[it.b], s = new Set(); if (!b) return s; (it.p ? b.sub || [] : b.cols).forEach(c => { const v = (it.v || {})[c.id]; if (c.k === 'people') (v || []).forEach(p => s.add(p)); else if (c.k === 'status' && v != null) { const m = F.deEtiqueta(F.lab(c, v)[0]); if (m) s.add(m); } }); return s; };
+  /* Un comentario o respuesta avisa a quienes llevan el elemento y a quienes ya escribieron en él. */
+  F.avisaHilo = (it, verbo, texto, mas) => { if (!it) return; const a = F.deItem(it); (F.ix.upd[it.id] || []).forEach(u => { a.add(u.by); (u.r || []).forEach(r => a.add(r.by)); }); (mas || []).forEach(x => a.add(x));
+    const yo = F.me ? F.nm(F.me).split(' ')[0] : 'Alguien'; a.forEach(p => F.avisa(p, yo + ' ' + verbo + ' en «' + corto(it.n, 80) + '»: ' + corto(texto, 140), it)); }; }
 F.boot = async () => {
   if (LS.get('p2m-mode', '') === 'day' || localStorage.getItem('p2m-mode') === 'day') document.documentElement.dataset.mode = 'day';
   F.db = await window.claude.use('db'); F.user = await window.claude.use('user');

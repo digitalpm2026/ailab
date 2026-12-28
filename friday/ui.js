@@ -22,8 +22,8 @@ P.enTablero=(cur,S)=>{P.arbol=S;P.V.tab=cur.b;const h='b/'+cur.b+(cur.v!=='main'
 P.menuTableros=()=>{if(P.live)renderSide()};
 const irTarea=(id,ms)=>{const x=P.S.cards[id];location.hash=x&&x.dept!==P.TAB?'semana':P.TAREAS;setTimeout(()=>P.openPanel(id),ms||60)};
 function syncCre(){const m=$('#main');if(!m)return;
-  if(isCre()&&irA){const f=marco();if(f){if(FT()){const l=f.contentWindow.location;l.replace(l.href.split('#')[0]+'#'+irA)}else f.src='creativos.html?v=15#'+irA}}
-  [['#cre',isCre(),'creativos.html?v=15'+(irA?'#'+irA:''),'Tableros'],['#cli',isCli(),'creativos.html?ws=clientes&v=15','Todos los clientes']].forEach(([s,on,src,tt])=>{const c=$(s);if(!c)return;if(on&&!c.firstChild)c.innerHTML=`<iframe src="${src}" title="${tt}"></iframe>`;if(on)c.style.height=Math.max(320,innerHeight-($('.top')?$('.top').offsetHeight:66))+'px';c.hidden=!on});
+  if(isCre()&&irA){const f=marco();if(f){if(FT()){const l=f.contentWindow.location;l.replace(l.href.split('#')[0]+'#'+irA)}else f.src='creativos.html?v=16#'+irA}}
+  [['#cre',isCre(),'creativos.html?v=16'+(irA?'#'+irA:''),'Tableros'],['#cli',isCli(),'creativos.html?ws=clientes&v=16','Todos los clientes']].forEach(([s,on,src,tt])=>{const c=$(s);if(!c)return;if(on&&!c.firstChild)c.innerHTML=`<iframe src="${src}" title="${tt}"></iframe>`;if(on)c.style.height=Math.max(320,innerHeight-($('.top')?$('.top').offsetHeight:66))+'px';c.hidden=!on});
   if(isCre())irA='';m.hidden=isFr()}
 addEventListener('resize',()=>{if(isFr())syncCre()});
 const isCli=()=>P.V.board==='clientes';const isMy=()=>P.V.board==='midia';const isEz=()=>P.V.board==='enfoque';const isSem=()=>P.V.board==='semana';const isDz=()=>P.V.board==='desempeno';
@@ -82,7 +82,7 @@ function renderTop(){
   lastMine=v;{const r=P.ranked(),i=r.findIndex(x=>x.m.id===P.me);$('#purse').title=!P.me?'Tus puntos del mes':i===0?`${v} puntos: vas primero en el mes`:i>0?`${v} puntos: te faltan ${r[0].p-v+1} para el primer lugar`:`${v} puntos este mes`}
   const un=Object.values(P.S.notes).filter(n=>n.to===P.me&&!n.read).length;$('#bellN').textContent=un||'';$('#bell').classList.toggle('has',!!un);
   $('#crumb').innerHTML='<span>Pra2media</span><i>/</i>'+esc(isBoard()?((P.arbol||P.puente?.S)?.mb[P.V.tab]?.name||'Tableros'):isCli()?'Todos los clientes':isMy()?'Mi día':isEz()?'Enfoque':isSem()?'Semana del equipo':isDz()?'Desempeño':'Resumen general');
-  if($('#notes').classList.contains('on'))renderNotes()}
+  if($('#notes').classList.contains('on'))renderNotes();avisosNuevos()}
 function renderShell(){
   const m=$('#main');
   if(isCli()){m.innerHTML=`<div class="bhead" id="bhead"></div>
@@ -148,7 +148,7 @@ function renderView(){const v=$('#view');if(!v||isFr())return;
 P.render=()=>{shellKey='';P.onChange()};
 
 /* ---------- rutas ---------- */
-const route=()=>{const h=location.hash.slice(1);if(!h||h==='resumen'){P.V.board='resumen'}else if(h==='mi-dia'){P.V.board='midia'}else if(h==='enfoque'||h==='semana'||h==='desempeno'){P.V.board=h}else if(h==='clientes'){P.V.board='clientes'}else if(!rutaTab(decodeURIComponent(h))){if(P.depts().length)P.V.board='resumen';else P.V.pendingHash=h}
+const route=()=>{const h=location.hash.slice(1);if(/^aviso\//.test(h)){const n=P.S.notes[h.slice(6)];if(!(n&&n.to===P.me&&abrirAviso(n))){if(!n||n.to!==P.me)P.toast('Ese aviso ya no está disponible',null);location.hash='mi-dia'}return}if(!h||h==='resumen'){P.V.board='resumen'}else if(h==='mi-dia'){P.V.board='midia'}else if(h==='enfoque'||h==='semana'||h==='desempeno'){P.V.board=h}else if(h==='clientes'){P.V.board='clientes'}else if(!rutaTab(decodeURIComponent(h))){if(P.depts().length)P.V.board='resumen';else P.V.pendingHash=h}
   P.V.person='';P.saveV();closePanel();P.onChange();scrollTo({top:0})};
 addEventListener('hashchange',route);
 
@@ -383,7 +383,7 @@ function renderPanel(){const c=P.S.cards[panelId];if(!c){closePanel();return}
     body.innerHTML=`<form id="fUpd" class="upform"><textarea id="pUpd" rows="3" placeholder="Escribe una actualización para el equipo…" aria-label="Nueva actualización"></textarea><div class="acts"><span class="sp"></span><button class="btn main">Publicar</button></div></form>
       <ol class="ups">${ups.map(u=>`<li>${u.who?P.av(u.who,'sm'):'<span class="av sm bot" title="Automatización">A</span>'}<div><p class="uh"><b>${esc(u.who?P.nm(u.who):'Automatización')}</b><small>${P.ago?P.ago(u.at):''}</small></p><p>${esc(u.text).replace(/\n/g,'<br>')}</p></div></li>`).join('')||'<li class="none">Todavía no hay actualizaciones. Escribe la primera para que todos sepan cómo va.</li>'}</ol>`;
     $('#pUpd').value=keep;
-    $('#fUpd').addEventListener('submit',e=>{e.preventDefault();const v=$('#pUpd').value.trim();if(!v)return;$('#pUpd').value='';P.put('updates',{id:P.uid(),card:c.id,who:P.me||'',at:Date.now(),text:v})})}
+    $('#fUpd').addEventListener('submit',e=>{e.preventDefault();const v=$('#pUpd').value.trim();if(!v)return;$('#pUpd').value='';P.comment(c,v)})}
   else if(panelTab==='act'){const acts=Object.values(P.S.acts).filter(a=>a.card===c.id).sort((a,b)=>b.at-a.at);
     body.innerHTML=`<ol class="log">${acts.map(a=>`<li><small>${P.ago?P.ago(a.at):''}</small><span><b>${esc(a.who?P.nm(a.who):'Alguien')}</b> ${esc(a.txt)}</span></li>`).join('')||'<li class="none">Sin actividad registrada.</li>'}</ol>`}
   else{if(body.contains(document.activeElement)&&body.dataset.id===c.id)return;body.dataset.id=c.id;
@@ -446,9 +446,38 @@ $('#pTitle').addEventListener('input',e=>{const t=e.target;t.value=t.value.repla
 
 /* ---------- notificaciones ---------- */
 function renderNotes(){const ns=Object.values(P.S.notes).filter(n=>n.to===P.me).sort((a,b)=>b.at-a.at).slice(0,25);
-  $('#notesL').innerHTML=!P.me?'<li class="none">Elige tu nombre arriba para ver tus notificaciones.</li>':ns.map(n=>`<li class="${n.read?'':'new'}"><button data-note="${esc(n.id)}"><span>${esc(n.txt)}</span><small>${P.ago?P.ago(n.at):''}</small></button></li>`).join('')||'<li class="none">No tienes notificaciones.</li>'}
+  $('#notesL').innerHTML=!P.me?'<li class="none">Elige tu nombre arriba para ver tus notificaciones.</li>':ns.map(n=>`<li class="${n.read?'':'new'}"><button data-note="${esc(n.id)}"><span>${esc(n.txt)}</span><small>${P.ago?P.ago(n.at):''}</small></button></li>`).join('')||'<li class="none">No tienes notificaciones.</li>';prefsAvisos()}
 $('#bell').addEventListener('click',()=>{const n=$('#notes');n.classList.toggle('on');if(n.classList.contains('on'))renderNotes()});
-$('#notesL').addEventListener('click',e=>{const b=e.target.closest('[data-note]');if(!b)return;const n=P.S.notes[b.dataset.note];if(!n)return;if(!n.read)P.put('notes',{...n,read:true});$('#notes').classList.remove('on');const c=P.S.cards[n.card];if(n.card&&!c)P.toast('Esa tarea ya no está visible en Friday',null);if(c){irTarea(c.id)}});
+$('#notesL').addEventListener('click',e=>{const b=e.target.closest('[data-note]');if(b)abrirAviso(P.S.notes[b.dataset.note])});
+/* ---------- avisos: abrirlos, preferencias y aviso del navegador ---------- */
+/* Abre aquello de lo que habla el aviso: la tarea, o el elemento del tablero donde se comentó. Devuelve si fue a algún lado. */
+function irCli(sub){location.hash='clientes';if(!sub)return;setTimeout(()=>{const f=$('#cli iframe');if(!f)return;try{const w=f.contentWindow;if(w.F&&w.F.listo)w.location.hash=sub;else f.src=f.src.split('#')[0]+'#'+sub}catch(e){}},80)}
+function abrirAviso(n){if(!n)return false;if(!n.read)P.put('notes',{...n,read:true});$('#notes').classList.remove('on');
+  const r=String(n.ref||'');
+  if(r.startsWith('clientes')){irCli(r.split('>')[1]||'');return true}
+  if(/^b\/[\w-]+(\/[\w-]+){0,2}$/.test(r)){location.hash=r;return true}
+  const c=P.S.cards[n.card];if(n.card&&!c)P.toast('Esa tarea ya no está visible en Friday',null);if(c){irTarea(c.id);return true}return false}
+function pushOn(){try{return localStorage.getItem('fr-push')==='1'&&'Notification'in window&&Notification.permission==='granted'}catch(e){return false}}
+function prefsAvisos(){const m=$('#nMail'),p=$('#nPush');if(!m||!p)return;const yo=P.mem(P.me),on=!!yo&&yo.mail!==false;
+  m.disabled=!yo||!P.live;m.checked=on;$('#nMailT').textContent=!yo?'Disponible cuando tengas tu ficha en el equipo':on?'Cada aviso llega también a tu correo de acceso':'Apagado: los avisos solo aparecen aquí';
+  const hay='Notification'in window,perm=hay?Notification.permission:'denied';p.disabled=!hay||perm==='denied';p.checked=pushOn();
+  $('#nPushT').textContent=!hay?'Este navegador no permite avisos':perm==='denied'?'Bloqueado: permítelo en los ajustes del sitio, en tu navegador':p.checked?'Encendido mientras Friday esté abierto en una pestaña':'Te avisa aunque estés en otra pestaña, con Friday abierto'}
+$('#nMail').addEventListener('change',e=>{const yo=P.mem(P.me);if(!yo){e.target.checked=false;return}const {mail,...resto}=yo;P.put('team',e.target.checked?resto:{...resto,mail:false});P.toast(e.target.checked?'Avisos por correo encendidos':'Avisos por correo apagados',null)});
+$('#nPush').addEventListener('change',async e=>{const t=e.target;if(!('Notification'in window)){t.checked=false;return}
+  if(t.checked){let p=Notification.permission;if(p==='default'){try{p=await Notification.requestPermission()}catch(_){p='denied'}}
+    if(p==='granted'){try{localStorage.setItem('fr-push','1');new Notification('Pra2media Friday',{body:'Listo: aquí verás tus avisos mientras Friday esté abierto.',tag:'fr-prueba'})}catch(_){}}}
+  else{try{localStorage.removeItem('fr-push')}catch(_){}}
+  prefsAvisos()});
+/* Avisos que llegan mientras Friday está abierto: la campana se mueve; si Friday no está a la vista, aviso del navegador. */
+var AV;
+function avisosNuevos(){if(!P.live||!P.me)return;AV=AV||{v:null,de:''};const mios=Object.values(P.S.notes).filter(n=>n.to===P.me);
+  if(!AV.v||AV.de!==P.me){AV.v=new Set(mios.map(n=>n.id));AV.de=P.me;
+    if(P.avisoPend){const n=P.S.notes[P.avisoPend];P.avisoPend='';setTimeout(()=>{if(!(n&&n.to===P.me)){P.toast('Ese aviso ya no está disponible',null);return}if(!abrirAviso(n))location.hash='mi-dia'},0)}
+    return}
+  mios.forEach(n=>{if(AV.v.has(n.id))return;AV.v.add(n.id);if(n.read||(n.by&&n.by===P.me))return;
+    const b=$('#bell');b.classList.remove('ring');void b.offsetWidth;b.classList.add('ring');
+    if((document.hidden||!document.hasFocus())&&pushOn()){try{const x=new Notification('Pra2media Friday',{body:n.txt,tag:'fr-'+n.id});x.onclick=()=>{window.focus();abrirAviso(P.S.notes[n.id]||n);x.close()}}catch(e){}}
+    else if(!$('#toast').classList.contains('on'))P.toast(n.txt,null)})}
 $('#notesAll').addEventListener('click',()=>Object.values(P.S.notes).filter(n=>n.to===P.me&&!n.read).forEach(n=>P.put('notes',{...n,read:true})));
 
 /* ---------- automatizaciones ---------- */
@@ -812,7 +841,7 @@ function groupMenu(anchor,k){const gs=P.weekGroups(),g=gs.find(x=>x.k===k);if(!g
 try{P.V.hideCnt=localStorage.getItem('p2m-hidecnt')==='1'}catch(x){}
 /* ---------- arranque ---------- */
 P.kanbanDrag($('#main'));P.clientDrag($('#main'));P.ganttDrag($('#main'));
-const h0=location.hash.slice(1);
+let h0=location.hash.slice(1);/* enlace «Abrir en Friday» de un correo: se abre cuando llegan los datos */if(/^aviso\/[\w-]{1,64}$/.test(h0)){P.avisoPend=h0.slice(6);h0='';history.replaceState(null,'',location.pathname+location.search)}
 const firstRoute=()=>{const h=P.V.pendingHash||h0;if(h==='clientes'){P.V.board='clientes';return}if(h==='mi-dia'){P.V.board='midia';return}if(h==='enfoque'||h==='semana'||h==='desempeno'){P.V.board=h;return}if(h&&rutaTab(decodeURIComponent(h)))P.V.pendingHash=''};
 const origOn=P.onChange;let routed=false;P.onChange=()=>{if(!routed&&P.depts().length){routed=true;if(h0&&h0!=='resumen')firstRoute();else P.V.board=!h0&&P.mem(P.me)&&P.mem(P.me).role!=='jefe'?'midia':'resumen'}origOn();maybeWelcome()};
 setInterval(()=>{if(!P.dragging&&!document.querySelector('dialog[open]')&&!editing()&&isBoard()&&P.V.view!=='table')renderView()},60000);

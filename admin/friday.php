@@ -79,6 +79,7 @@ $fecha = fn($t) => $t ? (new DateTime('@' . (int) $t))->setTimezone($zona)->form
 $copia = (string) f_meta('copia', '');
 $correo_error = f_meta('correo_error');
 $copia_error = f_meta('copia_error');
+$aviso_error = f_meta('aviso_error');
 $csrf = $e($_SESSION['csrf'] ?? '');
 ?><!doctype html>
 <html lang="es">
@@ -181,6 +182,7 @@ $csrf = $e($_SESSION['csrf'] ?? '');
       <div class="kpi"><span class="kpi-n"><?= $copia !== '' ? $e(substr($copia, 6, 2) . '/' . substr($copia, 4, 2)) : '—' ?></span><span class="kpi-t">Última copia de seguridad</span></div>
     </div>
     <?php if ($correo_error): ?><p class="aviso" role="alert">El último código no se pudo enviar por correo (<?= $e($correo_error) ?>). Mientras tanto use «Dar un código».</p><?php endif; ?>
+    <?php if ($aviso_error): ?><p class="aviso" role="alert">El último aviso no se pudo enviar por correo (<?= $e($aviso_error) ?>). El aviso sí quedó en la campana de Friday.</p><?php endif; ?>
     <?php if ($copia_error): ?><p class="aviso" role="alert">La última copia de seguridad falló (<?= $e($copia_error) ?>).</p><?php endif; ?>
     <p class="nota">Los datos de Friday se guardan en la carpeta privada del servidor, fuera del sitio público. Cada día que alguien trabaja se guarda una copia; se conservan las últimas <?= F_COPIAS ?>.</p>
   </div>
