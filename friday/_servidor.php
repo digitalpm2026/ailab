@@ -5,6 +5,7 @@
    Nada sensible vive en este archivo ni en el repositorio:
    - Los datos van a htdocs/ailab-privado/friday/friday.sqlite, fuera del sitio público.
    - La clave de Brevo (para enviar los códigos de acceso y los avisos) se lee del archivo privado del panel /admin.
+   - La clave que firma los avisos al teléfono se crea sola y se guarda con los datos, en esa carpeta privada.
    - Las cuentas se crean desde el panel /admin o desde «Equipo» dentro de Friday. */
 
 const F_COLS = ['team', 'cards', 'events', 'updates', 'acts', 'autos', 'boards', 'notes', 'clients', 'checkins', 'mw', 'mb', 'mi', 'mu'];
@@ -18,6 +19,9 @@ const F_PURGA_DIAS = 30;         // días que se recuerda un borrado
 const F_AVISOS_TANDA = 6;        // correos de aviso, como mucho, por cada guardado
 const F_AVISOS_HORA = 40;        // correos de aviso por persona y hora (quien los causa y quien los recibe)
 const F_AVISOS_DIA = 200;        // tope diario: el resto del cupo de Brevo queda para los códigos de acceso
+const F_PUSH_TANDA = 12;         // avisos al teléfono, como mucho, por cada guardado
+const F_PUSH_HORA = 120;         // avisos al teléfono por persona y hora
+const F_PUSH_POR_CUENTA = 6;     // dispositivos con avisos por cuenta (se conservan los más recientes)
 
 function f_privado(): string {
   $env = getenv('AILAB_PRIVADO_DIR');
@@ -171,7 +175,7 @@ function f_crear_cuenta(string $correo, string $nombre, bool $admin): array {
   return f_cuenta_por_id($id);
 }
 function f_borrar_cuenta(string $id): void {
-  $db = f_db();
+  $db = f_push_tabla();
   $c = f_cuenta_por_id($id);
   if (!$c) return;
   $db->exec('BEGIN IMMEDIATE');
@@ -181,6 +185,7 @@ function f_borrar_cuenta(string $id): void {
     $s->execute([$ver, time(), $id]);
     if ($s->rowCount()) f_meta_pon('ver', (string) $ver);
     $db->prepare('DELETE FROM sesiones WHERE cuenta = ?')->execute([$id]);
+    $db->prepare('DELETE FROM push WHERE cuenta = ?')->execute([$id]);
     $db->prepare('DELETE FROM codigos WHERE correo = ?')->execute([$c['correo']]);
     $db->prepare('DELETE FROM cuentas WHERE id = ?')->execute([$id]);
     $db->exec('COMMIT');
@@ -366,6 +371,184 @@ function f_avisos_correo(array $cuenta, array $nuevos): int {
   }
   if ($enviados) f_meta_pon('aviso_error', null);
   return $enviados;
+}
+
+/* ---------- avisos al teléfono (notificaciones push) ---------- */
+/* Cada aviso nuevo de la campana se manda también a los teléfonos y navegadores donde la persona lo activó,
+   aunque Friday esté cerrado. Es el estándar Web Push (RFC 8030, 8291 y 8292): el texto viaja cifrado para ese
+   dispositivo y firmado con una clave que se crea sola en el servidor y vive en la carpeta privada. */
+function f_b64u(string $s): string { return rtrim(strtr(base64_encode($s), '+/', '-_'), '='); }
+function f_b64u_de($s): string {
+  if (!is_string($s) || $s === '' || strlen($s) > 400 || !preg_match('/^[A-Za-z0-9_-]+={0,2}$/', $s)) return '';
+  $r = base64_decode(strtr(rtrim($s, '='), '-_', '+/') . str_repeat('=', (4 - strlen(rtrim($s, '=')) % 4) % 4), true);
+  return $r === false ? '' : $r;
+}
+
+function f_push_listo(): bool {
+  return function_exists('openssl_pkey_derive') && function_exists('curl_init') && in_array('aes-128-gcm', openssl_get_cipher_methods(), true);
+}
+
+function f_push_tabla(): PDO {
+  static $hecha = false;
+  $db = f_db();
+  if (!$hecha) {
+    $db->exec("CREATE TABLE IF NOT EXISTS push(endpoint TEXT PRIMARY KEY, cuenta TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL, creada INTEGER, ultima INTEGER) WITHOUT ROWID");
+    $db->exec("CREATE INDEX IF NOT EXISTS push_cuenta ON push(cuenta)");
+    $hecha = true;
+  }
+  return $db;
+}
+
+/* Claves en formato PEM a partir de los puntos «crudos» de la curva P-256 */
+function f_push_pem_pub(string $pub): string {
+  return "-----BEGIN PUBLIC KEY-----\n" . chunk_split(base64_encode(hex2bin('3059301306072a8648ce3d020106082a8648ce3d030107034200') . $pub), 64, "\n") . "-----END PUBLIC KEY-----\n";
+}
+function f_push_pem_priv(string $d, string $pub): string {
+  return "-----BEGIN EC PRIVATE KEY-----\n" . chunk_split(base64_encode(hex2bin('30770201010420') . $d . hex2bin('a00a06082a8648ce3d030107a144034200') . $pub), 64, "\n") . "-----END EC PRIVATE KEY-----\n";
+}
+function f_push_par(): ?array {
+  $k = @openssl_pkey_new(['curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC]);
+  if (!$k) return null;
+  $d = openssl_pkey_get_details($k);
+  $pem = '';
+  if (!is_array($d) || !isset($d['ec']['x'], $d['ec']['y']) || !@openssl_pkey_export($k, $pem) || $pem === '') return null;
+  return ['llave' => $k, 'pem' => $pem, 'pub' => "\x04" . str_pad($d['ec']['x'], 32, "\0", STR_PAD_LEFT) . str_pad($d['ec']['y'], 32, "\0", STR_PAD_LEFT)];
+}
+
+/* La clave con la que Friday firma sus avisos: se crea una sola vez. Devuelve [priv (PEM), pub (base64url)] o null. */
+function f_push_claves(): ?array {
+  if (!f_push_listo()) return null;
+  $priv = f_meta('push_priv'); $pub = f_meta('push_pub');
+  if (!$priv || !$pub) {
+    $par = f_push_par();
+    if (!$par) return null;
+    $ins = f_db()->prepare('INSERT OR IGNORE INTO meta(k, v) VALUES(?, ?)');
+    // Si dos visitas llegan a la vez, gana la primera que guardó la privada y la otra la reutiliza
+    $ins->execute(['push_priv', $par['pem']]);
+    $priv = f_meta('push_priv');
+    if ($priv === $par['pem']) f_meta_pon('push_pub', f_b64u($par['pub']));
+    $pub = f_meta('push_pub');
+    if (!$priv || !$pub) return null;
+  }
+  return ['priv' => $priv, 'pub' => $pub];
+}
+
+/* Solo se envía a los servicios de avisos de los navegadores (Apple, Google, Mozilla, Microsoft).
+   Devuelve el origen del servicio o null. FRIDAY_PUSH_PRUEBA existe solo para las pruebas automáticas. */
+function f_push_destino($u): ?string {
+  if (!is_string($u) || $u === '' || strlen($u) > 1000 || preg_match('/[\x00-\x20]/', $u)) return null;
+  $prueba = getenv('FRIDAY_PUSH_PRUEBA');
+  if ($prueba && strpos($u, rtrim($prueba, '/') . '/') === 0) { $p = parse_url($prueba); return $p['scheme'] . '://' . $p['host'] . (isset($p['port']) ? ':' . $p['port'] : ''); }
+  $p = parse_url($u);
+  if (!is_array($p) || ($p['scheme'] ?? '') !== 'https' || isset($p['user']) || isset($p['pass']) || (isset($p['port']) && (int) $p['port'] !== 443)) return null;
+  $h = strtolower((string) ($p['host'] ?? ''));
+  if (!preg_match('/^(?:[a-z0-9-]+\.)*(?:push\.apple\.com|fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/', $h)) return null;
+  return 'https://' . $h;
+}
+
+/* Cifra el texto para un dispositivo (RFC 8291, «aes128gcm»). $sal, $as_priv y $as_pub solo se pasan en las pruebas. */
+function f_push_cifrar(string $texto, string $ua_pub, string $auth, ?string $sal = null, $as_priv = null, ?string $as_pub = null): ?string {
+  if (strlen($ua_pub) !== 65 || $ua_pub[0] !== "\x04" || strlen($auth) !== 16 || strlen($texto) > 3000) return null;
+  if ($as_priv === null) {
+    $par = f_push_par();
+    if (!$par) return null;
+    $as_priv = $par['llave']; $as_pub = $par['pub'];
+  }
+  $del = @openssl_pkey_get_public(f_push_pem_pub($ua_pub));
+  if (!$del) return null;
+  $ecdh = @openssl_pkey_derive($del, $as_priv);
+  if (!is_string($ecdh) || $ecdh === '' || strlen($ecdh) > 32) return null;
+  $ecdh = str_pad($ecdh, 32, "\0", STR_PAD_LEFT);
+  $sal = $sal ?? random_bytes(16);
+  $prk_clave = hash_hmac('sha256', $ecdh, $auth, true);
+  $ikm = hash_hmac('sha256', "WebPush: info\0" . $ua_pub . $as_pub . "\x01", $prk_clave, true);
+  $prk = hash_hmac('sha256', $ikm, $sal, true);
+  $cek = substr(hash_hmac('sha256', "Content-Encoding: aes128gcm\0\x01", $prk, true), 0, 16);
+  $nonce = substr(hash_hmac('sha256', "Content-Encoding: nonce\0\x01", $prk, true), 0, 12);
+  $sello = '';
+  $c = openssl_encrypt($texto . "\x02", 'aes-128-gcm', $cek, OPENSSL_RAW_DATA, $nonce, $sello, '', 16);
+  if (!is_string($c) || strlen($sello) !== 16) return null;
+  return $sal . pack('N', 4096) . chr(65) . $as_pub . $c . $sello;
+}
+
+/* La firma que identifica a Friday ante el servicio de avisos (RFC 8292, «VAPID») */
+function f_push_firma(string $aud, string $priv_pem): ?string {
+  $cab = f_b64u('{"typ":"JWT","alg":"ES256"}');
+  $datos = f_b64u(json_encode(['aud' => $aud, 'exp' => time() + 43200, 'sub' => f_origen() . '/friday/'], JSON_UNESCAPED_SLASHES));
+  $der = '';
+  if (!@openssl_sign($cab . '.' . $datos, $der, $priv_pem, OPENSSL_ALGO_SHA256) || strlen($der) < 8 || $der[0] !== "\x30") return null;
+  // OpenSSL entrega la firma en DER (30 len 02 lr r 02 ls s); el estándar la pide como r y s de 32 bytes seguidos
+  $o = (ord($der[1]) & 0x80) ? 2 + (ord($der[1]) & 0x7f) : 2;
+  $lr = ord($der[$o + 1]); $r = substr($der, $o + 2, $lr); $o += 2 + $lr;
+  $ls = ord($der[$o + 1]); $s = substr($der, $o + 2, $ls);
+  $r = ltrim($r, "\0"); $s = ltrim($s, "\0");
+  if (strlen($r) > 32 || strlen($s) > 32) return null;
+  return $cab . '.' . $datos . '.' . f_b64u(str_pad($r, 32, "\0", STR_PAD_LEFT) . str_pad($s, 32, "\0", STR_PAD_LEFT));
+}
+
+/* Envía un aviso a un dispositivo. Devuelve el código del servicio (201 es «entregado»; 404 y 410, «ese dispositivo ya no existe»). */
+function f_push_enviar(array $sub, array $aviso, array $claves, int $espera = 5): int {
+  $aud = f_push_destino($sub['endpoint'] ?? '');
+  $cuerpo = $aud ? f_push_cifrar(json_encode($aviso, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), f_b64u_de($sub['p256dh'] ?? ''), f_b64u_de($sub['auth'] ?? '')) : null;
+  if ($cuerpo === null) return 410;
+  $firma = f_push_firma($aud, $claves['priv']);
+  if ($firma === null) return 0;
+  $ch = curl_init($sub['endpoint']);
+  $op = [CURLOPT_RETURNTRANSFER => true, CURLOPT_POST => true, CURLOPT_POSTFIELDS => $cuerpo, CURLOPT_TIMEOUT => $espera, CURLOPT_CONNECTTIMEOUT => min(4, $espera), CURLOPT_FOLLOWLOCATION => false,
+    CURLOPT_HTTPHEADER => ['Authorization: vapid t=' . $firma . ', k=' . $claves['pub'], 'Content-Encoding: aes128gcm', 'Content-Type: application/octet-stream', 'TTL: 86400', 'Urgency: normal', 'Expect:']];
+  if (defined('CURLOPT_PROTOCOLS')) $op[CURLOPT_PROTOCOLS] = strpos($aud, 'https://') === 0 ? CURLPROTO_HTTPS : CURLPROTO_HTTP | CURLPROTO_HTTPS;
+  curl_setopt_array($ch, $op);
+  curl_exec($ch);
+  return (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+}
+
+/* Manda un aviso a todos los dispositivos de una cuenta. Borra los que el servicio da por desaparecidos. */
+function f_push_a_cuenta(string $uid, array $aviso, array $claves, float $hasta): int {
+  $db = f_push_tabla(); $ok = 0;
+  $s = $db->prepare('SELECT endpoint, p256dh, auth FROM push WHERE cuenta = ? ORDER BY ultima DESC LIMIT ' . F_PUSH_POR_CUENTA);
+  $s->execute([$uid]);
+  foreach ($s->fetchAll() as $sub) {
+    if (microtime(true) > $hasta) break;
+    $cod = f_push_enviar($sub, $aviso, $claves);
+    if ($cod >= 200 && $cod < 300) { $ok++; continue; }
+    if ($cod === 404 || $cod === 410) { $db->prepare('DELETE FROM push WHERE endpoint = ?')->execute([$sub['endpoint']]); continue; }
+    f_meta_pon('push_error', gmdate('Y-m-d H:i') . ' UTC · el servicio de avisos respondió ' . $cod);
+  }
+  if ($ok) f_meta_pon('push_error', null);
+  return $ok;
+}
+
+/* Los avisos nuevos de un guardado, a los teléfonos de quien los recibe. Nunca interrumpe el guardado. */
+function f_avisos_push(array $cuenta, array $nuevos): int {
+  $db = f_push_tabla();
+  if ((int) $db->query('SELECT COUNT(*) FROM push')->fetchColumn() === 0) return 0;
+  $claves = f_push_claves();
+  if (!$claves) return 0;
+  $enviados = 0; $hasta = microtime(true) + 6;
+  foreach (array_slice($nuevos, 0, F_PUSH_TANDA) as $n) {
+    $para = $n['to'] ?? null; $id = $n['id'] ?? null;
+    $txt = trim((string) preg_replace('/\s+/u', ' ', f_texto($n['txt'] ?? '', 300)));
+    if (!is_string($para) || !is_string($id) || $txt === '' || !preg_match('/^[A-Za-z0-9_-]{1,64}$/', $para)) continue;
+    $persona = f_doc('team', $para);
+    $uid = $persona['uid'] ?? null;
+    $humano = is_string($n['by'] ?? null) && $n['by'] !== '';
+    if (!is_string($uid) || ($humano && $uid === $cuenta['id'])) continue;
+    if (microtime(true) > $hasta || !f_limite('push:para:' . $uid, F_PUSH_HORA, 3600)) break;
+    $enviados += f_push_a_cuenta($uid, ['t' => 'Pra2media Friday', 'b' => $txt, 'u' => f_origen() . '/friday/#aviso/' . $id, 'g' => $id], $claves, $hasta);
+  }
+  return $enviados;
+}
+
+/* Guarda el dispositivo de una cuenta. Devuelve false si los datos no son los de un navegador. */
+function f_push_alta(array $cuenta, $endpoint, $p256dh, $auth): bool {
+  $pub = f_b64u_de($p256dh);
+  if (!f_push_destino($endpoint) || strlen($pub) !== 65 || $pub[0] !== "\x04" || strlen(f_b64u_de($auth)) !== 16) return false;
+  $db = f_push_tabla(); $t = time();
+  // Un mismo dispositivo pertenece a la última cuenta que entró en él
+  $db->prepare('INSERT INTO push(endpoint, cuenta, p256dh, auth, creada, ultima) VALUES(?, ?, ?, ?, ?, ?) ON CONFLICT(endpoint) DO UPDATE SET cuenta = excluded.cuenta, p256dh = excluded.p256dh, auth = excluded.auth, ultima = excluded.ultima')
+     ->execute([$endpoint, $cuenta['id'], f_b64u($pub), f_b64u(f_b64u_de($auth)), $t, $t]);
+  $db->prepare('DELETE FROM push WHERE cuenta = ? AND endpoint NOT IN (SELECT endpoint FROM push WHERE cuenta = ? ORDER BY ultima DESC LIMIT ' . F_PUSH_POR_CUENTA . ')')->execute([$cuenta['id'], $cuenta['id']]);
+  return true;
 }
 
 /* ---------- datos ---------- */

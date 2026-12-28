@@ -458,16 +458,37 @@ function abrirAviso(n){if(!n)return false;if(!n.read)P.put('notes',{...n,read:tr
   if(/^b\/[\w-]+(\/[\w-]+){0,2}$/.test(r)){location.hash=r;return true}
   const c=P.S.cards[n.card];if(n.card&&!c)P.toast('Esa tarea ya no está visible en Friday',null);if(c){irTarea(c.id);return true}return false}
 function pushOn(){try{return localStorage.getItem('fr-push')==='1'&&'Notification'in window&&Notification.permission==='granted'}catch(e){return false}}
+const fp=()=>(P.live&&window.FridayPush)||null,esTel=()=>{try{return matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<700}catch(e){return false}};
 function prefsAvisos(){const m=$('#nMail'),p=$('#nPush');if(!m||!p)return;const yo=P.mem(P.me),on=!!yo&&yo.mail!==false;
   m.disabled=!yo||!P.live;m.checked=on;$('#nMailT').textContent=!yo?'Disponible cuando tengas tu ficha en el equipo':on?'Cada aviso llega también a tu correo de acceso':'Apagado: los avisos solo aparecen aquí';
+  const F=fp(),s=F?F.soporte():'no',g=$('#nGuia'),pr=$('#nProbar'),T=$('#nPushT');
+  $('#nPushB').textContent=esTel()?'Avisar en este teléfono':'Avisar en este navegador';if(s!=='instalar')g.hidden=true;pr.hidden=true;
+  if(s==='si'){const perm=Notification.permission,enc=F.encendido();p.disabled=perm==='denied'||!F.listo();p.checked=enc;pr.hidden=!enc;
+    T.textContent=perm==='denied'?(F.ios?'Bloqueado: permítelo en Ajustes, Notificaciones, Friday':'Bloqueado: permítelo en los ajustes del sitio, en tu navegador'):enc?'Encendido: te avisa aunque Friday esté cerrado':'Te avisa aunque Friday esté cerrado';return}
+  if(s==='instalar'){p.disabled=false;p.checked=false;T.textContent='En iPhone, primero agrega Friday a tu pantalla de inicio';return}
+  if(s==='viejo'){p.disabled=true;p.checked=false;T.textContent='Tu iPhone necesita iOS 16.4 o posterior para recibir avisos';return}
   const hay='Notification'in window,perm=hay?Notification.permission:'denied';p.disabled=!hay||perm==='denied';p.checked=pushOn();
-  $('#nPushT').textContent=!hay?'Este navegador no permite avisos':perm==='denied'?'Bloqueado: permítelo en los ajustes del sitio, en tu navegador':p.checked?'Encendido mientras Friday esté abierto en una pestaña':'Te avisa aunque estés en otra pestaña, con Friday abierto'}
+  T.textContent=!hay?'Este navegador no permite avisos':perm==='denied'?'Bloqueado: permítelo en los ajustes del sitio, en tu navegador':p.checked?'Encendido mientras Friday esté abierto en una pestaña':'Te avisa aunque estés en otra pestaña, con Friday abierto'}
 $('#nMail').addEventListener('change',e=>{const yo=P.mem(P.me);if(!yo){e.target.checked=false;return}const {mail,...resto}=yo;P.put('team',e.target.checked?resto:{...resto,mail:false});P.toast(e.target.checked?'Avisos por correo encendidos':'Avisos por correo apagados',null)});
-$('#nPush').addEventListener('change',async e=>{const t=e.target;if(!('Notification'in window)){t.checked=false;return}
+$('#nPush').addEventListener('change',async e=>{const t=e.target,F=fp(),s=F?F.soporte():'no';
+  if(s==='instalar'){t.checked=false;const g=$('#nGuia');g.hidden=!g.hidden;if(!g.hidden)g.scrollIntoView({block:'nearest'});return}
+  if(s==='si'){
+    if(t.checked){const va=F.encender();t.disabled=true;const r=await va;t.disabled=false;prefsAvisos();
+      if(r==='ok'){P.toast(esTel()?'Avisos encendidos en este teléfono':'Avisos encendidos en este navegador',null);F.probar()}
+      else P.toast(r==='bloqueado'?'Los avisos quedaron bloqueados: permítelos en los ajustes':'No se pudo encender. Inténtalo de nuevo en un momento',null)}
+    else{t.disabled=true;await F.apagar();t.disabled=false;prefsAvisos();P.toast('Avisos apagados en este dispositivo',null)}
+    return}
+  if(!('Notification'in window)){t.checked=false;return}
   if(t.checked){let p=Notification.permission;if(p==='default'){try{p=await Notification.requestPermission()}catch(_){p='denied'}}
     if(p==='granted'){try{localStorage.setItem('fr-push','1');new Notification('Pra2media Friday',{body:'Listo: aquí verás tus avisos mientras Friday esté abierto.',tag:'fr-prueba'})}catch(_){}}}
   else{try{localStorage.removeItem('fr-push')}catch(_){}}
   prefsAvisos()});
+$('#nProbar').addEventListener('click',async e=>{const F=fp(),b=e.currentTarget;if(!F)return;b.disabled=true;const n=await F.probar();b.disabled=false;
+  P.toast(n>0?'Enviado: aparecerá en unos segundos':n===0?'Este dispositivo ya no está registrado: apaga y enciende el interruptor':'No se pudo enviar el aviso de prueba',null)});
+/* Al tocar un aviso del teléfono con Friday ya abierto, se abre aquí en cuanto llegan sus datos */
+function avisoAlLlegar(id){let k=0;const F=fp();if(F)F.traer();(function paso(){const n=P.S.notes[id];if(n&&n.to===P.me){abrirAviso(n);return}if(++k<40)setTimeout(paso,300)})()}
+if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data;if(!d||d.friday!=='aviso')return;const m=/#aviso\/([\w-]{1,64})$/.exec(String(d.u||''));if(m)avisoAlLlegar(m[1])});
+(async()=>{try{if(!window.FridayPush||!window.claude||!window.claude.use)return;await window.claude.use('user');await window.FridayPush.revisar();prefsAvisos()}catch(e){}})();
 /* Avisos que llegan mientras Friday está abierto: la campana se mueve; si Friday no está a la vista, aviso del navegador. */
 var AV;
 function avisosNuevos(){if(!P.live||!P.me)return;AV=AV||{v:null,de:''};const mios=Object.values(P.S.notes).filter(n=>n.to===P.me);
@@ -476,7 +497,7 @@ function avisosNuevos(){if(!P.live||!P.me)return;AV=AV||{v:null,de:''};const mio
     return}
   mios.forEach(n=>{if(AV.v.has(n.id))return;AV.v.add(n.id);if(n.read||(n.by&&n.by===P.me))return;
     const b=$('#bell');b.classList.remove('ring');void b.offsetWidth;b.classList.add('ring');
-    if((document.hidden||!document.hasFocus())&&pushOn()){try{const x=new Notification('Pra2media Friday',{body:n.txt,tag:'fr-'+n.id});x.onclick=()=>{window.focus();abrirAviso(P.S.notes[n.id]||n);x.close()}}catch(e){}}
+    if((document.hidden||!document.hasFocus())&&pushOn()&&!(fp()&&fp().encendido())){try{const x=new Notification('Pra2media Friday',{body:n.txt,tag:'fr-'+n.id});x.onclick=()=>{window.focus();abrirAviso(P.S.notes[n.id]||n);x.close()}}catch(e){}}
     else if(!$('#toast').classList.contains('on'))P.toast(n.txt,null)})}
 $('#notesAll').addEventListener('click',()=>Object.values(P.S.notes).filter(n=>n.to===P.me&&!n.read).forEach(n=>P.put('notes',{...n,read:true})));
 

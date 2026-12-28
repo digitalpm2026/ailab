@@ -1,6 +1,6 @@
 <?php
 /* Pra2media Friday · rutas del servidor. Todas responden JSON y solo atienden a la propia página de Friday.
-   ?a=yo · codigo · entrar · salir · sync · escribir · cuentas · perfiles */
+   ?a=yo · codigo · entrar · salir · sync · escribir · cuentas · perfiles · push_clave · push_alta · push_baja · push_prueba */
 require __DIR__ . '/_servidor.php';
 
 f_cabeceras();
@@ -48,6 +48,10 @@ try {
 
     case 'salir': {
       f_solo_friday(true);
+      // Al cerrar sesión, este dispositivo deja de recibir los avisos de esa cuenta
+      $c = f_sesion();
+      $d = json_decode((string) file_get_contents('php://input', false, null, 0, 4000), true);
+      if ($c && is_array($d) && is_string($d['push'] ?? null) && $d['push'] !== '') f_push_tabla()->prepare('DELETE FROM push WHERE endpoint = ? AND cuenta = ?')->execute([$d['push'], $c['id']]);
       f_cerrar_sesion();
       f_json(200, ['ok' => true]);
     }
@@ -88,7 +92,8 @@ try {
         }
       }
       $r['rechazadas'] = $rechazadas;
-      // Los avisos nuevos van también por correo. El guardado ya quedó hecho: un fallo aquí no lo deshace.
+      // Los avisos nuevos van también al teléfono y por correo. El guardado ya quedó hecho: un fallo aquí no lo deshace.
+      if ($avisos) { try { f_avisos_push($c, $avisos); } catch (Throwable $e) { error_log('Friday avisos al teléfono: ' . $e->getMessage()); } }
       if ($avisos) { try { f_avisos_correo($c, $avisos); } catch (Throwable $e) { error_log('Friday avisos: ' . $e->getMessage()); } }
       f_mantenimiento();
       f_json(200, $r);
@@ -126,6 +131,53 @@ try {
         if ($f) $out[$f['id']] = ['name' => $f['nombre'] !== '' ? $f['nombre'] : ($admin ? $f['correo'] : 'Cuenta vinculada'), 'email' => $admin ? $f['correo'] : ''];
       }
       f_json(200, ['perfiles' => $out ?: new stdClass()]);
+    }
+
+    /* Avisos al teléfono. La clave pública con la que el navegador se suscribe (null si el servidor no puede enviarlos). */
+    case 'push_clave': {
+      f_solo_friday(false);
+      $c = f_sesion();
+      if (!$c) f_json(401, ['error' => 'sin_sesion']);
+      if (!f_acceso($c)) f_json(403, ['error' => 'sin_acceso']);
+      $k = f_push_claves();
+      f_json(200, ['clave' => $k ? $k['pub'] : null]);
+    }
+
+    /* Este dispositivo quiere recibir los avisos de la cuenta. */
+    case 'push_alta': {
+      f_solo_friday(true);
+      $c = f_sesion();
+      if (!$c) f_json(401, ['error' => 'sin_sesion']);
+      if (!f_acceso($c)) f_json(403, ['error' => 'sin_acceso']);
+      $d = f_cuerpo(4000);
+      if (!f_limite('push-alta|' . $c['id'], 40, 3600)) f_json(429, ['error' => 'espera']);
+      if (!f_push_claves()) f_json(503, ['error' => 'sin_push']);
+      if (!f_push_alta($c, $d['endpoint'] ?? null, $d['p256dh'] ?? null, $d['auth'] ?? null)) f_json(400, ['error' => 'formato']);
+      f_json(200, ['ok' => true]);
+    }
+
+    /* Este dispositivo deja de recibirlos. */
+    case 'push_baja': {
+      f_solo_friday(true);
+      $c = f_sesion();
+      if (!$c) f_json(401, ['error' => 'sin_sesion']);
+      $d = f_cuerpo(4000);
+      if (is_string($d['endpoint'] ?? null) && $d['endpoint'] !== '') f_push_tabla()->prepare('DELETE FROM push WHERE endpoint = ?')->execute([$d['endpoint']]);
+      f_json(200, ['ok' => true]);
+    }
+
+    /* Un aviso de prueba a los dispositivos de quien lo pide. */
+    case 'push_prueba': {
+      f_solo_friday(true);
+      $c = f_sesion();
+      if (!$c) f_json(401, ['error' => 'sin_sesion']);
+      if (!f_acceso($c)) f_json(403, ['error' => 'sin_acceso']);
+      f_cuerpo(200);
+      if (!f_limite('push-prueba|' . $c['id'], 8, 3600)) f_json(429, ['error' => 'espera']);
+      $k = f_push_claves();
+      if (!$k) f_json(503, ['error' => 'sin_push']);
+      $n = f_push_a_cuenta($c['id'], ['t' => 'Pra2media Friday', 'b' => 'Así te llegan los avisos de Friday', 'u' => f_origen() . '/friday/', 'g' => 'prueba'], $k, microtime(true) + 8);
+      f_json(200, ['enviados' => $n]);
     }
 
     default:

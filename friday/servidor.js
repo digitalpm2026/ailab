@@ -265,7 +265,66 @@
     pasoCorreo();
   });
 
-  const salir = async () => { await pedir('salir', { body: {} }); location.reload(); await nunca; };
+  /* Avisos con Friday cerrado (notificaciones push). El navegador se suscribe y el servidor guarda a dónde avisar.
+     En iPhone solo existe cuando Friday se abre desde su ícono en la pantalla de inicio (iOS 16.4 o posterior). */
+  const push = (() => {
+    const hay = window.top === window && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const instalada = () => { try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } };
+    const u8 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+    const b64 = b => btoa(String.fromCharCode.apply(null, new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const guarda = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+    const lee = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    let clave = null, sub = null, sabe = false;
+    const pideClave = async () => { if (!clave) { const r = await pedir('push_clave'); clave = r.s === 200 ? r.d.clave || null : null; } return clave; };
+    const actual = async () => { const r = await navigator.serviceWorker.getRegistration('./'); return r ? r.pushManager.getSubscription() : null; };
+    const suscribir = async () => { const r = await navigator.serviceWorker.register('sw.js', { scope: './' }); await navigator.serviceWorker.ready; return await r.pushManager.getSubscription() || r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(clave) }); };
+    const subir = async s => { const j = s.toJSON(); const r = await pedir('push_alta', { body: { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth } }); if (r.s === 200) guarda('fr-push-dia', new Date().toDateString()); return r.s === 200; };
+    const api = {
+      ios,
+      // 'si' se puede · 'instalar' iPhone sin agregar a inicio · 'viejo' iPhone que no los admite · 'no' navegador sin avisos
+      soporte: () => hay ? 'si' : ios ? (instalada() ? 'viejo' : 'instalar') : 'no',
+      encendido: () => !!sub && Notification.permission === 'granted',
+      listo: () => sabe,
+      // Al cargar: ¿este dispositivo ya está suscrito? Se confirma con el servidor una vez al día.
+      revisar: async () => {
+        if (hay) try {
+          await pideClave();
+          sub = Notification.permission === 'granted' ? await actual() : null;
+          const suya = sub && sub.options && sub.options.applicationServerKey ? b64(sub.options.applicationServerKey) : clave;
+          if (sub && clave && suya !== clave) { try { await sub.unsubscribe(); } catch (e) {} sub = null; }
+          // Quien ya tenía encendido el aviso «con Friday abierto» pasa solo al aviso completo
+          if (!sub && clave && Notification.permission === 'granted' && lee('fr-push') === '1') { sub = await suscribir(); if (!await subir(sub)) sub = null; }
+          else if (sub && clave && lee('fr-push-dia') !== new Date().toDateString()) await subir(sub);
+        } catch (e) {}
+        sabe = true;
+      },
+      // Hay que llamarla dentro del toque o clic de la persona: Safari solo pide el permiso así
+      encender: async () => {
+        if (!hay) return api.soporte();
+        const permiso = Notification.permission === 'granted' ? 'granted' : Notification.requestPermission();
+        let p; try { p = await permiso; } catch (e) { p = 'denied'; }
+        if (p !== 'granted') return 'bloqueado';
+        try {
+          if (!await pideClave()) return 'servidor';
+          sub = await suscribir();
+          if (!await subir(sub)) { sub = null; return 'servidor'; }
+          guarda('fr-push', null);
+          return 'ok';
+        } catch (e) { sub = null; return Notification.permission === 'denied' ? 'bloqueado' : 'error'; }
+      },
+      apagar: async () => { try { const s = sub || await actual(); if (s) { await pedir('push_baja', { body: { endpoint: s.endpoint } }); await s.unsubscribe(); } } catch (e) {} sub = null; guarda('fr-push', null); guarda('fr-push-dia', null); },
+      // Devuelve a cuántos dispositivos se envió, o -1 si no se pudo
+      probar: async () => { const r = await pedir('push_prueba', { body: {} }); return r.s === 200 ? r.d.enviados | 0 : -1; },
+      // Al cerrar sesión este dispositivo deja de recibir los avisos de la cuenta
+      soltar: async () => { let e = ''; try { const s = hay ? sub || await actual() : null; if (s) { e = s.endpoint; await s.unsubscribe(); } } catch (x) {} sub = null; guarda('fr-push-dia', null); return e; },
+      traer: () => { try { ahora(); } catch (e) {} }
+    };
+    if (window.top === window) window.FridayPush = api;
+    return api;
+  })();
+
+  const salir = async () => { const e = await push.soltar(); await pedir('salir', { body: e ? { push: e } : {} }); location.reload(); await nunca; };
 
   /* Cuenta que existe pero todavía no está vinculada a nadie del equipo. */
   const sinAcceso = info => new Promise(listo => {

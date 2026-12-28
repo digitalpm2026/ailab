@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pra2media Friday</title>
 <meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Friday">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icono-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icono-192.png">
 <meta name="claude:search" content="Plataforma de gestión de trabajo para una agencia, al estilo de las herramientas de tableros de proyectos, con estética cinematográfica oscura y capas con profundidad de campo. Tiene un resumen general, un directorio de clientes con semáforo, responsables, enlaces y canales, y un tablero por departamento con vistas de tabla agrupada, kanban 3D, calendario, Gantt con dependencias y ruta crítica, gráficos y carga de trabajo. Incluye registro de tiempo, fórmulas, automatizaciones, notificaciones, comentarios por tarea y un juego de puntos con ranking mensual.">
 <script>try{if(localStorage.getItem("p2m-mode")==="day")document.documentElement.dataset.mode="day"}catch(e){}</script>
 <style>
@@ -32,7 +41,7 @@ select option{background:#0d0a0b;color:var(--ink)}
 <link rel="stylesheet" href="semana.css?v=17">
 <link rel="stylesheet" href="desempeno.css?v=3">
 <link rel="stylesheet" href="menu.css?v=3">
-<link rel="stylesheet" href="apple.css?v=6">
+<link rel="stylesheet" href="apple.css?v=7">
 </head>
 <body>
 
@@ -116,7 +125,7 @@ select option{background:#0d0a0b;color:var(--ink)}
     <div id="cli" hidden></div>
   </div>
 </div>
-<div class="notes" id="notes" role="dialog" aria-label="Notificaciones"><header><span>Notificaciones</span><button id="notesAll">Marcar todo como leído</button></header><ul id="notesL"></ul><div class="nprefs" role="group" aria-label="Cómo recibir tus avisos"><label class="nsw"><span><b>Recibir avisos por correo</b><small id="nMailT"></small></span><input type="checkbox" role="switch" id="nMail"></label><label class="nsw"><span><b>Avisar en este navegador</b><small id="nPushT"></small></span><input type="checkbox" role="switch" id="nPush"></label></div></div>
+<div class="notes" id="notes" role="dialog" aria-label="Notificaciones"><header><span>Notificaciones</span><button id="notesAll">Marcar todo como leído</button></header><ul id="notesL"></ul><div class="nprefs" role="group" aria-label="Cómo recibir tus avisos"><label class="nsw"><span><b>Recibir avisos por correo</b><small id="nMailT"></small></span><input type="checkbox" role="switch" id="nMail"></label><label class="nsw"><span><b id="nPushB">Avisar en este navegador</b><small id="nPushT"></small></span><input type="checkbox" role="switch" id="nPush"></label><ol class="nguia" id="nGuia" hidden><li>Abre Friday en <b>Safari</b>.</li><li>Toca <b>Compartir</b>, el cuadro con la flecha hacia arriba.</li><li>Elige <b>Agregar a inicio</b>.</li><li>Abre Friday desde su ícono y enciende este interruptor.</li></ol><button type="button" class="nprobar" id="nProbar" hidden>Enviar un aviso de prueba</button></div></div>
 
 <style>
 /* resumen */
@@ -1830,8 +1839,8 @@ dialog .x:focus:not(:focus-visible){outline:none!important;box-shadow:none!impor
 :root:not([data-mode=day]) :is(main,.panel) :is(.bad,.cnt2,.wipw,.pbrief .warn,.pbrief .bneed){color:#ff5f57}
 :root:not([data-mode=day]) select option{background:var(--n3);color:var(--ink)}
 </style>
-<link rel="stylesheet" href="apple.css?v=6">
-<script src="servidor.js?v=6"></script>
+<link rel="stylesheet" href="apple.css?v=7">
+<script src="servidor.js?v=7"></script>
 <script src="sample.js"></script>
 <script src="fotos.js?v=1"></script>
 <script src="core.js?v=16"></script>
@@ -1839,7 +1848,7 @@ dialog .x:focus:not(:focus-visible){outline:none!important;box-shadow:none!impor
 <script src="views.js?v=11"></script>
 <script src="semana.js?v=14"></script>
 <script src="desempeno.js?v=2"></script>
-<script>window.P2_WELCOME_VIDEO="bienvenida.mp4";</script><script src="ui.js?v=34"></script><script src="toque.js?v=2"></script>
+<script>window.P2_WELCOME_VIDEO="bienvenida.mp4";</script><script src="ui.js?v=35"></script><script src="toque.js?v=2"></script>
 <style id="p2m-movil">
 /* Ajustes para celular (menú lateral, pestañas, calendario, barras) */
 #scrim{display:none}

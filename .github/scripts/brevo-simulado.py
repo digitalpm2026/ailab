@@ -1,5 +1,5 @@
 """Brevo simulado para probar el panel en GitHub Actions (sin red ni claves reales)."""
-import json, sys
+import base64, json, sys
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import urlparse, parse_qs
@@ -54,6 +54,17 @@ class H(BaseHTTPRequestHandler):
         self.responder(404, {'message': 'not found'})
 
     def do_POST(self):
+        if urlparse(self.path).path.startswith('/push/'):
+            # Servicio de avisos al teléfono simulado: anota lo que recibe y responde como uno real
+            crudo = self.rfile.read(int(self.headers.get('Content-Length') or 0))
+            caducado = 'caducado' in self.path
+            if len(sys.argv) > 3:
+                with open(sys.argv[3], 'a') as f:
+                    f.write(json.dumps({'ruta': self.path, 'caducado': caducado, 'cabeceras': {k.lower(): v for k, v in self.headers.items()}, 'cuerpo': base64.b64encode(crudo).decode()}) + '\n')
+            self.send_response(410 if caducado else 201)
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+            return
         if self.headers.get('api-key') != 'clave-de-prueba':
             return self.responder(401, {'code': 'unauthorized', 'message': 'Key not found'})
         cuerpo = json.loads(self.rfile.read(int(self.headers.get('Content-Length') or 0)) or b'{}')

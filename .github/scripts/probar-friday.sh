@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Prueba el servidor de Pra2media Friday (cuentas, permisos y sincronización) con PHP y un Brevo simulado.
 set -euo pipefail
-RAIZ=$(pwd); TMP=$(mktemp -d); PRIV="$TMP/privado"; mkdir -p "$PRIV"; CORREOS="$TMP/correos.jsonl"; : > "$CORREOS"
+RAIZ=$(pwd); TMP=$(mktemp -d); PRIV="$TMP/privado"; mkdir -p "$PRIV"; CORREOS="$TMP/correos.jsonl"; : > "$CORREOS"; PUSHES="$TMP/pushes.jsonl"; : > "$PUSHES"
 HASH=$(php -r 'echo password_hash("clave-correcta", PASSWORD_BCRYPT);')
 ADMIN_USUARIOS="prueba:$HASH" BREVO_API_KEY="clave-de-prueba" php .github/scripts/config-admin.php "$PRIV/admin-config.php"
-python3 .github/scripts/brevo-simulado.py 8903 "$CORREOS" & SIM=$!
-AILAB_ORIGEN="http://127.0.0.1:8902" AILAB_PRIVADO_DIR="$PRIV" BREVO_BASE="http://127.0.0.1:8903/v3" php -d opcache.enable=0 -d opcache.enable_cli=0 -S 127.0.0.1:8902 -t "$RAIZ" >"$TMP/php.log" 2>&1 & SRV=$!
+python3 .github/scripts/brevo-simulado.py 8903 "$CORREOS" "$PUSHES" & SIM=$!
+AILAB_ORIGEN="http://127.0.0.1:8902" AILAB_PRIVADO_DIR="$PRIV" BREVO_BASE="http://127.0.0.1:8903/v3" FRIDAY_PUSH_PRUEBA="http://127.0.0.1:8903/push/" php -d opcache.enable=0 -d opcache.enable_cli=0 -S 127.0.0.1:8902 -t "$RAIZ" >"$TMP/php.log" 2>&1 & SRV=$!
 trap 'kill $SIM $SRV 2>/dev/null; cat "$TMP/php.log"' EXIT
 sleep 1
 F=http://127.0.0.1:8902/friday/api.php; A=http://127.0.0.1:8902/admin
@@ -154,6 +154,32 @@ test "$(correos)" = $((C0+8)) && ok "quien apaga los correos deja de recibirlos"
 post "$JD" escribir '{"v":0,"ops":[{"c":"team","i":"m7","o":"set","d":{"name":"Beto Ruiz","area":"Digital","role":"miembro","uid":"'"$UD"'","mail":true}}]}' >/dev/null
 post "$JA" escribir '{"v":0,"ops":[{"c":"notes","i":"n9","o":"set","d":{"to":"m7","txt":"Con los correos encendidos","at":7,"read":false,"by":"m1"}}]}' >/dev/null
 test "$(correos)" = $((C0+9)) && ! curl -s -b "$JP" "$A/friday.php" | tiene 'El último aviso no se pudo enviar' && ok "y vuelve a recibirlos al encenderlos"
+
+# --- avisos al teléfono (push) ---
+pushes() { grep -c . "$PUSHES" || true; }
+AILAB_PRIVADO_DIR="$TMP/otro" php .github/scripts/push-prueba.php rfc && ok "cifra igual que el ejemplo del estándar"
+CLAVE=$(get "$JD" push_clave | py 'print(d["clave"])')
+test "${#CLAVE}" = 87 && test "$(get "$JA" push_clave | py 'print(d["clave"])')" = "$CLAVE" && test "$(getc "$NADA" push_clave)" = 401 && ok "da siempre la misma clave pública y solo con sesión"
+read -r P256 AUTH < <(AILAB_PRIVADO_DIR="$TMP/otro" php .github/scripts/push-prueba.php llaves "$TMP")
+EP="http://127.0.0.1:8903/push/telefono-de-beto"
+alta() { postc "$1" push_alta "{\"endpoint\":\"$2\",\"p256dh\":\"$3\",\"auth\":\"$4\"}"; }
+test "$(alta "$JD" "https://sitio-cualquiera.example.com/x" "$P256" "$AUTH")" = 400 && test "$(alta "$JD" "http://127.0.0.1:8902/friday/api.php" "$P256" "$AUTH")" = 400 && test "$(alta "$JD" "$EP" "abc" "$AUTH")" = 400 && test "$(alta "$NADA" "$EP" "$P256" "$AUTH")" = 401 && ok "solo guarda dispositivos de los servicios de avisos y con sesión"
+test "$(alta "$JD" "$EP" "$P256" "$AUTH")" = 200 && test "$(alta "$JD" "$EP" "$P256" "$AUTH")" = 200 && curl -s -b "$JP" "$A/friday.php" | tiene '1 dispositivo los tiene activados' && ok "guarda el dispositivo una sola vez"
+P0=$(pushes)
+post "$JA" escribir '{"v":0,"ops":[{"c":"notes","i":"p1","o":"set","d":{"to":"m7","txt":"Te asignaron «Afiche de enero»","card":"t2","at":8,"read":false,"by":"m1"}}]}' | py 'assert d["rechazadas"]==[], d'
+test "$(pushes)" = $((P0+1)) && php .github/scripts/push-prueba.php abrir "$PUSHES" "$TMP" "$CLAVE" "http://127.0.0.1:8903" | py 'assert d=={"t":"Pra2media Friday","b":"Te asignaron «Afiche de enero»","u":"http://127.0.0.1:8902/friday/#aviso/p1","g":"p1"}, d' && ok "el aviso llega al teléfono cifrado y firmado"
+post "$JD" escribir '{"v":0,"ops":[{"c":"notes","i":"p1","o":"set","d":{"to":"m7","txt":"Te asignaron «Afiche de enero»","card":"t2","at":8,"read":true,"by":"m1"}},{"c":"notes","i":"p2","o":"set","d":{"to":"m7","txt":"Nota propia","at":9,"read":false,"by":"m7"}}]}' >/dev/null
+test "$(pushes)" = $((P0+1)) && ok "ni leer un aviso ni causarlo uno mismo avisa al teléfono"
+post "$JD" escribir '{"v":0,"ops":[{"c":"notes","i":"p3","o":"set","d":{"to":"m7","txt":"«Afiche» vence hoy","at":10,"read":false}}]}' >/dev/null
+test "$(pushes)" = $((P0+2)) && ok "un aviso automático sí llega al teléfono"
+test "$(alta "$JD" "http://127.0.0.1:8903/push/caducado-viejo" "$P256" "$AUTH")" = 200
+post "$JA" escribir '{"v":0,"ops":[{"c":"notes","i":"p4","o":"set","d":{"to":"m7","txt":"Con un dispositivo que ya no existe","at":11,"read":false,"by":"m1"}}]}' | py 'assert d["rechazadas"]==[], d'
+test "$(pushes)" = $((P0+4)) && curl -s -b "$JP" "$A/friday.php" | tiene '1 dispositivo los tiene activados' && ok "olvida el dispositivo que el servicio da por desaparecido"
+post "$JD" push_prueba '{}' | py 'assert d=={"enviados":1}, d' && php .github/scripts/push-prueba.php abrir "$PUSHES" "$TMP" "$CLAVE" "http://127.0.0.1:8903" | py 'assert d["b"]=="Así te llegan los avisos de Friday" and d["u"].endswith("/friday/"), d' && ok "envía un aviso de prueba a los dispositivos propios"
+test "$(postc "$JD" push_baja "{\"endpoint\":\"$EP\"}")" = 200 && P1=$(pushes)
+post "$JA" escribir '{"v":0,"ops":[{"c":"notes","i":"p5","o":"set","d":{"to":"m7","txt":"Con los avisos apagados","at":12,"read":false,"by":"m1"}}]}' >/dev/null
+test "$(pushes)" = "$P1" && post "$JD" push_prueba '{}' | py 'assert d=={"enviados":0}, d' && ok "al apagarlos el teléfono deja de recibirlos"
+test "$(alta "$JD" "$EP" "$P256" "$AUTH")" = 200 && test "$(postc "$JD" salir "{\"push\":\"$EP\"}")" = 200 && curl -s -b "$JP" "$A/friday.php" | tiene '0 dispositivos los tienen activados' && ok "cerrar sesión apaga los avisos de ese dispositivo"
 
 ESPERADOS=$(grep -cE '&& ok "[[:alpha:]]' "$0")
 if [ "$N" != "$ESPERADOS" ]; then echo "✗ Pasaron $N de $ESPERADOS pruebas"; exit 1; fi
