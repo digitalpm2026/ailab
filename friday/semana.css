@@ -140,3 +140,10 @@ body.sem-arr,body.sem-arr *{cursor:grabbing!important}
 
 /* Orden a mano: la línea que marca dónde va a quedar la tarjeta */
 .sem-ins{position:fixed;left:0;top:0;z-index:9998;height:3px;border-radius:2px;background:var(--acct,#ff69b0);box-shadow:0 0 0 3px color-mix(in srgb,var(--acct,#ff69b0) 20%,transparent);pointer-events:none}
+
+/* Fecha y hora de «Añadir tarea»: dos campos que se distinguen. En iPhone un campo vacío no muestra nada, así que lleva su rótulo. */
+.sm-dt{position:relative;display:flex;flex:1;min-width:0}.sm-dt.hr{flex:none;width:104px}.sm-c .sm-dt input{flex:1;width:100%;min-width:0}.sm-dt em{display:none}
+.ios .sm-c .sm-dt input{-webkit-appearance:none;appearance:none;text-align:left}.ios .sm-dt input::-webkit-date-and-time-value{text-align:left}
+.ios .sm-dt.hr{width:108px;padding-left:11px;border-left:1px solid var(--line)}
+.ios .sm-dt.vacio em{display:flex;position:absolute;inset:0;align-items:center;pointer-events:none;font:400 14.5px var(--sans);font-style:normal;color:color-mix(in srgb,var(--ink) 68%,transparent)}
+.ios .sm-dt.hr.vacio em{left:11px}
