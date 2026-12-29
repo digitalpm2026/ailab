@@ -18,13 +18,15 @@ F.bulkDel = ops => { ops.forEach(([c, id]) => { delete F.S[c][id]; }); F.reindex
 const boton = (m, k) => m === '-' ? '<hr>' : `<button type="button" data-k="${k}" class="${m.on ? 'on' : ''}${m.danger ? ' danger' : ''}${m.sub ? ' has' : ''}"${m.off ? ' disabled' : ''}${m.title ? ` title="${esc(m.title)}"` : ''}>${m.html || `<span>${esc(m.t)}</span>`}${m.sub ? I.chev : ''}</button>`;
 F.menus = (anchor, items) => {
   items = items.filter(Boolean);
-  const p = F.pop(anchor, `<div class="menu">${items.map((m, i) => boton(m, i)).join('')}</div>`), root = $('.menu', p); let abierto = -1, box = null;
+  const p = F.pop(anchor, `<div class="menu">${items.map((m, i) => boton(m, i)).join('')}</div>`, 'subs'), root = $('.menu', p); let abierto = -1, box = null;   // «subs»: el menú no recorta su submenú
   const cerrar = () => { if (box) box.remove(); box = null; abierto = -1; $$('.has.on', root).forEach(x => x.classList.remove('on')); };
   const abrir = (b, i) => { if (abierto === i) return; cerrar(); abierto = i; b.classList.add('on');
     box = document.createElement('div'); box.className = 'menu smenu'; box.innerHTML = items[i].sub.filter(Boolean).map((m, j) => boton(m, i + '.' + j)).join(''); p.appendChild(box);
-    const r = b.getBoundingClientRect(), pr = p.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
+    const pr = p.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
     if (innerWidth < 620) { box.classList.add('in'); b.after(box); return; }
-    box.style.left = (pr.right + w + 4 < innerWidth ? pr.right - 2 : Math.max(8, pr.left - w + 2)) + 'px'; box.style.top = Math.max(8, Math.min(r.top - 6, innerHeight - h - 8)) + 'px'; };
+    /* Se ubica respecto al menú (no a la ventana): así queda pegado a su opción aunque el menú aún se esté animando. */
+    box.style.left = (pr.right + w + 4 < innerWidth ? p.offsetWidth - 2 : Math.max(8 - pr.left, 2 - w)) + 'px';
+    box.style.top = Math.max(8 - pr.top, Math.min(b.offsetTop - root.scrollTop - 6, innerHeight - h - 8 - pr.top)) + 'px'; };
   p.onmouseover = e => { const b = e.target.closest('[data-k]'); if (!b || b.disabled || b.dataset.k.includes('.')) return; const i = +b.dataset.k; if (items[i].sub) abrir(b, i); else cerrar(); };
   p.onclick = e => { const b = e.target.closest('[data-k]'); if (!b || b.disabled) return; const [i, j] = b.dataset.k.split('.').map(Number), m = j == null || isNaN(j) ? items[i] : items[i].sub.filter(Boolean)[j];
     if (m.sub) return abrir(b, i); F.closePop(); m.fn(b); };
@@ -243,15 +245,16 @@ F.groupMenu = (el, b, g) => { const s = F.vs(), t = F.vt(), its = (F.ix.top[b.id
     { t: 'Exportar a Excel', off: !its.length, fn: () => F.excel(b, its, g.t) }, '-', { t: 'Eliminar grupo', off: solo, danger: !solo, fn: () => quitarGrupo(b, g, 'd') }, { t: 'Archivar grupo', off: solo, fn: () => quitarGrupo(b, g, 'a') }]); };
 
 /* ---------- tablero ---------- */
-const dupTablero = (b, n) => { const id = 'b' + uid(), its = n ? Object.values(F.S.mi).filter(i => i.b === b.id && !i.p && !i.z) : []; if (its.length > 400 && !confirm(`Se van a copiar ${its.length.toLocaleString('es')} elementos. ¿Continuar?`)) return; const { z, ...r } = b; F.bulk([['mb', { ...copia(r), id, name: b.name + ' (copia)' }], ...its.flatMap(i => clon(i, { b: id }, n > 1))]);
-  const w = F.S.mw[b.ws]; A.saveTree(w, w.tree.flatMap(x => x.b === b.id ? [x, { b: id }] : [x.kids?.includes(b.id) ? { ...x, kids: x.kids.flatMap(k => k === b.id ? [k, id] : [k]) } : x])); F.go(id); };
+const dupTablero = (b, n) => { const id = 'b' + uid(), name = b.name + (b.name === b.name.toUpperCase() ? ' (COPIA)' : ' (copia)'), its = n ? Object.values(F.S.mi).filter(i => i.b === b.id && !i.p && !i.z) : []; if (its.length > 400 && !confirm(`Se van a copiar ${its.length.toLocaleString('es')} elementos. ¿Continuar?`)) return; const { z, ...r } = b; F.bulk([['mb', { ...copia(r), id, name }], ...its.flatMap(i => clon(i, { b: id }, n > 1))]);
+  const w = F.S.mw[b.ws]; A.saveTree(w, w.tree.flatMap(x => x.b === b.id ? [x, { b: id }] : [x.kids?.includes(b.id) ? { ...x, kids: x.kids.flatMap(k => k === b.id ? [k, id] : [k]) } : x])); F.go(id); F.toast(`Tablero duplicado: «${name}»`); };
 F.boardMenu = (el, id) => { const b = F.S.mb[id], w = F.S.mw[b.ws], fs = (w?.tree || []).filter(n => n.f != null), fijo = F.only === 'clientes' || id === 'b8319815708', put = ch => F.put('mb', { ...F.S.mb[id], ...ch });
   const mover = f => { let t = w.tree.filter(n => n.b !== id).map(n => n.kids ? { ...n, kids: n.kids.filter(k => k !== id) } : n); t = f ? t.map(n => n.id === f ? { ...n, kids: [...n.kids, id] } : n) : [...t, { b: id }]; A.saveTree(w, t); };
   F.menus(el, [{ t: 'Configuración', sub: [{ t: 'Renombrar tablero', fn: () => F.ask(el, 'Nombre del tablero', b.name, name => put({ name })) }, { t: 'Cambiar descripción', fn: () => describir(el, { t: b.name, d: b.desc }, desc => put({ desc })) }, { t: 'Personaliza tus elementos', fn: () => F.ask(el, 'Cómo se llama cada elemento (singular)', (b.nick || [])[0], v => put({ nick: [v, /[aeiouáéíóú]$/i.test(v) ? v + 's' : /[ns]$/i.test(v) && !/s$/i.test(v) ? v + 'es' : v] })) }] },
-    { t: 'Más acciones', sub: [{ t: 'Exportar tablero a Excel', fn: () => F.excel(b) }, { t: 'Importar ' + nick(b, 1), off: id !== F.cur.b, fn: () => F.importar() }, ...(F.only === 'clientes' ? [] : [{ t: 'Duplicar solo la estructura', fn: () => dupTablero(b, 0) }, { t: 'Duplicar estructura y elementos', fn: () => dupTablero(b, 1) }, { t: 'Duplicar también las actualizaciones', fn: () => dupTablero(b, 2) }])] },
+    { t: 'Más acciones', sub: [{ t: 'Exportar tablero a Excel', fn: () => F.excel(b) }, { t: 'Importar ' + nick(b, 1), off: id !== F.cur.b, fn: () => F.importar() }, ] },
+    F.only !== 'clientes' && { t: 'Duplicar tablero', sub: [{ t: 'Solo la estructura', fn: () => dupTablero(b, 0) }, { t: 'Estructura y elementos', fn: () => dupTablero(b, 1) }, { t: 'Estructura, elementos y actualizaciones', fn: () => dupTablero(b, 2) }] },
     F.only !== 'clientes' && fs.length && { t: 'Mover a carpeta', sub: [...fs.map(f => ({ t: f.f, off: f.kids.includes(id), fn: () => mover(f.id) })), { t: 'Sin carpeta', fn: () => mover('') }] }, { t: 'Copiar enlace del tablero', fn: () => copiar(enlace(id)) }, '-', { t: 'Ver archivo/papelera', fn: () => verArchivo(F.S.mb[id]) },
     ...(F.admin && !fijo ? ['-', { t: 'Archivar tablero', fn: () => { const tree = w.tree; put({ z: { at: ahora(), by: F.me } }); A.saveTree(w, tree.filter(n => n.b !== id).map(n => n.kids ? { ...n, kids: n.kids.filter(k => k !== id) } : n)); if (F.cur.b === id) { location.hash = ''; F.ruta(); F.render(); } F.toast(`«${b.name}» archivado`, () => { const x = { ...F.S.mb[id] }; delete x.z; F.put('mb', x); A.saveTree(F.S.mw[b.ws], tree); }); } },
-      { t: 'Eliminar tablero', danger: true, fn: () => { const n = Object.values(F.S.mi).filter(i => i.b === id && !i.p).length; if (confirm(`¿Eliminar el tablero «${b.name}» con ${n === 1 ? 'su elemento' : 'sus ' + n + ' elementos'}, incluido lo archivado? No se puede deshacer.`)) A.delBoard(id); } }] : [])]); };
+      { t: 'Eliminar tablero', danger: true, fn: () => { const n = Object.values(F.S.mi).filter(i => i.b === id && !i.p).length; if (confirm(`¿Eliminar el tablero «${b.name}»${n ? ` con ${n === 1 ? 'su elemento' : 'sus ' + n + ' elementos'}, incluido lo archivado` : ''}? No se puede deshacer.`)) A.delBoard(id); } }] : [])]); };
 
 /* ---------- barra de herramientas ---------- */
 F.toolPop = (el, k, foco) => { const b = F.board(), s = F.vs(), sv = () => { F.saveVs(); F.renderView(); A.marcar(); }, tops = F.ix.top[b.id] || [];
