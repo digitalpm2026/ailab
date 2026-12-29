@@ -15,15 +15,15 @@ const isFr=()=>isCre()||isCli();
 let irA='';/* tablero pendiente de abrir */
 const marco=()=>$('#cre iframe'),FT=()=>{try{const f=marco()?.contentWindow.F;return f&&f.listo?f:null}catch(e){return null}};
 const ultimoTab=()=>{try{return JSON.parse(localStorage.getItem('fr-last'))||''}catch(e){return ''}};
-const rutaTab=h=>{if(!/^b\/./.test(h)&&h!=='tableros'&&h!=='creativos')return false;P.V.board=P.TAB;irA=h.startsWith('b/')?h:'';if(irA)P.V.tab=irA.split('/')[1];return true};
+const rutaTab=h=>{if(!/^b\/./.test(h)&&h!=='tableros'&&h!=='creativos')return false;if(h.split('/')[1]===P.OCULTO){history.replaceState(null,'','#semana');P.V.board='semana';return true}P.V.board=P.TAB;irA=h.startsWith('b/')?h:'';if(irA)P.V.tab=irA.split('/')[1];return true};
 /* El tablero avisa dónde está para marcarlo en el menú y dejar su enlace en la barra del navegador */
 P.enTablero=(cur,S)=>{P.arbol=S;P.V.tab=cur.b;const h='b/'+cur.b+(cur.v!=='main'||cur.item?'/'+cur.v:'')+(cur.item?'/'+cur.item:'');
   if(isCre()&&cur.b&&decodeURIComponent(location.hash.slice(1))!==h)history.replaceState(null,'','#'+h);if(!P.dragging)renderSide()};
 P.menuTableros=()=>{if(P.live)renderSide()};
-const irTarea=(id,ms)=>{const x=P.S.cards[id];location.hash=x&&x.dept!==P.TAB?'semana':P.TAREAS;setTimeout(()=>P.openPanel(id),ms||60)};
+const irTarea=(id,ms)=>{location.hash=P.TAREAS;setTimeout(()=>P.openPanel(id),ms||60)};
 function syncCre(){const m=$('#main');if(!m)return;
-  if(isCre()&&irA){const f=marco();if(f){if(FT()){const l=f.contentWindow.location;l.replace(l.href.split('#')[0]+'#'+irA)}else f.src='creativos.html?v=16#'+irA}}
-  [['#cre',isCre(),'creativos.html?v=16'+(irA?'#'+irA:''),'Tableros'],['#cli',isCli(),'creativos.html?ws=clientes&v=16','Todos los clientes']].forEach(([s,on,src,tt])=>{const c=$(s);if(!c)return;if(on&&!c.firstChild)c.innerHTML=`<iframe src="${src}" title="${tt}"></iframe>`;if(on)c.style.height=Math.max(320,innerHeight-($('.top')?$('.top').offsetHeight:66))+'px';c.hidden=!on});
+  if(isCre()&&irA){const f=marco();if(f){if(FT()){const l=f.contentWindow.location;l.replace(l.href.split('#')[0]+'#'+irA)}else f.src='creativos.html?v=17#'+irA}}
+  [['#cre',isCre(),'creativos.html?v=17'+(irA?'#'+irA:''),'Tableros'],['#cli',isCli(),'creativos.html?ws=clientes&v=17','Todos los clientes']].forEach(([s,on,src,tt])=>{const c=$(s);if(!c)return;if(on&&!c.firstChild)c.innerHTML=`<iframe src="${src}" title="${tt}"></iframe>`;if(on)c.style.height=Math.max(320,innerHeight-($('.top')?$('.top').offsetHeight:66))+'px';c.hidden=!on});
   if(isCre())irA='';m.hidden=isFr()}
 addEventListener('resize',()=>{if(isFr())syncCre()});
 const isCli=()=>P.V.board==='clientes';const isMy=()=>P.V.board==='midia';const isEz=()=>P.V.board==='enfoque';const isSem=()=>P.V.board==='semana';const isDz=()=>P.V.board==='desempeno';
@@ -55,7 +55,7 @@ const esMes=n=>{const d=new Date();return n.trim().toLowerCase()===d.toLocaleDat
 const cerrada=(n,fo)=>fo[n.id]===undefined?n.kids.length>6:!!fo[n.id];
 function menuTab(){const S=P.arbol||P.puente?.S||{mw:{},mb:{}},w=S.mw.creativa,fo=pliegues();if(!w)return '';
   const pts=(k,id,n)=>`<button type="button" class="npt" data-act="tabmenu" data-k="${k}" data-t="${esc(id)}" aria-label="Opciones de ${esc(n)}" title="Opciones">${TI.d}</button>`;
-  const tb=id=>{const b=S.mb[id];return b&&!b.z?`<div class="nr"><a href="#b/${esc(id)}" title="${esc(b.name)}" class="${isCre()&&P.V.tab===id?'on':''}">${TI.b}<span>${esc(bonito(b.name))}</span>${esMes(b.name)?'<em>Este mes</em>':''}</a>${pts('b',id,b.name)}</div>`:''};
+  const tb=id=>{const b=S.mb[id];return b&&!b.z&&id!==P.OCULTO?`<div class="nr"><a href="#b/${esc(id)}" title="${esc(b.name)}" class="${isCre()&&P.V.tab===id?'on':''}">${TI.b}<span>${esc(bonito(b.name))}</span>${esMes(b.name)?'<em>Este mes</em>':''}</a>${pts('b',id,b.name)}</div>`:''};
   return `<div class="ncapr"><p class="navcap">Tableros</p><button type="button" class="npt" data-act="tabmenu" data-k="+" aria-label="Agregar tablero o carpeta" title="Agregar tablero o carpeta"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button></div><a href="#tableros" class="nmini${isCre()?' on':''}" title="Tableros">${TI.b}</a><div class="ntree">${[...(w.tree||[])].sort((a,b)=>(a.f!=null)-(b.f!=null)).map(n=>n.f!=null?`<div class="nr"><button type="button" class="nfo" data-act="tabfold" data-t="${esc(n.id)}" aria-expanded="${!cerrada(n,fo)}" title="${esc(n.f)}">${TI.f}<span>${esc(bonito(n.f))}</span></button>${pts('f',n.id,n.f)}</div>${(x=>x||!cerrada(n,fo)?`<div class="nk">${x||'<small>Carpeta vacía</small>'}</div>`:'')(n.kids.filter(id=>!cerrada(n,fo)||(isCre()&&P.V.tab===id)||esMes(S.mb[id]?.name||'')).map(tb).join(''))}`:tb(n.b)).join('')||'<small>Aún no hay tableros.</small>'}</div>`}
 /* El menú de cada tablero lo dibuja el propio tablero, al lado de su nombre */
 async function tabMenu(btn){const k=btn.dataset.k,id=btn.dataset.t||'',top=btn.getBoundingClientRect().top;document.body.classList.remove('navopen');
@@ -655,7 +655,7 @@ const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(
 let cmdItems=[],cmdSel=0;
 const cmdAll=()=>{const L=[];
   L.push({k:'Ir a',t:'Mi día',run:()=>location.hash='mi-dia'},{k:'Ir a',t:'Resumen general',run:()=>location.hash='resumen'},{k:'Ir a',t:'Todos los clientes',run:()=>location.hash='clientes'});
-  Object.values((P.arbol||P.puente?.S||{mb:{}}).mb).filter(b=>b.ws==='creativa'&&!b.z).forEach(b=>L.push({k:'Tablero',t:b.name,run:()=>location.hash='b/'+b.id}));
+  Object.values((P.arbol||P.puente?.S||{mb:{}}).mb).filter(b=>b.ws==='creativa'&&!b.z&&b.id!==P.OCULTO).forEach(b=>L.push({k:'Tablero',t:b.name,run:()=>location.hash='b/'+b.id}));
   L.push({k:'Acción',t:'Nueva tarea',hint:'N',run:()=>P.newTask()},{k:'Acción',t:P.isDay()?'Cambiar a modo noche':'Cambiar a modo día',run:()=>$('#modeB').click()},{k:'Acción',t:'Empezar una sesión de foco',run:()=>{location.hash='enfoque'}},{k:'Ir a',t:'Enfoque',run:()=>location.hash='enfoque'},{k:'Acción',t:'Ver el video de bienvenida',run:()=>openWelcome(false)},{k:'Acción',t:'Reglas del juego',run:()=>$('#dRules').showModal()},{k:'Acción',t:'Atajos de teclado',hint:'?',run:()=>$('#dKeys').showModal()});
   P.cards().filter(c=>c.st!=='approved').sort((a,b)=>P.byDue(a,b)).forEach(c=>L.push({k:'Tarea',t:c.t,sub:[P.areaOf(c),c.client,P.ST[c.st].n].filter(Boolean).join(' · '),run:()=>irTarea(c.id)}));
   P.clientList().forEach(cl=>L.push({k:'Cliente',t:cl.name,run:()=>location.hash='clientes'}));

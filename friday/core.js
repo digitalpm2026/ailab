@@ -62,7 +62,7 @@ try{P.me=localStorage.getItem('p2m-me')||'';P.sound=localStorage.getItem('p2m-sn
    P.TAB es el nombre interno con el que se guardan las tareas de los tableros.
    Las tareas del antiguo apartado Digital van en el mismo pool: se guardan con dept «Digital» y no tienen elemento en Planificación General PM.
    Lo que se ponga en P.OCULTOS sigue guardado, pero no se muestra. */
-P.TAB='Creativos';P.TAREAS='b/b8319815708';
+P.TAB='Creativos';P.TAREAS='semana';P.OCULTO='b8319815708';   // el tablero de planificación guarda las tareas, pero no se muestra: se trabajan en la Semana
 P.OCULTOS=[];
 P.oculto=a=>P.OCULTOS.includes(a);
 const quitarOcultos=()=>{for(const id in P.S.cards)if(P.oculto(P.S.cards[id].dept))delete P.S.cards[id]};
