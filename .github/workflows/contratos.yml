@@ -8,7 +8,7 @@ on:
       entorno:
         description: Dónde publicar
         type: choice
-        options: [prueba]
+        options: [prueba, real]
         default: prueba
 concurrency: contratos
 permissions: {}
@@ -20,7 +20,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: digitalpm2026/contratos-pra2media
-          ref: prueba
+          # «real» publica la rama main en /contrato/; «prueba», la rama prueba en /contrato-prueba/.
+          ref: ${{ inputs.entorno == 'real' && 'main' || 'prueba' }}
           ssh-key: ${{ secrets.CONTRATOS_LLAVE }}
           persist-credentials: false
       - name: Revisar PHP y probar el servidor
