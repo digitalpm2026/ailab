@@ -1,0 +1,39 @@
+name: Publicar el generador de contratos
+# El generador vive en un repositorio privado. Este proceso lo descarga con una llave de solo lectura,
+# repite sus pruebas y lo sube al hosting con las claves SFTP de este repositorio.
+# Solo se ejecuta a mano. El registro es público: no se muestra ningún archivo ni contenido del generador.
+on:
+  workflow_dispatch:
+    inputs:
+      entorno:
+        description: Dónde publicar
+        type: choice
+        options: [prueba]
+        default: prueba
+concurrency: contratos
+permissions: {}
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el generador (repositorio privado)
+        uses: actions/checkout@v4
+        with:
+          repository: digitalpm2026/contratos-pra2media
+          ref: prueba
+          ssh-key: ${{ secrets.CONTRATOS_LLAVE }}
+          persist-credentials: false
+      - name: Revisar PHP y probar el servidor
+        run: |
+          find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l > /dev/null || { echo "El PHP tiene errores."; exit 1; }
+          bash .github/scripts/probar.sh > "$RUNNER_TEMP/pruebas.log" 2>&1 || { echo "Las pruebas fallaron; no se publica."; grep -E '^✗|^NO SE' -A6 "$RUNNER_TEMP/pruebas.log" | head -12; exit 1; }
+          tail -1 "$RUNNER_TEMP/pruebas.log"
+      - name: Instalar lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp > /dev/null
+      - name: Subir y comprobar en vivo
+        env:
+          ENTORNO: ${{ inputs.entorno }}
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+        run: bash .github/scripts/subir.sh
