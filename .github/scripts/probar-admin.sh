@@ -70,6 +70,22 @@ T=$(curl -s -c "$J" -b "$J" "$B/" | csrf)
 curl -s -c "$J" -b "$J" -o /dev/null --data-urlencode "csrf=$T" -d accion=entrar -d usuario=prueba -d clave=clave-correcta "$B/"
 X=$(curl -s -c "$J" -b "$J" "$B/" | grep -o 'data-csrf="[^"]*"' | sed 's/.*="//;s/"//')
 curl -s -b "$J" -H "X-CSRF: $X" "$B/api.php?accion=listas" | grep -q '"brevo_key"' && ok "avisa si la clave de Brevo no sirve"
+# --- Contratos: quién puede entrar al generador (lista en la carpeta privada) ---
+C="$B/contratos.php"; LISTA="$PRIV/contratos-acceso/lista.json"
+test "$(curl -s -o /dev/null -w '%{http_code}' "$C")" = 303 && ok "la lista de contratos exige sesión"
+test "$(curl -s -o /dev/null -w '%{http_code}' -d accion=agregar -d nombre=X --data-urlencode "correo=x@example.com" "$C")" = 303 && test ! -f "$LISTA" && ok "sin sesión no se autoriza a nadie"
+curl -s -b "$J" "$C" | grep -q 'Todavía nadie puede entrar' && ok "la lista de contratos empieza vacía"
+T=$(curl -s -c "$J" -b "$J" "$C" | csrf)
+lista() { curl -s -L -c "$J" -b "$J" --data-urlencode "csrf=$T" "$@" "$C"; }
+lista -d accion=agregar -d nombre=Ana --data-urlencode "correo=Ana@Example.com" | grep -q 'ya puede entrar al generador' && ok "autoriza a una persona"
+python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert [p["correo"] for p in d]==["ana@example.com"] and d[0]["nombre"]=="Ana" and d[0]["por"]=="prueba", d' "$LISTA" && ok "guarda la lista con el correo en minúsculas"
+test -f "$PRIV/contratos-acceso/.htaccess" && ok "protege la carpeta de la lista"
+lista -d accion=agregar -d nombre=Otra --data-urlencode "correo=ana@example.com" | grep -q 'Ya está en la lista' && ok "no repite personas en la lista"
+lista -d accion=agregar -d nombre=Mal -d correo=no-es-correo | grep -q 'Escriba un correo válido' && ok "valida el correo de la lista"
+curl -s -L -c "$J" -b "$J" -d csrf=malo -d accion=agregar -d nombre=X --data-urlencode "correo=x@example.com" "$C" | grep -q 'estuvo abierta mucho tiempo' && ! grep -q 'x@example.com' "$LISTA" && ok "la lista rechaza formularios falsos"
+lista -d accion=agregar -d 'nombre=<b>Luis</b>' --data-urlencode "correo=luis@example.com" >/dev/null; curl -s -b "$J" "$C" | grep -q '&lt;b&gt;Luis&lt;/b&gt;' && ok "muestra los nombres como texto"
+lista -d accion=quitar --data-urlencode "correo=ana@example.com" | grep -q 'Ya no puede entrar' && ! grep -q 'ana@example.com' "$LISTA" && grep -q 'luis@example.com' "$LISTA" && ok "quita el acceso a una persona"
+lista -d accion=quitar --data-urlencode "correo=ana@example.com" | grep -q 'ya no estaba en la lista' && ok "quitar dos veces no rompe nada"
 ESPERADOS=$(grep -cE '&& ok "[[:alpha:]]' "$0")
 if [ "$N" != "$ESPERADOS" ]; then echo "✗ Pasaron $N de $ESPERADOS pruebas"; exit 1; fi
 echo "Panel OK ($N pruebas)"

@@ -61,6 +61,7 @@ $e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
   <a href="../" class="logo"><img src="../img/logo-ai-lab.png" alt="AI Lab" width="150"></a>
   <div class="barra-der">
     <a href="friday.php" class="boton-sec enlace-btn">Friday</a>
+    <a href="contratos.php" class="boton-sec enlace-btn">Contratos</a>
     <span class="quien"><?= $e($usuario) ?></span>
     <form method="post">
       <input type="hidden" name="csrf" value="<?= $e($_SESSION['csrf']) ?>">
