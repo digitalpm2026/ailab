@@ -177,3 +177,19 @@
   .dz-t tbody th{max-width:136px;overflow-wrap:break-word}
   .dz-ml .r{grid-template-columns:minmax(0,128px) minmax(0,1fr) 26px}.dz-cg .r{grid-template-columns:minmax(0,104px) minmax(0,1fr) 26px}
 }
+
+/* ---------- Lo que frena al equipo ---------- */
+.dz-frg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:14px;align-items:start}
+.dz-frp{--frs:color-mix(in srgb,var(--ink) 72%,transparent);background:var(--fill);border-radius:14px;padding:14px 16px;min-width:0}
+.dz-frp header{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.dz-frp header b{font:600 15px var(--sans);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dz-frp header small{margin-left:auto;flex:none;color:var(--frs);font-size:12.5px;font-variant-numeric:tabular-nums}
+.dz-frp ol{list-style:none;margin:0;padding:0}
+.dz-frp li{padding:9px 0}
+.dz-frp li+li,.dz-frp details ol{border-top:1px solid var(--line)}
+.dz-frp time{display:block;font:500 12.5px var(--sans);color:var(--frs);margin-bottom:2px}
+.dz-frp p{margin:0;font-size:14.5px;line-height:1.45;overflow-wrap:anywhere}
+.dz-frp summary{cursor:pointer;color:var(--frs);font:500 13px var(--sans);padding:10px 0 4px;min-height:44px;display:flex;align-items:center;list-style:none}
+.dz-frp summary::-webkit-details-marker{display:none}
+.dz-frp summary:hover{color:var(--ink)}
+.dz-frp details[open] summary{display:none}

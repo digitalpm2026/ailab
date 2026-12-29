@@ -179,7 +179,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
   if(t.tagName==='INPUT'&&t.type!=='checkbox'&&t.type!=='button')return;
   switch(act){
   case 'open':e.preventDefault();P.openPanel(id,t.dataset.tab);break;
-  case 'ci-ed':P.V.ciEd=true;P.render();document.querySelector('#ciWill')?.focus();break;
+  case 'ci-ed':P.V.ciEd=true;P.render();document.querySelector('#ciBlock')?.focus();break;
+  case 'fr-all':P.V.frAll=!P.V.frAll;P.render();document.querySelector('.frmas')?.focus({preventScroll:true});break;
   case 'viejas':P.V.viejas=!P.V.viejas;P.render();document.querySelector('[data-act=viejas]')?.focus({preventScroll:true});break;
   case 'go':location.hash=P.TAREAS;break;
   case 'view':P.V.view=t.dataset.v;P.saveV();P.onChange();break;
@@ -632,8 +633,8 @@ $('#wipeBox').addEventListener('submit',e=>{e.preventDefault();if(!wipeVale()||!
 $('#who').addEventListener('change',e=>{if(P.uidMe&&P.live)return;P.me=e.target.value;lastMine=null;try{localStorage.setItem('p2m-me',P.me)}catch(x){}P.onChange()});
 $('#toastU').addEventListener('click',P.undo);
 document.addEventListener('submit',e=>{if(e.target.id!=='fCheck')return;e.preventDefault();if(!P.me)return;const day=P.today(),id=P.me+'_'+day;
-  const o={id,who:P.me,day,did:$('#ciDid').value.trim(),will:$('#ciWill').value.trim(),block:$('#ciBlock').value.trim(),at:Date.now()};if(!o.did&&!o.will&&!o.block){$('#ciWill').focus();return}
-  const first=!P.S.checkins[id];document.activeElement?.blur();P.V.ciEd=false;P.put('checkins',o);P.toast(first?'Check-in guardado. ¡Buen día!':'Check-in actualizado',null);if(first)P.ding()});
+  const o={...(P.S.checkins[id]||{}),id,who:P.me,day,block:$('#ciBlock').value.trim(),at:Date.now()};
+  const first=!(P.S.checkins[id]||{}).at;document.activeElement?.blur();P.V.ciEd=false;P.put('checkins',o);P.toast(first?(o.block?'Check-in guardado. Tu jefe ya lo ve':'Check-in guardado. ¡Buen día!'):'Check-in actualizado',null);if(first)P.ding()});
 const syncMode=()=>{const d=P.isDay();$('#modeB').setAttribute('aria-label',d?'Cambiar a modo noche':'Cambiar a modo día');$('#modeB').title=d?'Modo noche':'Modo día'};syncMode();
 $('#modeB').addEventListener('click',()=>{const d=!P.isDay();if(d)document.documentElement.dataset.mode='day';else delete document.documentElement.dataset.mode;try{localStorage.setItem('p2m-mode',d?'day':'night')}catch(x){}P.applyMode();syncMode();P.render()});
 $('#bSound').textContent='Sonido: '+(P.sound?'sí':'no');

@@ -161,6 +161,16 @@
     if (cuenta.bad) L.push(['bad', `${pl(cuenta.bad, 'cliente está', 'clientes están')} en riesgo: ${esc(lista(cls.filter(o => salud(o.s)[0] === 'bad').slice(0, 3).map(o => o.n)))}${cuenta.bad > 3 ? ' y otros' : ''}.`]);
     if (sCre.slice(-3).every((v, i) => v > sEnt.slice(-3)[i]) && sCre.slice(-3).some(Boolean)) L.push(['mid', 'En las últimas tres semanas se crearon más tareas de las que se entregaron: el pendiente está creciendo.']);
     const PESO = { bad: 0, mid: 1, ok: 2, nd: 3 }; L.sort((a, b) => PESO[a[0]] - PESO[b[0]]);
+    /* Lo que frena: lo que cada persona escribió en su check-in dentro del periodo, agrupado por persona. */
+    const dms = d => new Date(d + 'T00:00').getTime();
+    const fDia = d => { const s = new Date(d + 'T00:00').toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, ''); return d === hoy ? 'Hoy' : s.charAt(0).toUpperCase() + s.slice(1); };
+    const fr = Object.values(P.S.checkins || {}).filter(x => x.day && String(x.block || '').trim() && P.mem(x.who) && en(dms(x.day), R.a, R.b) && (!E.area || P.mem(x.who).area === E.area) && (!E.who || x.who === E.who));
+    const frP = {}; fr.forEach(x => (frP[x.who] = frP[x.who] || []).push(x));
+    const frG = Object.entries(frP).sort((a, b) => b[1].length - a[1].length || P.nm(a[0]).localeCompare(P.nm(b[0])));
+    const frF = x => `<li><time datetime="${esc(x.day)}">${esc(fDia(x.day))}</time><p>${esc(x.block)}</p></li>`;
+    const frenos = `<section class="dz-card dz-fr"><h2>Lo que frena al equipo${fr.length ? ` <span class="dz-c">${fr.length}</span>` : ''}</h2><p class="cap">Lo que cada persona escribió en su check-in, día por día. Primero, quien más días reportó algo.</p>${frG.length ? `<div class="dz-frg">${frG.map(([id, l]) => { l.sort((a, b) => a.day < b.day ? 1 : -1);
+      return `<article class="dz-frp"><header>${P.av(id, 'sm')}<b>${esc(P.nm(id))}</b><small>${pl(l.length, 'día', 'días')}</small></header><ol>${l.slice(0, 3).map(frF).join('')}</ol>${l.length > 3 ? `<details><summary>Ver ${pl(l.length - 3, 'día más', 'días más')}</summary><ol>${l.slice(3).map(frF).join('')}</ol></details>` : ''}</article>`; }).join('')}</div>` : vacio('Nadie reportó algo que le frene en este periodo.')}</section>`;
+
     const lecturas = L.length ? `<section class="dz-card dz-le"><h2>Lecturas clave</h2><ul>${L.slice(0, 5).map(([k, h], i) => `<li class="h-${k}" style="--i:${i}"><i aria-hidden="true"></i><span>${h}</span></li>`).join('')}</ul></section>` : '';
 
     const viendo = [E.area && P.areaN(E.area), E.who && P.nm(E.who), E.cli && (cliOpts.find(x => x[0] === E.cli) || [])[1]].filter(Boolean);
@@ -168,7 +178,7 @@
     if (entra) requestAnimationFrame(contar);
     return `<section class="dz${entra ? ' dz-in' : ''}"><div class="dz-top"><div><h1>Desempeño</h1><p class="cap">${viendo.length ? 'Viendo: ' + esc(viendo.join(' · ')) : 'Todo el equipo'} · ${esc(PER[E.per][0] === 'Semana' ? 'esta semana' : PER[E.per][0] === 'Mes' ? 'este mes' : 'últimos ' + PER[E.per][0])}</p></div>${filtros}</div>
       ${todas.length ? '' : '<div class="dz-card dz-no"><h2>Aún no hay tareas</h2><p>Los indicadores se llenan solos cuando el equipo cree y entregue tareas en la Semana del equipo.</p></div>'}
-      ${kpis}${lecturas}${avance}${personas}${medio}${clientes}</section>`;
+      ${kpis}${lecturas}${avance}${personas}${frenos}${medio}${clientes}</section>`;
   };
 
   /* Los números suben desde cero al entrar (no cuando solo llega un dato nuevo). */

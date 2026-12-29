@@ -33,7 +33,7 @@ P.reqSection=()=>{const rq=P.requests().sort((a,b)=>P.byDue(a,b));if(!rq.length)
   return `<div class="ovsec"><h2>Pedidos entre departamentos <span class="cnt3">${rq.length}</span></h2><div class="itable rtable"><div class="irow ihead"><span>De → Para</span><span>Qué se pidió</span><span>Estado</span><span>Para cuándo</span><span>En manos de</span></div>${rq.map(c=>{const [dt,dc]=dueTxt(c),f=P.S.cards[c.req.from];
     return `<div class="irow"><span class="rflow"><span class="ichip" style="--a:${P.areaCol(c.req.dept)}">${esc(P.areaN(c.req.dept))}</span><i>→</i><span class="ichip" style="--a:${P.areaCol(c.req.to||P.areaOf(c))}">${esc(P.areaN(c.req.to||P.areaOf(c)))}</span></span><button class="lnk itask" data-act="open" data-id="${esc(c.id)}"><b>${esc(P.partes(c).tarea)}</b><small>${esc(P.partes(c).marca||'Sin marca')}${f?' · para «'+esc(P.partes(f).tarea)+'»':''}</small></button><span><span class="cellfill sm" style="--c:${P.ST[c.st].c};--i:${P.ST[c.st].ink}">${P.ST[c.st].n}</span></span><span class="idet ${dc}">${esc(P.fmtDate(c.due))} · ${esc(dt)}</span><span class="iwho">${esc(c.owner?P.nm(c.owner):'Sin asignar')}</span></div>`}).join('')}</div></div>`};
 P.checkSection=()=>{const t=P.today(),cis=Object.values(P.S.checkins).filter(x=>x.day===t),team=P.members().filter(m=>m.role!=='jefe');if(!team.length)return '';
-  const did=new Set(cis.filter(x=>x.did||x.will||x.block).map(x=>x.who)),bl=cis.filter(x=>String(x.block||'').trim());
+  const did=new Set(cis.filter(x=>x.at||x.did||x.will||x.block).map(x=>x.who)),bl=cis.filter(x=>String(x.block||'').trim());
   return `<div class="ovsec"><h2>Check-in de hoy <span class="cnt3">${team.filter(m=>did.has(m.id)).length} de ${team.length}</span></h2>
     <div class="cigrid"><div class="ciwho">${team.map(m=>`<span class="cip${did.has(m.id)?' ok':''}" title="${esc(m.name)}${did.has(m.id)?': hizo su check-in':': aún no'}">${P.av(m.id,'sm')}<small>${esc(m.name.split(' ')[0])}</small></span>`).join('')}</div>
     ${bl.length?`<ul class="ciblk">${bl.map(x=>`<li>${P.av(x.who,'sm')}<span><b>${esc(P.nm(x.who))}</b> dice que le frena: ${esc(x.block)}</span></li>`).join('')}</ul>`:'<p class="cap">Nadie reportó algo que le frene hoy.</p>'}</div></div>`};
@@ -352,16 +352,18 @@ P.views.myday=()=>{const me=P.me,m=P.mem(me);
     plegar('Esperando al cliente',wait,''),plegar('Próximos 7 días',next,''),
     nodate.length?sec('Sin fecha',nodate,''):''].join('');
   const q=vac.map(x=>'«'+x+'»'),enCurso=w&&!doing.length&&w<=P.WIP?`En curso: ${w} de ${P.WIP} como máximo.`:'',nada=q.length?`Nada en ${q.length>1?q.slice(0,-1).join(', ')+' ni '+q[q.length-1]:q[0]}.`:'',vacias=nada||enCurso?`<p class="cap mvac">${[enCurso,nada].filter(Boolean).join(' ')}</p>`:'';
-  const form=`<form id="fCheck" class="cibox"><h2>Check-in de hoy</h2><p class="cap">Tres líneas, sin reunión. Tu jefe lo ve en el resumen.</p>
-      <label>¿Qué terminaste ayer?<textarea id="ciDid" rows="2" maxlength="240">${esc(ci.did||'')}</textarea></label>
-      <label>¿Qué harás hoy?<textarea id="ciWill" rows="2" maxlength="240">${esc(ci.will||'')}</textarea></label>
-      <label>¿Algo te frena?<textarea id="ciBlock" rows="2" maxlength="240" placeholder="Si no, déjalo vacío">${esc(ci.block||'')}</textarea></label>
-      <button class="btn main">${ci.at?'Actualizar check-in':'Guardar check-in'}</button>${ci.at?`<p class="cap okc">Hecho ${esc(P.ago?P.ago(ci.at):'')}</p>`:''}</form>`;
+  const form=`<form id="fCheck" class="cibox"><h2>Check-in de hoy</h2><p class="cap">Una línea, sin reunión. Tu jefe la ve en el resumen.</p>
+      <label>¿Algo te frena?<textarea id="ciBlock" rows="3" maxlength="240" placeholder="Si nada te frena, déjalo vacío">${esc(ci.block||'')}</textarea></label>
+      <button class="btn main">${ci.at?'Actualizar check-in':'Guardar check-in'}</button>${ci.at?`<p class="cap okc">Hecho ${esc(P.ago?P.ago(ci.at):'')}${String(ci.block||'').trim()?'':' · Nada te frena hoy'}</p>`:''}</form>`;
+  /* Historial: lo que la persona reportó que le frena, un renglón por día, lo más reciente arriba. */
+  const fr=Object.values(P.S.checkins).filter(x=>x.who===me&&x.day&&String(x.block||'').trim()).sort((a,b)=>a.day<b.day?1:a.day>b.day?-1:0),frN=7,frV=P.V.frAll?fr:fr.slice(0,frN);
+  const frDia=d=>{if(d===t)return 'Hoy';if(d===P.addD(t,-1))return 'Ayer';const s=P.pd(d).toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'');return s.charAt(0).toUpperCase()+s.slice(1)};
+  const frenos=`<section class="msec mfr"><h2>Lo que me ha frenado${fr.length?` <span class="cnt3">${fr.length}</span>`:''}</h2>${fr.length?`<ol class="frl">${frV.map(x=>`<li><time datetime="${esc(x.day)}">${esc(frDia(x.day))}</time><p>${esc(x.block)}</p></li>`).join('')}</ol>${fr.length>frN?`<button type="button" class="btn frmas" data-act="fr-all" aria-expanded="${P.V.frAll?'true':'false'}">${P.V.frAll?'Ver menos':'Ver los '+fr.length+' días'}</button>`:''}`:'<p class="cap">Aún no has reportado nada. Lo que escribas en el check-in queda aquí, día por día.</p>'}</section>`;
   const cab=`<section class="ov myday"><div class="ovh"><h1>Mi día</h1><p class="cap">${esc(new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'}))}</p></div>`;
   /* En una columna (celular) el orden del documento es el que se ve: lo de hoy, el check-in y después lo demás. Hecho el check-in, queda en una línea. */
   if(UNACOL.matches){const hecho=ci.at&&!P.V.ciEd?`<div class="cibox cidone"><p><b>Check-in hecho</b> <span class="cap okc">${esc(P.ago?P.ago(ci.at):'')}</span></p><button type="button" class="btn" data-act="ci-ed">Editar</button></div>`:form;
-    return `${cab}<div class="mgrid"><div class="mcol">${sHoy}<div class="msec">${hecho}</div>${resto}${vacias}<div class="msec mfoco">${focusBox}</div></div></div></section>`}
-  return `${cab}<div class="mgrid"><div class="mcol">${sHoy}${resto}${vacias}</div><aside class="mside">${form}${focusBox}</aside></div></section>`};
+    return `${cab}<div class="mgrid"><div class="mcol">${sHoy}<div class="msec">${hecho}</div>${resto}${vacias}${frenos}<div class="msec mfoco">${focusBox}</div></div></div></section>`}
+  return `${cab}<div class="mgrid"><div class="mcol">${sHoy}${resto}${vacias}${frenos}</div><aside class="mside">${form}${focusBox}</aside></div></section>`};
 const UNACOL=matchMedia('(max-width:1100px)');UNACOL.addEventListener('change',()=>{if(P.V.board==='midia')P.render()});
 
 /* ===================== CARGA DE TRABAJO ===================== */
