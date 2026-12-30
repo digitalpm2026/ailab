@@ -315,7 +315,7 @@ $('#pClose').addEventListener('click',closePanel);
 addEventListener('pointerdown',e=>{if(panelId&&!e.target.closest('#panel,#menu,dialog,.toast,.notes,#bell'))closePanel()});
 /* ---------- etiquetas como en monday: bloques de color, vacío y «Editar etiquetas» ---------- */
 const LKIND={st:{t:'Estado',blank:false,fixed:true},prio:{t:'Prioridad',blank:true},tipo:{t:'Tipo',blank:true}};
-const labelsOf=kind=>kind==='st'?P.STATES.map(s=>({k:s.k,n:s.n,c:s.c,ink:s.ink})):kind==='prio'?P.PRIOS:P.TIPOS;
+const labelsOf=kind=>kind==='st'?P.PICK.map(k=>P.ST[k]).map(s=>({k:s.k,n:s.n,c:s.c,ink:s.ink})):kind==='prio'?P.PRIOS:P.TIPOS;
 P.labelPick=(anchor,kind,cur,onPick)=>{const K=LKIND[kind],ls=labelsOf(kind);
   const items=[...ls.map(l=>({v:l.k,label:l.n,c:l.c,ink:l.ink,on:l.k===cur})),...(K.blank?[{v:'',label:' ',c:'#7c808c',ink:'#fff',on:!cur}]:[]),{sep:true},{v:'__edit',html:'<span class="lp-ed"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M10.5 2.5l3 3L6 13H3v-3z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>Editar etiquetas</span>'}];
   P.menu(anchor,items,v=>{if(v==='__edit'){P.labelEdit(anchor,kind,onPick);return}onPick(v)});const m=$('#menu');m.classList.add('lblm');const r=anchor.getBoundingClientRect(),mw=m.offsetWidth,mh=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-mw-8,r.left))+'px';m.style.top=(r.bottom+mh+8>innerHeight?Math.max(8,r.top-mh-6):r.bottom+6)+'px'};
@@ -323,7 +323,7 @@ const LCOLS=['#3f9b6b','#00c875','#9cd326','#cab641','#fdab3d','#ff6b00','#e2445
 P.labelEdit=(anchor,kind,onPick)=>{const K=LKIND[kind];let rows=labelsOf(kind).map(l=>({k:l.k,n:l.n,c:l.c}));const m=$('#menu');menuPick=null;
   const used=k=>P.cards().filter(c=>(kind==='st'?c.st:kind==='prio'?c.prio:c.tipo)===k).length;
   const draw=(open)=>{m.innerHTML=`<p class="mt">Editar etiquetas · ${K.t}</p><div class="le-list">${rows.map((r,i)=>`<div class="le-row"><button type="button" class="le-sw" data-le="col" data-x="${i}" style="--c:${r.c}" aria-label="Cambiar color de ${esc(r.n)}"></button><input class="le-in" data-x="${i}" value="${esc(r.n)}" maxlength="24" aria-label="Nombre de la etiqueta">${K.fixed?'':`<button type="button" class="le-x" data-le="del" data-x="${i}" ${used(r.k)?`disabled title="En uso en ${used(r.k)} tareas"`:'title="Eliminar etiqueta"'} aria-label="Eliminar ${esc(r.n)}">×</button>`}</div>${open===i?`<div class="le-pal">${LCOLS.map(c=>`<button type="button" data-le="pick" data-x="${i}" data-c="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}</div>`:''}`).join('')}</div>
-    ${K.fixed?'<p class="le-note">El flujo de estados es fijo: puedes cambiar nombres y colores.</p>':'<button type="button" class="le-add" data-le="add">+ Nueva etiqueta</button>'}
+    ${K.fixed?'<p class="le-note">Los estados son fijos: puedes cambiar nombres y colores. Si dejas un nombre vacío, vuelve el original.</p>':'<button type="button" class="le-add" data-le="add">+ Nueva etiqueta</button>'}
     <div class="le-f"><button type="button" class="btn" data-le="cancel">Cancelar</button><button type="button" class="btn main" data-le="save">Aplicar</button></div>`;m.classList.add('lblm','ledit')};
   draw(-1);m.hidden=false;{const r=anchor.isConnected?anchor.getBoundingClientRect():{left:innerWidth/2-150,bottom:120,top:120},mw=m.offsetWidth,mh=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-mw-8,r.left))+'px';m.style.top=(r.bottom+mh+8>innerHeight?Math.max(8,r.top-mh-6):r.bottom+6)+'px'}m.querySelector('.le-in')?.focus();
   m.oninput=e=>{const i=e.target.closest('.le-in');if(i)rows[+i.dataset.x].n=i.value};
@@ -333,8 +333,8 @@ P.labelEdit=(anchor,kind,onPick)=>{const K=LKIND[kind];let rows=labelsOf(kind).m
     if(a==='del'){rows.splice(i,1);draw(-1);return}
     if(a==='add'){rows.push({k:'l'+Date.now().toString(36),n:'Nueva etiqueta',c:LCOLS[rows.length%LCOLS.length]});draw(-1);const ins=m.querySelectorAll('.le-in');ins[ins.length-1]?.select();ins[ins.length-1]?.focus();return}
     if(a==='cancel'){closeMenu();return}
-    if(a==='save'){rows=rows.map(r=>({...r,n:r.n.trim()||'Sin nombre'}));const cfg=P.S.boards.config||{id:'config'},L={...(cfg.labels||{})};
-      if(kind==='st')L.st=Object.fromEntries(rows.map(r=>[r.k,{n:r.n,c:r.c}]));else L[kind]=rows;
+    if(a==='save'){rows=rows.map(r=>({...r,n:r.n.trim()||(kind==='st'?'':'Sin nombre')}));const cfg=P.S.boards.config||{id:'config'},L={...(cfg.labels||{})};
+      if(kind==='st')L.st={...(L.st||{}),...Object.fromEntries(rows.map(r=>[r.k,{n:r.n,c:r.c}]))};else L[kind]=rows;
       P.put('boards',{...cfg,id:'config',labels:L});closeMenu();P.toast('Etiquetas actualizadas para todo el equipo',null);P.onChange()}}};
 {const _close=closeMenu;closeMenu=()=>{const m=$('#menu');m.classList.remove('lblm','ledit');m.onclick=null;m.oninput=null;_close()}}
 /* ---------- calendario propio (el selector nativo no abre dentro del tablero publicado) ---------- */
@@ -521,7 +521,7 @@ function buildForm(){const tt=$('#aTrig').value,at=$('#aAct').value,a=isBoard()?
   const who=[...Object.entries(P.WHO).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`),...P.members().map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`)].join('');
   const tgt=$('#aTgt');const cur=tgt.dataset.k;const k=at+(at==='status'?'':'');
   if(cur!==k){tgt.dataset.k=k;
-    tgt.innerHTML=at==='prio'?`<select id="aV" aria-label="Prioridad">${P.PRIOS.map(p=>`<option value="${esc(p.k)}">${esc(p.n)}</option>`).join('')}</select>`:at==='status'?`<select id="aV" aria-label="Estado">${P.STATES.map(s=>`<option value="${s.k}">${s.n}</option>`).join('')}</select>`:at==='update'?`<input id="aV" maxlength="120" placeholder="Texto del comentario" aria-label="Texto del comentario">`:`<select id="aV" aria-label="Persona">${who}</select>`}
+    tgt.innerHTML=at==='prio'?`<select id="aV" aria-label="Prioridad">${P.PRIOS.map(p=>`<option value="${esc(p.k)}">${esc(p.n)}</option>`).join('')}</select>`:at==='status'?`<select id="aV" aria-label="Estado">${P.PICK.map(k=>P.ST[k]).map(s=>`<option value="${s.k}">${s.n}</option>`).join('')}</select>`:at==='update'?`<input id="aV" maxlength="120" placeholder="Texto del comentario" aria-label="Texto del comentario">`:`<select id="aV" aria-label="Persona">${who}</select>`}
   $('#aScope').innerHTML=(a?`<option value="${esc(a)}">Solo en ${esc(a)}</option>`:'')+'<option value="*">En todos los tableros</option>'}
 $('#aTrig').addEventListener('change',buildForm);$('#aAct').addEventListener('change',buildForm);
 $('#fAuto').addEventListener('submit',e=>{e.preventDefault();const tt=$('#aTrig').value,at=$('#aAct').value,v=$('#aV').value;

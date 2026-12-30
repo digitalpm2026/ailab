@@ -2,8 +2,10 @@
 (()=>{
 const P=window.P2={};
 const H=36e5,D=864e5;P.H=H;P.D=D;
-P.STATES=[{k:'todo',n:'Por hacer',c:'#3b3536',ink:'#f4efe9'},{k:'doing',n:'En curso',c:'#ff6b00',ink:'#140a05'},{k:'review',n:'En revisión',c:'#ffa04d',ink:'#140a05'},{k:'changes',n:'Cambios',c:'#F61919',ink:'#fff'},{k:'client',n:'Esperando cliente',c:'#b9a594',ink:'#140a05'},{k:'approved',n:'Aprobado',c:'#ffead6',ink:'#140a05'},{k:'hold',n:'Detenido',c:'#7a5560',ink:'#fff'},{k:'none',n:'Sin estado',c:'#55504f',ink:'#f4efe9'}];
+P.STATES=[{k:'todo',n:'Por hacer',c:'#3b3536',ink:'#f4efe9'},{k:'doing',n:'Trabajando',c:'#ff6b00',ink:'#140a05'},{k:'review',n:'En revisión',c:'#ffa04d',ink:'#140a05'},{k:'changes',n:'Cambios',c:'#F61919',ink:'#fff'},{k:'client',n:'Esperando cliente',c:'#b9a594',ink:'#140a05'},{k:'approved',n:'Listo',c:'#ffead6',ink:'#140a05'},{k:'hold',n:'Detenido',c:'#7a5560',ink:'#fff'},{k:'none',n:'Sin estado',c:'#55504f',ink:'#f4efe9'}];
 P.ST=Object.fromEntries(P.STATES.map(s=>[s.k,s]));
+/* Los únicos estados que una persona elige a mano, en este orden. Los demás los pone el flujo (pedir cambios, esperar al cliente…) */
+P.PICK=['approved','doing','review'];
 P.PRIOS=[{k:'Alta',c:'#F61919',ink:'#fff'},{k:'Media',c:'#ff8f4d',ink:'#140a05'},{k:'Baja',c:'#4d4647',ink:'#f4efe9'}];
 P.PR=Object.fromEntries(P.PRIOS.map(p=>[p.k,p]));
 /* paletas de día y de noche */
@@ -20,7 +22,7 @@ P.inkOf=inkOf;
 const ST0=P.STATES.map(s=>({...s})),PR0=P.PRIOS.map(p=>({...p}));
 P.TIPO_DEF=[{k:'Ocasional',c:'#3f9b6b'},{k:'Recurrente',c:'#2f6fdb'}];
 P.applyLabels=()=>{const L=(P.S.boards.config||{}).labels||{};
-  const st=L.st||{};P.STATES.forEach((s,i)=>{const o=st[s.k]||{},d=ST0[i];s.n=o.n||d.n;s.c=o.c||d.c;s.ink=o.c?inkOf(o.c):d.ink});
+  const st=L.st||{};P.STATES.forEach((s,i)=>{const o=st[s.k]||{},d=ST0[i];s.n=o.n&&o.n!=='Sin nombre'?o.n:d.n;s.c=o.c||d.c;s.ink=o.c?inkOf(o.c):d.ink});
   const pr=L.prio||PR0.map(p=>({k:p.k,n:p.k,c:p.c}));P.PRIOS=pr.map(p=>({k:p.k,n:p.n||p.k,c:p.c,ink:inkOf(p.c)}));P.PR=Object.fromEntries(P.PRIOS.map(p=>[p.k,p]));
   const tp=L.tipo||P.TIPO_DEF.map(t=>({k:t.k,n:t.k,c:t.c}));P.TIPOS=tp.map(t=>({k:t.k,n:t.n||t.k,c:t.c,ink:inkOf(t.c)}));P.TP=Object.fromEntries(P.TIPOS.map(t=>[t.k,t]))};
 P.prioN=k=>P.PR[k]?.n||k||'';P.tipoN=k=>P.TP?.[k]?.n||k||'';
