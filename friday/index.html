@@ -596,8 +596,8 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 </div></dialog>
 
 <dialog id="dWelcome" class="welcome"><div class="dlg">
-  <div class="dhead"><div><h2>Bienvenida a Pra2media Friday</h2><p class="cap" style="margin:4px 0 0">Antes de empezar, mira este video de 1 minuto: explica todo lo que pasa aquí.</p></div><button class="x" id="welSkip" aria-label="Cerrar">×</button></div>
-  <video id="welVid" playsinline controls controlslist="nodownload noplaybackrate" disablepictureinpicture hidden></video>
+  <div class="dhead"><div><h2>Bienvenida a Pra2media Friday</h2><p class="cap" style="margin:4px 0 0">Antes de empezar, mira este video de minuto y medio: explica todo lo que puedes hacer aquí.</p></div><button class="x" id="welSkip" aria-label="Cerrar">×</button></div>
+  <video id="welVid" playsinline controls poster="bienvenida.jpg?v=1" aria-label="Video de bienvenida, con voz y música: qué puedes hacer en Friday" controlslist="nodownload noplaybackrate" disablepictureinpicture hidden></video>
   <a id="welLink" class="wellink" href="#" target="_blank" rel="noopener"><span class="play"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z" fill="currentColor"/></svg></span><span><b>Ver el video de bienvenida</b><small>Se abre en una pestaña nueva. Vuelve aquí cuando termine.</small></span></a>
   <div class="acts"><span class="sp"></span><button class="btn main" id="welGo" disabled>Mira el video para continuar</button></div>
 </div></dialog>
@@ -1846,7 +1846,7 @@ dialog .x:focus:not(:focus-visible){outline:none!important;box-shadow:none!impor
 <script src="views.js?v=14"></script>
 <script src="semana.js?v=16"></script>
 <script src="desempeno.js?v=3"></script>
-<script>window.P2_WELCOME_VIDEO="bienvenida.mp4";</script><script src="ui.js?v=39"></script><script src="toque.js?v=2"></script>
+<script>window.P2_WELCOME_VIDEO="bienvenida.mp4?v=2";</script><script src="ui.js?v=39"></script><script src="toque.js?v=2"></script>
 <style id="p2m-movil">
 /* Ajustes para celular (menú lateral, pestañas, calendario, barras) */
 #scrim{display:none}
