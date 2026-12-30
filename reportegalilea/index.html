@@ -277,6 +277,105 @@ main>footer{border-top:1px solid var(--line)}
 #cta-st{font-size:.86rem;color:var(--ink2)}
 @media (max-width:760px){.cta{grid-template-columns:1fr}}
 @media print{.cta{display:none}#menu,nav.toc,.sample,#tip,.seg{display:none}.shell{display:block}section{break-inside:avoid}}
+
+/* --- ancho completo, jerarquía en los títulos y asistente del reporte --- */
+.shell{max-width:none}
+main{padding:0 clamp(16px,4.4vw,88px) 150px}
+section{padding:clamp(44px,5.4vw,92px) 0 clamp(40px,4.6vw,76px);gap:clamp(18px,2vw,28px)}
+/* títulos: la frase va en tono bajo y peso ligero; lo importante, en blanco y peso fuerte */
+h1,h2{font-weight:300;color:var(--ink2)}
+h1{font-size:clamp(2rem,5vw,4.5rem);line-height:1.03;letter-spacing:-.03em;max-width:17ch}
+h2{font-size:clamp(1.5rem,3.3vw,3rem);line-height:1.07;letter-spacing:-.025em;max-width:22ch}
+h1 .k,h2 .k{font-style:normal;font-weight:800;color:var(--ink)}
+.note.win .k{font-style:normal;font-weight:800;color:var(--ink)}
+.note.win{font-weight:400;color:var(--ink2)}
+.sh{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.sh-l{display:flex;flex-direction:column;gap:16px;min-width:0}
+.sh-r{display:flex;flex-direction:column;gap:10px;min-width:0}
+.sh-r .dec{margin-top:0}
+.lead{font-size:clamp(1rem,1.2vw,1.2rem);line-height:1.5}
+.where b{font-size:1.05rem}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.side{display:flex;flex-direction:column;gap:18px;min-width:0}
+#resumen table{font-size:1rem}
+#resumen th,#resumen td{padding:13px 14px}
+.cta h3{max-width:22ch;font-size:clamp(1.2rem,1.7vw,1.6rem)}
+@media (min-width:900px){main{padding-left:clamp(84px,5.6vw,108px);padding-right:clamp(84px,5.6vw,108px)}}
+@media (min-width:1100px){
+  .sh{grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:clamp(32px,5vw,96px);align-items:end}
+  .sh-r{padding-bottom:.5rem}
+  #resumen .sh{grid-template-columns:minmax(0,8fr) minmax(0,4fr);column-gap:clamp(28px,4vw,72px)}
+  #resumen h1{max-width:none}
+}
+@media (min-width:1180px){
+  .cols{grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:24px;align-items:stretch}
+  .cols.c7{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+  .cols>.card{margin:0}
+  .cols .kpis{max-width:none;margin:0;flex-direction:column;flex-wrap:nowrap;justify-content:stretch;row-gap:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px 22px}
+  .cols .kpi{flex:1 1 0;max-width:none;display:grid;grid-template-columns:24px 104px minmax(0,1fr);grid-template-rows:1fr 1fr;column-gap:16px;row-gap:0;align-items:center;text-align:left;padding:12px 0;border-left:0;border-top:1px solid var(--line)}
+  .cols .kpi:first-child{border-top:0}
+  .cols .kpi svg{grid-row:1/3;margin:0}
+  .cols .kpi .v{grid-row:1/3;font-size:1.9rem}
+  .cols .kpi .l{align-self:end;font-size:.92rem}
+  .cols .kpi .s{align-self:start;font-size:.8rem}
+  .side .strip{grid-template-columns:1fr;flex:1}
+  .side .strip>div{border-left:0;border-top:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+  .side .strip>div:first-child{border-top:0}
+  .side .strip .v{font-size:1.9rem}
+  .side .note.win{width:auto;margin:0;text-align:left;border-radius:18px;padding:18px 22px;font-size:1.15rem}
+  .side .note{padding:18px 22px}
+  .cols .cost3 .v{font-size:2.1rem}
+}
+
+/* asistente del reporte: barra fija abajo y panel de respuestas */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.bot{position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + var(--kb,0px));translate:-50% 0;width:min(720px,calc(100vw - 24px));z-index:29;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.bot>*{pointer-events:auto}
+.bot svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bot-f{--f1:#FF6A00;--f2:#FFE4CF;position:relative;display:flex;align-items:center;gap:12px;height:56px;padding:0 8px 0 20px;border-radius:999px;background:rgba(24,24,29,.74);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 18px 50px rgba(0,0,0,.62);transition:box-shadow .25s ease-out}
+.bot-f::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;background:conic-gradient(from var(--ang),transparent 0 16%,var(--f1) 23%,var(--f2) 26%,transparent 33% 64%,var(--f1) 72%,var(--f2) 75%,transparent 82%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 9s linear infinite;filter:drop-shadow(0 0 4px var(--f1))}
+.bot-f:focus-within{box-shadow:inset 0 0 0 1.5px var(--accent),0 0 0 4px rgba(255,90,31,.2),0 18px 50px rgba(0,0,0,.62)}
+.bot-f:focus-within::before{opacity:0}
+.bot-f>svg{color:var(--accent);filter:drop-shadow(0 0 6px rgba(255,90,31,.55))}
+.bot-f input{flex:1;min-width:0;height:100%;border:0;background:transparent;color:var(--ink);font:400 1rem var(--body);outline:0}
+.bot-f input::placeholder{color:#A2A2AC}
+.bot-f button{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--brand);color:#0F0F13;display:grid;place-items:center;cursor:pointer;transition:transform .2s cubic-bezier(.16,1,.3,1)}
+.bot-f button:hover{transform:scale(1.06)}
+.bot-f button:active{transform:scale(.94)}
+.bot-f button svg{stroke-width:2.2}
+.bot-p{border-radius:22px;background:rgba(20,20,25,.9);-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 80px rgba(0,0,0,.66);overflow:hidden;display:flex;flex-direction:column;max-height:min(62vh,540px);transform-origin:50% 100%;animation:botin .34s cubic-bezier(.16,1,.3,1) both}
+.bot-p[hidden]{display:none}
+@keyframes botin{from{opacity:0;transform:translateY(14px) scale(.97)}}
+.bot-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 8px 12px 20px;border-bottom:1px solid var(--line)}
+.bot-h b{display:block;font:600 1rem var(--display);letter-spacing:-.01em}
+.bot-h span{display:block;font-size:.78rem;color:var(--ink2);margin-top:1px}
+.bot-h button{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--ink2);display:grid;place-items:center;cursor:pointer}
+.bot-h button:hover{color:var(--ink);background:rgba(255,255,255,.07)}
+.bot-log{flex:1;min-height:0;overflow:auto;padding:18px 20px 8px;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain}
+.msg{max-width:90%;font-size:.97rem;line-height:1.5;animation:botmsg .32s cubic-bezier(.16,1,.3,1) both}
+@keyframes botmsg{from{opacity:0;transform:translateY(8px)}}
+.msg.u{align-self:flex-end;background:rgba(255,255,255,.09);color:var(--ink);padding:9px 15px;border-radius:18px 18px 5px 18px}
+.msg.a{align-self:flex-start;color:var(--ink2)}
+.msg.a b{color:var(--ink);font-weight:600}
+.msg .go{display:inline-flex;align-items:center;gap:6px;margin-top:10px;min-height:36px;padding:0 14px 0 12px;border-radius:999px;border:1px solid rgba(255,120,60,.4);background:rgba(255,90,31,.1);color:var(--ink);font:500 .84rem var(--body);line-height:1.25;text-align:left;padding-block:7px;cursor:pointer}
+.msg .go:hover{background:rgba(255,90,31,.2)}
+.msg .go svg{width:15px;height:15px;color:var(--accent)}
+.dots{display:inline-flex;gap:5px;padding:6px 0}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--ink2);animation:dot 1s ease-in-out infinite}
+.dots i:nth-child(2){animation-delay:.14s}.dots i:nth-child(3){animation-delay:.28s}
+@keyframes dot{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.bot-ch{display:flex;gap:8px;flex-wrap:wrap;padding:8px 20px 16px}
+.bot-ch:empty{display:none}
+.chipq{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:transparent;color:var(--ink);font:500 .84rem var(--body);cursor:pointer;white-space:nowrap;transition:border-color .2s,background .2s}
+.chipq:hover{border-color:var(--accent);background:rgba(255,90,31,.1)}
+@media (pointer:coarse){.chipq,.msg .go{min-height:44px}.bot-f button{width:44px;height:44px}}
+@media (max-width:700px){
+  .bot-ch{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-right:20px}
+  .bot-ch::-webkit-scrollbar{display:none}
+  .bot-p{max-height:min(64vh,520px);border-radius:20px}
+  .bot-f{height:54px;padding-left:16px;gap:10px}
+}
+@media print{.bot{display:none}main{padding-bottom:0}}
 </style>
 </head>
 <body>
@@ -291,6 +390,20 @@ main>footer{border-top:1px solid var(--line)}
 </div>
 <div id="prog" aria-hidden="true"></div>
 <div id="tip" role="status"></div>
+<div class="bot" id="bot" data-open="false">
+  <div class="bot-p" id="bot-p" role="region" aria-label="Asistente del reporte" hidden>
+    <div class="bot-h"><div><b>Asistente del reporte</b><span>Responde solo con las cifras de esta página.</span></div><button type="button" id="bot-x" aria-label="Cerrar el asistente"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
+    <div class="bot-log" id="bot-log" role="log" aria-live="polite"></div>
+    <div class="bot-ch" id="bot-ch"></div>
+  </div>
+  <form class="bot-f" id="bot-f" role="search" autocomplete="off">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l1.6 4.4 4.4 1.6-4.4 1.6L10 14.5l-1.6-4.4L4 8.5l4.4-1.6z"/><path d="M15.5 13.5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z"/></svg>
+    <label class="vh" for="bot-q">Pregunta sobre este reporte</label>
+    <input id="bot-q" type="text" maxlength="200" enterkeyhint="send" aria-controls="bot-p" aria-expanded="false" placeholder="Pregúntale al reporte: leads, canales, costo…">
+    <button type="submit" aria-label="Enviar la pregunta"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4.5M5 9l5-5 5 5"/></svg></button>
+  </form>
+</div>
+
 <script>
 /* DATA START */
 const D={
@@ -355,7 +468,7 @@ const C=D.cliente, A=D.agencia;
 const secs=[];
 const DEC={resumen:'si la inversión digital está cumpliendo la meta.',peso:'qué canales sostienen el volumen.',evolucion:'cuándo subir o bajar la inversión según la temporada.',quiebre:'qué piezas y proyectos escalar o pausar.',canales:'a qué canal darle más presupuesto.',costo:'cuánto invertir en cada proyecto.',comercial:'si el esfuerzo digital se está convirtiendo en ventas.'};
 const sec=(id,nav,title,lead,body)=>{secs.push({id,nav});const k=secs.length;
-  return `<section id="${id}" aria-labelledby="${id}-h"><div class="where"><b>${String(k).padStart(2,'0')}</b><span>de {T}, ${nav}</span></div><h2 id="${id}-h">${title}</h2>${lead?`<p class="lead">${lead}</p>`:''}${DEC[id]?`<p class="dec"><b>Sirve para decidir</b>${DEC[id]}</p>`:''}${body}</section>`;};
+  return `<section id="${id}" aria-labelledby="${id}-h"><div class="sh"><div class="sh-l"><div class="where"><b>${String(k).padStart(2,'0')}</b><span>de {T}, ${nav}</span></div><h2 id="${id}-h">${title}</h2></div><div class="sh-r">${lead?`<p class="lead">${lead}</p>`:''}${DEC[id]?`<p class="dec"><b>Sirve para decidir</b>${DEC[id]}</p>`:''}</div></div>${body}</section>`;};
 const stat=(v,l,s)=>`<div class="stat card"><div class="v">${v}</div><div class="l">${l}</div><div class="s">${s}</div></div>`;
 const split=(label,d,t)=>`<div class="row"><div><b>${label}</b><div class="small">Total CRM: ${n(t)}</div></div><div class="split" role="img" aria-label="${label}: ${n(d)} de origen digital, ${n(t-d)} de otro origen"><div class="d" style="width:${d/t*100}%">${n(d)}</div><div class="o" style="width:${(t-d)/t*100}%">${n(t-d)}</div></div><b>${p(d/t)}</b></div>`;
 const legend=`<div class="legend"><span><i class="sw-d"></i>Origen digital</span><span><i class="sw-o"></i>Otro origen</span></div>`;
@@ -432,68 +545,68 @@ function flow(){const W=920,H=384,cx=470,cy=192,ch=D.canales.slice().sort((a,b)=
 /* ---------- bloques ---------- */
 let h='';
 const dg=X.dig,tt=X.tot,cr=D.cr;
-h+=sec('resumen','Lo que logramos',`Logramos ${n(X.avg3)} leads al mes para ${C}.`,
+h+=sec('resumen','Lo que logramos',`Logramos <em class="k">${n(X.avg3)} leads al mes</em> para ${C}.`,
  `${D.periodo}, al ${D.corte.replace(' de 2026','')}. ${A} genera la demanda digital y ${C} cierra la venta.`,
  `<div class="card tw"><table><thead><tr><th></th><th>Leads</th><th>Leads calificados</th><th>Lead a calificado</th><th>Clientes actuales</th><th>Reservados</th><th>Cliente + reservado</th></tr></thead><tbody>
  <tr class="hl"><td>Ecosistema digital</td><td>${n(dg.leads)}</td><td>${n(dg.lc)}</td><td>${p(dg.r,2)}</td><td>${cr.dig.cli}</td><td>${cr.dig.res}</td><td>${X.crD}</td></tr>
  <tr><td>Total ${C}</td><td>${n(tt.leads)}</td><td>${n(tt.lc)}</td><td>${p(tt.r,2)}</td><td>${cr.tot.cli}</td><td>${cr.tot.res}</td><td>${X.crT}</td></tr>
  <tr class="share"><td>Peso digital</td><td>${p(dg.leads/tt.leads)}</td><td>${p(dg.lc/tt.lc)}</td><td></td><td>${p(cr.dig.cli/cr.tot.cli)}</td><td>${p(cr.dig.res/cr.tot.res)}</td><td>${p(X.crD/X.crT)}</td></tr></tbody></table></div>
- <div class="note good win"><b>Meta cumplida</b>Promediamos ${n(X.avg3)} leads al mes, sobre la meta de ${n(D.meta)}.</div>
+ <div class="note good win"><b>Meta cumplida</b>Promediamos <em class="k">${n(X.avg3)} leads al mes</em>, sobre la meta de ${n(D.meta)}.</div>
  <p class="small">Lead calificado: contacto que ventas validó como oportunidad real. Un reservado todavía no es una venta cerrada.</p>`);
 
 h=h.replace('<h2 id="resumen-h">','<h1 id="resumen-h">').replace('</h2>','</h1>').replace('<div class="where">','<div class="blob"></div><div class="blob b2"></div><svg class="two" viewBox="0 0 400 480" aria-hidden="true" fill="none" stroke="#FF2A00" stroke-width="1.2"><path pathLength="1" d="M30 180A170 170 0 0 1 370 180H300A100 100 0 0 0 100 180Z"/><path pathLength="1" d="M300 196 356 252 128 470H14Z"/><path pathLength="1" d="M212 470 272 412H370V470Z"/></svg><div class="top"><img src="logo.png" alt="PRA2MEDIA Group"></div><div class="where">');
 
 const fx=X.fue;
-h+=sec('peso','El peso de digital',`${p(dg.leads/tt.leads,0)} de los leads llega por digital`,
+h+=sec('peso','El peso de digital',`<em class="k">${p(dg.leads/tt.leads,0)} de los leads</em> llega por digital`,
  '',
- `<div class="card tw">${flow()}<p class="small">Promedio mensual de octubre a diciembre. Los cinco canales suman ${n(X.avg3)} leads al mes.</p></div>
+ `<div class="cols"><div class="card tw">${flow()}<p class="small">Promedio mensual de octubre a diciembre. Los cinco canales suman ${n(X.avg3)} leads al mes.</p></div>
  <div class="kpis">${[
   ['<circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M17.5 13.8c2.1.6 3.5 2.4 3.5 5.2"/>',p(dg.leads/tt.leads),'Leads','del total del CRM'],
   ['<circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.8 2.8L16.2 9.4"/>',p(dg.lc/tt.lc),'Leads calificados','del total del CRM'],
   ['<circle cx="8" cy="14.5" r="3.8"/><path d="M11 12l8.5-8.5M16 7l2.5 2.5M13.5 9.5l2 2"/>',p(cr.dig.cli/cr.tot.cli),'Clientes actuales','de origen digital'],
   ['<path d="M7 3.5h10v17l-5-4-5 4z"/>',p(cr.dig.res/cr.tot.res),'Reservados','de origen digital'],
   ['<path d="M3.5 11.5 12 4l8.5 7.5M6 10v9.5h12V10M10 19.5v-5h4v5"/>',p(X.crD/X.crT),'Cliente + reservado','de origen digital']
- ].map(k=>`<div class="kpi"><svg viewBox="0 0 24 24" aria-hidden="true">${k[0]}</svg><div class="v">${k[1]}</div><div class="l">${k[2]}</div><div class="s">${k[3]}</div></div>`).join('')}</div>
- <div class="note win glow"><b>Lo que logramos</b>Más de la mitad de los clientes ya nace en digital.</div>
+ ].map(k=>`<div class="kpi"><svg viewBox="0 0 24 24" aria-hidden="true">${k[0]}</svg><div class="v">${k[1]}</div><div class="l">${k[2]}</div><div class="s">${k[3]}</div></div>`).join('')}</div></div>
+ <div class="note win glow"><b>Lo que logramos</b><em class="k">Más de la mitad</em> de los clientes ya nace en digital.</div>
 `);
 
 const strip=cells=>`<div class="card strip" style="--n:${cells.length}">${cells.map(c=>`<div>${c[0]!=null?`<div class="v">${c[0]}</div>`:''}<div class="l">${c[1]}</div><div class="s">${c[2]}</div></div>`).join('')}</div>`;
 
-h+=sec('evolucion','Calidad y volumen',`La calidad subió de ${p(M[0].r)} a ${p(M[2].r)} en tres meses`,
+h+=sec('evolucion','Calidad y volumen',`La calidad subió <em class="k">de ${p(M[0].r)} a ${p(M[2].r)}</em> en tres meses`,
  `Arriba, conversión. Abajo, leads por mes frente a la meta de ${n(D.meta)}: en naranja, los meses que la superan. El volumen sube y baja con la temporada.`,
- `<div class="card tw">${trend()}<p class="small">Bajo cada mes, su temporada. * Diciembre al día 28; el contorno punteado es el ritmo proyectado.</p></div>
- <details><summary>Ver los datos en tabla</summary><div class="card tw"><table><thead><tr><th>Mes de 2026</th><th>Temporada</th><th>Leads</th><th>Leads calificados</th><th>Conversión</th></tr></thead><tbody>${Y.map(w=>`<tr><td>${w.m}${w.parcial?' *':''}</td><td>${w.temp}</td><td>${n(w.leads)}</td><td>${n(w.lc)}</td><td>${p(w.r)}</td></tr>`).join('')}</tbody></table></div></details>
- <h3>El trimestre evaluado, mes a mes</h3>
+ `<div class="cols"><div class="card tw">${trend()}<p class="small">Bajo cada mes, su temporada. * Diciembre al día 28; el contorno punteado es el ritmo proyectado.</p></div>
+ <div class="side"><h3>El trimestre evaluado, mes a mes</h3>
  ${strip(M.map(m=>[n(m.leads),m.m+(m.parcial?' *':'')+(m.leads>=D.meta?' <span class="pill good">▲ Sobre la meta</span>':' <span class="pill warn">◐ Ritmo de '+n(X.ritmoMes)+'</span>'),p(m.r)+' de conversión, '+n(m.lc)+' leads calificados']))}
- <p class="small">Promedio del trimestre: ${n(X.avg3)} leads al mes.</p>
- <div class="note win"><b>Lo que logramos</b>${p(X.per.b.d.lcpd/X.per.a.d.lcpd-1,0)} más leads calificados por día que el trimestre anterior.</div>`);
+ <p class="small">Promedio del trimestre: ${n(X.avg3)} leads al mes.</p></div></div>
+ <details><summary>Ver los datos en tabla</summary><div class="card tw"><table><thead><tr><th>Mes de 2026</th><th>Temporada</th><th>Leads</th><th>Leads calificados</th><th>Conversión</th></tr></thead><tbody>${Y.map(w=>`<tr><td>${w.m}${w.parcial?' *':''}</td><td>${w.temp}</td><td>${n(w.leads)}</td><td>${n(w.lc)}</td><td>${p(w.r)}</td></tr>`).join('')}</tbody></table></div></details>
+ <div class="note win"><b>Lo que logramos</b><em class="k">${p(X.per.b.d.lcpd/X.per.a.d.lcpd-1,0)} más leads calificados</em> por día que el trimestre anterior.</div>`);
 
 const evm=X.evm;
-h+=sec('quiebre','Anuncios','Los anuncios que más califican','Conversión de cada pieza frente al promedio de su mes.',
+h+=sec('quiebre','Anuncios','Los anuncios que <em class="k">más califican</em>','Conversión de cada pieza frente al promedio de su mes.',
  `<div class="grid g3">${D.adsMes.map(b=>{const m=M[b.i];return `<div class="card mes"><div class="mh"><span class="mv">${p(m.r)}</span><span class="ml"><b>${m.m}</b>${m.parcial?'conversión al día 28':'conversión del mes'}</span></div>${b.ads.map(a=>{const r=a[2]/a[1],k=a[0].indexOf(', '),up=r>m.r;return `<div class="ad${up?' up':''}"><span class="tag">${a[0].slice(0,k)}</span><span class="n">${a[0].slice(k+2)}</span><span class="r">${up?'▲ ':''}${p(r)}</span><span class="track"><i style="width:${Math.max(r/.22*100,1)}%"></i></span><span class="m">${n(a[1])} leads, ${a[2]} calificados${a[3]?` <span class="pill ${a[3]==='Evento'?'warn':'good'}">${a[3]}</span>`:''}</span></div>`;}).join('')}<p class="take"><b>Lectura</b>${b.txt}</p></div>`;}).join('')}</div>
- <div class="note win"><b>Lo que logramos</b>Subimos la conversión de ${p(M[0].r)} a ${p(M[2].r)} en tres meses.</div>`);
+ <div class="note win"><b>Lo que logramos</b>Subimos la conversión <em class="k">de ${p(M[0].r)} a ${p(M[2].r)}</em> en tres meses.</div>`);
 
 const cb=X.canBase.leads,chat=D.canales[4],ig=D.canales[2],cs=D.canales.slice().sort((x,y)=>y[3]-x[3]),ml=Math.max(...cs.map(c=>c[1])),mr=Math.max(...cs.map(c=>c[2]/c[1]));
-h+=sec('canales','Canales','Instagram es el canal que más clientes trae',
+h+=sec('canales','Canales','<em class="k">Instagram</em> es el canal que más clientes trae',
  `Octubre a diciembre. Ordenados por clientes y reservados.`,
- `<div class="card chan gc tw"><div class="crow hd"><span>Canal</span><span>Leads</span><span>Conversión</span><span>Clientes + reservados</span></div>${cs.map(c=>`<div class="crow"><span class="lb"><b>${c[0]}</b></span><span class="cell"><span class="trk"><i class="o" style="width:${c[1]/ml*100}%"></i></span><span class="val">${n(c[1])}</span></span><span class="cell"><span class="trk"><i style="width:${c[2]/c[1]/mr*100}%"></i></span><span class="val">${p(c[2]/c[1])}</span></span><span class="val big">${c[3]}</span></div>`).join('')}</div>
- <div class="grid g2"><div class="note"><b>Lo que logramos</b>Instagram: ${n(ig[2])} leads calificados y ${ig[3]} clientes o reservados.</div>
- <div class="note warn"><b>Siguiente oportunidad</b>El agente de WhatsApp trae el ${p(chat[1]/cb,0)} del volumen y convierte a ${p(chat[2]/chat[1])}. Subirlo es la mejora de mayor impacto.</div></div>`);
+ `<div class="cols"><div class="card chan gc tw"><div class="crow hd"><span>Canal</span><span>Leads</span><span>Conversión</span><span>Clientes + reservados</span></div>${cs.map(c=>`<div class="crow"><span class="lb"><b>${c[0]}</b></span><span class="cell"><span class="trk"><i class="o" style="width:${c[1]/ml*100}%"></i></span><span class="val">${n(c[1])}</span></span><span class="cell"><span class="trk"><i style="width:${c[2]/c[1]/mr*100}%"></i></span><span class="val">${p(c[2]/c[1])}</span></span><span class="val big">${c[3]}</span></div>`).join('')}</div>
+ <div class="side"><div class="note"><b>Lo que logramos</b>Instagram: ${n(ig[2])} leads calificados y ${ig[3]} clientes o reservados.</div>
+ <div class="note warn"><b>Siguiente oportunidad</b>El agente de WhatsApp trae el ${p(chat[1]/cb,0)} del volumen y convierte a ${p(chat[2]/chat[1])}. Subirlo es la mejora de mayor impacto.</div></div></div>`);
 
 const pr=D.proyectos.map(([nm,leads,inv,lc,txt])=>({nm,leads,inv,lc,txt,cpl:inv/leads,r:lc/leads})).sort((a,b)=>a.cpl-b.cpl),pinv=sum(pr,x=>x.inv),pmax=pr[pr.length-1];
-h+=sec('costo','Costo por lead',`Un lead cuesta entre ${usd(pr[0].cpl,2)} y ${usd(pmax.cpl,2)} según el proyecto`,'Inversión de octubre a diciembre, del proyecto más económico al más costoso. Cifras ilustrativas.',
- `<div class="card cost3">${pr.map(c=>`<div><span class="tag">Proyecto</span><h3>${c.nm}</h3><div class="v">${usd(c.cpl,2)}</div><p class="s">por lead</p><p class="s">${usd(c.inv)} invertidos, ${n(c.leads)} leads</p><p class="act"><b>${p(c.r)} califica</b>${c.txt}</p></div>`).join('')}</div>
- <div class="note warn"><b>Cómo leerlo</b>El lead más barato no siempre es el mejor: ${pmax.nm} cuesta más por lead, pero califica ${dec(pmax.r/pr[0].r,1).replace(',0','')} veces más que ${pr[0].nm}.</div>
- <p class="small">Inversión total del trimestre: ${usd(pinv)}. Costo promedio: ${usd(pinv/sum(pr,x=>x.leads),2)} por lead.</p>`);
+h+=sec('costo','Costo por lead',`Un lead cuesta <em class="k">entre ${usd(pr[0].cpl,2)} y ${usd(pmax.cpl,2)}</em> según el proyecto`,'Inversión de octubre a diciembre, del proyecto más económico al más costoso. Cifras ilustrativas.',
+ `<div class="cols"><div class="card cost3">${pr.map(c=>`<div><span class="tag">Proyecto</span><h3>${c.nm}</h3><div class="v">${usd(c.cpl,2)}</div><p class="s">por lead</p><p class="s">${usd(c.inv)} invertidos, ${n(c.leads)} leads</p><p class="act"><b>${p(c.r)} califica</b>${c.txt}</p></div>`).join('')}</div>
+ <div class="side"><div class="note warn"><b>Cómo leerlo</b>El lead más barato no siempre es el mejor: ${pmax.nm} cuesta más por lead, pero califica ${dec(pmax.r/pr[0].r,1).replace(',0','')} veces más que ${pr[0].nm}.</div>
+ <p class="small">Inversión total del trimestre: ${usd(pinv)}. Costo promedio: ${usd(pinv/sum(pr,x=>x.leads),2)} por lead.</p></div></div>`);
 
-h+=sec('comercial','Resultados comerciales',`${X.crD} clientes y reservados nacieron en digital`,
+h+=sec('comercial','Resultados comerciales',`<em class="k">${X.crD} clientes y reservados</em> nacieron en digital`,
  `Son el ${p(X.crD/X.crT,0)} del total. El cierre lo realiza ${C}.`,
- `<div class="card rows">${legend}${split('Clientes actuales',cr.dig.cli,cr.tot.cli)}${split('Reservados',cr.dig.res,cr.tot.res)}${split('Cliente + reservado',X.crD,X.crT)}
+ `<div class="cols c7"><div class="card rows">${legend}${split('Clientes actuales',cr.dig.cli,cr.tot.cli)}${split('Reservados',cr.dig.res,cr.tot.res)}${split('Cliente + reservado',X.crD,X.crT)}
  <h3 class="mid">Según el mes en que entró el lead</h3>${D.cohortes.map(c=>split('Leads de '+c.y,c.dig,c.tot)).join('')}
  <h3 class="mid">Lo que sigue en gestión comercial</h3>${split('Leads calificados activos',D.pipeline.dig,D.pipeline.tot)}</div>
- <div class="grid g2"><div class="note warn"><b>Al comparar</b>Los leads de diciembre aún están madurando: muchos todavía no reservan.</div>
- <div class="note"><b>Además</b>También medimos por qué se pierde cada lead, para mejorar mes a mes.</div></div>
- <div class="note win glow"><b>El siguiente reto</b>Sostener la tendencia y escalar lo que ya funciona.</div>
+ <div class="side"><div class="note warn"><b>Al comparar</b>Los leads de diciembre aún están madurando: muchos todavía no reservan.</div>
+ <div class="note"><b>Además</b>También medimos por qué se pierde cada lead, para mejorar mes a mes.</div>
+ <div class="note win glow"><b>El siguiente reto</b>Sostener la tendencia y <em class="k">escalar lo que ya funciona</em>.</div></div></div>
  <form class="card cta" id="cta" novalidate><div><h3 id="cta-h">¿Quieres que agreguemos algo más a tu reporte?</h3><p class="small">Escríbelo aquí y envíalo.</p></div>
  <div class="cta-f"><textarea id="pedido" rows="3" maxlength="2000" aria-labelledby="cta-h" placeholder="Por ejemplo: quiero ver el detalle por asesor comercial"></textarea><div class="cta-r"><button type="submit" id="cta-b">Enviar</button><button type="button" id="cta-copy" hidden>Copiar mensaje</button><span id="cta-st" role="status"></span></div></div></form>`);
 
@@ -536,7 +649,7 @@ document.addEventListener('focusout',()=>tip.style.display='none');
 
 
 /* movimiento: solo si la persona no pidió reducirlo */
-const h1=document.querySelector('h1');h1.innerHTML=h1.textContent.split(' ').map((w,i)=>`<span class="w" style="--i:${i}">${w}</span>`).join(' ');
+const h1=document.querySelector('h1');{let wi=0;h1.innerHTML=[...h1.childNodes].map(nd=>nd.textContent.split(' ').filter(Boolean).map(w=>`<span class="w${nd.nodeType===1?' k':''}" style="--i:${wi++}">${w}</span>`).join(' ')).join(' ');}
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 if(!calm&&'IntersectionObserver' in window){
   document.documentElement.classList.add('anim');
@@ -559,6 +672,103 @@ if(!calm&&'IntersectionObserver' in window){
 const links=[...document.querySelectorAll('#toc a')];
 const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)links.forEach(l=>{const on=l.getAttribute('href')==='#'+e.target.id;on?l.setAttribute('aria-current','true'):l.removeAttribute('aria-current');});},{rootMargin:'-20% 0px -70% 0px'});
 document.querySelectorAll('main section').forEach(s=>io.observe(s));
+
+/* asistente del reporte: responde con reglas sobre las cifras de esta página. No usa un modelo de IA y no envía nada a ningún servidor. */
+{
+const bot=document.getElementById('bot'),bp=document.getElementById('bot-p'),bl=document.getElementById('bot-log'),bc=document.getElementById('bot-ch'),bf=document.getElementById('bot-f'),bq=document.getElementById('bot-q');
+const nz=s=>' '+s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()+' ';
+const lst=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a[a.length-1];
+const low=s=>s.toLowerCase();
+const ADS=D.adsMes.flatMap(b=>b.ads.map(a=>{const k=a[0].indexOf(', ');return{proy:a[0].slice(0,k),nm:a[0].slice(k+2),leads:a[1],lc:a[2],r:a[2]/a[1],tag:a[3],mes:M[b.i]};}));
+const adTxt=a=>`<b>${a.nm}</b> de ${a.proy}, ${a.tag==='Evento'?'evento con '+n(a.leads)+' leads':p(a.r)+' de conversión con '+n(a.leads)+' leads'}`;
+const CAN=[[0,['sitio web',' sitio ',' web ']],[1,['tiktok','tik tok']],[2,['instagram',' insta ',' ig ']],[3,['facebook',' fb ']],[4,['whatsapp',' agente ',' wsp ']]];
+const PRO=[['Villas de Santay',['santay']],['Valle Norte',['valle norte',' valle ']],['Villa Blanca',['villa blanca',' blanca ']]];
+const Q={meta:'¿Cumplimos la meta?',canales:'¿Qué canal trae más clientes?',costo:'¿Cuánto cuesta un lead?',anuncios:'¿Qué anuncios califican más?',clientes:'¿Cuántos clientes nacieron en digital?',conversion:'¿Cómo va la conversión?',peso:'¿Cuánto pesa digital en el CRM?',siguiente:'¿Cuál es la siguiente oportunidad?',mes:'¿Cómo le fue a noviembre?',whatsapp:'¿Cómo rinde el agente de WhatsApp?',resumen:'Dame un resumen'};
+const byL=D.canales.slice().sort((a,b)=>b[1]-a[1]);
+const R={
+ resumen:()=>[`En el trimestre generamos <b>${n(dg.leads)} leads digitales</b>: <b>${n(X.avg3)} al mes</b>, sobre la meta de ${n(D.meta)}. De ellos, <b>${n(dg.lc)}</b> calificaron (${p(dg.r,2)}) y <b>${X.crD}</b> ya son clientes o reservados.`,'resumen',['meta','canales','clientes']],
+ meta:()=>{const ok=M.filter(m=>m.leads>=D.meta),pa=M.find(m=>m.parcial);return[`La meta es de <b>${n(D.meta)} leads al mes</b> y el trimestre promedia <b>${n(X.avg3)}</b>. ${lst(ok.map((m,i)=>(i?low(m.m):m.m)+' ('+n(m.leads)+')'))} la superan${pa?`; ${low(pa.m)} lleva ${n(pa.leads)} al día 28 y, a ese ritmo, cerraría en ${n(X.ritmoMes)}`:''}. En el año, ${X.sobre} de 12 meses superan la meta.`,'evolucion',['conversion','mes','canales']];},
+ mes:y=>[`<b>${y.m}</b>${y.parcial?' (al día 28)':''}: <b>${n(y.leads)} leads</b>, ${n(y.lc)} calificados y <b>${p(y.r)}</b> de conversión. Temporada ${y.temp}. ${y.parcial?`Va ${n(D.meta-y.leads)} por debajo de la meta con el mes aún abierto; a este ritmo cerraría en ${n(X.ritmoMes)}.`:y.leads>=D.meta?`Superó la meta de ${n(D.meta)} por ${n(y.leads-D.meta)} leads.`:`Quedó ${n(D.meta-y.leads)} leads por debajo de la meta de ${n(D.meta)}.`}`,y.ev?'evolucion':'evolucion',['meta','conversion',y.ev?'anuncios':'canales']],
+ mejorMes:()=>{const a=Y.reduce((x,y)=>y.leads>x.leads?y:x),c=Y.reduce((x,y)=>y.leads<x.leads?y:x),b=Y.reduce((x,y)=>y.r>x.r?y:x);return[`Por volumen, el mejor mes de 2026 es <b>${low(a.m)}</b>, con ${n(a.leads)} leads; el más bajo, ${low(c.m)}, con ${n(c.leads)}. Por calidad, <b>${low(b.m)}</b>, con ${p(b.r)} de conversión.`,'evolucion',['meta','conversion']];},
+ conversion:()=>[`La conversión de lead a lead calificado es de <b>${p(dg.r,2)}</b> en digital, frente a ${p(tt.r,2)} en el total del CRM. Subió de ${p(M[0].r)} en ${low(M[0].m)} a <b>${p(M[2].r)}</b> en ${low(M[2].m)}.`,'evolucion',['anuncios','canales','mes']],
+ peso:()=>[`Digital aporta el <b>${p(dg.leads/tt.leads)} de los leads</b> y el ${p(dg.lc/tt.lc)} de los leads calificados del CRM. También el <b>${p(X.crD/X.crT)}</b> de los clientes y reservados: ${X.crD} de ${X.crT}.`,'peso',['clientes','canales']],
+ otros:()=>[`Por otros orígenes llegaron <b>${n(X.fue.leads)} leads</b> y ${n(X.fue.lc)} calificados. Con digital, el CRM suma ${n(tt.leads)} leads y ${n(tt.lc)} calificados en el trimestre.`,'resumen',['peso','clientes']],
+ canales:()=>[`<b>${cs[0][0]}</b> es el canal que más clientes trae: ${cs[0][3]} clientes o reservados. Le siguen ${lst(cs.slice(1).map(c=>`${c[0]} (${c[3]})`))}. Por volumen lidera ${byL[0][0].startsWith('Agente')?'el a'+byL[0][0].slice(1):byL[0][0]}, con ${n(byL[0][1])} leads.`,'canales',['whatsapp','costo','siguiente']],
+ canal:c=>[`<b>${c[0]}</b>: ${n(c[1])} leads, ${n(c[2])} calificados (<b>${p(c[2]/c[1])}</b> de conversión) y <b>${c[3]}</b> clientes o reservados en el trimestre.${c===chat?` Trae el ${p(c[1]/cb,0)} del volumen digital; subir su conversión es la mejora de mayor impacto.`:c===cs[0]?' Es el canal que más clientes trae.':''}`,'canales',['canales',c===chat?'siguiente':'whatsapp','costo']],
+ costo:()=>[`Un lead cuesta entre <b>${usd(pr[0].cpl,2)}</b> en ${pr[0].nm} y <b>${usd(pmax.cpl,2)}</b> en ${pmax.nm}; ${pr[1].nm} queda en ${usd(pr[1].cpl,2)}. El promedio es de ${usd(pinv/sum(pr,x=>x.leads),2)} por lead. Son cifras ilustrativas.`,'costo',['anuncios','canales','conversion']],
+ inversion:()=>[`La inversión del trimestre es de <b>${usd(pinv)}</b>: ${lst(pr.map(c=>`${c.nm}, ${usd(c.inv)}`).map(s=>s.replace(', ',' con ')))}. Son cifras ilustrativas.`,'costo',['costo','canales']],
+ proyecto:nm=>{const c=pr.find(x=>x.nm===nm),ad=ADS.filter(a=>a.proy.startsWith(nm)&&a.tag!=='Evento').sort((a,b)=>b.r-a.r)[0];return[`<b>${c.nm}</b>: <b>${usd(c.cpl,2)} por lead</b>, con ${usd(c.inv)} invertidos y ${n(c.leads)} leads. Califica el <b>${p(c.r)}</b>. ${c.txt}${ad?` Su mejor anuncio: ${ad.nm}, con ${p(ad.r)} de conversión en ${low(ad.mes.m)}.`:''}`,'costo',['costo','anuncios','canales']];},
+ adsProy:nm=>{const a=ADS.filter(x=>x.proy.startsWith(nm));return[`Anuncios de <b>${nm}</b> en el trimestre: ${a.map(x=>`${adTxt(x)} en ${low(x.mes.m)}`).join('; ')}.`,'quiebre',['anuncios','costo']];},
+ anuncios:m=>{if(m){const a=ADS.filter(x=>x.mes===m);return[`En <b>${low(m.m)}</b> el promedio fue de ${p(m.r)}. ${a.map(adTxt).join('; ')}.`,'quiebre',['anuncios','conversion']];}
+  const t=ADS.filter(x=>x.tag!=='Evento').sort((a,b)=>b.r-a.r).slice(0,3);return[`Los anuncios que más califican: ${t.map(x=>`${adTxt(x)} en ${low(x.mes.m)}`).join('; ')}.`,'quiebre',['costo','conversion','canales']];},
+ evento:()=>[`El <b>${D.evento.nombre}</b> de Valle Norte, en ${low(X.evm.m)}, sumó <b>${n(D.evento.leads)} leads</b> con tres variantes de anuncio. El mes cerró con ${p(X.evm.r)} de conversión: sumó alcance sin bajar la calidad.`,'quiebre',['anuncios','mes']],
+ clientes:()=>[`<b>${X.crD} clientes y reservados</b> nacieron en digital: ${cr.dig.cli} clientes actuales y ${cr.dig.res} reservados. Son el <b>${p(X.crD/X.crT,0)}</b> de los ${X.crT} del total. Un reservado todavía no es una venta cerrada.`,'comercial',['canales','peso','siguiente']],
+ cohortes:()=>[`Clientes y reservados digitales sobre el total, según el mes en que entró el lead: ${D.cohortes.map(c=>`${c.y}, <b>${c.dig}</b> de ${c.tot}`).join('; ')}. Los leads de diciembre aún están madurando.`,'comercial',['clientes','canales']],
+ pipeline:()=>[`En gestión comercial siguen <b>${n(D.pipeline.tot)} leads calificados activos</b>; ${n(D.pipeline.dig)} son de origen digital, el ${p(D.pipeline.dig/D.pipeline.tot)}.`,'comercial',['clientes','siguiente']],
+ temporada:()=>{const g=t=>lst(Y.filter(y=>y.temp===t).map(y=>low(y.m)));return[`El volumen sube y baja con la temporada, entre ${n(Math.min(...Y.map(y=>y.leads)))} y ${n(Math.max(...Y.map(y=>y.leads)))} leads al mes. <b>Alta</b>: ${g('alta')}. <b>Media</b>: ${g('media')}. <b>Baja</b>: ${g('baja')}.`,'evolucion',['meta','mes']];},
+ anterior:()=>[`Frente al trimestre anterior, de julio a septiembre, digital genera <b>${p(X.per.b.d.lcpd/X.per.a.d.lcpd-1,0)} más leads calificados por día</b>.`,'evolucion',['conversion','meta']],
+ siguiente:()=>[`La mayor oportunidad está en el <b>agente de WhatsApp</b>: trae el ${p(chat[1]/cb,0)} del volumen y convierte a ${p(chat[2]/chat[1])}. Subir esa conversión es la mejora de mayor impacto. El reto: sostener la tendencia y escalar lo que ya funciona.`,'canales',['whatsapp','anuncios','costo']],
+ periodo:()=>[`El reporte cubre <b>${low(D.periodo)}</b>, con corte al ${D.corte}. Diciembre es un mes parcial.`,'resumen',['resumen','meta']],
+ def:()=>[`Un <b>lead calificado</b> es un contacto que ventas validó como oportunidad real. Un <b>reservado</b> todavía no es una venta cerrada.`,'resumen',['conversion','clientes']],
+ real:()=>[`No. Es un <b>reporte de muestra</b>: las cifras, los anuncios y los resultados son ficticios y no corresponden a datos reales de ${C}.`,null,['resumen','meta']],
+ quien:()=>[`${A} genera la demanda digital y ${C} cierra la venta. Este reporte mide el trabajo digital frente al total del CRM.`,'resumen',['resumen','peso']],
+ ayuda:()=>[`Puedo responder con las cifras de este reporte: leads y meta, conversión, canales, costo por proyecto, anuncios, y clientes y reservados. Prueba con una de estas preguntas.`,null,['meta','canales','costo','anuncios']],
+ gracias:()=>[`Con gusto. Si necesitas otra cifra del reporte, pregúntame.`,null,['resumen','siguiente']],
+ nada:()=>[`Eso no aparece en este reporte. Puedo responder sobre leads y meta, conversión, canales, costo por proyecto, anuncios, y clientes y reservados. Si quieres que lo agreguemos, pídelo en el formulario del final.`,'cta',['resumen','meta','canales']]
+};
+const resp=q0=>{const q=nz(q0),k=(...w)=>w.some(x=>q.includes(x));
+ const mes=Y.find(y=>q.includes(' '+low(y.m)+' ')||q.includes(' '+low(y.m).slice(0,3)+' '));
+ const can=CAN.find(c=>c[1].some(x=>q.includes(x))),pro=PRO.find(c=>c[1].some(x=>q.includes(x)));
+ const ad=k('anuncio','pieza','creativ','campan',' ads ',' ad ');
+ if(k('ficti',' real ',' reales ','de verdad','inventad','de muestra','son datos'))return R.real();
+ if(k('que es un','que es el','que significa','definicion','quiere decir','se refiere','que es lead','que es reserv')&&k('calificado','reservado'))return R.def();
+ if(k('asesor','vendedor','ejecutivo','seguidor','alcance','impresion',' clic',' ctr ',' roi ',' roas ','competencia','ganancia','ingreso','factur','utilidad','precio de la casa','precio de las casas'))return R.nada();
+ if(k('open house','evento'))return R.evento();
+ if(pro)return ad?R.adsProy(pro[0]):R.proyecto(pro[0]);
+ if(ad)return R.anuncios(mes&&mes.ev?M.find(m=>m.m===mes.m):null);
+ if(can)return R.canal(D.canales[can[0]]);
+ if(k('canal','redes','red social','plataforma','de donde'))return R.canales();
+ if(k('inversion','invert','invirt','presupuesto','gast'))return k('costo','cuesta','por lead')?R.costo():R.inversion();
+ if(k('costo','cuesta','cuestan',' cpl ','precio','caro','barato','economic','proyecto','urbanizacion'))return R.costo();
+ if(k('cohorte','entro el lead','mes de entrada')||(mes&&k('cliente','reserv','venta')))return R.cohortes();
+ if(k('mejor mes','peor mes','mes con mas','mes mas','que mes'))return R.mejorMes();
+ if(mes)return R.mes(mes);
+ if(k('en gestion','pipeline','activos','seguimiento','por cerrar','pendiente'))return R.pipeline();
+ if(k('cliente','reserv','venta','vendi','cierre','cerra','compra'))return R.clientes();
+ if(k('meta','objetivo','cumpl'))return R.meta();
+ if(k('temporada','estacional'))return R.temporada();
+ if(k('anterior','pasado','compar','crecimiento','crecio','crecimos'))return R.anterior();
+ if(k('otro origen','otros origenes','no digital','fuera de digital'))return R.otros();
+ if(k('cuantos leads','total de leads','leads totales','leads digitales','leads al mes','leads por mes'))return R.resumen();
+ if(k('peso','pesa','participacion','aporta','crm','mitad','digital'))return R.peso();
+ if(k('conversion','calidad','calific','tasa','conviert'))return R.conversion();
+ if(k('oportunidad','recomend','siguiente','mejorar','que sigue',' reto ','proximo','que hacer','que hacemos'))return R.siguiente();
+ if(k('periodo','fecha','corte','cuando','que meses','trimestre'))return R.periodo();
+ if(k('pra2','agencia','quien hace','quien genera','quien cierra','quien vende'))return R.quien();
+ if(k('lead','resumen','resultado','logr','como vamos','como nos fue','general','contacto','volumen'))return R.resumen();
+ if(k('gracias'))return R.gracias();
+ if(k('hola','buenas','buenos','ayuda','que puedes','que sabes'))return R.ayuda();
+ return R.nada();};
+const ARROW='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v11.5M5 11l5 5 5-5"/></svg>';
+const add=(cls,html,txt)=>{const d=document.createElement('div');d.className='msg '+cls;if(txt!=null)d.textContent=txt;else d.innerHTML=html;bl.append(d);bl.scrollTop=bl.scrollHeight;return d;};
+const chips=ks=>{bc.innerHTML=ks.map(x=>`<button type="button" class="chipq">${Q[x]}</button>`).join('');bc.scrollLeft=0;};
+const open=o=>{if(o===!bp.hidden)return;bp.hidden=!o;bot.dataset.open=o;bq.setAttribute('aria-expanded',o);
+  if(o&&!bl.childElementCount){add('a','Hola. Pregúntame por cualquier cifra de este reporte: <b>leads, meta, canales, costo por proyecto, anuncios o clientes</b>.');chips(['meta','canales','costo','anuncios']);}};
+let busy=0;
+const ask=q=>{if(busy)return;busy=1;open(true);add('u','',q);chips([]);const w=add('a','<span class="dots" aria-label="Buscando en el reporte"><i></i><i></i><i></i></span>');
+  setTimeout(()=>{const [t,s,more]=resp(q),nav=s==='cta'?'Ir al formulario':s?'Ver en el reporte: '+secs.find(x=>x.id===s).nav:'';
+    w.innerHTML=t+(s?`<br><button type="button" class="go" data-go="${s}">${ARROW}${nav}</button>`:'');chips(more.filter(x=>Q[x]!==q).slice(0,3));bl.scrollTop=bl.scrollHeight;busy=0;},calm?0:560);};
+const ph=()=>{bq.placeholder=innerWidth<560?'Pregúntale al reporte':'Pregúntale al reporte: leads, canales, costo…';};ph();addEventListener('resize',ph);
+bq.addEventListener('focus',()=>open(true));
+bq.addEventListener('input',()=>open(true));
+bf.addEventListener('submit',e=>{e.preventDefault();const q=bq.value.trim();if(!q){open(true);bq.focus();return;}bq.value='';ask(q);});
+document.getElementById('bot-x').addEventListener('click',()=>{open(false);bq.blur();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')open(false);});
+document.addEventListener('pointerdown',e=>{if(!bp.hidden&&!e.target.closest('#bot'))open(false);});
+bc.addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent);});
+bl.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;open(false);bq.blur();const t=document.getElementById(b.dataset.go);t.scrollIntoView();if(b.dataset.go==='cta')document.getElementById('pedido').focus({preventScroll:true});});
+if(window.visualViewport){const vv=visualViewport,kb=()=>bot.style.setProperty('--kb',Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop))+'px');vv.addEventListener('resize',kb);vv.addEventListener('scroll',kb);}
+}
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
