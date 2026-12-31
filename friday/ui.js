@@ -22,8 +22,8 @@ P.enTablero=(cur,S)=>{P.arbol=S;P.V.tab=cur.b;const h='b/'+cur.b+(cur.v!=='main'
 P.menuTableros=()=>{if(P.live)renderSide()};
 const irTarea=(id,ms)=>{location.hash=P.TAREAS;setTimeout(()=>P.openPanel(id),ms||60)};
 function syncCre(){const m=$('#main');if(!m)return;
-  if(isCre()&&irA){const f=marco();if(f){if(FT()){const l=f.contentWindow.location;l.replace(l.href.split('#')[0]+'#'+irA)}else f.src='creativos.html?v=18#'+irA}}
-  [['#cre',isCre(),'creativos.html?v=18'+(irA?'#'+irA:''),'Tableros'],['#cli',isCli(),'creativos.html?ws=clientes&v=18','Todos los clientes']].forEach(([s,on,src,tt])=>{const c=$(s);if(!c)return;if(on&&!c.firstChild)c.innerHTML=`<iframe src="${src}" title="${tt}"></iframe>`;if(on)c.style.height=Math.max(320,innerHeight-($('.top')?$('.top').offsetHeight:66))+'px';c.hidden=!on});
+  if(isCre()&&irA){const f=marco();if(f){if(FT()){const l=f.contentWindow.location;l.replace(l.href.split('#')[0]+'#'+irA)}else f.src='creativos.html?v=19#'+irA}}
+  [['#cre',isCre(),'creativos.html?v=19'+(irA?'#'+irA:''),'Tableros'],['#cli',isCli(),'creativos.html?ws=clientes&v=19','Todos los clientes']].forEach(([s,on,src,tt])=>{const c=$(s);if(!c)return;if(on&&!c.firstChild)c.innerHTML=`<iframe src="${src}" title="${tt}"></iframe>`;if(on)c.style.height=Math.max(320,innerHeight-($('.top')?$('.top').offsetHeight:66))+'px';c.hidden=!on});
   if(isCre())irA='';m.hidden=isFr()}
 addEventListener('resize',()=>{if(isFr())syncCre()});
 const isCli=()=>P.V.board==='clientes';const isMy=()=>P.V.board==='midia';const isEz=()=>P.V.board==='enfoque';const isSem=()=>P.V.board==='semana';const isDz=()=>P.V.board==='desempeno';
@@ -795,7 +795,7 @@ function renderBulk(){const s=P.V.sel||new Set(),sc=P.V.selC||new Set();[...s].f
   if(b.dataset.h!==html){b.innerHTML=html;b.dataset.h=html}}
 const bulkIds=()=>[...(P.V.sel||[])].filter(id=>P.S.cards[id]);
 $('#bulk').addEventListener('click',e=>{const a=e.target.closest('[data-bk]')?.dataset.bk;if(!a)return;const t=e.target.closest('[data-bk]'),ids=bulkIds();if(!ids.length)return;
-  if(a==='st')P.menu(t,P.STATES.map(s=>({v:s.k,label:s.n,c:s.c,ink:s.ink})),v=>{let n=0;ids.forEach(id=>{const c=P.S.cards[id];if(c&&c.st!==v){if(v==='review'&&P.checklist(c.dept).length){return}P.setStatus(c,v,null,1);n++}});P.toast(n+' movidos a '+P.ST[v].n+(v==='review'?'. Los que piden checklist se envían uno a uno.':''),null);P.onChange()},'Estado');
+  if(a==='st')P.menu(t,P.PICK.map(k=>P.ST[k]).map(s=>({v:s.k,label:s.n,c:s.c,ink:s.ink})),v=>{let n=0;ids.forEach(id=>{const c=P.S.cards[id];if(c&&c.st!==v){if(v==='review'&&P.checklist(c.dept).length){return}P.setStatus(c,v,null,1);n++}});P.toast(n+' movidos a '+P.ST[v].n+(v==='review'?'. Los que piden checklist se envían uno a uno.':''),null);P.onChange()},'Estado');
   if(a==='own')P.menu(t,P.members().map(m=>({v:m.id,html:`${P.av(m.id,'sm')} ${esc(m.name)} <small>${esc(P.areaN(m.area))}</small>`})),v=>{ids.forEach(id=>P.edit(P.S.cards[id],{owner:v,co:[]},'asignó a '+P.nm(v)));P.toast(ids.length+' asignados a '+P.first(v),null)},'Persona');
   if(a==='prio')P.menu(t,P.PRIOS.map(p=>({v:p.k,label:p.n,c:p.c,ink:p.ink})),v=>{ids.forEach(id=>P.edit(P.S.cards[id],{prio:v},'cambió la prioridad a '+P.prioN(v)))},'Prioridad');
   if(a==='wk'){ids.forEach(id=>{const c=P.S.cards[id];P.edit(c,c.due?{due:P.addD(c.due,7),start:P.addD(c.start,7),grp:''}:P.nextWk(c),'movió la fecha una semana')});P.toast(ids.length+' pasaron a la semana siguiente',null)}
