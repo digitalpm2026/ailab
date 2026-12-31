@@ -183,6 +183,9 @@ test "$(alta "$JD" "$EP" "$P256" "$AUTH")" = 200 && test "$(postc "$JD" salir "{
 
 # --- historial de eliminados ---
 entrar "$JD" beto@example.com >/dev/null
+# Las pruebas anteriores ya eliminaron cosas: se parte de un historial vacío para que cada caso vea solo lo suyo
+for L0 in $(get "$JA" papelera | py 'print(" ".join(x["lote"] for x in d["lotes"]))'); do test "$(postc "$JA" papelera_borrar "{\"lote\":\"$L0\"}")" = 200; done
+get "$JA" papelera | py 'assert d["lotes"]==[], d'
 test "$(getc "$NADA" papelera)" = 401 && test "$(getc "$JD" papelera)" = 403 && test "$(postc "$JD" recuperar '{"lote":"0123456789abcdef"}')" = 403 && test "$(postc "$JD" papelera_borrar '{"lote":"0123456789abcdef"}')" = 403 && ok "el historial de eliminados es solo para administradores"
 post "$JA" escribir '{"v":0,"ops":[{"c":"mw","i":"wz","o":"set","d":{"name":"Espacio","tree":[{"b":"bz0"},{"f":"Carpeta","id":"fz","kids":["bz1"]}]}},{"c":"mb","i":"bz0","o":"set","d":{"ws":"wz","name":"Queda","groups":[]}},{"c":"mb","i":"bz1","o":"set","d":{"ws":"wz","name":"Campañas demo","groups":[],"set":{}}},{"c":"mi","i":"iz1","o":"set","d":{"b":"bz1","n":"Café Aurora","v":{}}},{"c":"mi","i":"iz2","o":"set","d":{"b":"bz1","n":"Pieza","p":"iz1","v":{}}}]}' | py 'assert d["rechazadas"]==[], d'
 # Beto, que no administra, elimina el tablero como lo hace Friday: en varias tandas y sacándolo de la lista
