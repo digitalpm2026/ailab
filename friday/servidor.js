@@ -177,7 +177,9 @@
     /* Historial de eliminados: solo responde a las cuentas administradoras */
     papelera: async () => { if (!cuenta || !cuenta.admin) return null; const r = await pedir('papelera'); return r.s === 200 ? r.d : null; },
     recuperar: async lote => { const r = await pedir('recuperar', { body: { lote } }); if (r.s === 200) { try { ahora(); } catch (e) {} } return r.s === 200 ? r.d : null; },
-    papeleraBorrar: async lote => (await pedir('papelera_borrar', { body: { lote } })).s === 200
+    papeleraBorrar: async lote => (await pedir('papelera_borrar', { body: { lote } })).s === 200,
+    /* Panel de KPIs: el servidor solo responde a las cuentas administradoras */
+    kpis: async (a, o) => /^kpis(_[a-z]+)?$/.test(a) && cuenta && cuenta.admin ? pedir(a, o) : { s: 403, d: {} }
   };
 
   /* ---------- pantalla de ingreso ---------- */

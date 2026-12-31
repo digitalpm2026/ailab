@@ -1,6 +1,7 @@
 <?php
 /* Pra2media Friday · rutas del servidor. Todas responden JSON y solo atienden a la propia página de Friday.
-   ?a=yo · codigo · entrar · salir · sync · escribir · cuentas · perfiles · push_clave · push_alta · push_baja · push_prueba */
+   ?a=yo · codigo · entrar · salir · sync · escribir · cuentas · perfiles · push_clave · push_alta · push_baja · push_prueba
+   · kpis · kpis_historial · kpis_cargar · kpis_guardar (solo administradores) */
 require __DIR__ . '/_servidor.php';
 
 f_cabeceras();
@@ -201,6 +202,29 @@ try {
       if (!$k) f_json(503, ['error' => 'sin_push']);
       $n = f_push_a_cuenta($c['id'], ['t' => 'Pra2media Friday', 'b' => 'Así te llegan los avisos de Friday', 'u' => f_origen() . '/friday/', 'g' => 'prueba'], $k, microtime(true) + 8);
       f_json(200, ['enviados' => $n]);
+    }
+
+    /* Panel de KPIs: lo leen y lo cambian solo las cuentas administradoras. El permiso se comprueba aquí, en cada lectura y cada escritura. */
+    case 'kpis':
+    case 'kpis_historial': {
+      f_solo_friday(false);
+      $c = f_sesion();
+      if (!$c) f_json(401, ['error' => 'sin_sesion']);
+      if ((int) $c['admin'] !== 1) f_json(403, ['error' => 'permiso']);
+      require __DIR__ . '/_kpis.php';
+      if ($a === 'kpis') f_json(200, k_todo($c));
+      f_json(200, ['historial' => k_historial((string) ($_GET['tipo'] ?? 'metrica'), (string) ($_GET['ref'] ?? ''))]);
+    }
+    case 'kpis_cargar':
+    case 'kpis_guardar': {
+      f_solo_friday(true);
+      $c = f_sesion();
+      if (!$c) f_json(401, ['error' => 'sin_sesion']);
+      if ((int) $c['admin'] !== 1) f_json(403, ['error' => 'permiso']);
+      require __DIR__ . '/_kpis.php';
+      $d = f_cuerpo(K_CUERPO_MAX);
+      $r = $a === 'kpis_cargar' ? k_cargar($c, $d) : k_guardar($c, $d);
+      f_json($r[0], $r[1]);
     }
 
     default:
