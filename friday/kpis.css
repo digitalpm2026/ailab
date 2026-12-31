@@ -59,6 +59,32 @@
 .kz .btn.kz-b,.kz-d .btn.kz-b{height:34px;padding:0 13px;background:rgba(127,127,127,.14);color:var(--ink);font-size:13.5px}
 .kz .btn.kz-b:hover{background:rgba(127,127,127,.24)}
 
+/* Qué se puede editar: lápiz en cada fila, dato que se resalta al pasar y la guía «Cómo editar» */
+.kz-i{width:14px;height:14px;flex:none}
+.kz .btn.kz-b{display:inline-flex;align-items:center;gap:7px}
+.kz-tr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kz-eb{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;min-width:30px;padding:0 8px;border:0;border-radius:8px;background:rgba(127,127,127,.16);color:var(--ink);font:inherit;font-size:13.5px;cursor:pointer;text-decoration:none;vertical-align:top;margin-right:4px;transition:background .15s}
+.kz-eb:last-child{margin-right:0}
+.kz-eb span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.kz-eb:hover,.kz-t a.kz-eb:hover{background:var(--ink);color:var(--sup);text-decoration:none}
+.kz-row.bloq .kz-eb{color:var(--soft)}
+.kz-t td[data-foco],.kz-dl [data-fi]{position:relative;z-index:0}
+.kz-t td[data-foco]::after,.kz-dl [data-fi]::after{content:"";position:absolute;z-index:-1;inset:4px 5px 4px -8px;border-radius:8px;background:rgba(127,127,127,.15);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 22%,transparent);opacity:0;pointer-events:none;transition:opacity .12s}
+.kz-dl [data-fi]::after{inset:-8px -10px}
+@media(hover:hover){
+  .kz-row,.kz-dl [data-fi]{cursor:pointer}
+  .kz-row:hover .kz-eb{background:rgba(127,127,127,.32)}.kz-row:hover .kz-eb:hover{background:var(--ink)}
+  .kz-row[data-ir]:hover .kz-lnk{text-decoration:underline;text-underline-offset:3px}
+  .kz-t td[data-foco]:hover::after,.kz-dl [data-fi]:hover::after{opacity:1}
+}
+.kz-gu .cap{max-width:none}
+.kz-gl{list-style:none;margin:16px 0 2px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 24px}
+.kz-gl li{display:flex;gap:11px;align-items:flex-start;min-width:0}
+.kz-gi{flex:none;width:30px;height:30px;border-radius:8px;background:rgba(127,127,127,.16);display:grid;place-items:center;color:var(--ink)}
+.kz-gl b{display:block;font-weight:600;font-size:14.5px;line-height:1.3;margin-top:1px}
+.kz-gl p{margin:3px 0 0;color:var(--soft);font-size:13.5px;line-height:1.45}
+.kz .cap.kz-ay{display:flex;align-items:center;gap:8px;margin:0 2px;font-size:14px}
+
 /* Una persona */
 .kz-volver{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--soft)}
 .kz-volver a{color:var(--soft);text-decoration:underline;text-underline-offset:3px}.kz-volver a:hover{color:var(--ink)}
@@ -132,9 +158,12 @@ dialog.kz-d{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 32px);o
   .kz-fil input,.kz-fil select{height:44px;font-size:16px}
   .kz .btn.kz-b,.kz-fil .btn,.kz-seg a,.kz .btn.main,.kz-f .btn{height:44px}
   .kz-n .kz-lnk{display:inline-flex;align-items:center;min-height:44px}
+  .kz-eb{height:44px;min-width:44px;padding:0 16px;margin-right:6px;font-size:15px}.kz-eb span{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
+  .kz-gl{grid-template-columns:minmax(0,1fr);gap:14px}.kz-tr{width:100%}.kz-tr .kz-seg{flex:1}.kz-tr .kz-seg a{flex:1;justify-content:center}
   .kz-apb{flex:1 1 100%}.kz-apb .btn{width:100%;justify-content:center}
   .kz textarea,.kz-d textarea,.kz-d input[type=text],.kz-d input[type=number],.kz-d select{font-size:16px;min-height:44px}
   .kz-ft{justify-content:stretch}.kz-ft .btn{flex:1 1 auto;justify-content:center;height:44px}.kz-sp{display:none}
   .kz-f .x{width:44px;height:44px}
 }
-@media(prefers-reduced-motion:reduce){.kz-bar i{transition:none}}
+@media(min-width:761px) and (max-width:1100px){.kz-gl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.kz-bar i,.kz-eb,.kz-t td[data-foco]::after,.kz-dl [data-fi]::after{transition:none}}

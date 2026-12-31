@@ -66,26 +66,45 @@
     : r.d.error === 'formato' ? `Revisa «${CAMPO[r.d.campo] || r.d.campo || 'los datos'}»${r.d.en ? ' en ' + r.d.en : ''}: ese valor no es válido.` : r.d.error === 'no_esta' ? 'Eso ya no existe. Recarga la página.' : 'No se pudo guardar. Inténtalo otra vez.';
 
   /* ---------- piezas ---------- */
+  const ico = d => `<svg class="kz-i" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const IC = { lapiz: ico('<path d="M10.8 2.7a1.45 1.45 0 0 1 2.05 0l.45.45a1.45 1.45 0 0 1 0 2.05L6 12.5l-3.2.7.7-3.2z"/><path d="M9.6 3.9l2.5 2.5"/>'), candado: ico('<rect x="3.2" y="7.2" width="9.6" height="6.2" rx="1.6"/><path d="M5.5 7.2V5.3a2.5 2.5 0 0 1 5 0v1.9"/>'),
+    ir: ico('<path d="M6 3.5l4.5 4.5L6 12.5"/>'), mas: ico('<path d="M8 3.2v9.6M3.2 8h9.6"/>'), orden: ico('<path d="M5 12.5v-9M2.6 5.6L5 3.2l2.4 2.4M11 3.5v9M8.6 10.4l2.4 2.4 2.4-2.4"/>'),
+    persona: ico('<circle cx="8" cy="5.4" r="2.6"/><path d="M2.9 13.4a5.1 5.1 0 0 1 10.2 0"/>'), hoja: ico('<rect x="3" y="2.2" width="10" height="11.6" rx="1.8"/><path d="M5.6 5.6h4.8M5.6 8h4.8M5.6 10.4h2.8"/>'), ayuda: ico('<circle cx="8" cy="8" r="6"/><path d="M6.3 6.3a1.8 1.8 0 1 1 2.6 1.6c-.6.3-.9.7-.9 1.3"/><path d="M8 11.4v.1"/>') };
+  /* La guía se muestra hasta que la persona pulsa «Entendido»; se vuelve a abrir con «Cómo editar». En el teléfono empieza cerrada, para no tapar la lista. */
+  const GK = 'friday.kpis.guia';
+  let guia = (() => { try { const g = localStorage.getItem(GK); return g === null ? innerWidth > 760 : g !== '0'; } catch (e) { return true; } })();
+  const guiaHtml = () => `<section class="kz-card kz-gu" id="kzGuia" aria-label="Cómo editar"><div class="kz-gh"><div><h2>Cómo editar</h2><p class="cap">Duplicar, archivar, pedir un cambio y aprobar están dentro de cada métrica.</p></div><button type="button" class="btn kz-b" data-kz="guia">Entendido</button></div>
+      <ul class="kz-gl">
+        <li><span class="kz-gi">${IC.lapiz}</span><div><b>Una métrica</b><p>Abre a la persona y toca el lápiz de la fila, o directamente el dato que quieres cambiar: meta, fecha límite o puntos. Cambia lo que necesites y pulsa «Guardar».</p></div></li>
+        <li><span class="kz-gi">${IC.mas}</span><div><b>Agregar una métrica</b><p>Con «Agregar métrica», en el grupo que corresponda: cada mes, cada trimestre o cada año.</p></div></li>
+        <li><span class="kz-gi">${IC.orden}</span><div><b>Cambiar el orden</b><p>Con las flechas ↑ ↓ de cada fila. Se guarda al momento.</p></div></li>
+        <li><span class="kz-gi">${IC.candado}</span><div><b>Una métrica aprobada</b><p>Está bloqueada. Ábrela y pulsa «Reabrir»: vuelve a borrador y ya se puede editar.</p></div></li>
+        <li><span class="kz-gi">${IC.persona}</span><div><b>Los datos de la persona</b><p>Con «Editar ficha»: cargo, área, objetivo, quién la revisa y su cuenta de Friday.</p></div></li>
+        <li><span class="kz-gi">${IC.hoja}</span><div><b>Metas y reglas de la agencia</b><p>En «Agencia y reglas» se escribe directo en las casillas. Cada sección tiene su «Guardar».</p></div></li>
+      </ul></section>`;
   const pill = m => m.archivada ? '<span class="kz-p x">Archivada</span>' : `<span class="kz-p ${m.estado === 'aprobada' ? 'a' : m.estado === 'por_cambiar' ? 'c' : 'b'}">${ESTADO[m.estado] || m.estado}</span>`;
   const barra = (a, t) => `<span class="kz-bar" aria-hidden="true"><i style="width:${t ? Math.round(a / t * 100) : 0}%"></i></span>`;
   const avance = ms => { const a = ms.filter(m => m.estado === 'aprobada').length; return { a, t: ms.length, txt: `${a} de ${ms.length} aprobadas` }; };
   const cabecera = () => {
     const av = avance(activas()), todo = av.t > 0 && av.a === av.t;
     return `<div class="kz-top"><div><h1>KPIs del equipo</h1><p class="cap">Las métricas de cada persona para ${esc(String((K.config.anio || {}).v || 'el año'))}. Solo las ven y las cambian las cuentas administradoras.</p></div>
-      <div class="kz-seg" role="group" aria-label="Sección"><a href="#kpis" ${E.vista !== 'agencia' ? 'aria-current="page"' : ''}>Equipo</a><a href="#kpis/agencia" ${E.vista === 'agencia' ? 'aria-current="page"' : ''}>Agencia y reglas</a></div></div>
-      ${K.cargado ? `<div class="kz-card kz-av"><span class="kz-p ${todo ? 'a' : 'c'} g">${todo ? 'Todo aprobado' : 'Borrador, por aprobar'}</span><div class="kz-avt"><b>${av.a} de ${av.t}</b> métricas aprobadas${barra(av.a, av.t)}</div></div>` : ''}`;
+      <div class="kz-tr"><div class="kz-seg" role="group" aria-label="Sección"><a href="#kpis" ${E.vista !== 'agencia' ? 'aria-current="page"' : ''}>Equipo</a><a href="#kpis/agencia" ${E.vista === 'agencia' ? 'aria-current="page"' : ''}>Agencia y reglas</a></div>
+        ${K.cargado ? `<button type="button" class="btn kz-b" data-kz="guia" aria-expanded="${guia}" aria-controls="kzGuia">${IC.ayuda}Cómo editar</button>` : ''}</div></div>
+      ${K.cargado ? `<div class="kz-card kz-av"><span class="kz-p ${todo ? 'a' : 'c'} g">${todo ? 'Todo aprobado' : 'Borrador, por aprobar'}</span><div class="kz-avt"><b>${av.a} de ${av.t}</b> métricas aprobadas${barra(av.a, av.t)}</div></div>${guia ? guiaHtml() : ''}` : ''}`;
   };
-  const filaMetrica = (m, conPersona, i, n) => `<tr class="${m.archivada ? 'arch' : ''}">
+  const filaMetrica = (m, conPersona, i, n) => {
+    const bloq = m.estado === 'aprobada' || m.archivada, c = esc(m.codigo), nom = esc(m.nombre), ed = (k, que) => bloq ? '' : ` data-foco="${k}" title="Editar ${que}"`;
+    return `<tr class="kz-row${m.archivada ? ' arch' : ''}${bloq ? ' bloq' : ''}" data-c="${c}">
       ${conPersona ? `<td data-l="Persona"><a href="#kpis/p/${esc(m.persona_id)}">${esc(nomF(m.persona_id))}</a></td>` : ''}
-      <td data-l="Métrica" class="kz-n"><button type="button" class="kz-lnk" data-kz="abrir" data-c="${esc(m.codigo)}">${esc(m.nombre)}</button><small>${esc(m.codigo)}${m.estado === 'por_cambiar' && m.comentario ? ' · Por cambiar: ' + esc(m.comentario) : ''}</small></td>
-      <td data-l="Qué debe cumplir" class="kz-q">${esc(m.que_debe_cumplir)}</td>
-      <td data-l="Meta" class="kz-m">${esc(m.meta_texto)}</td>
-      <td data-l="Fecha límite">${esc(m.fecha_limite_texto)}</td>
-      <td data-l="Puntos" class="kz-pt">${num(m.puntos)}</td>
+      <td data-l="Métrica" class="kz-n"${ed('nombre', 'el nombre')}><button type="button" class="kz-lnk" data-kz="abrir" data-c="${c}">${nom}</button><small>${c}${m.estado === 'por_cambiar' && m.comentario ? ' · Por cambiar: ' + esc(m.comentario) : ''}</small></td>
+      <td data-l="Qué debe cumplir" class="kz-q"${ed('que_debe_cumplir', 'qué debe cumplir')}>${esc(m.que_debe_cumplir)}</td>
+      <td data-l="Meta" class="kz-m"${ed('meta_cumplir', 'la meta')}>${esc(m.meta_texto)}</td>
+      <td data-l="Fecha límite"${ed('v.tipo', 'la fecha límite')}>${esc(m.fecha_limite_texto)}</td>
+      <td data-l="Puntos" class="kz-pt"${ed('puntos', 'los puntos')}>${num(m.puntos)}</td>
       <td data-l="Estado">${pill(m)}</td>
-      ${conPersona ? '' : m.archivada ? `<td class="kz-ac"><button type="button" class="btn" data-kz="restaurar" data-c="${esc(m.codigo)}">Restaurar</button></td>`
-        : `<td class="kz-ac"><button type="button" class="kz-ib" data-kz="subir" data-c="${esc(m.codigo)}" aria-label="Subir «${esc(m.nombre)}»" ${i === 0 ? 'disabled' : ''}>↑</button><button type="button" class="kz-ib" data-kz="bajar" data-c="${esc(m.codigo)}" aria-label="Bajar «${esc(m.nombre)}»" ${i === n - 1 ? 'disabled' : ''}>↓</button></td>`}</tr>`;
-  const tabla = (ms, conPersona) => `<div class="kz-tw"><table class="kz-t"><thead><tr>${conPersona ? '<th>Persona</th>' : ''}<th>Métrica</th><th>Qué debe cumplir</th><th>Meta</th><th>Fecha límite</th><th>Puntos</th><th>Estado</th>${conPersona ? '' : '<th><span class="sr">Orden</span></th>'}</tr></thead><tbody>${ms.map((m, i) => filaMetrica(m, conPersona, i, ms.length)).join('')}</tbody></table></div>`;
+      <td class="kz-ac">${m.archivada ? (conPersona ? '' : `<button type="button" class="btn" data-kz="restaurar" data-c="${c}">Restaurar</button>`)
+        : `<button type="button" class="kz-eb" data-kz="abrir" data-c="${c}" title="${bloq ? 'Aprobada: ábrela y pulsa «Reabrir» para cambiarla' : 'Editar esta métrica'}" aria-label="${bloq ? 'Ver' : 'Editar'} «${nom}»">${bloq ? IC.candado : IC.lapiz}<span>${bloq ? 'Ver' : 'Editar'}</span></button>${conPersona ? '' : `<button type="button" class="kz-ib" data-kz="subir" data-c="${c}" title="Subir" aria-label="Subir «${nom}»" ${i === 0 ? 'disabled' : ''}>↑</button><button type="button" class="kz-ib" data-kz="bajar" data-c="${c}" title="Bajar" aria-label="Bajar «${nom}»" ${i === n - 1 ? 'disabled' : ''}>↓</button>`}`}</td></tr>`; };
+  const tabla = (ms, conPersona) => `<div class="kz-tw"><table class="kz-t"><thead><tr>${conPersona ? '<th>Persona</th>' : ''}<th>Métrica</th><th>Qué debe cumplir</th><th>Meta</th><th>Fecha límite</th><th>Puntos</th><th>Estado</th><th><span class="sr">${conPersona ? 'Editar' : 'Editar y ordenar'}</span></th></tr></thead><tbody>${ms.map((m, i) => filaMetrica(m, conPersona, i, ms.length)).join('')}</tbody></table></div>`;
 
   /* ---------- Equipo ---------- */
   const vistaEquipo = () => {
@@ -104,14 +123,15 @@
       return filtros + `<section class="kz-card"><h2>${pl(ms.length, 'métrica coincide', 'métricas coinciden')}</h2>${ms.length ? tabla(ms, true) : '<p class="kz-vac">Ninguna métrica coincide. Prueba con otra palabra o quita un filtro.</p>'}</section>`;
     }
     const filas = fs.map(f => { const ms = deP(f.id), av = avance(ms), s = sumaMes(f.id), mb = miembro(f), ok = Math.abs(s - 100) < 0.005;
-      return `<tr><td data-l="Persona" class="kz-n"><a class="kz-lnk" href="#kpis/p/${esc(f.id)}">${esc(f.nombre)}</a><small>${esc(f.cargo)}</small></td>
+      return `<tr class="kz-row" data-ir="#kpis/p/${esc(f.id)}" title="Abrir las métricas de ${esc(f.nombre)}"><td data-l="Persona" class="kz-n"><a class="kz-lnk" href="#kpis/p/${esc(f.id)}">${esc(f.nombre)}</a><small>${esc(f.cargo)}</small></td>
         <td data-l="Área">${esc(f.area)}</td><td data-l="La revisa">${esc(nomF(f.revisor_id)) || '<span class="dim">Sin revisor</span>'}</td>
         <td data-l="Métricas" class="kz-pt">${ms.length}</td>
         <td data-l="Puntos del mes"><span class="${ok ? '' : 'kz-al'}">${num(s)} de 100</span>${ok ? '' : `<small class="kz-al">${s < 100 ? 'Faltan ' + num(100 - s) : 'Sobran ' + num(s - 100)}</small>`}</td>
         <td data-l="Aprobación" class="kz-avc">${esc(av.txt)}${barra(av.a, av.t)}</td>
-        <td data-l="Cuenta de Friday">${mb ? esc(mb.name) : '<span class="kz-al">Sin vincular</span>'}</td></tr>`; }).join('');
-    return filtros + `<section class="kz-card"><h2>Equipo</h2><p class="cap">${pl(fs.length, 'ficha', 'fichas')}. Abre una persona para revisar, editar y aprobar sus métricas.</p>
-      <div class="kz-tw"><table class="kz-t kz-eq"><thead><tr><th>Persona</th><th>Área</th><th>La revisa</th><th>Métricas</th><th>Puntos del mes</th><th>Aprobación</th><th>Cuenta de Friday</th></tr></thead><tbody>${filas}</tbody></table></div></section>`;
+        <td data-l="Cuenta de Friday">${mb ? esc(mb.name) : '<span class="kz-al">Sin vincular</span>'}</td>
+        <td class="kz-ac"><a class="kz-eb" href="#kpis/p/${esc(f.id)}" aria-label="Abrir las métricas de ${esc(f.nombre)}"><span>Abrir métricas</span>${IC.ir}</a></td></tr>`; }).join('');
+    return filtros + `<section class="kz-card"><h2>Equipo</h2><p class="cap">${pl(fs.length, 'ficha', 'fichas')}. Toca una persona para revisar, editar y aprobar sus métricas.</p>
+      <div class="kz-tw"><table class="kz-t kz-eq"><thead><tr><th>Persona</th><th>Área</th><th>La revisa</th><th>Métricas</th><th>Puntos del mes</th><th>Aprobación</th><th>Cuenta de Friday</th><th><span class="sr">Abrir</span></th></tr></thead><tbody>${filas}</tbody></table></div></section>`;
   };
 
   /* ---------- Una persona ---------- */
@@ -122,13 +142,13 @@
     const falta = av.t - av.a, porQue = mia ? 'Son tus métricas: las aprueba otro administrador.' : !ok ? `Las métricas del mes suman ${num(s)} puntos. Deben sumar 100.` : !falta ? 'Ya están todas aprobadas.' : '';
     const grupos = FREC.map(([k, t]) => { const g = ms.filter(m => m.frecuencia === k), sg = Math.round(g.reduce((x, m) => x + (+m.puntos || 0), 0) * 100) / 100;
       const nota = k === 'mensual' ? (ok ? `<span class="kz-ok">Suman 100 puntos</span>` : `<span class="kz-al" role="status">Suman ${num(sg)} puntos: ${sg < 100 ? 'faltan ' + num(100 - sg) : 'sobran ' + num(sg - 100)} para llegar a 100</span>`) : `<span class="dim">Suman ${num(sg)} puntos</span>`;
-      return `<section class="kz-card"><div class="kz-gh"><div><h2>${t}</h2><p class="cap">${pl(g.length, 'métrica', 'métricas')} · ${nota}</p></div><button type="button" class="btn kz-b" data-kz="nueva" data-f="${k}">Agregar métrica</button></div>
+      return `<section class="kz-card"><div class="kz-gh"><div><h2>${t}</h2><p class="cap">${pl(g.length, 'métrica', 'métricas')} · ${nota}</p></div><button type="button" class="btn kz-b" data-kz="nueva" data-f="${k}">${IC.mas}Agregar métrica</button></div>
         ${g.length ? tabla(g, false) : '<p class="kz-vac">Todavía no hay métricas aquí.</p>'}</section>`; }).join('');
     return `<nav class="kz-volver" aria-label="Ruta"><a href="#kpis">Equipo</a><span aria-hidden="true">/</span><span>${esc(f.nombre)}</span></nav>
-      <section class="kz-card kz-fi"><div class="kz-gh"><div><h2 class="kz-nom">${esc(f.nombre)}</h2><p class="cap">${esc([f.cargo, f.area].filter(Boolean).join(' · '))}</p></div><button type="button" class="btn kz-b" data-kz="ficha">Editar ficha</button></div>
-        <dl class="kz-dl"><div><dt>Objetivo clave</dt><dd>${esc(f.objetivo_clave) || '<span class="dim">Sin definir</span>'}</dd></div>
-        <div><dt>La revisa</dt><dd>${esc(nomF(f.revisor_id)) || '<span class="dim">Sin revisor</span>'}</dd></div>
-        <div><dt>Cuenta de Friday</dt><dd>${mb ? esc(mb.name) : '<span class="kz-al">Sin vincular</span>'}</dd></div></dl>
+      <section class="kz-card kz-fi"><div class="kz-gh"><div><h2 class="kz-nom">${esc(f.nombre)}</h2><p class="cap">${esc([f.cargo, f.area].filter(Boolean).join(' · '))}</p></div><button type="button" class="btn kz-b" data-kz="ficha">${IC.lapiz}Editar ficha</button></div>
+        <dl class="kz-dl"><div data-fi="objetivo_clave" title="Editar el objetivo clave"><dt>Objetivo clave</dt><dd>${esc(f.objetivo_clave) || '<span class="dim">Sin definir</span>'}</dd></div>
+        <div data-fi="revisor_id" title="Cambiar quién la revisa"><dt>La revisa</dt><dd>${esc(nomF(f.revisor_id)) || '<span class="dim">Sin revisor</span>'}</dd></div>
+        <div data-fi="miembro" title="Cambiar la cuenta de Friday"><dt>Cuenta de Friday</dt><dd>${mb ? esc(mb.name) : '<span class="kz-al">Sin vincular</span>'}</dd></div></dl>
         <div class="kz-ap"><div class="kz-avt"><b>${av.a} de ${av.t}</b> métricas aprobadas${barra(av.a, av.t)}</div>
           <div class="kz-apb"><button type="button" class="btn main" data-kz="aprobar-todas" ${porQue ? 'disabled aria-describedby="kzPq"' : ''}>Aprobar todas las de ${esc(f.nombre.split(' ')[0])}</button>${porQue ? `<p class="cap" id="kzPq">${esc(porQue)}</p>` : ''}</div></div></section>
       ${grupos}
@@ -149,6 +169,7 @@
         ${pj.trimestral ? `<li>Cada trimestre: ${esc(String(pj.trimestral.promedio_mensual))} de cada 100 puntos salen del promedio de sus meses y ${esc(String(pj.trimestral.metricas_trimestrales))} de las métricas trimestrales.</li>` : ''}
         ${pj.anual ? `<li>Cada año: ${esc(String(pj.anual.promedio_trimestral))} de cada 100 puntos salen del promedio de sus trimestres y ${esc(String(pj.anual.metricas_anuales))} de las métricas anuales.</li>` : ''}
         ${mesTxt ? `<li>El primer mes con puntaje es ${esc(mesTxt)}${en ? '; enero es ' + esc(String(en)) : ''}.</li>` : ''}</ul></section>` : ''}
+      <p class="cap kz-ay">${IC.lapiz}Escribe directamente en las casillas. Cada sección se guarda con su botón «Guardar».</p>
       ${secciones}
       <section class="kz-card"><h2>Aprobación</h2><label class="kz-ck"><input type="checkbox" data-kz-aj="aprobar_propias" ${K.ajustes.aprobar_propias ? 'checked' : ''}><span>Permitir que un administrador apruebe sus propias métricas<small>Apagado, las métricas de cada administrador las aprueba otro administrador.</small></span></label><p class="kz-msg" role="status" data-msg="ajustes"></p></section>
       ${cargaHtml(false)}`;
@@ -244,9 +265,12 @@
   const histHtml = h => h.length ? `<ol class="kz-hl">${h.map(x => `<li><span>${esc(x.por || 'Alguien')} · ${esc(hora(x.en))}${x.version ? ' · versión ' + x.version : ''}</span><b>${esc(CAMPO[x.campo] || x.campo)}</b>${x.campo === 'creada' ? ' · ' + esc(String(x.despues || '')) : `: <s>${esc(valor(x.campo, x.antes))}</s> <span aria-hidden="true">→</span><span class="sr"> cambió a </span> ${esc(valor(x.campo, x.despues))}`}</li>`).join('')}</ol>` : '<p class="cap">Todavía no hay cambios.</p>';
   const pintaDlg = foco => { const d = ventana(), y = d.scrollTop; d.innerHTML = formMetrica(); d.scrollTop = y; if (foco) { const n = d.querySelector(`[data-w="${foco}"]`); if (n) n.focus({ preventScroll: true }); } };
   const msg = (t, mal) => { const m = dlg && dlg.querySelector('#kzMsg'); if (m) { m.textContent = t || ''; m.classList.toggle('mal', !!mal); if (t) m.scrollIntoView({ block: 'nearest' }); } };
-  const abrir = (m, nueva) => {
+  /* Al tocar un dato de la fila, la ventana se abre con ese campo a la vista. En pantallas táctiles no se enfoca, para no levantar el teclado sin pedirlo. */
+  const enfoca = (raiz, ...sels) => { const n = sels.map(q => raiz.querySelector(q)).find(Boolean); if (!n) return; n.scrollIntoView({ block: 'center' }); if (matchMedia('(hover:hover)').matches) { n.focus({ preventScroll: true }); if (n.type === 'number') try { n.select(); } catch (e) {} } };
+  const abrir = (m, nueva, foco) => {
     O = JSON.parse(JSON.stringify(m)); W = JSON.parse(JSON.stringify(m)); modo = nueva ? 'nueva' : 'editar'; pedirCambio = false; conflicto = null; hist = null;
     pintaDlg(); const d = ventana(); if (!d.open) d.showModal(); d.scrollTop = 0;
+    if (foco) enfoca(d, `[data-w="${foco}"]:not([disabled])`, '[data-w="tipo_calculo"]:not([disabled])');
     if (!nueva) pedir('kpis_historial', { q: '&tipo=metrica&ref=' + encodeURIComponent(m.codigo) }).then(r => { if (!W || W.codigo !== m.codigo) return; hist = r.s === 200 ? (r.d.historial || []) : []; const n = dlg.querySelector('#kzHist'); if (n) n.innerHTML = histHtml(hist); });
   };
   const nuevaMetrica = frec => abrir({ codigo: '', persona_id: E.persona, frecuencia: frec, estado: 'borrador', version: 1, archivada: false, nombre: '', que_debe_cumplir: '', tipo_calculo: 'cumplidos_de_total', que_se_cuenta: '', que_forma_el_total: null, meta_cumplir: 1, meta_de_cada: 1, total_fijo: null, meta_texto: 'Todos', puntos: 0, se_registra: 'al_cierre', fecha_limite_texto: '',
@@ -311,7 +335,7 @@
   });
 
   /* ---------- ventana: la ficha ---------- */
-  const abrirFicha = f => { const d = ventana(), ocup = K.fichas.filter(x => x.id !== f.id && x.miembro).map(x => x.miembro); W = null; modo = 'ficha';
+  const abrirFicha = (f, foco) => { const d = ventana(), ocup = K.fichas.filter(x => x.id !== f.id && x.miembro).map(x => x.miembro); W = null; modo = 'ficha';
     d.innerHTML = `<form class="dlg kz-f" data-ficha="${esc(f.id)}" data-rev="${f.rev}" novalidate><div class="dhead"><div><h2>Editar ficha</h2><p class="cap" style="margin:4px 0 0">${esc(f.nombre)}</p></div><button type="button" class="x" data-kf="cerrar" aria-label="Cerrar">×</button></div>
       <label class="kz-fl"><span>Nombre</span><input type="text" name="nombre" maxlength="80" value="${esc(f.nombre)}" required></label>
       <div class="kz-g2"><label class="kz-fl"><span>Cargo</span><input type="text" name="cargo" maxlength="120" value="${esc(f.cargo || '')}"></label><label class="kz-fl"><span>Área</span><input type="text" name="area" maxlength="60" value="${esc(f.area || '')}"></label></div>
@@ -320,7 +344,7 @@
         <label class="kz-fl"><span>Cuenta de Friday</span><select name="miembro"><option value="">Sin vincular</option>${P.members().map(m => `<option value="${esc(m.id)}"${m.id === f.miembro ? ' selected' : ''}${ocup.includes(m.id) ? ' disabled' : ''}>${esc(m.name)}${ocup.includes(m.id) ? ' (ya vinculada)' : ''}</option>`).join('')}</select></label></div>
       <p class="cap">La cuenta vinculada sirve para que nadie apruebe sus propias métricas.</p>
       <p class="kz-msg" role="status" id="kzMsg"></p><div class="nfoot kz-ft"><span class="kz-sp"></span><button type="button" class="btn" data-kf="cerrar">Cancelar</button><button type="submit" class="btn main">Guardar ficha</button></div></form>`;
-    if (!d.open) d.showModal(); d.scrollTop = 0; };
+    if (!d.open) d.showModal(); d.scrollTop = 0; if (foco) enfoca(d, `[name="${foco}"]`); };
   document.addEventListener('click', e => { if (e.target.closest?.('#dKpi [data-kf="cerrar"]')) dlg.close(); });
   let alConfirmar = null;
   const confirmar = (titulo, texto, boton, fn) => { const d = ventana(); W = null; modo = 'confirma'; alConfirmar = fn;
@@ -352,6 +376,7 @@
   document.addEventListener('click', async e => {
     const t = e.target.closest?.('.kz [data-kz]'); if (!t) return; const k = t.dataset.kz, m = t.dataset.c ? K.metricas.find(x => x.codigo === t.dataset.c) : null;
     if (k === 'abrir' && m) abrir(m);
+    else if (k === 'guia') { guia = !guia; try { localStorage.setItem(GK, guia ? '1' : '0'); } catch (err) {} repinta(); const b = document.querySelector('.kz-tr [data-kz="guia"]'); if (b) b.focus({ preventScroll: true }); if (guia) document.querySelector('#kzGuia')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
     else if (k === 'nueva') nuevaMetrica(t.dataset.f);
     else if (k === 'ficha') abrirFicha(ficha(E.persona));
     else if (k === 'limpiar') { Object.assign(E, { q: '', fPersona: '', fArea: '', fFrec: '', fEstado: '' }); repinta(); }
@@ -371,6 +396,14 @@
     else if (k === 'guardar-sec') { const s = t.dataset.k, v = E.borr[s]; if (!v) return; secMsg(s, 'Guardando…'); const r = await guardar({ op: 'config', k: s, rev: (K.config[s] || {}).rev || 0, v });
       if (r.s === 409 && r.d.error === 'conflicto') { K.config[s] = r.d.actual; secMsg(s, 'Otra persona cambió esta sección mientras la editabas. No se guardó nada: pulsa «Guardar» otra vez para guardar la tuya encima, o «Descartar» para ver la suya.', true); return; }
       if (r.s !== 200) { secMsg(s, ERR(r), true); return; } delete E.borr[s]; repinta(); secMsg(s, 'Guardado.'); }
+  });
+  /* Toda la fila abre lo suyo: es un atajo para el ratón y el dedo. El teclado y los lectores de pantalla usan los botones de la fila. */
+  document.addEventListener('click', e => {
+    if (e.target.closest?.('a,button,input,select,textarea,label,summary')) return;
+    const t = e.target.closest?.('.kz tr[data-c],.kz tr[data-ir],.kz [data-fi]'); if (!t || String(getSelection()).trim()) return;
+    if (t.dataset.ir) { location.hash = t.dataset.ir; return; }
+    if (t.dataset.fi) { abrirFicha(ficha(E.persona), t.dataset.fi); return; }
+    const m = K.metricas.find(x => x.codigo === t.dataset.c), celda = e.target.closest('td[data-foco]'); if (m) abrir(m, false, celda ? celda.dataset.foco : '');
   });
   document.addEventListener('input', e => { const t = e.target; if (!t.closest?.('.kz')) return;
     if (t.dataset.kzF === 'q') { E.q = t.value; repinta(); return; }
