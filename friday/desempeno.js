@@ -167,7 +167,7 @@
     const fr = Object.values(P.S.checkins || {}).filter(x => x.day && String(x.block || '').trim() && P.mem(x.who) && en(dms(x.day), R.a, R.b) && (!E.area || P.mem(x.who).area === E.area) && (!E.who || x.who === E.who));
     const frP = {}; fr.forEach(x => (frP[x.who] = frP[x.who] || []).push(x));
     const frG = Object.entries(frP).sort((a, b) => b[1].length - a[1].length || P.nm(a[0]).localeCompare(P.nm(b[0])));
-    const frF = x => `<li><time datetime="${esc(x.day)}">${esc(fDia(x.day))}</time><p>${esc(x.block)}</p></li>`;
+    const frF = x => `<li><time datetime="${esc(x.day)}">${esc(fDia(x.day))}</time><p>${P.mn(esc(x.block))}</p></li>`;
     const frenos = `<section class="dz-card dz-fr"><h2>Lo que frena al equipo${fr.length ? ` <span class="dz-c">${fr.length}</span>` : ''}</h2><p class="cap">Lo que cada persona escribió en su check-in, día por día. Primero, quien más días reportó algo.</p>${frG.length ? `<div class="dz-frg">${frG.map(([id, l]) => { l.sort((a, b) => a.day < b.day ? 1 : -1);
       return `<article class="dz-frp"><header>${P.av(id, 'sm')}<b>${esc(P.nm(id))}</b><small>${pl(l.length, 'día', 'días')}</small></header><ol>${l.slice(0, 3).map(frF).join('')}</ol>${l.length > 3 ? `<details><summary>Ver ${pl(l.length - 3, 'día más', 'días más')}</summary><ol>${l.slice(3).map(frF).join('')}</ol></details>` : ''}</article>`; }).join('')}</div>` : vacio('Nadie reportó algo que le frene en este periodo.')}</section>`;
 

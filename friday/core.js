@@ -166,10 +166,15 @@ P.log=(c,txt)=>P.put('acts',{id:P.uid(),card:c.id,who:P.me||'',at:Date.now(),txt
 /* Aviso en la campana de una persona. El servidor lo manda también a su correo.
    «by» dice quién lo causó (no se le escribe a sí mismo); los avisos automáticos (vencimientos, recordatorios) no lo llevan. */
 P.notify=(to,txt,c,o)=>{if(!to)return;P.put('notes',{id:P.uid(),to,txt:String(txt).slice(0,300),card:c?.id||'',at:Date.now(),read:false,...(o&&o.auto?{}:{by:P.me||''})})};
-/* Un comentario avisa a quienes llevan la tarea y a quienes ya comentaron en ella, menos a quien escribe. */
+/* Menciones con @: avisa a cada persona nombrada en un texto, menos a quien escribe. «antes» es el texto anterior, para avisar solo de las nuevas. */
+P.mn=h=>window.Menciones?Menciones.html(h):h;
+P.mencionar=(texto,antes,donde,c,menos)=>{if(!window.Menciones)return[];const ids=Menciones.nuevas(antes||'',texto||'').filter(to=>to!==P.me&&P.mem(to)&&!(menos||[]).includes(to)),t=String(texto).replace(/\s+/g,' ').trim();
+  ids.forEach(to=>P.notify(to,`${P.me?P.first(P.me):'Alguien'} te mencionó ${donde}: ${t.length>140?t.slice(0,139)+'…':t}`,c));return ids};
+/* Un comentario avisa a quienes llevan la tarea y a quienes ya comentaron en ella, menos a quien escribe. A quien se menciona le llega el aviso de la mención. */
 P.comment=(c,text)=>{const a=new Set([c.owner,...(c.co||[]),c.rev,...Object.values(P.S.updates).filter(u=>u.card===c.id).map(u=>u.who)]);
   const u=P.put('updates',{id:P.uid(),card:c.id,who:P.me||'',at:Date.now(),text}),t=String(text).replace(/\s+/g,' ').trim();
-  a.forEach(to=>{if(to&&to!==P.me&&P.mem(to))P.notify(to,`${P.me?P.first(P.me):'Alguien'} comentó en «${c.t}»: ${t.length>140?t.slice(0,139)+'…':t}`,c)});return u};
+  const men=P.mencionar(text,'',`en «${c.t}»`,c);
+  a.forEach(to=>{if(to&&to!==P.me&&P.mem(to)&&!men.includes(to))P.notify(to,`${P.me?P.first(P.me):'Alguien'} comentó en «${c.t}»: ${t.length>140?t.slice(0,139)+'…':t}`,c)});return u};
 
 /* ---------- juego ---------- */
 P.monthStart=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1).getTime()};
@@ -234,11 +239,12 @@ P.setStatus=(c,to,pt,depth=0,opt={})=>{
 };
 /* Edición general de una tarea con registro de actividad. */
 P.edit=(c,patch,why)=>{const n={...c,...patch};P.put('cards',n);if(why)P.log(n,why);
+  if(patch.brief&&(patch.brief.obj||'')!==((c.brief||{}).obj||''))P.mencionar(patch.brief.obj,(c.brief||{}).obj,`en la descripción de «${n.t}»`,n);
   (patch.co||[]).filter(x=>!P.isOf(c,x)&&x!==P.me).forEach(x=>P.notify(x,`Te sumaron a «${n.t}»`,n));
   if(patch.owner&&patch.owner!==c.owner&&!(c.co||[]).includes(patch.owner)){P.notify(patch.owner,`Te asignaron «${n.t}»`,n);P.runAutos('assigned',n,{})}
   return n};
 P.create=(data)=>{const now=Date.now();const n=P.norm({id:P.uid(),st:'todo',since:now,created:now,chg:false,scored:false,warn:false,blk:false,blkBy:'',client:'',rev:'',rounds:0,brief:{},...data});
-  P.put('cards',n);P.log(n,'creó la tarea');if(n.owner&&n.owner!==P.me)P.notify(n.owner,`Te asignaron «${n.t}»`,n);P.runAutos('created',n,{});return n};
+  P.put('cards',n);P.log(n,'creó la tarea');if(n.owner&&n.owner!==P.me)P.notify(n.owner,`Te asignaron «${n.t}»`,n);if((n.brief||{}).obj)P.mencionar(n.brief.obj,'',`en la descripción de «${n.t}»`,n);P.runAutos('created',n,{});return n};
 
 /* Fecha por defecto según el grupo de semana: el viernes de esa semana (o hoy, si ese viernes ya pasó). */
 P.groupDue=g=>{const t=P.today(),w0=P.weekStart(t);const f=g==='next'?P.addD(w0,11):g==='later'?P.addD(w0,18):P.addD(w0,4);return P.diffD(t,f)<0?(g==='cur'||!g?P.addD(t,1):f):f};

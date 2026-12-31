@@ -42,6 +42,7 @@ F.ago = s => { const d = new Date(s), n = (Date.now() - d) / 864e5; return n < 1
 const ACOL = ['#579bfc', '#a25ddc', '#00c875', '#fdab3d', '#ff5ac4', '#4eccc6', '#bb3354', '#784bd1', '#cab641', '#ff642e'];
 F.mem = id => F.S.team[id];
 F.nm = id => F.S.team[id]?.name || 'Miembro eliminado';
+F.mn = h => window.Menciones ? Menciones.html(h) : h;   // resalta las menciones con @ en un texto ya escapado
 F.ini = n => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 F.av = (id, cls = '') => { const m = F.S.team[id], n = m ? m.name : 'Miembro eliminado'; const c = m ? ACOL[[...id].reduce((s, ch) => s + ch.charCodeAt(0), 0) % ACOL.length] : '#676879'; return `<span class="av ${cls}"${window.Fotos ? Fotos.attr(id, m) : ''} style="background:${c}" title="${esc(n)}">${m ? esc(F.ini(n)) : '?'}</span>`; };
 F.avs = (ids, max = 3) => !ids || !ids.length ? '<span class="av none">' + I.person + '</span>' : ids.slice(0, ids.length > max ? max - 1 : max).map(i => F.av(i)).join('') + (ids.length > max ? `<span class="av more">+${ids.length - max + 1}</span>` : '');
@@ -166,7 +167,10 @@ F.go = (b, v = 'main', item = '') => { F.sel.clear(); location.hash = 'b/' + b +
   /* Quienes llevan un elemento: sus columnas de personas y las etiquetas con nombre de alguien del equipo. */
   F.deItem = it => { const b = F.S.mb[it.b], s = new Set(); if (!b) return s; (it.p ? b.sub || [] : b.cols).forEach(c => { const v = (it.v || {})[c.id]; if (c.k === 'people') (v || []).forEach(p => s.add(p)); else if (c.k === 'status' && v != null) { const m = F.deEtiqueta(F.lab(c, v)[0]); if (m) s.add(m); } }); return s; };
   /* Un comentario o respuesta avisa a quienes llevan el elemento y a quienes ya escribieron en él. */
-  F.avisaHilo = (it, verbo, texto, mas) => { if (!it) return; const a = F.deItem(it); (F.ix.upd[it.id] || []).forEach(u => { a.add(u.by); (u.r || []).forEach(r => a.add(r.by)); }); (mas || []).forEach(x => a.add(x));
+  /* Menciones con @: a cada persona nombrada le llega su propio aviso. «antes» es el texto anterior, para avisar solo de las nuevas. */
+  F.avisaMencion = (it, texto, antes) => { if (!it || !window.Menciones) return []; const ids = Menciones.nuevas(antes || '', texto || '').filter(p => p !== F.me && F.S.team[p]), yo = F.me ? F.nm(F.me).split(' ')[0] : 'Alguien';
+    ids.forEach(p => F.avisa(p, yo + ' te mencionó en «' + corto(it.n, 80) + '»: ' + corto(texto, 140), it)); return ids; };
+  F.avisaHilo = (it, verbo, texto, mas, menos) => { if (!it) return; const a = F.deItem(it); (F.ix.upd[it.id] || []).forEach(u => { a.add(u.by); (u.r || []).forEach(r => a.add(r.by)); }); (mas || []).forEach(x => a.add(x)); (menos || []).forEach(x => a.delete(x));
     const yo = F.me ? F.nm(F.me).split(' ')[0] : 'Alguien'; a.forEach(p => F.avisa(p, yo + ' ' + verbo + ' en «' + corto(it.n, 80) + '»: ' + corto(texto, 140), it)); }; }
 F.boot = async () => {
   if (LS.get('p2m-mode', '') === 'day' || localStorage.getItem('p2m-mode') === 'day') document.documentElement.dataset.mode = 'day';

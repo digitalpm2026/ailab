@@ -22,8 +22,8 @@ P.enTablero=(cur,S)=>{P.arbol=S;P.V.tab=cur.b;const h='b/'+cur.b+(cur.v!=='main'
 P.menuTableros=()=>{if(P.live)renderSide()};
 const irTarea=(id,ms)=>{location.hash=P.TAREAS;setTimeout(()=>P.openPanel(id),ms||60)};
 function syncCre(){const m=$('#main');if(!m)return;
-  if(isCre()&&irA){const f=marco();if(f){if(FT()){const l=f.contentWindow.location;l.replace(l.href.split('#')[0]+'#'+irA)}else f.src='creativos.html?v=20#'+irA}}
-  [['#cre',isCre(),'creativos.html?v=20'+(irA?'#'+irA:''),'Tableros'],['#cli',isCli(),'creativos.html?ws=clientes&v=20','Todos los clientes']].forEach(([s,on,src,tt])=>{const c=$(s);if(!c)return;if(on&&!c.firstChild)c.innerHTML=`<iframe src="${src}" title="${tt}"></iframe>`;if(on)c.style.height=Math.max(320,innerHeight-($('.top')?$('.top').offsetHeight:66))+'px';c.hidden=!on});
+  if(isCre()&&irA){const f=marco();if(f){if(FT()){const l=f.contentWindow.location;l.replace(l.href.split('#')[0]+'#'+irA)}else f.src='creativos.html?v=21#'+irA}}
+  [['#cre',isCre(),'creativos.html?v=21'+(irA?'#'+irA:''),'Tableros'],['#cli',isCli(),'creativos.html?ws=clientes&v=21','Todos los clientes']].forEach(([s,on,src,tt])=>{const c=$(s);if(!c)return;if(on&&!c.firstChild)c.innerHTML=`<iframe src="${src}" title="${tt}"></iframe>`;if(on)c.style.height=Math.max(320,innerHeight-($('.top')?$('.top').offsetHeight:66))+'px';c.hidden=!on});
   if(isCre())irA='';m.hidden=isFr()}
 addEventListener('resize',()=>{if(isFr())syncCre()});
 const isCli=()=>P.V.board==='clientes';const isMy=()=>P.V.board==='midia';const isEz=()=>P.V.board==='enfoque';const isSem=()=>P.V.board==='semana';const isDz=()=>P.V.board==='desempeno';
@@ -381,8 +381,8 @@ function renderPanel(){const c=P.S.cards[panelId];if(!c){closePanel();return}
   const ups=Object.values(P.S.updates).filter(u=>u.card===c.id).sort((a,b)=>b.at-a.at);$('#ptabs [data-t=upd] b').textContent=ups.length||'';
   const body=$('#pBody');
   if(panelTab==='upd'){const box=$('#pUpd');const keep=box?box.value:'';
-    body.innerHTML=`<form id="fUpd" class="upform"><textarea id="pUpd" rows="3" placeholder="Escribe una actualización para el equipo…" aria-label="Nueva actualización"></textarea><div class="acts"><span class="sp"></span><button class="btn main">Publicar</button></div></form>
-      <ol class="ups">${ups.map(u=>`<li>${u.who?P.av(u.who,'sm'):'<span class="av sm bot" title="Automatización">A</span>'}<div><p class="uh"><b>${esc(u.who?P.nm(u.who):'Automatización')}</b><small>${P.ago?P.ago(u.at):''}</small></p><p>${esc(u.text).replace(/\n/g,'<br>')}</p></div></li>`).join('')||'<li class="none">Todavía no hay actualizaciones. Escribe la primera para que todos sepan cómo va.</li>'}</ol>`;
+    body.innerHTML=`<form id="fUpd" class="upform"><textarea id="pUpd" rows="3" placeholder="Escribe una actualización para el equipo… Usa @ para mencionar a alguien" aria-label="Nueva actualización"></textarea><div class="acts"><span class="sp"></span><button class="btn main">Publicar</button></div></form>
+      <ol class="ups">${ups.map(u=>`<li>${u.who?P.av(u.who,'sm'):'<span class="av sm bot" title="Automatización">A</span>'}<div><p class="uh"><b>${esc(u.who?P.nm(u.who):'Automatización')}</b><small>${P.ago?P.ago(u.at):''}</small></p><p>${P.mn(esc(u.text)).replace(/\n/g,'<br>')}</p></div></li>`).join('')||'<li class="none">Todavía no hay actualizaciones. Escribe la primera para que todos sepan cómo va.</li>'}</ol>`;
     $('#pUpd').value=keep;
     $('#fUpd').addEventListener('submit',e=>{e.preventDefault();const v=$('#pUpd').value.trim();if(!v)return;$('#pUpd').value='';P.comment(c,v)})}
   else if(panelTab==='act'){const acts=Object.values(P.S.acts).filter(a=>a.card===c.id).sort((a,b)=>b.at-a.at);
@@ -634,7 +634,7 @@ $('#who').addEventListener('change',e=>{if(P.uidMe&&P.live)return;P.me=e.target.
 $('#toastU').addEventListener('click',P.undo);
 document.addEventListener('submit',e=>{if(e.target.id!=='fCheck')return;e.preventDefault();if(!P.me)return;const day=P.today(),id=P.me+'_'+day;
   const o={...(P.S.checkins[id]||{}),id,who:P.me,day,block:$('#ciBlock').value.trim(),at:Date.now()};
-  const first=!(P.S.checkins[id]||{}).at;document.activeElement?.blur();P.V.ciEd=false;P.put('checkins',o);P.toast(first?(o.block?'Check-in guardado. Tu jefe ya lo ve':'Check-in guardado. ¡Buen día!'):'Check-in actualizado',null);if(first)P.ding()});
+  const first=!(P.S.checkins[id]||{}).at;document.activeElement?.blur();P.V.ciEd=false;P.mencionar(o.block,(P.S.checkins[id]||{}).block,'en su check-in');P.put('checkins',o);P.toast(first?(o.block?'Check-in guardado. Tu jefe ya lo ve':'Check-in guardado. ¡Buen día!'):'Check-in actualizado',null);if(first)P.ding()});
 const syncMode=()=>{const d=P.isDay();$('#modeB').setAttribute('aria-label',d?'Cambiar a modo noche':'Cambiar a modo día');$('#modeB').title=d?'Modo noche':'Modo día'};syncMode();
 $('#modeB').addEventListener('click',()=>{const d=!P.isDay();if(d)document.documentElement.dataset.mode='day';else delete document.documentElement.dataset.mode;try{localStorage.setItem('p2m-mode',d?'day':'night')}catch(x){}P.applyMode();syncMode();P.render()});
 $('#bSound').textContent='Sonido: '+(P.sound?'sí':'no');
@@ -751,7 +751,7 @@ function closeFocus(){$('#focus').hidden=true;document.body.classList.remove('fo
 function renderFocus(){const el=$('#focus');if(el.hidden)return;const f=P.focusOf(P.me);
   if(f){const c=P.S.cards[f.card]||{t:'Tarea',brief:{}},b=c.brief||{};el.classList.remove('end');
     $('#fK').textContent='En foco';$('#fT').textContent=c.t;$('#fSub').textContent=[c.client,c.dept].filter(Boolean).join(' · ');
-    $('#fBrief').innerHTML=(b.obj?`<p><span>Descripción</span>${esc(b.obj)}</p>`:'')+(b.ent?`<p><span>Entregable</span>${esc(b.ent)}</p>`:'');
+    $('#fBrief').innerHTML=(b.obj?`<p><span>Descripción</span>${P.mn(esc(b.obj))}</p>`:'')+(b.ent?`<p><span>Entregable</span>${esc(b.ent)}</p>`:'');
     $('#fActs').innerHTML=`<button class="btn" data-fa="plus">+5 min</button><button class="btn" data-fa="stop">Terminar el bloque</button><button class="btn" data-fa="open">Ver la tarea</button>`;tickFocus()}
   else if(fDone){el.classList.add('end');$('#fK').textContent='Bloque terminado';$('#fT').textContent=fDone.mins+' minutos de foco'+(fDone.c?' en «'+fDone.c.t+'»':'');$('#fSub').textContent='Toma 5 minutos lejos de la pantalla: estira, toma agua, mira lejos.';$('#fTime').textContent='';$('#fBar').style.width='100%';$('#fBrief').innerHTML='';
     $('#fActs').innerHTML=(fDone.c&&fDone.c.st!=='approved'?`<button class="btn main" data-fa="again">Otro bloque de 25 min</button>`:'')+`<button class="btn" data-fa="close">Cerrar</button>`}
