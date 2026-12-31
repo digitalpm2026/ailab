@@ -217,7 +217,7 @@ P.views.enfoque=(solo)=>{const me=P.me,m=P.mem(me);
   const top=(ci.top3||[]).map(id=>P.S.cards[id]).filter(Boolean);
   const blocksOthers=id=>P.cards().some(x=>x.deps.includes(id)&&x.st!=='approved');
   const score=c=>(!c.due?0:c.due<t?6:c.due===t?5:c.due===P.addD(t,1)?3:0)+(blocksOthers(c.id)?3:0)+(c.st==='review'&&c.rev===me?3:0)+(c.st==='doing'||c.st==='changes'?2:0)+(c.size==='L'?1:0);
-  const pool=[...new Set([...mine.filter(c=>c.st!=='client'&&c.st!=='review'),...review])].filter(c=>!top.some(x=>x.id===c.id)).sort((a,b)=>score(b)-score(a)||byDue(a,b));
+  const pool=[...new Set([...mine.filter(c=>c.st!=='client'&&c.st!=='review'&&!P.enPool(c)),...review])].filter(c=>!top.some(x=>x.id===c.id)).sort((a,b)=>score(b)-score(a)||byDue(a,b));
   const why=c=>c.due&&c.due<t?'atrasada':c.due===t?'vence hoy':c.due===P.addD(t,1)?'vence mañana':blocksOthers(c.id)?'otra tarea la espera':c.st==='review'?'te toca revisar':'';
   const slot=(c,i)=>{const done=c.st==='approved'||(c.st==='review'&&c.owner===me)||c.st==='client';return `<div class="t3 ${done?'done':''}"><span class="t3n">${done?'✓':i+1}</span><button class="lnk t3t" data-act="open" data-id="${esc(c.id)}"><b>${esc(P.partes(c).tarea)}</b><small>${esc(P.partes(c).marca||'Sin marca')} · ${P.ST[c.st].n}</small></button>${done?'':`<button class="btn t3f" data-act="focus" data-id="${esc(c.id)}">${P.ICON.play||''} Foco</button>`}<button class="x t3x" data-act="top3-rm" data-id="${esc(c.id)}" aria-label="Quitar de Mis 3">×</button></div>`};
   const top3=`<section class="msec t3sec"><h2>Mis 3 de hoy <span class="cnt3">${top.length} de 3</span></h2><p class="cap">Pocas prioridades claras rinden más que una lista larga.</p>
@@ -339,7 +339,11 @@ P.views.myday=()=>{const me=P.me,m=P.mem(me);
   const kamOf=new Set(P.clientList().filter(cl=>cl.kam===me).map(cl=>cl.name.toLowerCase()));
   const wait=all.filter(c=>c.st==='client'&&(c.owner===me||kamOf.has((c.client||'').toLowerCase()))).sort((a,b)=>a.since-b.since);
   const next=mine.filter(c=>c.st!=='client'&&c.st!=='review'&&c.st!=='doing'&&c.due>t&&c.due<=P.addD(t,7)&&!c.req).sort(byDue);
-  const nodate=mine.filter(c=>!c.due&&!c.req&&!['client','review','doing'].includes(c.st)).sort((a,b)=>P.posOf(a)-P.posOf(b));
+  /* En el pool y sin fecha: asignadas, pero nadie les ha puesto día. No son todavía tareas oficiales: van aparte, al final. */
+  const nodate=mine.filter(P.enPool).sort((a,b)=>P.posOf(a)-P.posOf(b)),creo={};
+  if(nodate.length)Object.values(P.S.acts).forEach(a=>{if(a.txt==='creó la tarea'&&a.who)creo[a.card]=a.who});
+  const rowP=c=>{const q=creo[c.id];return `<button class="mrow mrp" data-act="open" data-id="${esc(c.id)}"><span class="mpp">En el pool</span><span class="mt"><b>${esc(P.partes(c).tarea)}</b><small>${esc(P.partes(c).marca||'Sin marca')}${q&&P.mem(q)?(q===me?' · La creaste tú':' · La creó '+esc(P.first(q))):''}</small></span><span class="mdue">Sin fecha</span></button>`};
+  const sPool=nodate.length?`<section class="msec mpool"><h2>En el pool, sin fecha <span class="cnt3">${nodate.length}</span></h2><p class="cap">Te ${nodate.length>1?'las asignaron, pero todavía no tienen':'la asignaron, pero todavía no tiene'} día en el calendario. ${nodate.length>1?'Pasan':'Pasa'} a tus tareas cuando ${nodate.length>1?'les':'le'} pongan fecha.</p><div class="mlist">${nodate.map(rowP).join('')}</div></section>`:'';
   const ci=P.S.checkins[me+'_'+t]||{};
   const fz=P.focusOf(me),fmin=ci.focusMin||0;
   const focusBox=`<div class="cibox fbox"><h2>Enfoque</h2>${fz?`<p class="fnow">En foco hasta las ${esc(P.hm(fz.until))}</p>`:'<p class="cap">Temporizador de foco, Mis 3 de hoy y tu tiempo concentrado tienen su propia pestaña.</p>'}<div class="row"><a class="btn" href="#enfoque">Ir a Enfoque</a><button class="btn" data-act="ezpop">Ventana aparte</button></div><p class="cap fsum">Hoy: ${fmin} min de foco</p></div>`;
@@ -349,8 +353,7 @@ P.views.myday=()=>{const me=P.me,m=P.mem(me);
   const resto=[plegar('Me toca revisar',review,'','<p class="cap">Revisa dentro de 24 horas hábiles y suma +1.</p>'),
     doing.length||w>P.WIP?sec('En curso',doing,'Tus tareas en curso están arriba, en «Para hoy o atrasado».',`<p class="cap ${w>P.WIP?'bad':''}">${w} de ${P.WIP} como máximo${w>P.WIP?': termina una antes de empezar otra':''}.</p>`):(w||vac.push('En curso'),''),
     asked.length?sec('Pedidos que te hicieron',asked,''):'',
-    plegar('Esperando al cliente',wait,''),plegar('Próximos 7 días',next,''),
-    nodate.length?sec('Sin fecha',nodate,''):''].join('');
+    plegar('Esperando al cliente',wait,''),plegar('Próximos 7 días',next,'')].join('');
   const q=vac.map(x=>'«'+x+'»'),enCurso=w&&!doing.length&&w<=P.WIP?`En curso: ${w} de ${P.WIP} como máximo.`:'',nada=q.length?`Nada en ${q.length>1?q.slice(0,-1).join(', ')+' ni '+q[q.length-1]:q[0]}.`:'',vacias=nada||enCurso?`<p class="cap mvac">${[enCurso,nada].filter(Boolean).join(' ')}</p>`:'';
   const form=`<form id="fCheck" class="cibox"><h2>Check-in de hoy</h2><p class="cap">Una línea, sin reunión. Tu jefe la ve en el resumen.</p>
       <label>¿Algo te frena?<textarea id="ciBlock" rows="3" maxlength="240" placeholder="Si nada te frena, déjalo vacío">${esc(ci.block||'')}</textarea></label>
@@ -362,8 +365,8 @@ P.views.myday=()=>{const me=P.me,m=P.mem(me);
   const cab=`<section class="ov myday"><div class="ovh"><h1>Mi día</h1><p class="cap">${esc(new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'}))}</p></div>`;
   /* En una columna (celular) el orden del documento es el que se ve: lo de hoy, el check-in y después lo demás. Hecho el check-in, queda en una línea. */
   if(UNACOL.matches){const hecho=ci.at&&!P.V.ciEd?`<div class="cibox cidone"><p><b>Check-in hecho</b> <span class="cap okc">${esc(P.ago?P.ago(ci.at):'')}</span></p><button type="button" class="btn" data-act="ci-ed">Editar</button></div>`:form;
-    return `${cab}<div class="mgrid"><div class="mcol">${sHoy}<div class="msec">${hecho}</div>${resto}${vacias}${frenos}<div class="msec mfoco">${focusBox}</div></div></div></section>`}
-  return `${cab}<div class="mgrid"><div class="mcol">${sHoy}${resto}${vacias}${frenos}</div><aside class="mside">${form}${focusBox}</aside></div></section>`};
+    return `${cab}<div class="mgrid"><div class="mcol">${sHoy}<div class="msec">${hecho}</div>${resto}${vacias}${sPool}${frenos}<div class="msec mfoco">${focusBox}</div></div></div></section>`}
+  return `${cab}<div class="mgrid"><div class="mcol">${sHoy}${resto}${vacias}${sPool}${frenos}</div><aside class="mside">${form}${focusBox}</aside></div></section>`};
 const UNACOL=matchMedia('(max-width:1100px)');UNACOL.addEventListener('change',()=>{if(P.V.board==='midia')P.render()});
 
 /* ===================== CARGA DE TRABAJO ===================== */

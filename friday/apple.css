@@ -273,3 +273,9 @@ button,.btn,.mrow,.sem-t,a[href]{-webkit-tap-highlight-color:transparent}
 .hzv{margin:0;padding:26px 0 10px;border-top:1px solid var(--line);font-size:14px;line-height:1.5;color:var(--soft);max-width:52ch}
 .hzv b{display:block;margin-bottom:4px;font-size:15.5px;font-weight:600;color:var(--ink)}
 @media(max-width:560px){.hz{grid-template-columns:1fr}.hzb{grid-auto-flow:column;justify-content:start;align-items:center;gap:18px}.hzb .btn,.hzb .lnk{min-height:44px}}
+
+/* ---------- Mi día · en el pool y sin fecha (aún no es una tarea oficial) ---------- */
+.mpool .mlist{background:transparent;border:1px dashed color-mix(in srgb,var(--ink) 26%,transparent)}
+.mpool .mrow{border-top-style:dashed}
+.mpp{justify-self:start;font:600 12px/1 var(--sans);color:var(--soft);border:1px solid color-mix(in srgb,var(--ink) 26%,transparent);border-radius:999px;padding:6px 11px;white-space:nowrap}
+@media(max-width:700px){.mrow .mpp{grid-column:1/-1}}

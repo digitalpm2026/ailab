@@ -238,13 +238,19 @@ P.setStatus=(c,to,pt,depth=0,opt={})=>{
   if(to==='approved')P.cards().filter(x=>x.deps.includes(n.id)&&x.st!=='done'&&x.st!=='approved').forEach(x=>{if(x.deps.every(d=>{const y=P.S.cards[d];return !y||y.st==='approved'||y.st==='done'}))P.runAutos('depdone',x,{},depth)});
 };
 /* Edición general de una tarea con registro de actividad. */
+/* En el pool y sin programar: tiene responsable pero nadie le ha puesto día en el calendario, y tampoco se ha empezado.
+   Para quien la recibe todavía no es una tarea oficial: se le muestra aparte. */
+P.enPool=c=>!!c&&!c.due&&!c.req&&!c.off&&!['doing','changes','review','client','approved'].includes(c.st);
+const asignada=n=>P.enPool(n)?`Tienes «${n.t}» en el pool, todavía sin fecha`:`Te asignaron «${n.t}»`;
 P.edit=(c,patch,why)=>{const n={...c,...patch};P.put('cards',n);if(why)P.log(n,why);
   if(patch.brief&&(patch.brief.obj||'')!==((c.brief||{}).obj||''))P.mencionar(patch.brief.obj,(c.brief||{}).obj,`en la descripción de «${n.t}»`,n);
   (patch.co||[]).filter(x=>!P.isOf(c,x)&&x!==P.me).forEach(x=>P.notify(x,`Te sumaron a «${n.t}»`,n));
-  if(patch.owner&&patch.owner!==c.owner&&!(c.co||[]).includes(patch.owner)){P.notify(patch.owner,`Te asignaron «${n.t}»`,n);P.runAutos('assigned',n,{})}
+  if(patch.owner&&patch.owner!==c.owner&&!(c.co||[]).includes(patch.owner)){P.notify(patch.owner,asignada(n),n);P.runAutos('assigned',n,{})}
+  /* A quien ya la tenía en el pool se le avisa cuando por fin tiene día, o si se lo quitan */
+  else if(patch.due!==undefined&&!!patch.due!==!!c.due&&n.owner&&n.owner!==P.me)P.notify(n.owner,n.due?`«${n.t}» ya tiene fecha: ${P.fmtDate(n.due)}`:`«${n.t}» volvió al pool, sin fecha`,n);
   return n};
 P.create=(data)=>{const now=Date.now();const n=P.norm({id:P.uid(),st:'todo',since:now,created:now,chg:false,scored:false,warn:false,blk:false,blkBy:'',client:'',rev:'',rounds:0,brief:{},...data});
-  P.put('cards',n);P.log(n,'creó la tarea');if(n.owner&&n.owner!==P.me)P.notify(n.owner,`Te asignaron «${n.t}»`,n);if((n.brief||{}).obj)P.mencionar(n.brief.obj,'',`en la descripción de «${n.t}»`,n);P.runAutos('created',n,{});return n};
+  P.put('cards',n);P.log(n,'creó la tarea');if(n.owner&&n.owner!==P.me)P.notify(n.owner,asignada(n),n);if((n.brief||{}).obj)P.mencionar(n.brief.obj,'',`en la descripción de «${n.t}»`,n);P.runAutos('created',n,{});return n};
 
 /* Fecha por defecto según el grupo de semana: el viernes de esa semana (o hoy, si ese viernes ya pasó). */
 P.groupDue=g=>{const t=P.today(),w0=P.weekStart(t);const f=g==='next'?P.addD(w0,11):g==='later'?P.addD(w0,18):P.addD(w0,4);return P.diffD(t,f)<0?(g==='cur'||!g?P.addD(t,1):f):f};
