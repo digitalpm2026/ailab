@@ -43,10 +43,11 @@
   P.views.desempeno = () => {
     if (!P.esAdmin()) return `<section class="dz"><div class="dz-top"><h1>Desempeño</h1></div><div class="dz-card dz-no"><h2>Solo para administradores</h2><p>Esta vista reúne el desempeño de todo el equipo y solo la ven las cuentas administradoras.</p></div></section>`;
     const now = Date.now(), hoy = P.today(), R = rango(), en = (t, a, b) => t >= a && t < b;
-    const todas = P.cards().filter(c => !c.off);
+    /* Lo que está en el pool y sin fecha todavía no es una tarea oficial de nadie: no cuenta en ningún indicador. */
+    const conPool = P.cards().filter(c => !c.off), todas = conPool.filter(c => !P.enPool(c));
     const areas = [...new Set(P.members().map(m => m.area).filter(Boolean))];
     const enAmbito = c => (!E.area || P.areaOf(c) === E.area) && (!E.who || P.isOf(c, E.who)) && (!E.cli || llano(marca(c)) === E.cli);
-    const cs = todas.filter(enAmbito);
+    const cs = todas.filter(enAmbito), nPool = conPool.filter(c => P.enPool(c) && enAmbito(c)).length;
     const abiertas = cs.filter(c => !fin(c));
     const atrasada = c => !fin(c) && !!c.due && c.due < hoy && !P.sinCerrar(c, now);
     const ent = (l, a, b) => l.filter(c => c.scored && en(c.okAt, a, b));
@@ -74,7 +75,7 @@
     const kpis = `<div class="dz-ks">
       ${tile('Entregas aprobadas', num(eA.length), delta(eA.length - eP.length, true, '', txt), spark(sEnt))}
       ${tile('Entregas a tiempo', otA == null ? '—' : num(pct(otA), ' %'), otA == null ? '<small class="dl">Sin entregas en el periodo</small>' : (otP == null ? `<small class="dl">${esc(txt)}: sin datos</small>` : pct(otA) === pct(otP) ? `<small class="dl">Igual ${esc(txt.replace('vs. ', 'que '))}</small>` : `<small class="dl ${otA > otP ? 'up' : 'dn'}"><b>${otA > otP ? '▲ Subió' : '▼ Bajó'}</b> desde ${pct(otP)} % ${esc(txt.replace('vs. el ', 'del ').replace('vs. la ', 'de la ').replace('vs. los ', 'de los '))}</small>`), spark(sOt))}
-      ${tile('Tareas abiertas', num(abiertas.length), `<small class="dl">${pl(abiertas.filter(c => c.st === 'doing').length, 'en curso', 'en curso')} · ${abiertas.filter(c => c.st === 'review' || c.st === 'client').length} esperando a alguien</small>`)}
+      ${tile('Tareas abiertas', num(abiertas.length), `<small class="dl">${pl(abiertas.filter(c => c.st === 'doing').length, 'en curso', 'en curso')} · ${abiertas.filter(c => c.st === 'review' || c.st === 'client').length} esperando a alguien${nPool ? '<br>' + nPool + ' en el pool sin fecha, no ' + (nPool === 1 ? 'cuenta' : 'cuentan') : ''}</small>`)}
       ${tile('Atrasadas', `<span class="${atr.length ? 'neg' : ''}">${num(atr.length)}</span>`, `<small class="dl">${abiertas.length ? pct(atr.length / abiertas.length) + ' % de las abiertas' : 'Sin tareas abiertas'}</small>`)}
       ${tile('Trabadas', `<span class="${probs.length ? 'neg' : ''}">${num(probs.length)}</span>`, `<small class="dl">Bloqueadas, sin movimiento o con revisión atrasada</small>`)}
       ${tile('Rondas de cambios por entrega', rA == null ? '—' : num(Math.round(rA * 10) / 10), rA == null ? '<small class="dl">Sin entregas en el periodo</small>' : delta(rP == null ? NaN : Math.round((rA - rP) * 10) / 10, false, '', txt))}
@@ -177,7 +178,7 @@
     const clave = [E.per, E.ord, E.area, E.who, E.cli].join('|'), entra = !document.querySelector('.dz-ks') || E._k !== clave; E._k = clave;
     if (entra) requestAnimationFrame(contar);
     return `<section class="dz${entra ? ' dz-in' : ''}"><div class="dz-top"><div><h1>Desempeño</h1><p class="cap">${viendo.length ? 'Viendo: ' + esc(viendo.join(' · ')) : 'Todo el equipo'} · ${esc(PER[E.per][0] === 'Semana' ? 'esta semana' : PER[E.per][0] === 'Mes' ? 'este mes' : 'últimos ' + PER[E.per][0])}</p></div>${filtros}</div>
-      ${todas.length ? '' : '<div class="dz-card dz-no"><h2>Aún no hay tareas</h2><p>Los indicadores se llenan solos cuando el equipo cree y entregue tareas en la Semana del equipo.</p></div>'}
+      ${conPool.length ? '' : '<div class="dz-card dz-no"><h2>Aún no hay tareas</h2><p>Los indicadores se llenan solos cuando el equipo cree y entregue tareas en la Semana del equipo.</p></div>'}
       ${kpis}${lecturas}${avance}${personas}${frenos}${medio}${clientes}</section>`;
   };
 
