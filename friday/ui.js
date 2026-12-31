@@ -22,8 +22,8 @@ P.enTablero=(cur,S)=>{P.arbol=S;P.V.tab=cur.b;const h='b/'+cur.b+(cur.v!=='main'
 P.menuTableros=()=>{if(P.live)renderSide()};
 const irTarea=(id,ms)=>{location.hash=P.TAREAS;setTimeout(()=>P.openPanel(id),ms||60)};
 function syncCre(){const m=$('#main');if(!m)return;
-  if(isCre()&&irA){const f=marco();if(f){if(FT()){const l=f.contentWindow.location;l.replace(l.href.split('#')[0]+'#'+irA)}else f.src='creativos.html?v=19#'+irA}}
-  [['#cre',isCre(),'creativos.html?v=19'+(irA?'#'+irA:''),'Tableros'],['#cli',isCli(),'creativos.html?ws=clientes&v=19','Todos los clientes']].forEach(([s,on,src,tt])=>{const c=$(s);if(!c)return;if(on&&!c.firstChild)c.innerHTML=`<iframe src="${src}" title="${tt}"></iframe>`;if(on)c.style.height=Math.max(320,innerHeight-($('.top')?$('.top').offsetHeight:66))+'px';c.hidden=!on});
+  if(isCre()&&irA){const f=marco();if(f){if(FT()){const l=f.contentWindow.location;l.replace(l.href.split('#')[0]+'#'+irA)}else f.src='creativos.html?v=20#'+irA}}
+  [['#cre',isCre(),'creativos.html?v=20'+(irA?'#'+irA:''),'Tableros'],['#cli',isCli(),'creativos.html?ws=clientes&v=20','Todos los clientes']].forEach(([s,on,src,tt])=>{const c=$(s);if(!c)return;if(on&&!c.firstChild)c.innerHTML=`<iframe src="${src}" title="${tt}"></iframe>`;if(on)c.style.height=Math.max(320,innerHeight-($('.top')?$('.top').offsetHeight:66))+'px';c.hidden=!on});
   if(isCre())irA='';m.hidden=isFr()}
 addEventListener('resize',()=>{if(isFr())syncCre()});
 const isCli=()=>P.V.board==='clientes';const isMy=()=>P.V.board==='midia';const isEz=()=>P.V.board==='enfoque';const isSem=()=>P.V.board==='semana';const isDz=()=>P.V.board==='desempeno';
@@ -657,6 +657,7 @@ const cmdAll=()=>{const L=[];
   L.push({k:'Ir a',t:'Mi día',run:()=>location.hash='mi-dia'},{k:'Ir a',t:'Resumen general',run:()=>location.hash='resumen'},{k:'Ir a',t:'Todos los clientes',run:()=>location.hash='clientes'});
   Object.values((P.arbol||P.puente?.S||{mb:{}}).mb).filter(b=>b.ws==='creativa'&&!b.z&&b.id!==P.OCULTO).forEach(b=>L.push({k:'Tablero',t:b.name,run:()=>location.hash='b/'+b.id}));
   L.push({k:'Acción',t:'Nueva tarea',hint:'N',run:()=>P.newTask()},{k:'Acción',t:P.isDay()?'Cambiar a modo noche':'Cambiar a modo día',run:()=>$('#modeB').click()},{k:'Acción',t:'Empezar una sesión de foco',run:()=>{location.hash='enfoque'}},{k:'Ir a',t:'Enfoque',run:()=>location.hash='enfoque'},{k:'Acción',t:'Ver el video de bienvenida',run:()=>openWelcome(false)},{k:'Acción',t:'Reglas del juego',run:()=>$('#dRules').showModal()},{k:'Acción',t:'Atajos de teclado',hint:'?',run:()=>$('#dKeys').showModal()});
+  if(P.puedeHist&&P.puedeHist())L.push({k:'Acción',t:'Historial de eliminados',run:()=>P.openHist()});
   P.cards().filter(c=>c.st!=='approved').sort((a,b)=>P.byDue(a,b)).forEach(c=>L.push({k:'Tarea',t:c.t,sub:[P.areaOf(c),c.client,P.ST[c.st].n].filter(Boolean).join(' · '),run:()=>irTarea(c.id)}));
   P.clientList().forEach(cl=>L.push({k:'Cliente',t:cl.name,run:()=>location.hash='clientes'}));
   P.members().forEach(m=>L.push({k:'Persona',t:m.name,sub:P.areaN(m.area),run:()=>{location.hash='resumen';setTimeout(()=>{P.V.person=m.id;P.onChange();renderHead();renderView()},80)}}));

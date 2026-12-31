@@ -173,7 +173,11 @@
     profiles: async ids => {
       const r = await pedir('perfiles', { body: { ids: (ids || []).filter(x => typeof x === 'string' && x.indexOf('inv:') !== 0) } });
       return r.s === 200 ? (r.d.perfiles || {}) : {};
-    }
+    },
+    /* Historial de eliminados: solo responde a las cuentas administradoras */
+    papelera: async () => { if (!cuenta || !cuenta.admin) return null; const r = await pedir('papelera'); return r.s === 200 ? r.d : null; },
+    recuperar: async lote => { const r = await pedir('recuperar', { body: { lote } }); if (r.s === 200) { try { ahora(); } catch (e) {} } return r.s === 200 ? r.d : null; },
+    papeleraBorrar: async lote => (await pedir('papelera_borrar', { body: { lote } })).s === 200
   };
 
   /* ---------- pantalla de ingreso ---------- */

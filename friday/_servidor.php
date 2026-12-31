@@ -16,6 +16,8 @@ const F_DOC_MAX = 262144;        // tamaño máximo de un registro (256 KB)
 const F_OPS_MAX = 500;           // cambios por envío
 const F_COPIAS = 14;             // copias diarias que se conservan
 const F_PURGA_DIAS = 30;         // días que se recuerda un borrado
+const F_PAPELERA_DIAS = 90;      // días que el historial guarda una copia de lo eliminado
+const F_PAPELERA_COLS = ['cards', 'updates', 'clients', 'autos', 'team', 'mb', 'mi', 'mu'];   // lo que vale la pena poder recuperar
 const F_AVISOS_TANDA = 6;        // correos de aviso, como mucho, por cada guardado
 const F_AVISOS_HORA = 40;        // correos de aviso por persona y hora (quien los causa y quien los recibe)
 const F_AVISOS_DIA = 200;        // tope diario: el resto del cupo de Brevo queda para los códigos de acceso
@@ -580,7 +582,7 @@ function f_doc(string $col, string $id): ?array {
    no se guarde como []. Devuelve los que no se aceptaron, con su motivo.
    En $avisos deja los avisos de la campana que se crearon en esta tanda (para mandarlos por correo). */
 function f_escribir(array $cuenta, array $ops, ?array &$avisos = null): array {
-  $db = f_db(); $admin = (int) $cuenta['admin'] === 1; $ahora = time(); $rechazadas = []; $hechas = 0;
+  $db = f_papelera_tabla(); $admin = (int) $cuenta['admin'] === 1; $ahora = time(); $rechazadas = []; $hechas = 0; $lote = null;
   $db->exec('BEGIN IMMEDIATE');
   try {
     $ver = f_ver() + 1;
@@ -589,6 +591,8 @@ function f_escribir(array $cuenta, array $ops, ?array &$avisos = null): array {
     $suelta = $db->prepare("UPDATE docs SET datos = json_remove(datos, '$.uid'), ver = ?, por = ?, en = ? WHERE col = 'team' AND borrado = 0 AND id <> ? AND json_extract(datos, '$.uid') = ?");
     $nota = $db->prepare('INSERT INTO bitacora(en, cuenta, op, col, id) VALUES(?, ?, ?, ?, ?)');
     $existe = $db->prepare("SELECT 1 FROM docs WHERE col = 'notes' AND id = ?");
+    $lee = $db->prepare('SELECT datos FROM docs WHERE col = ? AND id = ? AND borrado = 0');
+    $guarda = $db->prepare('INSERT INTO papelera(lote, col, id, datos, por, en) VALUES(?, ?, ?, ?, ?, ?)');
     foreach ($ops as $op) {
       $col = is_object($op) ? ($op->c ?? '') : ''; $id = is_object($op) ? ($op->i ?? '') : ''; $tipo = is_object($op) ? ($op->o ?? '') : '';
       if (!is_string($col) || !is_string($id) || !in_array($col, F_COLS, true) || !preg_match('/^[A-Za-z0-9_-]{1,64}$/', $id)) {
@@ -596,8 +600,14 @@ function f_escribir(array $cuenta, array $ops, ?array &$avisos = null): array {
       }
       if ($tipo === 'del') {
         if ($col === 'team' && !$admin) { $rechazadas[] = ['c' => $col, 'i' => $id, 'm' => 'permiso']; continue; }
+        // Antes de borrar se guarda una copia en el historial de eliminados, para que un administrador pueda recuperarla
+        $copia = null;
+        if (in_array($col, F_PAPELERA_COLS, true)) { $lee->execute([$col, $id]); $copia = $lee->fetchColumn(); $lee->closeCursor(); }
         $quita->execute([$ver, $cuenta['id'], $ahora, $col, $id]);
-        if ($quita->rowCount()) { $nota->execute([$ahora, $cuenta['id'], 'del', $col, $id]); $hechas++; }
+        if ($quita->rowCount()) {
+          if (is_string($copia) && $copia !== '') { if ($lote === null) $lote = f_papelera_lote($db, $cuenta['id'], $ahora); $guarda->execute([$lote, $col, $id, $copia, $cuenta['id'], $ahora]); }
+          $nota->execute([$ahora, $cuenta['id'], 'del', $col, $id]); $hechas++;
+        }
         continue;
       }
       $d = $op->d ?? null;
@@ -642,6 +652,93 @@ function f_escribir(array $cuenta, array $ops, ?array &$avisos = null): array {
   return $rechazadas;
 }
 
+/* ---------- Historial de eliminados ----------
+   Todo lo que alguien elimina (tableros, elementos, tareas, clientes…) deja una copia aquí durante F_PAPELERA_DIAS días.
+   Solo las cuentas administradoras pueden verla, recuperarla o borrarla para siempre. */
+function f_papelera_tabla(): PDO {
+  static $hecha = false;
+  $db = f_db();
+  if (!$hecha) {
+    $db->exec("CREATE TABLE IF NOT EXISTS papelera(n INTEGER PRIMARY KEY AUTOINCREMENT, lote TEXT NOT NULL, col TEXT NOT NULL, id TEXT NOT NULL, datos TEXT NOT NULL, por TEXT, en INTEGER NOT NULL)");
+    $db->exec("CREATE INDEX IF NOT EXISTS papelera_lote ON papelera(lote)");
+    $hecha = true;
+  }
+  return $db;
+}
+/* Lo que una misma cuenta elimina de corrido queda junto: un tablero con cientos de elementos llega en varias tandas. */
+function f_papelera_lote(PDO $db, string $cuenta, int $ahora): string {
+  $s = $db->prepare('SELECT lote, en FROM papelera WHERE por = ? ORDER BY n DESC LIMIT 1');
+  $s->execute([$cuenta]); $f = $s->fetch(); $s->closeCursor();
+  return $f && $ahora - (int) $f['en'] <= 6 ? (string) $f['lote'] : bin2hex(random_bytes(8));
+}
+function f_papelera_lista(): array {
+  $db = f_papelera_tabla(); $out = [];
+  $nom = $db->prepare('SELECT nombre, correo FROM cuentas WHERE id = ?');
+  $cu = $db->prepare("SELECT col, CASE WHEN col = 'mi' THEN json_extract(datos, '$.b') END AS b, COUNT(*) AS c FROM papelera WHERE lote = ? GROUP BY 1, 2");
+  $mu = $db->prepare("SELECT col, COALESCE(json_extract(datos, '$.name'), json_extract(datos, '$.t'), json_extract(datos, '$.n')) AS t, json_extract(datos, '$.b') AS b FROM papelera
+    WHERE lote = ? AND col IN ('mb', 'cards', 'clients', 'team', 'mi', 'autos') AND (col <> 'mi' OR json_extract(datos, '$.p') IS NULL)
+    ORDER BY CASE col WHEN 'mb' THEN 0 WHEN 'cards' THEN 1 WHEN 'clients' THEN 2 WHEN 'team' THEN 3 WHEN 'mi' THEN 4 ELSE 5 END, n LIMIT 4");
+  $tab = $db->prepare("SELECT json_extract(datos, '$.name') FROM docs WHERE col = 'mb' AND id = ? AND borrado = 0");
+  $lotes = $db->query('SELECT lote, MIN(en) AS en, MAX(por) AS por, COUNT(*) AS total, MAX(n) AS orden FROM papelera GROUP BY lote ORDER BY orden DESC LIMIT 150')->fetchAll();
+  foreach ($lotes as $l) {
+    $nom->execute([(string) $l['por']]); $c = $nom->fetch(); $nom->closeCursor();
+    $cu->execute([$l['lote']]); $cuenta = [];
+    foreach ($cu->fetchAll() as $f) {
+      $bn = null;   // nombre del tablero al que pertenecían los elementos, si sigue existiendo
+      if (is_string($f['b'])) { $tab->execute([$f['b']]); $x = $tab->fetchColumn(); $tab->closeCursor(); $bn = is_string($x) ? f_texto($x, 120) : null; }
+      $cuenta[] = ['c' => $f['col'], 'b' => is_string($f['b']) ? $f['b'] : null, 'bn' => $bn, 'n' => (int) $f['c']];
+    }
+    $mu->execute([$l['lote']]); $muestra = [];
+    foreach ($mu->fetchAll() as $f) $muestra[] = ['c' => $f['col'], 't' => is_string($f['t']) ? f_texto($f['t'], 120) : '', 'b' => is_string($f['b']) ? $f['b'] : null];
+    $out[] = ['lote' => $l['lote'], 'en' => (int) $l['en'], 'por' => $c ? ($c['nombre'] !== '' ? $c['nombre'] : $c['correo']) : '', 'total' => (int) $l['total'], 'cuenta' => $cuenta, 'muestra' => $muestra];
+  }
+  return $out;
+}
+/* Devuelve a su sitio lo que guardó un lote. Lo que ya existe otra vez no se pisa. Un tablero vuelve a la lista de su espacio;
+   una persona vuelve sin cuenta vinculada (el acceso se da de nuevo desde «Equipo»). */
+function f_papelera_recuperar(array $cuenta, string $lote): array {
+  $db = f_papelera_tabla(); $ahora = time(); $rec = 0; $om = 0; $tabs = [];
+  $db->exec('BEGIN IMMEDIATE');
+  try {
+    $ver = f_ver() + 1;
+    $s = $db->prepare('SELECT col, id, datos FROM papelera WHERE lote = ? ORDER BY n'); $s->execute([$lote]); $filas = $s->fetchAll();
+    $vivo = $db->prepare('SELECT 1 FROM docs WHERE col = ? AND id = ? AND borrado = 0');
+    $pon = $db->prepare('INSERT INTO docs(col, id, datos, ver, borrado, por, en) VALUES(?, ?, ?, ?, 0, ?, ?) ON CONFLICT(col, id) DO UPDATE SET datos = excluded.datos, ver = excluded.ver, borrado = 0, por = excluded.por, en = excluded.en');
+    $nota = $db->prepare('INSERT INTO bitacora(en, cuenta, op, col, id) VALUES(?, ?, ?, ?, ?)');
+    foreach ($filas as $f) {
+      if (!in_array($f['col'], F_COLS, true)) continue;
+      $vivo->execute([$f['col'], $f['id']]); $ya = $vivo->fetchColumn() !== false; $vivo->closeCursor();
+      if ($ya) { $om++; continue; }
+      $datos = (string) $f['datos'];
+      if ($f['col'] === 'team') { $o = json_decode($datos); if (!is_object($o)) continue; unset($o->uid); $datos = json_encode($o, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); }
+      $pon->execute([$f['col'], $f['id'], $datos, $ver, $cuenta['id'], $ahora]);
+      $nota->execute([$ahora, $cuenta['id'], 'rec', $f['col'], $f['id']]); $rec++;
+      if ($f['col'] === 'mb') $tabs[] = [$f['id'], $datos];
+    }
+    $esp = $db->prepare("SELECT datos FROM docs WHERE col = 'mw' AND id = ? AND borrado = 0");
+    foreach ($tabs as [$id, $datos]) {
+      $b = json_decode($datos, true); $ws = is_array($b) && is_string($b['ws'] ?? null) ? $b['ws'] : '';
+      if ($ws === '') continue;
+      $esp->execute([$ws]); $w = $esp->fetchColumn(); $esp->closeCursor();
+      if (!is_string($w) || strpos($w, json_encode($id)) !== false) continue;
+      $o = json_decode($w); if (!is_object($o)) continue;
+      $arbol = isset($o->tree) && is_array($o->tree) ? $o->tree : []; $nodo = new stdClass(); $nodo->b = $id; $arbol[] = $nodo; $o->tree = $arbol;
+      $pon->execute(['mw', $ws, json_encode($o, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $ver, $cuenta['id'], $ahora]);
+    }
+    $db->prepare('DELETE FROM papelera WHERE lote = ?')->execute([$lote]);
+    if ($rec) f_meta_pon('ver', (string) $ver);
+    $db->exec('COMMIT');
+  } catch (Throwable $e) {
+    $db->exec('ROLLBACK');
+    throw $e;
+  }
+  return ['recuperados' => $rec, 'omitidos' => $om, 'tableros' => count($tabs), 'existia' => count($filas) > 0];
+}
+function f_papelera_borrar(string $lote): int {
+  $s = f_papelera_tabla()->prepare('DELETE FROM papelera WHERE lote = ?'); $s->execute([$lote]);
+  return $s->rowCount();
+}
+
 /* Copia diaria de la base (se conservan las últimas) y limpieza de lo vencido. */
 function f_mantenimiento(): void {
   $hoy = gmdate('Ymd');
@@ -662,6 +759,7 @@ function f_mantenimiento(): void {
     sort($copias);
     foreach (array_slice($copias, 0, max(0, count($copias) - F_COPIAS)) as $vieja) @unlink($vieja);
     $ahora = time(); $limite = $ahora - F_PURGA_DIAS * 86400;
+    f_papelera_tabla();
     $db->exec('BEGIN IMMEDIATE');
     $s = $db->prepare('SELECT MAX(ver) FROM docs WHERE borrado = 1 AND en < ?'); $s->execute([$limite]);
     $max = (int) $s->fetchColumn();
@@ -673,6 +771,7 @@ function f_mantenimiento(): void {
     $db->prepare('DELETE FROM codigos WHERE exp < ?')->execute([$ahora - 3600]);
     $db->prepare('DELETE FROM limites WHERE hasta < ?')->execute([$ahora]);
     $db->prepare('DELETE FROM bitacora WHERE en < ?')->execute([$ahora - 90 * 86400]);
+    $db->prepare('DELETE FROM papelera WHERE en < ?')->execute([$ahora - F_PAPELERA_DIAS * 86400]);
     $db->exec('COMMIT');
   } catch (Throwable $e) {
     try { $db->exec('ROLLBACK'); } catch (Throwable $x) {}

@@ -181,6 +181,39 @@ post "$JA" escribir '{"v":0,"ops":[{"c":"notes","i":"p5","o":"set","d":{"to":"m7
 test "$(pushes)" = "$P1" && post "$JD" push_prueba '{}' | py 'assert d=={"enviados":0}, d' && ok "al apagarlos el teléfono deja de recibirlos"
 test "$(alta "$JD" "$EP" "$P256" "$AUTH")" = 200 && test "$(postc "$JD" salir "{\"push\":\"$EP\"}")" = 200 && curl -s -b "$JP" "$A/friday.php" | tiene '0 dispositivos los tienen activados' && ok "cerrar sesión apaga los avisos de ese dispositivo"
 
+# --- historial de eliminados ---
+entrar "$JD" beto@example.com >/dev/null
+test "$(getc "$NADA" papelera)" = 401 && test "$(getc "$JD" papelera)" = 403 && test "$(postc "$JD" recuperar '{"lote":"0123456789abcdef"}')" = 403 && test "$(postc "$JD" papelera_borrar '{"lote":"0123456789abcdef"}')" = 403 && ok "el historial de eliminados es solo para administradores"
+post "$JA" escribir '{"v":0,"ops":[{"c":"mw","i":"wz","o":"set","d":{"name":"Espacio","tree":[{"b":"bz0"},{"f":"Carpeta","id":"fz","kids":["bz1"]}]}},{"c":"mb","i":"bz0","o":"set","d":{"ws":"wz","name":"Queda","groups":[]}},{"c":"mb","i":"bz1","o":"set","d":{"ws":"wz","name":"Campañas demo","groups":[],"set":{}}},{"c":"mi","i":"iz1","o":"set","d":{"b":"bz1","n":"Café Aurora","v":{}}},{"c":"mi","i":"iz2","o":"set","d":{"b":"bz1","n":"Pieza","p":"iz1","v":{}}}]}' | py 'assert d["rechazadas"]==[], d'
+# Beto, que no administra, elimina el tablero como lo hace Friday: en varias tandas y sacándolo de la lista
+post "$JD" escribir '{"v":0,"ops":[{"c":"mi","i":"iz1","o":"del"},{"c":"mi","i":"iz2","o":"del"},{"c":"mi","i":"no-existe","o":"del"}]}' | py 'assert d["rechazadas"]==[], d'
+post "$JD" escribir '{"v":0,"ops":[{"c":"mw","i":"wz","o":"set","d":{"name":"Espacio","tree":[{"b":"bz0"},{"f":"Carpeta","id":"fz","kids":[]}]}},{"c":"mb","i":"bz1","o":"del"},{"c":"notes","i":"p5","o":"del"}]}' | py 'assert d["rechazadas"]==[], d'
+get "$JA" 'sync&v=0' | py 'ids={x[1] for x in d["docs"]}; assert not ids & {"bz1","iz1","iz2"}, ids'
+L=$(get "$JA" papelera)
+LOTE=$(echo "$L" | py 'l=[x for x in d["lotes"] if any(m["t"]=="Campañas demo" for m in x["muestra"])]; assert len(l)==1, d; print(l[0]["lote"])')
+echo "$L" | py 'x=[x for x in d["lotes"] if x["lote"]=="'"$LOTE"'"][0]; assert d["dias"]==90 and x["total"]==3 and "Beto" in x["por"] and x["en"]>0 and x["muestra"][0]=={"c":"mb","t":"Campañas demo","b":None} and {"c":"mi","t":"Café Aurora","b":"bz1"} in x["muestra"] and not any(m["t"]=="Pieza" for m in x["muestra"]) and sorted((c["c"],c["b"],c["n"]) for c in x["cuenta"])==[("mb",None,1),("mi","bz1",2)], x' && ok "guarda junto el tablero eliminado con sus elementos, y quién lo eliminó"
+test "$(postc "$JA" recuperar '{"lote":"zzzz"}')" = 400 && test "$(postc "$JA" recuperar '{"lote":"0123456789abcdef"}')" = 404 && ok "valida el lote que se pide recuperar"
+post "$JA" recuperar "{\"lote\":\"$LOTE\"}" | py 'assert d["recuperados"]==3 and d["omitidos"]==0 and d["tableros"]==1, d'
+R=$(get "$JA" 'sync&v=0')
+echo "$R" | py 'm={x[1]:x[2] for x in d["docs"]}; assert m["bz1"]["name"]=="Campañas demo" and m["iz1"]["n"]=="Café Aurora" and m["iz2"]["p"]=="iz1" and m["wz"]["tree"]==[{"b":"bz0"},{"f":"Carpeta","id":"fz","kids":[]},{"b":"bz1"}] and "p5" not in m, m' && echo "$R" | tiene '"set":{}' && ok "al recuperar vuelven el tablero, sus elementos y su lugar en la lista"
+get "$JA" papelera | py 'assert not any(x["lote"]=="'"$LOTE"'" for x in d["lotes"]), d' && test "$(postc "$JA" recuperar "{\"lote\":\"$LOTE\"}")" = 404 && ok "lo recuperado sale del historial"
+# lo que ya existe otra vez no se pisa
+post "$JA" escribir '{"v":0,"ops":[{"c":"cards","i":"tz1","o":"set","d":{"t":"Afiche viejo"}},{"c":"clients","i":"cz1","o":"set","d":{"name":"Óptica Lumen"}}]}' >/dev/null
+post "$JD" escribir '{"v":0,"ops":[{"c":"cards","i":"tz1","o":"del"},{"c":"clients","i":"cz1","o":"del"}]}' >/dev/null
+post "$JA" escribir '{"v":0,"ops":[{"c":"cards","i":"tz1","o":"set","d":{"t":"Afiche nuevo"}}]}' >/dev/null
+LOTE=$(get "$JA" papelera | py 'x=d["lotes"][0]; assert x["muestra"][0]=={"c":"cards","t":"Afiche viejo","b":None} and x["total"]==2, x; print(x["lote"])')
+post "$JA" recuperar "{\"lote\":\"$LOTE\"}" | py 'assert d["recuperados"]==1 and d["omitidos"]==1, d'
+get "$JA" 'sync&v=0' | py 'm={x[1]:x[2] for x in d["docs"]}; assert m["tz1"]["t"]=="Afiche nuevo" and m["cz1"]["name"]=="Óptica Lumen", m' && ok "recuperar no pisa lo que ya existe otra vez"
+# una persona eliminada vuelve sin acceso; y un administrador puede borrar del historial para siempre
+post "$JA" escribir '{"v":0,"ops":[{"c":"team","i":"mz","o":"set","d":{"name":"Persona Demo","area":"Digital","role":"miembro","uid":"inv:demo-z@example.com"}}]}' | py 'assert d["rechazadas"]==[], d'
+post "$JA" escribir '{"v":0,"ops":[{"c":"team","i":"mz","o":"del"}]}' >/dev/null
+LOTE=$(get "$JA" papelera | py 'x=d["lotes"][0]; assert x["muestra"][0]["t"]=="Persona Demo" and "Jefa" in x["por"], x; print(x["lote"])')
+post "$JA" recuperar "{\"lote\":\"$LOTE\"}" | py 'assert d["recuperados"]==1, d'
+get "$JA" 'sync&v=0' | py 'm={x[1]:x[2] for x in d["docs"]}; assert m["mz"]["name"]=="Persona Demo" and "uid" not in m["mz"], m["mz"]' && ok "una persona recuperada vuelve sin acceso"
+post "$JD" escribir '{"v":0,"ops":[{"c":"mi","i":"iz2","o":"del"}]}' >/dev/null
+LOTE=$(get "$JA" papelera | py 'x=d["lotes"][0]; assert x["cuenta"]==[{"c":"mi","b":"bz1","bn":"Campañas demo","n":1}] and x["muestra"]==[], x; print(x["lote"])')
+post "$JA" papelera_borrar "{\"lote\":\"$LOTE\"}" | py 'assert d=={"borrados":1}, d' && get "$JA" papelera | py 'assert not any(x["lote"]=="'"$LOTE"'" for x in d["lotes"]), d' && test "$(postc "$JA" recuperar "{\"lote\":\"$LOTE\"}")" = 404 && ok "un administrador puede borrar del historial para siempre"
+
 ESPERADOS=$(grep -cE '&& ok "[[:alpha:]]' "$0")
 if [ "$N" != "$ESPERADOS" ]; then echo "✗ Pasaron $N de $ESPERADOS pruebas"; exit 1; fi
 echo "Friday OK ($N pruebas)"

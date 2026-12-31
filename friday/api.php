@@ -115,6 +115,29 @@ try {
       f_json(200, ['cuentas' => $hits, 'invitar' => $correo !== '' && !f_cuenta_por_correo($correo) ? $correo : null]);
     }
 
+    /* Historial de eliminados: solo las cuentas administradoras lo ven, recuperan o borran para siempre. */
+    case 'papelera': {
+      f_solo_friday(false);
+      $c = f_sesion();
+      if (!$c) f_json(401, ['error' => 'sin_sesion']);
+      if ((int) $c['admin'] !== 1) f_json(403, ['error' => 'permiso']);
+      f_json(200, ['lotes' => f_papelera_lista(), 'dias' => F_PAPELERA_DIAS]);
+    }
+    case 'recuperar':
+    case 'papelera_borrar': {
+      f_solo_friday(true);
+      $c = f_sesion();
+      if (!$c) f_json(401, ['error' => 'sin_sesion']);
+      if ((int) $c['admin'] !== 1) f_json(403, ['error' => 'permiso']);
+      $d = f_cuerpo(400);
+      $lote = $d['lote'] ?? null;
+      if (!is_string($lote) || !preg_match('/^[a-f0-9]{16}$/', $lote)) f_json(400, ['error' => 'formato']);
+      if ($a === 'papelera_borrar') f_json(200, ['borrados' => f_papelera_borrar($lote)]);
+      $r = f_papelera_recuperar($c, $lote);
+      if (!$r['existia']) f_json(404, ['error' => 'no_esta']);
+      f_json(200, $r);
+    }
+
     /* Nombre y correo de las cuentas vinculadas. */
     case 'perfiles': {
       f_solo_friday(true);
