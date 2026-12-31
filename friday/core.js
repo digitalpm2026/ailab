@@ -181,7 +181,7 @@ P.monthStart=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(
 P.totals=()=>{const m=P.monthStart(),t={};for(const e of Object.values(P.S.events))if(e.at>=m)t[e.who]=(t[e.who]||0)+e.pts;return t};
 P.WIP=3;P.CWAIT=72;
 P.kamOf=c=>{const cl=P.clientList().find(x=>x.name.toLowerCase()===(c.client||'').trim().toLowerCase());return (cl&&P.mem(cl.kam)&&cl.kam)||''};
-P.wipOf=id=>P.cards().filter(c=>c.owner===id&&c.st==='doing').length;
+P.wipOf=id=>P.cards().filter(c=>c.owner===id&&c.st==='doing'&&!P.enPool(c)).length;
 P.waitH=c=>c.st==='client'?P.bizH(c.since,Date.now()):0;
 /* Bono de equipo: si el departamento entrega a tiempo el 80% (con al menos 3 entregas), cada integrante suma +5. */
 P.teamBonus=a=>{const o=a&&P.onTime(c=>P.areaOf(c)===a);return o&&o.n>=3&&o.r>=.8?P.PTS.equipo:0};
@@ -228,7 +228,7 @@ P.setStatus=(c,to,pt,depth=0,opt={})=>{
   P.log(n,'cambió el estado a '+P.ST[to].n);
   const volver=()=>{P.put('cards',c);out.forEach(e=>P.del('events',e.id))};
   if(depth===0){if(!(out.length&&P.ranked()[0]?.m.id!==lead0))P.fx(out,pt);
-    const wip=to==='doing'&&c.owner&&P.cards().filter(x=>x.owner===c.owner&&x.st==='doing'&&x.id!==c.id).length>=P.WIP;
+    const wip=to==='doing'&&c.owner&&P.cards().filter(x=>x.owner===c.owner&&x.st==='doing'&&x.id!==c.id&&!P.enPool(x)).length>=P.WIP;
     const lead1=out.length?P.ranked()[0]:null,top=lead1&&lead1.m.id!==lead0&&out.some(e=>e.who===lead1.m.id&&e.pts>0)?lead1.m:null;
     if(top){P.fx([],pt,true);setTimeout(()=>{P.fx(out.filter(e=>e.who===top.id),pt,true);P.toast(`${P.first(top.id)} pasó al primer lugar del mes`,volver)},20)}
     if(wip){P.toast(`${P.first(c.owner)} ya tiene ${P.WIP} tareas en curso. Mejor terminar una antes de empezar otra.`,()=>P.put('cards',c))}else if(!top)
@@ -238,9 +238,9 @@ P.setStatus=(c,to,pt,depth=0,opt={})=>{
   if(to==='approved')P.cards().filter(x=>x.deps.includes(n.id)&&x.st!=='done'&&x.st!=='approved').forEach(x=>{if(x.deps.every(d=>{const y=P.S.cards[d];return !y||y.st==='approved'||y.st==='done'}))P.runAutos('depdone',x,{},depth)});
 };
 /* Edición general de una tarea con registro de actividad. */
-/* En el pool y sin programar: tiene responsable pero nadie le ha puesto día en el calendario, y tampoco se ha empezado.
-   Para quien la recibe todavía no es una tarea oficial: se le muestra aparte. */
-P.enPool=c=>!!c&&!c.due&&!c.req&&!c.off&&!['doing','changes','review','client','approved'].includes(c.st);
+/* En el pool y sin programar: no tiene fecha de entrega, sea cual sea su estado. Se decide al vuelo con la fecha, así que vale
+   también para las tareas que ya existían. Para quien la tiene todavía no es una tarea oficial: se le muestra aparte. */
+P.enPool=c=>!!c&&!c.due&&!c.req&&!c.off&&c.st!=='approved';
 const asignada=n=>P.enPool(n)?`Tienes «${n.t}» en el pool, todavía sin fecha`:`Te asignaron «${n.t}»`;
 P.edit=(c,patch,why)=>{const n={...c,...patch};P.put('cards',n);if(why)P.log(n,why);
   if(patch.brief&&(patch.brief.obj||'')!==((c.brief||{}).obj||''))P.mencionar(patch.brief.obj,(c.brief||{}).obj,`en la descripción de «${n.t}»`,n);

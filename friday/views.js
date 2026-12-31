@@ -334,15 +334,15 @@ P.views.myday=()=>{const me=P.me,m=P.mem(me);
   const byDue=(a,b)=>P.byDue(a,b);
   const today=mine.filter(c=>c.st!=='client'&&c.st!=='review'&&c.due&&c.due<=t).sort(byDue);
   const review=all.filter(c=>c.st==='review'&&c.rev===me).sort((a,b)=>a.since-b.since);
-  const doing=mine.filter(c=>c.st==='doing'&&(!c.due||c.due>t)).sort(byDue),w=P.wipOf(me);
+  const doing=mine.filter(c=>c.st==='doing'&&c.due>t).sort(byDue),w=P.wipOf(me);
   const asked=mine.filter(c=>c.req&&c.st==='todo').sort(byDue);
   const kamOf=new Set(P.clientList().filter(cl=>cl.kam===me).map(cl=>cl.name.toLowerCase()));
-  const wait=all.filter(c=>c.st==='client'&&(c.owner===me||kamOf.has((c.client||'').toLowerCase()))).sort((a,b)=>a.since-b.since);
+  const wait=all.filter(c=>c.st==='client'&&!P.enPool(c)&&(c.owner===me||kamOf.has((c.client||'').toLowerCase()))).sort((a,b)=>a.since-b.since);
   const next=mine.filter(c=>c.st!=='client'&&c.st!=='review'&&c.st!=='doing'&&c.due>t&&c.due<=P.addD(t,7)&&!c.req).sort(byDue);
   /* En el pool y sin fecha: asignadas, pero nadie les ha puesto día. No son todavía tareas oficiales: van aparte, al final. */
   const nodate=mine.filter(P.enPool).sort((a,b)=>P.posOf(a)-P.posOf(b)),creo={};
   if(nodate.length)Object.values(P.S.acts).forEach(a=>{if(a.txt==='creó la tarea'&&a.who)creo[a.card]=a.who});
-  const rowP=c=>{const q=creo[c.id];return `<button class="mrow mrp" data-act="open" data-id="${esc(c.id)}"><span class="mpp">En el pool</span><span class="mt"><b>${esc(P.partes(c).tarea)}</b><small>${esc(P.partes(c).marca||'Sin marca')}${q&&P.mem(q)?(q===me?' · La creaste tú':' · La creó '+esc(P.first(q))):''}</small></span><span class="mdue">Sin fecha</span></button>`};
+  const rowP=c=>{const q=creo[c.id];return `<button class="mrow mrp" data-act="open" data-id="${esc(c.id)}"><span class="mpp">En el pool</span><span class="mt"><b>${esc(P.partes(c).tarea)}</b><small>${esc(P.partes(c).marca||'Sin marca')}${q&&P.mem(q)?(q===me?' · La creaste tú':' · La creó '+esc(P.first(q))):''}${c.st!=='none'&&c.st!=='todo'&&P.ST[c.st]?' · '+esc(P.ST[c.st].n):''}</small></span><span class="mdue">Sin fecha</span></button>`};
   const sPool=nodate.length?`<section class="msec mpool"><h2>En el pool, sin fecha <span class="cnt3">${nodate.length}</span></h2><p class="cap">Te ${nodate.length>1?'las asignaron, pero todavía no tienen':'la asignaron, pero todavía no tiene'} día en el calendario. ${nodate.length>1?'Pasan':'Pasa'} a tus tareas cuando ${nodate.length>1?'les':'le'} pongan fecha.</p><div class="mlist">${nodate.map(rowP).join('')}</div></section>`:'';
   const ci=P.S.checkins[me+'_'+t]||{};
   const fz=P.focusOf(me),fmin=ci.focusMin||0;
