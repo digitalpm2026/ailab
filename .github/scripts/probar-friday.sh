@@ -239,10 +239,11 @@ ps = [{"id": "KAR", "nombre": "Karla Zeta", "cargo": "Directora de prueba", "are
 cf = {"estado": "borrador", "anio": 2027, "reglas": ["Regla uno", "Regla dos"], "niveles": [{"Nivel": "Alto", "Desde": "90"}], "glosario": [{"Término": "Meta", "Significado": "Lo que se debe cumplir"}], "otra_cosa": "no se guarda"}
 json.dump({"personas": ps, "metricas": ms, "configuracion": cf}, open(sys.argv[1], "w"))
 PYK
+get "$JD" yo | py 'assert d["acceso"] is True and d["cuenta"]["admin"] is False, d'   # una cuenta con acceso a Friday que no administra
 kg() { post "$JA" kpis_guardar "$1"; }
 kgc() { postc "$JA" kpis_guardar "$1"; }
 krev() { get "$JA" kpis | py 'print([m["rev"] for m in d["metricas"] if m["codigo"]=="'"$1"'"][0])'; }
-KB=0; for J in "$NADA" "$JB" "$JC"; do E=403; if [ "$J" = "$NADA" ]; then E=401; fi
+KB=0; for J in "$NADA" "$JD" "$JC"; do E=403; if [ "$J" = "$NADA" ]; then E=401; fi
   test "$(getc "$J" kpis)" = $E && test "$(getc "$J" 'kpis_historial&tipo=metrica&ref=KAR-M01')" = $E && test "$(postc "$J" kpis_cargar "@$TMP/kpis.json")" = $E && test "$(postc "$J" kpis_guardar '{"op":"editar","codigo":"KAR-M01","rev":1,"cambios":{"puntos":1}}')" = $E || KB=1
 done; test $KB = 0 && ok "los KPIs rechazan a quien no tiene sesión y a quien no administra, al leer y al guardar"
 test "$(curl -s -o /dev/null -w '%{http_code}' -b "$JA" "$F?a=kpis")" = 403 && test "$(curl -s -o /dev/null -w '%{http_code}' -b "$JA" -H "$XF" -H "Origin: https://otro.com" -H "$CT" -d '{"op":"x"}' "$F?a=kpis_guardar")" = 403 && ok "los KPIs solo responden a Friday"
@@ -256,7 +257,7 @@ assert [m[c]["fecha_limite_texto"] for c in sorted(m)]==["15 de diciembre","Fin 
 assert m["KAR-A01"]["puntos"]==33.3 and m["KAR-A01"]["codigo_origen"]=="KAR-M01" and m["KAR-M01"]["codigo_origen"] is None
 assert [f[i]["miembro"] for i in ("KAR","LUC","PAS")]==["kz1","kz2",None] and "administrador" not in f["KAR"] and d["propias"]==["KAR"], f
 assert d["config"]["reglas"]=={"v":["Regla uno","Regla dos"],"rev":1} and d["config"]["anio"]["v"]==2027 and "otra_cosa" not in d["config"] and d["ajustes"]=={"aprobar_propias":False,"vista_publicada":False,"rev":1}, d["config"]' && ok "todo entra como borrador, con la meta y la fecha límite escritas en números y cada ficha ligada a su persona"
-! get "$JB" 'sync&v=0' | tiene 'KAR-M01' && ! get "$JA" 'sync&v=0' | tiene 'KAR-M01' && ok "los KPIs no viajan en la sincronización de nadie"
+! get "$JD" 'sync&v=0' | tiene 'KAR-M01' && ! get "$JA" 'sync&v=0' | tiene 'KAR-M01' && ok "los KPIs no viajan en la sincronización de nadie"
 kg '{"op":"aprobar_persona","persona_id":"LUC"}' | py 'assert d=={"error":"suma","suma":80}, d' && ok "no aprueba todas si las del mes no suman 100"
 kg '{"op":"editar","codigo":"LUC-M01","rev":1,"cambios":{"codigo":"XXX-M09","meta_cumplir":3,"meta_de_cada":4,"total_fijo":8,"puntos":70,"vencimiento":{"tipo":"dia_del_mes","dia":7,"mes":"mes_siguiente"},"meta_texto":"cualquier cosa","fecha_limite_texto":"cualquier cosa"}}' \
   | py 'm=d["metricas"][0]; assert (m["codigo"],m["meta_texto"],m["fecha_limite_texto"],m["puntos"],m["rev"],m["estado"])==("LUC-M01","6 de 8","Día 7",70,2,"borrador"), m' && ok "guarda la meta, la fecha límite y los puntos, y reescribe sus textos"
@@ -285,7 +286,7 @@ kg '{"op":"ficha","id":"LUC","rev":1,"cambios":{"cargo":"Analista sénior","miem
   && kg '{"op":"ficha","id":"PAS","rev":1,"cambios":{"nombre":"Pasante Demo","revisor_id":"KAR"}}' | py 'f=d["fichas"][0]; assert (f["nombre"],f["revisor_id"],f["rev"],f["miembro"])==("Pasante Demo","KAR",2,None), f' && test "$(kgc '{"op":"ficha","id":"PAS","rev":1,"cambios":{"cargo":"x"}}')" = 409 && ok "edita la ficha y no liga dos fichas a la misma persona"
 kg '{"op":"config","k":"reglas","rev":1,"v":["Regla uno","Regla nueva",""]}' | py 'assert d=={"config":{"reglas":{"v":["Regla uno","Regla nueva"],"rev":2}}}, d' && test "$(kgc '{"op":"config","k":"reglas","rev":1,"v":["Otra"]}')" = 409 && test "$(kgc '{"op":"config","k":"anio","rev":1,"v":[2030]}')" = 400 \
   && kg '{"op":"config","k":"niveles","rev":1,"v":[{"Nivel":"Alto","Desde":"95"}]}' | py 'assert d["config"]["niveles"]=={"v":[{"Nivel":"Alto","Desde":"95"}],"rev":2}, d' && ok "edita las reglas y los niveles de la agencia"
-KB=0; for J in "$JB" "$JC"; do test "$(getc "$J" kpis)" = 403 && test "$(getc "$J" 'kpis_historial&tipo=metrica&ref=LUC-M01')" = 403 || KB=1; done; test $KB = 0 && ! get "$JB" 'sync&v=0' | tiene 'Regla nueva' && ok "y con datos cargados siguen sin salir para quien no administra"
+KB=0; for J in "$JD" "$JC"; do test "$(getc "$J" kpis)" = 403 && test "$(getc "$J" 'kpis_historial&tipo=metrica&ref=LUC-M01')" = 403 || KB=1; done; test $KB = 0 && ! get "$JD" 'sync&v=0' | tiene 'Regla nueva' && ok "y con datos cargados siguen sin salir para quien no administra"
 
 ESPERADOS=$(grep -cE '&& ok "[[:alpha:]]' "$0")
 if [ "$N" != "$ESPERADOS" ]; then echo "✗ Pasaron $N de $ESPERADOS pruebas"; exit 1; fi
